@@ -106,7 +106,7 @@ export const switchedUserProfiles: UserProfilesApiResponse = {
 /** What the data export api says before the student starts: the address, and the day's limit. */
 export const dataExportOverview: DataExportOverview = {
   email: "ada@example.edu",
-  linkHours: 24,
+  linkHours: 1,
   exportsPerDay: 5,
   exportsLeftToday: 4,
   latest: null,

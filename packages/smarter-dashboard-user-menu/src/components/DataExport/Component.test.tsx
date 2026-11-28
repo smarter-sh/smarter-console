@@ -43,7 +43,7 @@ describe("DataExportDialog", () => {
     expect(screen.getByText("How long it takes")).toBeInTheDocument();
     expect(screen.getByText("Your secrets stay secret")).toBeInTheDocument();
     expect(
-      await screen.findByText("A download link is emailed to ada@example.edu. It works for 24 hours."),
+      await screen.findByText("A download link is emailed to ada@example.edu. It works for 1 hour."),
     ).toBeInTheDocument();
     expect(screen.getByText("4 of 5 requests left today")).toBeInTheDocument();
     expect(await requestButton()).toBeEnabled();
@@ -56,7 +56,7 @@ describe("DataExportDialog", () => {
     await user.click(await requestButton());
     expect(await screen.findByRole("heading", { name: "Check your inbox" })).toBeInTheDocument();
     expect(
-      screen.getByText("A link to your data is on its way to ada@example.edu. It works for 24 hours."),
+      screen.getByText("A link to your data is on its way to ada@example.edu. It works for 1 hour."),
     ).toBeInTheDocument();
     expect(screen.getByText("23")).toBeInTheDocument();
     expect(screen.getByText("28 KB")).toBeInTheDocument();

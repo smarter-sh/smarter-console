@@ -1215,9 +1215,9 @@ gettext("Usually a few seconds. You can close this window at any time: the email
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
 gettext("Where it goes");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
-gettext("A download link is emailed to %(email)s. It works for %(hours)s hours.");
+ngettext("A download link is emailed to %(email)s. It works for %(hours)s hour.", "A download link is emailed to %(email)s. It works for %(hours)s hours.", 1);
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
-gettext("A download link is emailed to you. It works for %(hours)s hours.");
+ngettext("A download link is emailed to you. It works for %(hours)s hour.", "A download link is emailed to you. It works for %(hours)s hours.", 1);
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
 gettext("Your secrets stay secret");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
@@ -1235,7 +1235,7 @@ gettext("Manifests written");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
 gettext("Check your inbox");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
-gettext("A link to your data is on its way to %(email)s. It works for %(hours)s hours.");
+ngettext("A link to your data is on its way to %(email)s. It works for %(hours)s hour.", "A link to your data is on its way to %(email)s. It works for %(hours)s hours.", 1);
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
 ngettext("manifest", "manifests", 1);
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
