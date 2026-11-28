@@ -38,7 +38,7 @@ interface DataExportDialogProps {
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 /** How many hours the link works when the overview hasn't said. */
-const DEFAULT_LINK_HOURS = 24;
+const DEFAULT_LINK_HOURS = 1;
 
 type Phase = "loading" | "intro" | "progress" | "done" | "failed";
 
@@ -274,12 +274,21 @@ function DataExportDialog({
                       <span className="smarter-dx-highlight-description">
                         {email
                           ? interpolate(
-                              gettext("A download link is emailed to %(email)s. It works for %(hours)s hours."),
+                              ngettext(
+                                "A download link is emailed to %(email)s. It works for %(hours)s hour.",
+                                "A download link is emailed to %(email)s. It works for %(hours)s hours.",
+                                linkHours,
+                              ),
                               { email, hours: linkHours },
                             )
-                          : interpolate(gettext("A download link is emailed to you. It works for %(hours)s hours."), {
-                              hours: linkHours,
-                            })}
+                          : interpolate(
+                              ngettext(
+                                "A download link is emailed to you. It works for %(hours)s hour.",
+                                "A download link is emailed to you. It works for %(hours)s hours.",
+                                linkHours,
+                              ),
+                              { hours: linkHours },
+                            )}
                       </span>
                     </span>
                   </li>
@@ -386,7 +395,11 @@ function DataExportDialog({
                 </h2>
                 <p id={leadId} className="smarter-dx-lead">
                   {interpolate(
-                    gettext("A link to your data is on its way to %(email)s. It works for %(hours)s hours."),
+                    ngettext(
+                      "A link to your data is on its way to %(email)s. It works for %(hours)s hour.",
+                      "A link to your data is on its way to %(email)s. It works for %(hours)s hours.",
+                      linkHours,
+                    ),
                     { email, hours: linkHours },
                   )}
                 </p>
