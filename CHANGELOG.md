@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.2.2](https://github.com/smarter-sh/smarter-console/compare/v1.2.1...v1.2.2) (2026-11-28)
+
+### Bug Fixes
+
+* **user-menu:** say the data export link works for one hour ([81cfbaa](https://github.com/smarter-sh/smarter-console/commit/81cfbaa4120804f5ca26d4f4d0879207389ff642)), closes [smarter-sh/smarter#1102](https://github.com/smarter-sh/smarter/issues/1102)
+
 ## [1.2.1](https://github.com/smarter-sh/smarter-console/compare/v1.2.0...v1.2.1) (2026-11-24)
 
 ### Bug Fixes
