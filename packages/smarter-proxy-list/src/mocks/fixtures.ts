@@ -4,6 +4,7 @@
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
+import type { ProxyUsagePeriod, ProxyUsageReport } from "../contract.gen";
 import type { Proxy } from "../lib/Types";
 
 export const API_URL = "/api/web/proxy/listview/";
@@ -80,3 +81,91 @@ export const sharedObjects: Proxy[] = [
     canDelete: false,
   }),
 ];
+
+/**
+ * A Proxy's usage report, as an account admin sees it: seven days, two users and two API keys, one of them the
+ * requests without a key. See smarter.apps.proxy.reports.usage.
+ */
+export function makeUsageReport(overrides: Partial<ProxyUsageReport> = {}): ProxyUsageReport {
+  const counts = [0, 4, 10, 2, 0, 6, 8];
+  const periods: ProxyUsagePeriod[] = counts.map((requests, index) => {
+    const day = `2026-12-0${index + 2}`;
+    return {
+      start: day,
+      end: day,
+      requests,
+      errors: index === 2 ? 1 : 0,
+      promptTokens: requests * 100,
+      completionTokens: requests * 50,
+      totalTokens: requests * 150,
+      cost: requests * 0.015,
+    };
+  });
+  return {
+    proxyId: 1,
+    proxyName: "first_example",
+    granularity: "day",
+    start: "2026-12-02",
+    end: "2026-12-08",
+    user: null,
+    apiKey: null,
+    scope: "account",
+    totals: {
+      requests: 30,
+      errors: 1,
+      promptTokens: 3000,
+      completionTokens: 1500,
+      totalTokens: 4500,
+      cost: 0.45,
+    },
+    periods,
+    users: [
+      {
+        userProfileId: 7,
+        username: "admin",
+        requests: 20,
+        errors: 1,
+        promptTokens: 2000,
+        completionTokens: 1000,
+        totalTokens: 3000,
+        cost: 0.3,
+      },
+      {
+        userProfileId: 8,
+        username: "staff",
+        requests: 10,
+        errors: 0,
+        promptTokens: 1000,
+        completionTokens: 500,
+        totalTokens: 1500,
+        cost: 0.15,
+      },
+    ],
+    apiKeys: [
+      {
+        keyId: "4f1c2a9e-0d8b-4a57-9b1e-2c3d4e5f6a7b",
+        name: "production_backend",
+        requests: 24,
+        errors: 1,
+        promptTokens: 2400,
+        completionTokens: 1200,
+        totalTokens: 3600,
+        cost: 0.36,
+      },
+      {
+        keyId: null,
+        name: "",
+        requests: 6,
+        errors: 0,
+        promptTokens: 600,
+        completionTokens: 300,
+        totalTokens: 900,
+        cost: 0.09,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+/** The usage report of a user who sees only their own requests. */
+export const ownUsageReport: ProxyUsageReport = makeUsageReport({ scope: "own", users: [] });

@@ -39,7 +39,7 @@ HTTP, and through the console's build, which the backend serves (ADR-035).
   cookie, and POSTs the CSRF token (`src/lib/api.ts`, or `fetchDjangoUrl` in `@smarter/common`).
 - **Contracts**: a package that reads a backend model has the model's JSON Schema in its `contract/`
   folder, and TypeScript generated from it (`npm run contract:types`). The backend owns the schema:
-  after it changes, `make contracts` (`scripts/sync-contracts.sh`) copies all six from a smarter
+  after it changes, `make contracts` (`scripts/sync-contracts.sh`) copies every one from a smarter
   checkout, optionally at a git ref, and regenerates their types. Never edit a copy by hand.
 - **Translations**: messages are marked with `gettext()` and friends from `@smarter/common`;
   `npm run i18n:extract` writes `i18n/messages.js`, and a test fails when it is out of date. Each

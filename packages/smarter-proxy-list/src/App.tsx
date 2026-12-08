@@ -11,6 +11,7 @@ import type { Proxy, ProxyListViewProps, ProxyDetailViewProps } from "./lib/Type
 import ListView from "./components/ListView";
 import DetailView from "./components/DetailView";
 import ApiKeys from "./components/ApiKeys";
+import Usage from "./components/Usage";
 
 const tabs: Tabs = [
   { key: "owned" as TabKey, label: gettext("Your Proxies") },
@@ -33,7 +34,10 @@ const proxyTabbedListViewContext: ProxyTabbedViewContext = {
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
-  detailTabs: [{ key: "apikeys", label: gettext("API Keys"), icon: "key", View: ApiKeys }],
+  detailTabs: [
+    { key: "usage", label: gettext("Usage"), icon: "graph-up", View: Usage },
+    { key: "apikeys", label: gettext("API Keys"), icon: "key", View: ApiKeys },
+  ],
 };
 
 interface AppProps {

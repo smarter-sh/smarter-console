@@ -1,4 +1,10 @@
-import ApiKeyManager, { API_KEYS_QUERY_KEY, API_KEYS_URL, UsageSparkline } from "./ApiKeyManager";
+import ApiKeyManager, {
+  API_KEYS_QUERY_KEY,
+  API_KEYS_URL,
+  formatCost,
+  formatCount,
+  UsageSparkline,
+} from "./ApiKeyManager";
 import { CopyButton } from "./CopyButton";
 import { Loading, LoadingText } from "./Loading";
 import { AnnotationChips, AnnotationsRow, annotationRequirement, TagChips, TagsRow } from "./MetadataChips";
@@ -57,6 +63,8 @@ export {
   DetailValue,
   DOCS,
   fetchResourceDetail,
+  formatCost,
+  formatCount,
   highlightJson,
   highlightYaml,
   kindInfo,

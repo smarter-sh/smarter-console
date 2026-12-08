@@ -1,0 +1,128 @@
+/*
+ * A Proxy's Usage tab. It is styled with the Keen theme's Bootstrap variables, so that it follows the console's
+ * light and dark modes.
+ */
+
+.smarter-proxy-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.smarter-proxy-usage-muted {
+  color: var(--bs-gray-600);
+  font-size: 0.85rem;
+}
+
+/* ---- controls -------------------------------------------------------------------------------------------------- */
+
+.smarter-proxy-usage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.smarter-proxy-usage-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 9rem;
+}
+
+.smarter-proxy-usage-control label {
+  color: var(--bs-gray-600);
+  font-size: 0.8rem;
+}
+
+.smarter-proxy-usage-control-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* ---- the range's totals ---------------------------------------------------------------------------------------- */
+
+.smarter-proxy-usage-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.smarter-proxy-usage-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 8rem;
+  padding: 0.75rem 1rem;
+  background: var(--bs-gray-100);
+  border-radius: 0.65rem;
+}
+
+.smarter-proxy-usage-stat-value {
+  color: var(--bs-gray-900);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.smarter-proxy-usage-stat-label {
+  color: var(--bs-gray-600);
+  font-size: 0.8rem;
+}
+
+/* ---- sections: the trend, the detail and the breakdowns -------------------------------------------------------- */
+
+.smarter-proxy-usage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.smarter-proxy-usage-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.smarter-proxy-usage-heading {
+  margin: 0;
+  color: var(--bs-gray-900);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.smarter-proxy-usage-chart {
+  margin: 0;
+}
+
+.smarter-proxy-usage-caption {
+  color: var(--bs-gray-600);
+  font-size: 0.8rem;
+}
+
+.smarter-proxy-usage-table td,
+.smarter-proxy-usage-table tfoot th {
+  font-variant-numeric: tabular-nums;
+}
+
+.smarter-proxy-usage-idle {
+  color: var(--bs-gray-500);
+}
+
+.smarter-proxy-usage-selected {
+  background: var(--bs-gray-100);
+}
+
+.smarter-proxy-usage-filter {
+  text-align: left;
+}
+
+.smarter-proxy-usage-breakdowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.25rem;
+}
