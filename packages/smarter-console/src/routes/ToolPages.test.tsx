@@ -22,7 +22,7 @@ interface StandInProps {
   kinds?: string[];
   schemaApiUrl?: string;
   repositoryApplyApiUrl?: string;
-  providerApiUrl?: string;
+  proxiesApiUrl?: string;
   logStreamUrl?: string;
 }
 
@@ -35,9 +35,9 @@ vi.mock("@smarter/apply-manifest", () => ({
   ),
 }));
 vi.mock("@smarter/prompt-passthrough", () => ({
-  PromptPassthrough: ({ sessionContext, providerApiUrl, logStreamUrl }: StandInProps) => (
+  PromptPassthrough: ({ sessionContext, proxiesApiUrl, logStreamUrl }: StandInProps) => (
     <p>
-      passthrough at {sessionContext.ApiUrl}, providers at {providerApiUrl}, logs at [{logStreamUrl}]
+      passthrough at {sessionContext.ApiUrl}, proxies at {proxiesApiUrl}, logs at [{logStreamUrl}]
     </p>
   ),
 }));
@@ -74,21 +74,21 @@ describe("Apply Manifest", () => {
 
 describe("the Prompt Passthrough", () => {
   it("calls the passthrough api, with the server logs while they are on", async () => {
-    mountAt("/dashboard/passthrough/", { passthrough: true, serverLogs: true });
+    mountAt("/proxy/passthrough/", { passthrough: true, serverLogs: true });
     expect(
       await screen.findByText(
-        "passthrough at /api/v1/prompts/passthrough/, providers at /api/web/dashboard/passthrough/providers/, logs at [/api/web/dashboard/logs/stream/]",
+        "passthrough at /api/web/proxy/passthrough/, proxies at /api/web/proxy/listview/, logs at [/api/web/dashboard/logs/stream/]",
       ),
     ).toBeInTheDocument();
   });
 
   it("has no log stream while the server logs are off", async () => {
-    mountAt("/dashboard/passthrough/", { passthrough: true, serverLogs: false });
+    mountAt("/proxy/passthrough/", { passthrough: true, serverLogs: false });
     expect(await screen.findByText(/logs at \[\]/)).toBeInTheDocument();
   });
 
   it("is not found while its feature is off", async () => {
-    mountAt("/dashboard/passthrough/", { passthrough: false });
+    mountAt("/proxy/passthrough/", { passthrough: false });
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 });

@@ -1,0 +1,184 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+
+import { server } from "@test/server";
+
+import { sessionContext } from "../../mocks/example";
+import {
+  API_KEY_SCOPE,
+  apiKeyErrorHandlers,
+  apiKeyHandlers,
+  apiKeyList,
+  apiKeys,
+  createdApiKey,
+} from "../../mocks/apiKeys";
+import { API_KEYS_URL } from "./api";
+import ApiKeyManager, { type ApiKeyManagerProps } from "./Component";
+
+/** Records the requests that the key manager sends, after answering them with the example handlers. */
+function recordRequests() {
+  const requests: { method: string; url: string; body: unknown }[] = [];
+  server.events.on("request:start", async ({ request }) => {
+    const body =
+      request.method === "GET"
+        ? null
+        : await request
+            .clone()
+            .json()
+            .catch(() => null);
+    requests.push({ method: request.method, url: new URL(request.url).pathname + new URL(request.url).search, body });
+  });
+  return requests;
+}
+
+function renderManager(props: Partial<ApiKeyManagerProps> = {}) {
+  return render(<ApiKeyManager sessionContext={sessionContext} filter={{ scope: API_KEY_SCOPE }} {...props} />);
+}
+
+/** A key's card, by the key's name. */
+async function card(name: string) {
+  const heading = await screen.findByRole("heading", { name });
+  return heading.closest("article") as HTMLElement;
+}
+
+describe("ApiKeyManager", () => {
+  it("shows the keys, their usage and their budgets", async () => {
+    server.use(...apiKeyHandlers());
+    renderManager();
+    const production = await card("production_backend");
+    expect(within(production).getByText("Active")).toBeInTheDocument();
+    expect(within(production).getByText("daily_five_dollars")).toBeInTheDocument();
+    const meter = within(production).getByRole("meter", { name: "daily_five_dollars" });
+    expect(meter).toHaveValue(25);
+    expect(within(production).getByRole("img", { name: /Tokens per day/ })).toBeInTheDocument();
+    const batch = await card("nightly_batch");
+    expect(within(batch).getByText("Blocking")).toBeInTheDocument();
+    const revoked = await card("old_prototype");
+    expect(within(revoked).getByText("Revoked")).toBeInTheDocument();
+    expect(within(revoked).getByRole("button", { name: "Activate" })).toBeInTheDocument();
+    const shared = await card("staff_notebook");
+    expect(within(shared).queryByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
+    expect(within(shared).queryByRole("combobox", { name: "Attach a budget" })).not.toBeInTheDocument();
+    // three of the four keys are active.
+    expect(screen.getByRole("group", { name: "Active keys" })).toHaveTextContent("3");
+  });
+
+  it("asks for one key's usage", async () => {
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers({ ...apiKeyList, objects: [apiKeys[0]] }));
+    renderManager({ filter: { keyId: apiKeys[0].keyId }, allowCreate: false });
+    await card("production_backend");
+    expect(requests[0].url).toBe(`${API_KEYS_URL}?key=${apiKeys[0].keyId}`);
+    expect(screen.queryByRole("button", { name: "Create key" })).not.toBeInTheDocument();
+  });
+
+  it("issues a key scoped to its resource, and shows its token once, with the quick start", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers());
+    renderManager({ quickStart: (token) => `client = OpenAI(api_key="${token}")` });
+    await user.click(await screen.findByRole("button", { name: "Create key" }));
+    const dialog = screen.getByRole("dialog", { name: "Create an API key" });
+    await user.type(within(dialog).getByLabelText("Name"), "new_key");
+    await user.type(within(dialog).getByLabelText("Description"), "For the demo.");
+    await user.selectOptions(within(dialog).getByLabelText("Expires after"), "30 days");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    const reveal = await screen.findByRole("dialog", { name: "Your new key: new_key" });
+    expect(within(reveal).getByText(createdApiKey.token)).toBeInTheDocument();
+    expect(within(reveal).getByText(`client = OpenAI(api_key="${createdApiKey.token}")`)).toBeInTheDocument();
+    expect(within(reveal).getByRole("button", { name: "Copy the key" })).toBeInTheDocument();
+    const created = requests.find((request) => request.method === "POST");
+    expect(created?.body).toEqual({
+      name: "new_key",
+      description: "For the demo.",
+      expiresInDays: 30,
+      resourceScope: API_KEY_SCOPE,
+    });
+    // the dialog's footer button; the header's close icon has the same name.
+    const closeButtons = within(reveal).getAllByRole("button", { name: "Close" });
+    await user.click(closeButtons[closeButtons.length - 1]);
+    expect(screen.queryByText(createdApiKey.token)).not.toBeInTheDocument();
+  });
+
+  it("shows why a key could not be issued", async () => {
+    const user = userEvent.setup();
+    // the first handler that matches answers.
+    server.use(
+      http.post(API_KEYS_URL, () => HttpResponse.json({ error: "You may not issue a key." }, { status: 403 })),
+      ...apiKeyHandlers(),
+    );
+    renderManager();
+    await user.click(await screen.findByRole("button", { name: "Create key" }));
+    const dialog = screen.getByRole("dialog", { name: "Create an API key" });
+    // without a name, OK does nothing.
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await user.type(within(dialog).getByLabelText("Name"), "new_key");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("You may not issue a key.");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("revokes, activates and deletes keys", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers());
+    renderManager();
+    await user.click(within(await card("production_backend")).getByRole("button", { name: "Revoke" }));
+    await user.click(within(await card("old_prototype")).getByRole("button", { name: "Activate" }));
+    await user.click(within(await card("nightly_batch")).getByRole("button", { name: "Delete" }));
+    const confirm = screen.getByRole("dialog", { name: "Delete nightly_batch?" });
+    await user.click(within(confirm).getByRole("button", { name: "OK" }));
+    await screen.findByRole("heading", { name: "nightly_batch" });
+    const changes = requests.filter((request) => request.method !== "GET");
+    expect(changes).toEqual([
+      { method: "PATCH", url: `${API_KEYS_URL}${apiKeys[0].keyId}/`, body: { isActive: false } },
+      { method: "PATCH", url: `${API_KEYS_URL}${apiKeys[2].keyId}/`, body: { isActive: true } },
+      { method: "DELETE", url: `${API_KEYS_URL}${apiKeys[1].keyId}/`, body: null },
+    ]);
+  });
+
+  it("attaches and detaches budgets", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers());
+    renderManager();
+    const production = await card("production_backend");
+    const attach = within(production).getByRole("combobox", { name: "Attach a budget" });
+    // the budget already attached is not offered again.
+    expect(within(attach).queryByRole("option", { name: "daily_five_dollars" })).not.toBeInTheDocument();
+    await user.selectOptions(attach, "million_tokens");
+    await user.click(within(production).getByRole("button", { name: "Detach the budget daily_five_dollars" }));
+    const changes = requests.filter((request) => request.method !== "GET");
+    expect(changes.map((request) => `${request.method} ${request.url}`)).toEqual([
+      `POST ${API_KEYS_URL}${apiKeys[0].keyId}/budgets/2/`,
+      `DELETE ${API_KEYS_URL}${apiKeys[0].keyId}/budgets/1/`,
+    ]);
+  });
+
+  it("shows why a change failed", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.patch(`${API_KEYS_URL}:keyId/`, () => HttpResponse.json({ error: "Key not found." }, { status: 404 })),
+      ...apiKeyHandlers(),
+    );
+    renderManager();
+    await user.click(within(await card("production_backend")).getByRole("button", { name: "Revoke" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Key not found.");
+  });
+
+  it("says when there are no keys, and offers one only to who may issue it", async () => {
+    server.use(...apiKeyHandlers({ ...apiKeyList, objects: [], canCreate: false }));
+    renderManager({ emptyText: "This Proxy has no API keys." });
+    expect(await screen.findByText(/This Proxy has no API keys\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Create key" })).not.toBeInTheDocument();
+  });
+
+  it("shows why the keys could not be loaded", async () => {
+    server.use(...apiKeyErrorHandlers);
+    renderManager();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Database unavailable");
+  });
+});

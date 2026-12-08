@@ -2,7 +2,7 @@
  * Requests to the Smarter Django backend, with the session's cookie and Smarter's client headers.
  *
  * fetchDjangoUrl POSTs JSON, and sendDjangoForm POSTs a multipart form, e.g. uploaded files, each with the CSRF
- * token, read from its cookie; deleteDjangoUrl DELETEs, with the CSRF token; getDjangoUrl GETs, e.g. a REST read of
+ * token, read from its cookie; patchDjangoUrl PATCHes JSON, and deleteDjangoUrl DELETEs, with the CSRF token; getDjangoUrl GETs, e.g. a REST read of
  * the api. None logs a header or a body: the CSRF token, and a body's text, e.g. an objective, a prompt or a file,
  * must never reach the log, which the console shows in DEBUG mode.
  */
@@ -135,6 +135,37 @@ export async function deleteDjangoUrl(sessionContext: SessionContext, url: strin
     signal,
   });
   console.debug(`${loggerPrefix} deleteDjangoUrl() DELETE ${url} answered ${res.status}`);
+  return res;
+}
+
+/**
+ * Sends a PATCH request with a JSON body to the Smarter Django backend, with CSRF and session authentication.
+ *
+ * @param sessionContext - The session context, which names the client and the CSRF cookie.
+ * @param url - The URL to PATCH.
+ * @param requestJson - The JSON string body.
+ * @param signal - Aborts the request.
+ * @returns A `Promise<Response>` from the Fetch API.
+ */
+export async function patchDjangoUrl(
+  sessionContext: SessionContext,
+  url: string,
+  requestJson: string,
+  signal?: AbortSignal,
+) {
+  console.debug(`${loggerPrefix} patchDjangoUrl() PATCH ${url}`);
+  const res = await fetch(url, {
+    method: "PATCH",
+    credentials: "include",
+    headers: {
+      ...smarterHeaders(sessionContext),
+      "X-CSRFToken": csrfToken(sessionContext, "patchDjangoUrl"),
+      "Content-Type": applicationJson,
+    },
+    body: requestJson,
+    signal,
+  });
+  console.debug(`${loggerPrefix} patchDjangoUrl() PATCH ${url} answered ${res.status}`);
   return res;
 }
 

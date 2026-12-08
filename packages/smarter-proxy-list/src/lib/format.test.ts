@@ -2,12 +2,28 @@ import { describe, expect, it } from "vitest";
 
 import { makeObject } from "@/mocks/fixtures";
 
-import { formatAllowedPaths, formatApiKey, formatAuth, proxyUrl, upstreamHost } from "./format";
+import { formatAllowedPaths, formatApiKey, formatAuth, proxyUrl, quickStart, sdkBaseUrl, upstreamHost } from "./format";
 
 describe("format", () => {
   it("makes the Proxy's url absolute, or empty without one", () => {
     expect(proxyUrl(makeObject(1))).toBe("http://localhost:9357/api/v1/proxy/example-1/");
     expect(proxyUrl(makeObject(1, { url: "" }))).toBe("");
+  });
+
+  it("uses the custom domain URL as the SDK's base URL, else the Proxy's own", () => {
+    expect(sdkBaseUrl(makeObject(1))).toBe("http://localhost:9357/api/v1/proxy/example-1/");
+    expect(sdkBaseUrl(makeObject(1, { customUrl: "https://openai.llm.example.com/" }))).toBe(
+      "https://openai.llm.example.com/",
+    );
+  });
+
+  it("writes a quick start with the provider's SDK", () => {
+    const openai = quickStart(makeObject(1), "k123");
+    expect(openai).toContain("from openai import OpenAI");
+    expect(openai).toContain('OpenAI(base_url="http://localhost:9357/api/v1/proxy/example-1/", api_key="k123")');
+    const anthropic = quickStart(makeObject(1, { authHeader: "x-api-key", authScheme: "" }), "k123");
+    expect(anthropic).toContain("from anthropic import Anthropic");
+    expect(anthropic).toContain('api_key="k123"');
   });
 
   it("finds the upstream host, else shows the upstream url as it is", () => {

@@ -19,8 +19,12 @@ import { useContext, useEffect, useState, type ReactNode } from "react";
  */
 export const QUERY_STALE_TIME_MS = 0;
 
-/** How long a response that no page shows is kept, for a page that opens again later. */
-export const QUERY_GC_TIME_MS = 30 * 60 * 1000;
+/**
+ * How long a response that no page shows is kept, for a page that opens again later: a day, as long as the list
+ * api's own cache (SMARTER_SUBSYSTEM_CACHE_LISTVIEW_EXPIRATION). A page shows it at once, and asks the api again
+ * behind it, so a long time costs memory, never freshness.
+ */
+export const QUERY_GC_TIME_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The key of every page of a list api's lists, e.g. to mark them stale after a change that the list shows:

@@ -83,6 +83,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent
 
 import type {
   DetailObject,
+  DetailTab,
   DetailViewBaseProps,
   Filtering,
   ListQuery,
@@ -537,6 +538,7 @@ function TabbedList<TObject>({ sessionContext, tabbedListViewContext }: TabbedLi
             DetailViewBaseProps<unknown, SessionContext>
           >
         }
+        extraTabs={tabbedListViewContext.detailTabs as DetailTab<unknown>[] | undefined}
         onRequery={onRequery}
         filtering={filtering}
         position={position}

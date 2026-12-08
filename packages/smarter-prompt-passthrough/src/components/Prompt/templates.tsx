@@ -1,30 +1,33 @@
 /******************************************************************************
- * Prompt templates for the Prompt component. The getPromptTemplate
- * function returns a JSON stringified template based on the templateId
- * and defaultModel provided. The templates themselves live in
- * templates.json, which is also read by the backend unit tests
- * (smarter/apps/prompt/api/v1/views/tests/test_passthrough.py) so that
- * every template is tested against every provider. Add new templates
- * there. The function throws an error if templateId or defaultModel are
- * not provided.
+ * Prompt templates for the Prompt component. The templates live in
+ * templates.json, each as an OpenAI chat completion without its model, and
+ * getPromptTemplate writes one in the native shape of the selected path's api
+ * family (see apiFamilies.ts). Add new templates there.
  *****************************************************************************/
+import { type ApiFamily, type TemplateBody, nativeRequest } from "./apiFamilies";
 import templates from "./templates.json";
 
 export interface PromptTemplate {
   id: number;
   name: string;
-  body: Record<string, unknown>;
+  body: TemplateBody;
 }
 
 export const promptTemplates: PromptTemplate[] = templates;
 
-export default function getPromptTemplate(templateId: number, defaultModel: string) {
-  if (!templateId) {
-    throw new Error("templateId is required to get a prompt template");
-  }
-  if (!defaultModel) {
-    throw new Error("defaultModel is required to get a prompt template");
+/**
+ * A template's request, as JSON text, for an api family, or an empty request for a path of no family.
+ *
+ * :param templateId: The template's id; an unknown id is the first template.
+ * :param family: The path's api family, or null.
+ * :param model: The model.
+ * :returns: The request body, formatted, or "".
+ */
+export default function getPromptTemplate(templateId: number, family: ApiFamily | null, model: string) {
+  if (!family) {
+    return "";
   }
   const template = promptTemplates.find((t) => t.id === templateId) ?? promptTemplates[0];
-  return JSON.stringify({ model: defaultModel, ...template.body }, null, 2);
+  const request = nativeRequest(family, template.body, model);
+  return JSON.stringify(request, null, 2);
 }

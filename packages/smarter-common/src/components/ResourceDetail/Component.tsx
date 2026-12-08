@@ -9,6 +9,7 @@
  * - Hierarchy: the tree of the resources that it uses, recursively, as in the Prompt Engineer's Workbench's
  *   Architecture tab.
  * - Dependencies: the resources that use it, which keep it from being deleted.
+ * - The list's own tabs, extraTabs, after Details, e.g. a Proxy's API Keys (see DetailTab).
  *
  * The last three are fetched once, from the object's detailUrl, when the object is shown. An object without a
  * detailUrl, e.g. an Extension, has the Details tab only.
@@ -38,7 +39,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentType, KeyboardEvent as ReactKeyboardEvent } from "react";
 
-import type { DetailObject, DetailViewBaseProps, Filtering, SessionContext } from "../../lib/Types";
+import type { DetailObject, DetailTab, DetailViewBaseProps, Filtering, SessionContext } from "../../lib/Types";
 import { gettext, interpolate } from "../../lib/i18n";
 import { Skeleton, SkeletonCode, SkeletonRegion, SkeletonText } from "../Skeleton";
 import { kindInfo } from "../ResourceTree/kinds";
@@ -51,6 +52,9 @@ import "./styles.css";
 /** The tabs of the detail. */
 export type ResourceDetailTab = "details" | "manifest" | "hierarchy" | "dependencies";
 
+/** A tab of the detail: a standard one, or the key of one of the list's own tabs. */
+type ShownTab = ResourceDetailTab | (string & {});
+
 export interface ResourceDetailProps {
   sessionContext: SessionContext;
   /** The list's object: its name and detailUrl are read here, and its DetailView shows the rest. */
@@ -59,6 +63,8 @@ export interface ResourceDetailProps {
   objectTypeName: string;
   /** The Details tab. */
   DetailView: ComponentType<DetailViewBaseProps<unknown, SessionContext>>;
+  /** The list's own tabs, after Details, which show its object only, e.g. a Proxy's API Keys. */
+  extraTabs?: DetailTab<unknown>[];
   onRequery: () => void;
   filtering?: Filtering;
   /** The object's position in the whole list, from 1, and how many objects the list has. */
@@ -82,7 +88,7 @@ type DetailState =
   | { status: "error"; message: string };
 
 /** A resource whose detail was opened from a card of another's, and the tab that the card was on. */
-type Opened = { kind: string; name: string | null; detailUrl: string; fromTab: ResourceDetailTab };
+type Opened = { kind: string; name: string | null; detailUrl: string; fromTab: ShownTab };
 
 /** The resources opened from the list's object, whose detailUrl is from, the last one shown. */
 type Trail = { from: string | null; opened: Opened[] };
@@ -103,6 +109,7 @@ export default function ResourceDetail({
   object,
   objectTypeName,
   DetailView,
+  extraTabs = [],
   onRequery,
   filtering,
   position,
@@ -121,7 +128,7 @@ export default function ResourceDetail({
     slug,
     detailUrl: objectDetailUrl,
   } = (object ?? {}) as DetailObject;
-  const [activeTab, setActiveTab] = useState<ResourceDetailTab>("details");
+  const [activeTab, setActiveTab] = useState<ShownTab>("details");
   // the resources opened from the cards of the object's tabs. They belong to the object: another one has none.
   const [trail, setTrail] = useState<Trail>({ from: null, opened: [] });
   const opened = objectDetailUrl && trail.from === objectDetailUrl ? trail.opened : [];
@@ -155,8 +162,16 @@ export default function ResourceDetail({
         ? { status: "loaded", data: fetched.data }
         : { status: "error", message: fetched.message };
 
-  // an object without a detail has the Details tab only, and a resource opened from a card has all but it.
-  const tab: ResourceDetailTab = !detailUrl ? "details" : current && activeTab === "details" ? "manifest" : activeTab;
+  // the list's own tabs show its object, but not a resource opened from a card.
+  const isExtraTab = extraTabs.some((extraTab) => extraTab.key === activeTab);
+  // an object without a detail has the Details tab and the list's own, and a resource opened from a card has all
+  // but those.
+  let tab: ShownTab = activeTab;
+  if (current && (activeTab === "details" || isExtraTab)) {
+    tab = "manifest";
+  } else if (!detailUrl && !isExtraTab) {
+    tab = "details";
+  }
 
   /** Show the detail of a card's resource, on its Manifest tab. */
   const openResource = (node: ResourceTreeNode) => {
@@ -215,9 +230,14 @@ export default function ResourceDetail({
   const owner = data?.tree.owner;
   const title = name ?? data?.name ?? kind;
 
-  const tabs: { key: ResourceDetailTab; label: string; icon: string; count?: number }[] = current
+  const tabs: { key: ShownTab; label: string; icon: string; count?: number }[] = current
     ? []
     : [{ key: "details", label: gettext("Details"), icon: "information-4" }];
+  if (!current) {
+    for (const extraTab of extraTabs) {
+      tabs.push({ key: extraTab.key, label: extraTab.label, icon: extraTab.icon });
+    }
+  }
   if (detailUrl) {
     tabs.push(
       { key: "manifest", label: gettext("Manifest"), icon: "code" },
@@ -424,6 +444,19 @@ export default function ResourceDetail({
               />
             </div>
           )}
+          {!current &&
+            extraTabs
+              .filter((extraTab) => extraTab.key === tab)
+              .map((extraTab) => (
+                <div className="smarter-detail-details" key={extraTab.key}>
+                  <extraTab.View
+                    sessionContext={sessionContext}
+                    object={object}
+                    onRequery={onRequery}
+                    filtering={detailFiltering}
+                  />
+                </div>
+              ))}
           {tab === "manifest" && remote((loaded) => <ManifestTab key={loaded.recordLocator} detail={loaded} />)}
           {tab === "hierarchy" &&
             remote((loaded) => <HierarchyTab key={loaded.recordLocator} detail={loaded} onOpen={openResource} />)}

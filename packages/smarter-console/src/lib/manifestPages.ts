@@ -27,7 +27,12 @@ export const MANIFEST_PAGES: ManifestPage[] = [
   { path: "/guardrail/guardrails/:id", prefix: "guardrail", listPath: "/guardrail" },
   { path: "/llm-tools/plugins/:id", prefix: "pluginmeta", listPath: "/llm-tools" },
   { path: "/workbench/llm-clients/:id/manifest", prefix: "llmclient", listPath: "/workbench" },
-  { path: "/llmclient/custom-domains/:id", prefix: "llmclientcustomdomain", listPath: "/llmclient/custom-domains" },
+  {
+    path: "/customdomain/custom-domains/:id",
+    prefix: "customdomain",
+    listPath: "/customdomain",
+    visible: (session) => session.flags.customdomain,
+  },
   { path: "/llmhost/compute/:id", prefix: "llmhostcompute", listPath: "/llmhost/compute" },
   { path: "/llmhost/llmhosts/:id", prefix: "llmhost", listPath: "/llmhost" },
   { path: "/mcpclient/mcpclients/:id", prefix: "mcpclient", listPath: "/mcpclient" },

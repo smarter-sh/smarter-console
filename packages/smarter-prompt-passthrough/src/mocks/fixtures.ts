@@ -1,13 +1,15 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.dashboard.views.passthrough.api.providers.
+ * See smarter.apps.proxy.api.web.passthrough.
  */
 import type { SessionContext } from "@smarter/common";
 
-import type { LLMProvider } from "../components/LLMProviders";
+import type { Proxy } from "../components/Proxies";
 
-export const API_URL = "/api/v1/prompts/passthrough/";
-export const PROVIDER_API_URL = "/api/web/dashboard/passthrough/providers/";
+/** The session's passthrough api, to which the page appends the Proxy's name and path. */
+export const API_URL = "/api/web/proxy/passthrough/";
+/** The Proxy app's list api. See smarter.apps.proxy.views.listview.api. */
+export const PROXIES_API_URL = "/api/web/proxy/listview/";
 
 export const sessionContext: SessionContext = {
   ApiUrl: API_URL,
@@ -20,105 +22,33 @@ export const sessionContext: SessionContext = {
   smarterRequestId: "storybook-request-id",
 };
 
-export function makeProvider(id: number, name: string, overrides: Partial<LLMProvider> = {}): LLMProvider {
+export function makeProxy(name: string, overrides: Partial<Proxy> = {}): Proxy {
   return {
-    id,
-    tags: [],
-    apiKey: { id, name: `${name}_api_key` },
-    isOfficialProvider: true,
-    tosAccepted: true,
-    rfc1034CompliantName: name,
-    tosAcceptedBy: { username: "admin", email: "admin@example.com" },
-    userProfile: {
-      user: { username: "admin", email: "admin@example.com" },
-      account: { accountNumber: "3141-5926-5359" },
-    },
-    createdAt: "2026-06-01T12:00:00Z",
-    updatedAt: "2026-06-15T12:00:00Z",
     name,
-    description: `The ${name} API.`,
-    version: "1.0.0",
-    annotations: {},
-    status: "verified",
-    isDefault: false,
+    description: `The ${name} API, through Smarter.`,
+    providerName: name,
+    providerDefaultModel: `${name}-model`,
+    upstreamUrl: `https://api.${name}.example.com/v1/`,
+    allowedPaths: ["chat/completions", "models", "models/*"],
     isActive: true,
-    isVerified: true,
-    isFeatured: false,
-    isDeprecated: false,
-    isFlagged: false,
-    isSuspended: false,
-    baseUrl: `https://api.${name}.example.com/v1/`,
-    defaultModel: `${name}-model`,
-    connectivityTestPath: "models",
-    logo: "",
-    websiteUrl: `https://${name}.example.com`,
-    ownershipRequested: null,
-    contactEmail: `contact@${name}.example.com`,
-    contactEmailVerified: "",
-    supportEmail: `support@${name}.example.com`,
-    supportEmailVerified: "",
-    docsUrl: `https://docs.${name}.example.com`,
-    termsOfServiceUrl: "",
-    privacyPolicyUrl: "",
-    tosAcceptedAt: "2026-06-01T12:00:00Z",
     ...overrides,
   };
 }
 
-/** A white mark, like the logos that providers publish for dark backgrounds. */
-const WHITE_LOGO =
-  "data:image/svg+xml," +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-width="7"/><circle cx="32" cy="32" r="9" fill="#fff"/></svg>',
-  );
-
-export const providers: LLMProvider[] = [
-  makeProvider(1, "openai", {
-    isDefault: true,
-    defaultModel: "gpt-4o-mini",
-    description: "OpenAI provides advanced AI models and APIs.",
-    manifestUrl: "/provider/providers/rMTAwMDAwNwx/",
-    apiKey: { id: 1, name: "openai_api_key", manifestUrl: "/secret/secrets/rMTAwMDAxMQx/" },
-    logo: WHITE_LOGO,
-    connectivityTestPath: "chat/completions",
-    contactEmailVerified: "2026-06-01T12:00:00.041224Z",
-    supportEmailVerified: "2026-06-01T12:00:00.041224Z",
-    termsOfServiceUrl: "https://openai.example.com/terms/",
-    privacyPolicyUrl: "https://openai.example.com/privacy/",
-    tags: ["llm", "chat"],
-    annotations: { "smarter.sh/purpose": "testing", "smarter.sh/tier": "2" },
+export const proxies: Proxy[] = [
+  makeProxy("anthropic", {
+    providerDefaultModel: "claude-haiku-4-5",
+    upstreamUrl: "https://api.anthropic.com/",
+    allowedPaths: ["v1/messages", "v1/messages/count_tokens", "v1/models", "v1/models/*"],
   }),
-  makeProvider(2, "anthropic", { defaultModel: "claude-haiku-4-5" }),
+  makeProxy("googleai", {
+    providerDefaultModel: "gemini-2.5-flash",
+    upstreamUrl: "https://generativelanguage.googleapis.com/",
+    allowedPaths: ["v1beta/models", "v1beta/models/*"],
+  }),
+  makeProxy("openai", { providerDefaultModel: "gpt-4o-mini", upstreamUrl: "https://api.openai.com/v1/" }),
+  makeProxy("retired", { isActive: false }),
 ];
-
-/** A provider that has none of the details that the Provider model allows to be empty. */
-export const sparseProvider: LLMProvider = makeProvider(3, "localllm", {
-  status: "unverified",
-  description: "",
-  isActive: false,
-  isVerified: false,
-  isOfficialProvider: false,
-  tosAccepted: false,
-  tosAcceptedBy: null,
-  tosAcceptedAt: null,
-  apiKey: null,
-  defaultModel: null,
-  connectivityTestPath: null,
-  websiteUrl: null,
-  docsUrl: null,
-  contactEmail: null,
-  supportEmail: null,
-  ownershipRequested: null,
-});
-
-/** A provider that was flagged, then suspended. */
-export const suspendedProvider: LLMProvider = makeProvider(4, "shadyai", {
-  status: "suspended",
-  isActive: false,
-  isFlagged: true,
-  isSuspended: true,
-  ownershipRequested: "claims@shadyai.example.com",
-});
 
 export const completion = {
   id: "chatcmpl-123",
@@ -126,8 +56,6 @@ export const completion = {
   model: "gpt-4o-mini-2024-07-18",
   choices: [{ index: 0, message: { role: "assistant", content: "Hello! How can I help?" }, finish_reason: "stop" }],
   usage: { prompt_tokens: 13, completion_tokens: 7, total_tokens: 20 },
-  api: "smarter.sh/v1",
-  metadata: { command: "prompt", thing: "Prompt" },
 };
 
 /** The model answers with a tool call instead of text. */
@@ -152,7 +80,7 @@ export const toolCallCompletion = {
   ],
 };
 
-/** Smarter's journaled error, as the passthrough api returns it when the provider rejects a request. */
+/** An error in Smarter's journaled shape, with its stack trace. */
 export const providerError = {
   error: {
     errorClass: "NotFoundError",
@@ -166,6 +94,11 @@ export const providerError = {
   },
   api: "smarter.sh/v1",
   metadata: { command: "prompt", thing: "Prompt" },
+};
+
+/** A Proxy's own error: the path isn't one that it forwards. See smarter.apps.proxy.exceptions. */
+export const proxyError = {
+  error: { message: "The path files is not allowed.", type: "smarter_proxy_error", code: "path_not_allowed" },
 };
 
 /** The server log stream. See smarter.apps.dashboard.views.terminal_emulator.api.streams. */

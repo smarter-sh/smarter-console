@@ -5,11 +5,12 @@
  *
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
-import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import type { DetailTab, SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
 
 import type { AuthToken, AuthTokenListViewProps, AuthTokenDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
 import DetailView from "./components/DetailView";
+import UsageAndBudgets from "./components/UsageAndBudgets";
 
 const tabs: Tabs = [
   { key: "owned" as TabKey, label: gettext("Your AuthTokens") },
@@ -23,6 +24,7 @@ const tabs: Tabs = [
 export type AuthTokenTabbedViewContext = Omit<TabbedViewContext<AuthToken>, "ListView" | "DetailView"> & {
   ListView: React.ComponentType<AuthTokenListViewProps>;
   DetailView: React.ComponentType<AuthTokenDetailViewProps>;
+  detailTabs: (Omit<DetailTab<AuthToken>, "View"> & { View: React.ComponentType<AuthTokenDetailViewProps> })[];
 };
 
 const authtokenTabbedListViewContext: AuthTokenTabbedViewContext = {
@@ -31,6 +33,7 @@ const authtokenTabbedListViewContext: AuthTokenTabbedViewContext = {
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: [{ key: "usage", label: gettext("Usage & Budgets"), icon: "chart-simple", View: UsageAndBudgets }],
 };
 
 interface AppProps {

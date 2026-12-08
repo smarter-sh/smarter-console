@@ -1,9 +1,10 @@
 /**
  * Reads the parts of a passthrough response worth showing above its raw JSON: the reply of a chat
- * completion, or the message of an error. See smarter.apps.prompt.api.v1.views.passthrough: a
- * success is the provider's ChatCompletion, in OpenAI's shape, and a failure is Smarter's journaled
- * error, {"error": {"errorClass", "description", "stacktrace", ...}}, or {"error", "message"} when
- * the budget is exceeded. Anything else gets no summary, and shows as raw JSON only.
+ * completion, or the message of an error. A Proxy returns the provider's response as it is (see
+ * smarter.apps.proxy.api.web.passthrough), so a reply is in the shape of the provider's api: an OpenAI
+ * chat completion, an Anthropic message, a Gemini generateContent response or a Cohere v2 chat
+ * response. A failure is the provider's error, or Smarter's own, {"error": {"message", "type", "code"}}.
+ * Anything else gets no summary, and shows as raw JSON only.
  */
 
 /** The response that Prompt received, and how long it took. */
@@ -53,9 +54,9 @@ const str = (value: unknown): string | null => (typeof value === "string" && val
 
 const num = (value: unknown): number => (typeof value === "number" ? value : 0);
 
-/** The first choice of a chat completion, or null when the body isn't one. */
-export function completionSummary(body: unknown): CompletionSummary | null {
-  if (!isObject(body) || !Array.isArray(body.choices) || !isObject(body.choices[0])) {
+/** The first choice of an OpenAI chat completion, or null when the body isn't one. */
+function openaiSummary(body: JsonObject): CompletionSummary | null {
+  if (!Array.isArray(body.choices) || !isObject(body.choices[0])) {
     return null;
   }
   const choice = body.choices[0];
@@ -78,6 +79,116 @@ export function completionSummary(body: unknown): CompletionSummary | null {
     finishReason: str(choice.finish_reason),
     usage,
   };
+}
+
+/** The text blocks of a list of content blocks, joined, or null without one. */
+function joinedText(blocks: unknown[], textKey = "text"): string | null {
+  const texts: string[] = [];
+  for (const block of blocks) {
+    if (isObject(block) && typeof block[textKey] === "string") {
+      texts.push(block[textKey]);
+    }
+  }
+  return str(texts.join(""));
+}
+
+/** An Anthropic message, or null when the body isn't one. */
+function anthropicSummary(body: JsonObject): CompletionSummary | null {
+  if (body.type !== "message" || !Array.isArray(body.content)) {
+    return null;
+  }
+  const toolCalls: ToolCallSummary[] = [];
+  for (const block of body.content) {
+    if (isObject(block) && block.type === "tool_use") {
+      toolCalls.push({ name: str(block.name) ?? "?", arguments: JSON.stringify(block.input ?? {}) });
+    }
+  }
+  let usage: TokenUsage | null = null;
+  if (isObject(body.usage)) {
+    const prompt = num(body.usage.input_tokens);
+    const completion = num(body.usage.output_tokens);
+    usage = { prompt, completion, total: prompt + completion };
+  }
+  return {
+    content: joinedText(body.content),
+    toolCalls,
+    model: str(body.model),
+    finishReason: str(body.stop_reason),
+    usage,
+  };
+}
+
+/** The first candidate of a Gemini generateContent response, or null when the body isn't one. */
+function geminiSummary(body: JsonObject): CompletionSummary | null {
+  if (!Array.isArray(body.candidates) || !isObject(body.candidates[0])) {
+    return null;
+  }
+  const candidate = body.candidates[0];
+  const content = isObject(candidate.content) ? candidate.content : {};
+  const parts = Array.isArray(content.parts) ? content.parts : [];
+  const toolCalls: ToolCallSummary[] = [];
+  for (const part of parts) {
+    if (isObject(part) && isObject(part.functionCall)) {
+      const call = part.functionCall;
+      toolCalls.push({ name: str(call.name) ?? "?", arguments: JSON.stringify(call.args ?? {}) });
+    }
+  }
+  let usage: TokenUsage | null = null;
+  if (isObject(body.usageMetadata)) {
+    usage = {
+      prompt: num(body.usageMetadata.promptTokenCount),
+      completion: num(body.usageMetadata.candidatesTokenCount),
+      total: num(body.usageMetadata.totalTokenCount),
+    };
+  }
+  return {
+    content: joinedText(parts),
+    toolCalls,
+    model: str(body.modelVersion),
+    finishReason: str(candidate.finishReason),
+    usage,
+  };
+}
+
+/** A Cohere v2 chat response, or null when the body isn't one. */
+function cohereSummary(body: JsonObject): CompletionSummary | null {
+  if (!isObject(body.message) || typeof body.finish_reason !== "string") {
+    return null;
+  }
+  const message = body.message;
+  const blocks = Array.isArray(message.content) ? message.content : [];
+  const toolCalls = (Array.isArray(message.tool_calls) ? message.tool_calls : []).filter(isObject).map((call) => {
+    const fn = isObject(call.function) ? call.function : {};
+    return { name: str(fn.name) ?? "?", arguments: typeof fn.arguments === "string" ? fn.arguments : "" };
+  });
+  let usage: TokenUsage | null = null;
+  if (isObject(body.usage) && isObject(body.usage.tokens)) {
+    const prompt = num(body.usage.tokens.input_tokens);
+    const completion = num(body.usage.tokens.output_tokens);
+    usage = { prompt, completion, total: prompt + completion };
+  }
+  return {
+    content: joinedText(blocks),
+    toolCalls,
+    model: null,
+    finishReason: str(body.finish_reason),
+    usage,
+  };
+}
+
+/** The reply of a chat response, in any of the apis' shapes, or null when the body isn't one. */
+export function completionSummary(body: unknown): CompletionSummary | null {
+  if (!isObject(body)) {
+    return null;
+  }
+  const readers = [openaiSummary, anthropicSummary, geminiSummary, cohereSummary];
+  for (const read of readers) {
+    const summary = read(body);
+    if (summary) {
+      return summary;
+    }
+  }
+  return null;
 }
 
 /** The error that a failed response describes, or null when it doesn't describe one. */

@@ -181,6 +181,19 @@ export type Tab = {
 
 export type Tabs = Tab[];
 
+/**
+ * A tab of a list's resource detail, after its Details tab, e.g. a Proxy's API Keys. It shows the list's object only:
+ * a resource opened from one of the detail's cards has the standard tabs alone.
+ */
+export type DetailTab<TObject> = {
+  /** The tab's key, unique among the detail's tabs, e.g. "apikeys". */
+  key: string;
+  label: string;
+  /** A Keenicons name, e.g. "key". */
+  icon: string;
+  View: React.ComponentType<DetailViewBaseProps<TObject, SessionContext>>;
+};
+
 export type TabbedViewContext<TObject> = {
   objectType: TObject;
   objectTypeName: string;
@@ -193,4 +206,6 @@ export type TabbedViewContext<TObject> = {
   ListView: React.ComponentType<ListViewBaseProps<TObject, SessionContext>>;
   /** The Details tab of the resource detail that opens when a row of the list is chosen. */
   DetailView: React.ComponentType<DetailViewBaseProps<TObject, SessionContext>>;
+  /** The resource detail's own tabs, after Details, e.g. a Proxy's API Keys. */
+  detailTabs?: DetailTab<TObject>[];
 };

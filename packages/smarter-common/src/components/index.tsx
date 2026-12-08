@@ -1,3 +1,4 @@
+import ApiKeyManager, { API_KEYS_QUERY_KEY, API_KEYS_URL, UsageSparkline } from "./ApiKeyManager";
 import { CopyButton } from "./CopyButton";
 import { Loading, LoadingText } from "./Loading";
 import { AnnotationChips, AnnotationsRow, annotationRequirement, TagChips, TagsRow } from "./MetadataChips";
@@ -38,6 +39,9 @@ import { WorkbenchHelp } from "./WorkbenchHelp";
 
 export {
   AnnotationChips,
+  API_KEYS_QUERY_KEY,
+  API_KEYS_URL,
+  ApiKeyManager,
   asYaml,
   AnnotationsRow,
   annotationRequirement,
@@ -79,6 +83,7 @@ export {
   TagChips,
   TagsRow,
   getCookieForUrl,
+  UsageSparkline,
   setCookieForUrl,
   WorkbenchHelp,
 };
@@ -96,6 +101,7 @@ export type {
   ResourceMetadata,
   ResourceMetadataSectionProps,
 } from "./ResourceDetail";
+export type { ApiKeyFilter, ApiKeyManagerProps } from "./ApiKeyManager";
 export type { CopyButtonProps } from "./CopyButton";
 export type { KindInfo, NodeId, ResourceTreeNode, ResourceTreeProps, Tone } from "./ResourceTree";
 export type { ToolbarMessages, ToolbarResource } from "./ResourceToolbar";

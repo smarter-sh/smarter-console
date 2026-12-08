@@ -42,6 +42,61 @@ describe("completionSummary", () => {
     ).toMatchObject({ toolCalls: [{ name: "?", arguments: "" }], usage: { prompt: 0, completion: 0, total: 0 } });
   });
 
+  it("reads an Anthropic message, and its tool calls", () => {
+    const message = {
+      type: "message",
+      model: "claude-haiku-4-5",
+      stop_reason: "tool_use",
+      content: [
+        { type: "text", text: "Let me check." },
+        { type: "tool_use", name: "getWeather", input: { location: "New York" } },
+      ],
+      usage: { input_tokens: 20, output_tokens: 7 },
+    };
+    expect(completionSummary(message)).toEqual({
+      content: "Let me check.",
+      toolCalls: [{ name: "getWeather", arguments: '{"location":"New York"}' }],
+      model: "claude-haiku-4-5",
+      finishReason: "tool_use",
+      usage: { prompt: 20, completion: 7, total: 27 },
+    });
+  });
+
+  it("reads a Gemini response's first candidate, and its function calls", () => {
+    const response = {
+      modelVersion: "gemini-2.5-flash",
+      candidates: [
+        {
+          finishReason: "STOP",
+          content: { role: "model", parts: [{ text: "Paris" }, { functionCall: { name: "lookup", args: {} } }] },
+        },
+      ],
+      usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 1, totalTokenCount: 6 },
+    };
+    expect(completionSummary(response)).toEqual({
+      content: "Paris",
+      toolCalls: [{ name: "lookup", arguments: "{}" }],
+      model: "gemini-2.5-flash",
+      finishReason: "STOP",
+      usage: { prompt: 5, completion: 1, total: 6 },
+    });
+  });
+
+  it("reads a Cohere v2 chat response", () => {
+    const response = {
+      finish_reason: "COMPLETE",
+      message: { role: "assistant", content: [{ type: "text", text: "Hello!" }] },
+      usage: { tokens: { input_tokens: 3, output_tokens: 2 } },
+    };
+    expect(completionSummary(response)).toEqual({
+      content: "Hello!",
+      toolCalls: [],
+      model: null,
+      finishReason: "COMPLETE",
+      usage: { prompt: 3, completion: 2, total: 5 },
+    });
+  });
+
   it("is null for anything that isn't a chat completion", () => {
     expect(completionSummary(null)).toBeNull();
     expect(completionSummary("text")).toBeNull();

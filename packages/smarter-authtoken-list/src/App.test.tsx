@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { ownedObjects, sessionContext, sharedObjects } from "@/mocks/fixtures";
 import { listErrorHandlers, listHandlers } from "@/mocks/handlers";
+import { apiKeyHandlers, apiKeyList, apiKeys } from "@test/apiKeys";
 import { resourceDetailHandler } from "@test/resourceDetail";
 import { server } from "@test/server";
 
@@ -32,6 +33,18 @@ describe("App", () => {
     expect(detail.getByRole("heading", { name: "Status" })).toBeInTheDocument();
     await user.click(detail.getByRole("tab", { name: /Dependencies/ }));
     expect(await detail.findByText("stackademy")).toBeInTheDocument();
+  });
+
+  it("shows an API key's usage and budgets in its Usage & Budgets tab", async () => {
+    server.use(...listHandlers(), resourceDetailHandler(), ...apiKeyHandlers({ ...apiKeyList, objects: [apiKeys[0]] }));
+    const user = userEvent.setup();
+    render(<App sessionContext={sessionContext} />);
+
+    await user.click(await screen.findByRole("row", { name: new RegExp(ownedObjects[0].name) }));
+    const detail = within(await screen.findByRole("dialog", { name: ownedObjects[0].name }));
+    await user.click(detail.getByRole("tab", { name: /Usage & Budgets/ }));
+    expect(await detail.findByRole("meter", { name: "daily_five_dollars" })).toBeInTheDocument();
+    expect(detail.queryByRole("button", { name: "Create key" })).not.toBeInTheDocument();
   });
 
   it("shows the api's error", async () => {

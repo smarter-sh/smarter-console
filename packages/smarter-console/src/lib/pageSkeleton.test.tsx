@@ -9,7 +9,7 @@ describe("pageSkeletonFor()", () => {
   it.each([
     ["/dashboard", "dashboard"],
     ["/dashboard/dropzone", "page"],
-    ["/dashboard/passthrough", "page"],
+    ["/proxy/passthrough", "page"],
     ["/dashboard/terminal", "page"],
     ["/guardrail", "list"],
     ["/workbench", "list"],

@@ -11,6 +11,8 @@
 # - the LLM tool list's Extensions tab                          -> packages/smarter-llmtool-list
 # - a deployed LLMClient's page                                 -> packages/smarter-llmclient-deployment
 # - the workbench's Architecture tab                            -> packages/smarter-llmclient-architecture
+# - the API key manager (a Proxy's API Keys tab, an API key's
+#   Usage & Budgets tab)                                        -> packages/smarter-common
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -32,6 +34,7 @@ CONTRACTS=(
   "smarter/smarter/apps/llmtool/views/listview/extension-list.schema.json smarter-llmtool-list extension-list.schema.json"
   "smarter/smarter/apps/llmclient/views/llmclient-deployment.schema.json smarter-llmclient-deployment llmclient-deployment.schema.json"
   "smarter/smarter/apps/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
+  "smarter/smarter/lib/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then

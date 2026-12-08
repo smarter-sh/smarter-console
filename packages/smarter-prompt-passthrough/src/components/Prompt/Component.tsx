@@ -1,38 +1,39 @@
 /**
  * Prompt Component
  *
- * Provides a UI for constructing and sending passthrough API requests
- * to various LLM providers. Features include:
- * - LLM provider and template selection via dropdowns
- * - Display of the resolved target API endpoint
+ * Provides a UI for sending a provider's native API request through a Smarter Proxy. Features include:
+ * - Proxy, path and template selection: the path is one of the Proxy's allowed paths, or any path that
+ *   the user types, and the template is written in the native shape of the path's api (OpenAI's chat
+ *   completions, Anthropic's Messages, Cohere's v2 Chat or Gemini's generateContent: see apiFamilies.ts)
+ * - Display of the provider's endpoint, and of the request's method: GET without a body, POST with one
  * - Monaco-based JSON editor for composing request payloads
  * - Editor toolbar for common actions
- * - SEND button that POSTs the request and displays the response
+ * - SEND button that sends the request and displays the provider's response
  * - a Server Logs tab, with the server logs of the request that was sent last, while server
  *   logs are enabled (logStreamUrl). Each request has its own X-Smarter-RequestId, and the tab
  *   streams the logs that it tagged.
  *
- * CSRF token validation is performed via cookie lookup before each request.
+ * Requests go to the session's passthrough api, sessionContext.ApiUrl, as <ApiUrl><proxy name>/<path>,
+ * with the session's cookie and CSRF token: see smarter.apps.proxy.api.web.passthrough.
  * The API response is rendered by the Response component below the editor.
  *
  * Dependencies:
  * - @monaco-editor/react — code editor
  * - @smarter/serverlogs — the Server Logs tab's log viewer and log stream
- * - @/components/Toolbar, LLMProviderSelector, TemplateSelector, Response — UI components
- * - @/lib/cookie, @/lib/django — CSRF and fetch utilities
- * - ./templates, ./llmApis — request template and URL helpers
+ * - @/components/Toolbar, ProxySelector, TemplateSelector, Response — UI components
+ * - ./templates, ./apiFamilies — request templates, in each api's native shape
  */
 import { useEffect, useEffectEvent, useState } from "react";
 import type * as monaco from "monaco-editor";
 
-import { fetchDjangoUrl, gettext } from "@smarter/common";
+import { fetchDjangoUrl, getDjangoUrl, gettext } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
 import { ServerLogs, logStreamUrlForRequest, newRequestId, useLogStream } from "@smarter/serverlogs";
 
 import { loggerPrefix } from "../../const";
+import { familyOfPath, requestPaths } from "./apiFamilies";
 import getPromptTemplate from "./templates";
-import LLMProviderMetaData from "../LLMProviderMetaData";
-import LLMProviders, { type LLMProvider } from "../LLMProviders";
+import fetchProxies, { type Proxy } from "../Proxies";
 import LLMProviderPassthroughResponse from "../LLMProviderPassthroughResponse";
 import type { PassthroughResponse } from "../LLMProviderPassthroughResponse/summary";
 import LLMProviderPassthroughRequest from "../LLMProviderPassthroughRequest";
@@ -41,41 +42,46 @@ import "./styles.css";
 
 interface PromptProps {
   sessionContext: SessionContext;
-  defaultLLMProviderId: number;
   defaultTemplateId: number;
-  providerApiUrl: string;
+  /** The url of the Proxy list api, whose Proxies the user may use. */
+  proxiesApiUrl: string;
   /** The server log stream's url, or empty while server logs are disabled: then there is no Server Logs tab. */
   logStreamUrl?: string;
 }
 
 type PromptTab = "request" | "response" | "logs";
 
-function Prompt({
-  sessionContext,
-  defaultLLMProviderId,
-  defaultTemplateId,
-  providerApiUrl,
-  logStreamUrl = "",
-}: PromptProps) {
+/** The Proxy to start with: the first active one that offers a path with a template, else the first active one. */
+function defaultProxy(proxies: Proxy[]): Proxy | null {
+  const active = proxies.filter((proxy) => proxy.isActive);
+  for (const proxy of active) {
+    const firstPath = requestPaths(proxy)[0] ?? "";
+    if (familyOfPath(firstPath)) {
+      return proxy;
+    }
+  }
+  return active[0] ?? null;
+}
+
+function Prompt({ sessionContext, defaultTemplateId, proxiesApiUrl, logStreamUrl = "" }: PromptProps) {
   // UI state
   const [editor, setEditor] = useState<monaco.editor.IStandaloneCodeEditor | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [apiResponse, setApiResponse] = useState<PassthroughResponse | null>(null);
 
-  // LLM provider and template state
-  const [providersJson, setProviders] = useState<LLMProvider[]>([]);
+  // Proxy, path and template state
+  const [proxies, setProxies] = useState<Proxy[]>([]);
+  const [proxyName, setProxyName] = useState("");
+  const [path, setPath] = useState("");
   const [templateId, setTemplateId] = useState(defaultTemplateId ?? 1);
-  const [llmProviderId, setLLMProvider] = useState(defaultLLMProviderId ?? 1);
 
-  // Derived from providersJson and llmProviderId, during render.
-  const selectedProviderJson = providersJson.find((p) => p.id === llmProviderId) ?? null;
-  const defaultModel = selectedProviderJson?.defaultModel ?? "";
-  const providerBaseUrl = selectedProviderJson?.baseUrl ?? "";
-  const providerSlug = selectedProviderJson?.rfc1034CompliantName ?? "";
-  const connectivityTestPath = selectedProviderJson?.connectivityTestPath ?? "";
+  // Derived from the state, during render.
+  const proxy = proxies.find((p) => p.name === proxyName) ?? null;
+  const paths = proxy ? requestPaths(proxy) : [];
+  const model = proxy?.providerDefaultModel ?? "";
 
-  // Final request JSON state (function of providersJson, llmProviderId, templateId, defaultModel)
   const [requestJson, setRequestJson] = useState("");
+  const method = requestJson.trim() ? "POST" : "GET";
   const [activeTab, setActiveTab] = useState<PromptTab>("request");
 
   // the server logs of the request that was sent last. The stream stays connected while another
@@ -83,59 +89,60 @@ function Prompt({
   const [logRequestId, setLogRequestId] = useState<string | null>(null);
   const logStream = useLogStream(logStreamUrlForRequest(logStreamUrl || null, logRequestId));
 
-  // when the providers arrive: select the default one, and generate the initial request JSON
-  // from it and the current template. An effect event, so that it reads the current templateId
-  // without the providers being fetched again whenever the template changes.
-  const onProvidersLoaded = useEffectEvent((providers: LLMProvider[]) => {
-    // set the provider list, and identify the default provider based on
-    // the "isDefault" flag (or fallback to first provider if none
-    // marked as default).
-    console.debug(loggerPrefix, "Fetched LLM providers from API:", providers);
-    setProviders(providers);
-    const default_provider = providers.filter((p) => Boolean(p.isDefault) === true)[0] || providers[0];
-    if (!default_provider) {
-      console.warn(loggerPrefix, "No LLM providers found from API");
-      return;
+  /** Select a Proxy, its first path, and the template's request for that path. */
+  const selectProxy = (selected: Proxy | null) => {
+    const firstPath = selected ? (requestPaths(selected)[0] ?? "") : "";
+    setProxyName(selected?.name ?? "");
+    setPath(firstPath);
+    setRequestJson(getPromptTemplate(templateId, familyOfPath(firstPath), selected?.providerDefaultModel ?? ""));
+  };
+
+  // when the Proxies arrive: select the default one. An effect event, so that it reads the current
+  // templateId without the Proxies being fetched again whenever the template changes.
+  const onProxiesLoaded = useEffectEvent((loaded: Proxy[]) => {
+    setProxies(loaded);
+    const selected = defaultProxy(loaded);
+    if (!selected) {
+      console.warn(loggerPrefix, "No Proxies found from API");
     }
-    // selecting the default provider also selects its model, base URL, etc.: see the derived values above.
-    setLLMProvider(default_provider.id);
-    const templateJson = getPromptTemplate(templateId, default_provider.defaultModel ?? "");
-    setRequestJson(templateJson);
+    selectProxy(selected);
   });
 
   useEffect(() => {
     const controller = new AbortController();
-    LLMProviders(providerApiUrl, controller.signal)
-      .then((providers) => onProvidersLoaded(providers))
+    fetchProxies(sessionContext, proxiesApiUrl, controller.signal)
+      .then((loaded) => onProxiesLoaded(loaded))
       .catch((err: Error) => {
         if (err.name !== "AbortError") {
-          console.error(loggerPrefix, "Error fetching LLM providers:", err);
+          console.error(loggerPrefix, "Error fetching the Proxies:", err);
         }
       });
     return () => controller.abort();
-  }, [providerApiUrl]);
+  }, [sessionContext, proxiesApiUrl]);
 
   const handleEditorDidMount = (editorInstance: monaco.editor.IStandaloneCodeEditor) => {
     setEditor(editorInstance);
   };
-  const handleLLMProviderChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newId = parseInt(e.target.value, 10);
-    setLLMProvider(newId);
-    const provider = providersJson.find((p) => p.id === newId);
-    if (provider) {
-      const templateJson = getPromptTemplate(templateId, provider.defaultModel ?? "");
-      setRequestJson(templateJson);
+  const handleProxyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selected = proxies.find((p) => p.name === e.target.value) ?? null;
+    selectProxy(selected);
+  };
+  const handlePathChange = (newPath: string) => {
+    const family = familyOfPath(newPath);
+    // a path of another api gets that api's request; the user's edits are kept within one api.
+    if (family !== familyOfPath(path)) {
+      setRequestJson(getPromptTemplate(templateId, family, model));
     }
+    setPath(newPath);
   };
   const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newTemplateId = parseInt(e.target.value, 10);
     setTemplateId(newTemplateId);
-    const templateJson = getPromptTemplate(newTemplateId, defaultModel ?? "");
-    setRequestJson(templateJson);
+    setRequestJson(getPromptTemplate(newTemplateId, familyOfPath(path), model));
   };
 
   const handleSend = async () => {
-    if (isSending) {
+    if (isSending || !proxy) {
       return;
     }
 
@@ -146,10 +153,18 @@ function Prompt({
     // the request's own id, which tags its server logs.
     const requestId = newRequestId();
     setLogRequestId(requestId);
+    const requestContext = { ...sessionContext, smarterRequestId: requestId };
     try {
       // ApiUrl is absolute when Django renders the page, and relative in the Vite dev server's index.html.
-      const url = new URL(providerSlug + "/", new URL(sessionContext.ApiUrl, window.location.href)).toString();
-      const res = await fetchDjangoUrl({ ...sessionContext, smarterRequestId: requestId }, url, requestJson);
+      const apiUrl = new URL(sessionContext.ApiUrl, window.location.href);
+      const relativePath = `${encodeURIComponent(proxy.name)}/${path.trim().replace(/^\/+/, "")}`;
+      const url = new URL(relativePath, apiUrl).toString();
+      let res: Response;
+      if (method === "GET") {
+        res = await getDjangoUrl(requestContext, url);
+      } else {
+        res = await fetchDjangoUrl(requestContext, url, requestJson);
+      }
       const text = await res.text();
       // a body that isn't JSON, such as a proxy's HTML error page, is shown as it is.
       let body: unknown = text;
@@ -158,7 +173,7 @@ function Prompt({
       } catch {
         console.warn(loggerPrefix, `the response from ${url} isn't JSON`);
       }
-      console.debug(loggerPrefix, `fetched response from ${url}:`, body);
+      console.debug(loggerPrefix, `fetched response from ${url}`);
       setApiResponse({
         status: res.status,
         statusText: res.statusText,
@@ -226,15 +241,18 @@ function Prompt({
 
           {activeTab === "request" && (
             <LLMProviderPassthroughRequest
-              providersJson={providersJson}
-              llmProviderId={llmProviderId}
-              connectivityTestPath={connectivityTestPath}
+              proxies={proxies}
+              proxyName={proxyName}
+              proxy={proxy}
+              path={path}
+              paths={paths}
+              method={method}
               templateId={templateId}
-              providerBaseUrl={providerBaseUrl}
               isSending={isSending}
               editor={editor}
               requestJson={requestJson}
-              onLLMProviderChange={handleLLMProviderChange}
+              onProxyChange={handleProxyChange}
+              onPathChange={handlePathChange}
               onTemplateChange={handleTemplateChange}
               onSend={handleSend}
               onEditorDidMount={handleEditorDidMount}
@@ -255,7 +273,6 @@ function Prompt({
             </div>
           )}
         </div>
-        {activeTab === "request" && <LLMProviderMetaData provider={selectedProviderJson} />}
       </div>
     </>
   );

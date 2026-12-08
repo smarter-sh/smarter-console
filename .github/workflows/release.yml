@@ -4,8 +4,22 @@ name: Release
 # After the Tests workflow passes on a push to main, alpha or beta,
 # semantic-release decides from the commits whether there is a release. If
 # there is, it builds the console, packs dist/react/ as
-# smarter-console-<version>.tar.gz, attaches it to the GitHub release, and
-# commits the changelog and the console's version. See release.config.js.
+# smarter-console-<version>.tar.gz, and attaches it to the GitHub release. On
+# main, it also commits the changelog and the console's version, before it
+# tags. See release.config.js.
+#
+# Only main commits release files. A prerelease from alpha or beta tags the
+# pushed commit as it is (its tarball still carries its version). So alpha and
+# beta never change the lines that main's release commits change, and neither
+# the merge-back nor the next pull request from alpha to main can conflict on
+# them.
+#
+# Jobs:
+#
+#   release      semantic-release, as above
+#   merge-back   main, merged into alpha and beta after a release on main, so
+#                that they have its tag (the next prerelease counts from it)
+#                and its release commit
 #
 # The smarter repository pins a release, and its Docker build downloads that
 # release's tarball.
@@ -35,6 +49,8 @@ jobs:
       && !startsWith(github.event.workflow_run.head_commit.message, 'chore(release):')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      published: ${{ steps.semantic.outputs.new_release_published }}
     # Used only when there is no PAT secret: semantic-release then works with this token.
     permissions:
       contents: write # pushes the release commit and tag, and creates the GitHub release
@@ -77,6 +93,9 @@ jobs:
           # branch Tests passed on. CI stays set, so this is still a CI run and not a dry run.
           unset_gha_env: true
         env:
+          # The branch being released, for release.config.js, which commits release files only on main. Not
+          # GITHUB_REF_NAME: on a workflow_run, that is the default branch, whichever branch Tests passed on.
+          RELEASE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           GITHUB_TOKEN: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
@@ -91,3 +110,46 @@ jobs:
             echo "- Last release: ${{ steps.semantic.outputs.last_release_version || 'none' }}"
             echo "- New release: ${{ steps.semantic.outputs.new_release_version || 'none' }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  merge-back:
+    name: Merge main into alpha and beta
+    needs: release
+    # after a release on main, so that alpha and beta have its tag, and the next prerelease counts from it, e.g.
+    # 1.3.0-alpha.1 after 1.2.0.
+    if: needs.release.outputs.published == 'true' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Used only when there is no PAT secret: the merges are then pushed with this token.
+    permissions:
+      contents: write # pushes alpha and beta
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge main into alpha and beta
+        env:
+          TOKEN: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # origin/main, not the commit Tests passed on: the release commit and tag came after it.
+          git fetch origin main
+          for branch in alpha beta; do
+            if ! git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+              echo "No $branch branch."
+              continue
+            fi
+            git fetch origin "$branch"
+            git checkout -B "$branch" "origin/$branch"
+            # A plain merge: alpha and beta never change the release files, so a conflict here is
+            # a conflict in the code, which a person must resolve. It fails the job rather than
+            # choosing a side.
+            if ! git merge --no-edit origin/main; then
+              git merge --abort
+              echo "::error::main does not merge cleanly into $branch. Merge it by hand."
+              exit 1
+            fi
+            git push "$remote" "HEAD:refs/heads/$branch"
+          done
