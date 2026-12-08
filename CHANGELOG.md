@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.3.0](https://github.com/smarter-sh/smarter-console/compare/v1.2.2...v1.3.0) (2026-12-08)
+
+### Features
+
+* **common:** add an api key manager, as proxy and api key tabs ([32d42bb](https://github.com/smarter-sh/smarter-console/commit/32d42bb887322246e4ae2f8fc121465d5483215b))
+* **prompt-passthrough:** send native requests through a Proxy ([c7eae3d](https://github.com/smarter-sh/smarter-console/commit/c7eae3da3fe585f8f99b0de22f0fabc478fdb2ba))
+
+### Bug Fixes
+
+* **common:** keep cached list responses for a day ([442a409](https://github.com/smarter-sh/smarter-console/commit/442a4096d2aabb9bdf6318537b6bfd5ec0747fef))
+* **contracts:** sync the session contract after merging main ([3770d93](https://github.com/smarter-sh/smarter-console/commit/3770d93a9844b7fa3314a98a469be055c5e07b01))
+* **custom-domain:** follow Custom Domain to the customdomain app ([9321990](https://github.com/smarter-sh/smarter-console/commit/9321990508c11eee169f294296989600b087d21e))
+* **prompt-passthrough:** match Gemini's upstream by its host ([2a8b32d](https://github.com/smarter-sh/smarter-console/commit/2a8b32d21c235a885af41f160e90b9f9b8452087))
+
 ## [1.2.2](https://github.com/smarter-sh/smarter-console/compare/v1.2.1...v1.2.2) (2026-11-28)
 
 ### Bug Fixes
