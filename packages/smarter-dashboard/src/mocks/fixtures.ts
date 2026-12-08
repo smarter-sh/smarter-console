@@ -87,7 +87,7 @@ export const myResources = {
   vectorstores_qty: 1,
   vectorstores_url: "/vectorstore/" as string | null,
   custom_domains_qty: 0,
-  custom_domains_url: "/llmclient/custom-domains/",
+  custom_domains_url: "/customdomain/",
   llmhosts_qty: 0,
   llmhosts_url: "/llmhost/",
   extensions_qty: 3,

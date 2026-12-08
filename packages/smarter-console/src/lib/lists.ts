@@ -73,9 +73,10 @@ export const LIST_PAGES: ListPage[] = [
     load: async () => (await import("@smarter/authtoken-list")).AuthTokenList,
   },
   {
-    path: "/llmclient/custom-domains",
-    apiUrl: "/api/web/llmclient/custom-domains/listview/",
+    path: "/customdomain",
+    apiUrl: "/api/web/customdomain/listview/",
     load: async () => (await import("@smarter/custom-domain-list")).CustomDomainList,
+    visible: (session) => session.flags.customdomain,
   },
   {
     path: "/llm-tools",
