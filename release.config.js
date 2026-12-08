@@ -8,9 +8,52 @@
  * package.json carries the version, which it sends to the backend as X-Smarter-ClientVersion.
  *
  * .github/workflows/release.yml runs it after the Tests workflow passes on main, alpha or beta.
+ *
+ * Only main commits release files. On every branch, the exec plugin writes the release's version into the console's
+ * package.json and builds and packs the tarball. On main, semantic-release also updates CHANGELOG.md, and commits it
+ * with package.json and package-lock.json before it tags. A prerelease from alpha or beta commits nothing: it tags the
+ * pushed commit as it is, and its tarball is built with the prerelease's version all the same. If both branches
+ * committed these files, each release on main and each prerelease on alpha would change the same lines, and every
+ * pull request from alpha to main would conflict on them. After a release, the workflow merges main back into alpha
+ * and beta, which can't conflict either: they never change those files.
  */
+import { execSync } from "node:child_process";
+
+const RELEASE_BRANCH = "main";
+
+/**
+ * The branch being released. release.yml runs on workflow_run, whose GITHUB_REF_NAME is the default branch, not the
+ * branch that Tests passed on, so it sets RELEASE_BRANCH to that branch. Otherwise (a local dry run) the checkout's
+ * branch, which release.yml also checks out.
+ */
+function currentBranch() {
+  if (process.env.RELEASE_BRANCH) {
+    return process.env.RELEASE_BRANCH;
+  }
+  return execSync("git rev-parse --abbrev-ref HEAD").toString().trim();
+}
+
+const commitsReleaseFiles = currentBranch() === RELEASE_BRANCH;
+
+const changelog = [
+  "@semantic-release/changelog",
+  {
+    changelogFile: "CHANGELOG.md",
+    changelogTitle:
+      "# Change Log\n\nAll notable changes to this project will be documented in this file.\n\nThe format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).\n",
+  },
+];
+const commit = [
+  "@semantic-release/git",
+  {
+    assets: ["CHANGELOG.md", "packages/smarter-console/package.json", "package-lock.json"],
+    // No CI skip tag: GitHub would then run no Tests for a pull request whose head this commit is.
+    message: "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}",
+  },
+];
+
 export default {
-  branches: ["main", { name: "beta", prerelease: true }, { name: "alpha", prerelease: true }],
+  branches: [RELEASE_BRANCH, { name: "beta", prerelease: true }, { name: "alpha", prerelease: true }],
   plugins: [
     [
       "@semantic-release/commit-analyzer",
@@ -41,14 +84,7 @@ export default {
         },
       },
     ],
-    [
-      "@semantic-release/changelog",
-      {
-        changelogFile: "CHANGELOG.md",
-        changelogTitle:
-          "# Change Log\n\nAll notable changes to this project will be documented in this file.\n\nThe format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).\n",
-      },
-    ],
+    ...(commitsReleaseFiles ? [changelog] : []),
     [
       // the release's version in the console's package.json, then the production builds and the messages, packed.
       "@semantic-release/exec",
@@ -78,13 +114,6 @@ export default {
         ],
       },
     ],
-    [
-      "@semantic-release/git",
-      {
-        assets: ["CHANGELOG.md", "packages/smarter-console/package.json", "package-lock.json"],
-        // No CI skip tag: GitHub would then run no Tests for a pull request whose head this commit is.
-        message: "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}",
-      },
-    ],
+    ...(commitsReleaseFiles ? [commit] : []),
   ],
 };

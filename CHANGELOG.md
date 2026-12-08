@@ -5,23 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
-## [1.2.0-alpha.4](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.3...v1.2.0-alpha.4) (2026-12-08)
-
-### Features
-
-* **prompt-passthrough:** send native requests through a Proxy ([c7eae3d](https://github.com/smarter-sh/smarter-console/commit/c7eae3da3fe585f8f99b0de22f0fabc478fdb2ba))
-
-## [1.2.0-alpha.3](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.2...v1.2.0-alpha.3) (2026-12-08)
-
-### Bug Fixes
-
-* **custom-domain:** follow Custom Domain to the customdomain app ([9321990](https://github.com/smarter-sh/smarter-console/commit/9321990508c11eee169f294296989600b087d21e))
-
-## [1.2.0-alpha.2](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.1...v1.2.0-alpha.2) (2026-11-28)
+## [1.2.2](https://github.com/smarter-sh/smarter-console/compare/v1.2.1...v1.2.2) (2026-11-28)
 
 ### Bug Fixes
 
 * **user-menu:** say the data export link works for one hour ([81cfbaa](https://github.com/smarter-sh/smarter-console/commit/81cfbaa4120804f5ca26d4f4d0879207389ff642)), closes [smarter-sh/smarter#1102](https://github.com/smarter-sh/smarter/issues/1102)
+
+## [1.2.1](https://github.com/smarter-sh/smarter-console/compare/v1.2.0...v1.2.1) (2026-11-24)
+
+### Bug Fixes
+
+* **contracts:** add the new page flags to the session mock ([7d8fdcf](https://github.com/smarter-sh/smarter-console/commit/7d8fdcf1bf4438f7f6e51f8a70a83a74f9799d0c))
+* **contracts:** sync with smarter v0.48.0 ([2d85126](https://github.com/smarter-sh/smarter-console/commit/2d85126309cb7470af381c824c6b24fb57d9eb6b))
+
+## [1.2.0](https://github.com/smarter-sh/smarter-console/compare/v1.1.15...v1.2.0) (2026-11-24)
+
+### Features
+
+* **apply-manifest:** apply every manifest of a GitHub repository ([51b06ee](https://github.com/smarter-sh/smarter-console/commit/51b06ee9f6cb55df5acf7f1591ec8c1985deea43))
+* **dashboard:** add Newest Doodles and a sign-in page for each doodle ([f7f0759](https://github.com/smarter-sh/smarter-console/commit/f7f0759b0938580b815430eafc1aa074798abae1))
+
+### Bug Fixes
+
+* **widgets:** list the last 90 days' features in What's New ([7ae4575](https://github.com/smarter-sh/smarter-console/commit/7ae4575dceff7d22981f862e4f77d24ef550d6ae))
+
+### Refactoring
+
+* **common:** share one copy-to-clipboard hook and CopyButton ([3efc1ff](https://github.com/smarter-sh/smarter-console/commit/3efc1fffb6bc08a58c8213b58922e6d23b4fb221))
 
 ## [1.2.0-alpha.1](https://github.com/smarter-sh/smarter-console/compare/v1.1.15...v1.2.0-alpha.1) (2026-11-24)
 
