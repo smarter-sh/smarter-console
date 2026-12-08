@@ -249,11 +249,6 @@
           "title": "Connection",
           "type": "boolean"
         },
-        "customdomain": {
-          "description": "Whether the Custom Domains pages exist.",
-          "title": "Customdomain",
-          "type": "boolean"
-        },
         "didYouKnow": {
           "description": "Whether the header shows a Did you know? tip.",
           "title": "Didyouknow",
@@ -265,7 +260,7 @@
           "type": "boolean"
         },
         "llmclient": {
-          "description": "Whether the LLMClients pages exist.",
+          "description": "Whether the LLMClients and Custom Domains pages exist.",
           "title": "Llmclient",
           "type": "boolean"
         },
@@ -342,7 +337,6 @@
       },
       "required": [
         "connection",
-        "customdomain",
         "guardrail",
         "llmclient",
         "llmhost",
@@ -602,7 +596,7 @@
               "type": "null"
             }
           ],
-          "description": "The Custom Domains list, while Custom Domains are enabled.",
+          "description": "The Custom Domains list, while LLMClients are enabled.",
           "title": "Customdomains"
         },
         "dashboard": {
