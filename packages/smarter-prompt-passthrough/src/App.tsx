@@ -1,6 +1,6 @@
 /**
  * LLM API Prompt Passthrough
- * Used to send raw JSON prompts to LLM APIs and display raw JSON responses.
+ * Sends a provider's native API request through a Smarter Proxy, and shows the provider's raw response.
  *
  */
 import Hero from "./components/Hero";
@@ -8,23 +8,23 @@ import Prompt from "./components/Prompt";
 import type { SessionContext } from "@smarter/common";
 
 export interface AppProps {
+  /** The session, whose ApiUrl is the passthrough api, to which the page appends the Proxy's name and path. */
   sessionContext: SessionContext;
-  defaultLLMProviderId: number;
   defaultTemplateId: number;
-  providerApiUrl: string;
+  /** The url of the Proxy list api, whose Proxies the user may use. */
+  proxiesApiUrl: string;
   logStreamUrl?: string;
 }
 
-function App({ sessionContext, defaultLLMProviderId, defaultTemplateId, providerApiUrl, logStreamUrl = "" }: AppProps) {
+function App({ sessionContext, defaultTemplateId, proxiesApiUrl, logStreamUrl = "" }: AppProps) {
   return (
     <>
       <section className="mt-5 container" id="prompt-passthrough">
         <Hero />
         <Prompt
           sessionContext={sessionContext}
-          defaultLLMProviderId={defaultLLMProviderId}
           defaultTemplateId={defaultTemplateId}
-          providerApiUrl={providerApiUrl}
+          proxiesApiUrl={proxiesApiUrl}
           logStreamUrl={logStreamUrl}
         />
       </section>

@@ -7,7 +7,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
-import { PROVIDER_API_URL, sessionContext } from "./mocks/fixtures";
+import { PROXIES_API_URL, sessionContext } from "./mocks/fixtures";
 
 const rootEl = document.getElementById("smarter-prompt-passthrough-root");
 if (!rootEl) throw new Error("The Prompt Passthrough's root element was not found.");
@@ -16,9 +16,8 @@ createRoot(rootEl).render(
   <StrictMode>
     <App
       sessionContext={sessionContext}
-      defaultLLMProviderId={1}
       defaultTemplateId={1}
-      providerApiUrl={PROVIDER_API_URL}
+      proxiesApiUrl={PROXIES_API_URL}
       logStreamUrl="/api/web/dashboard/logs/stream/"
     />
   </StrictMode>,

@@ -3,24 +3,34 @@ import Editor from "@monaco-editor/react";
 import type { editor as monaco } from "monaco-editor";
 import Toolbar from "../Toolbar";
 import EditorViewToolbar from "../EditorViewToolbar";
-import LLMProviderSelector from "../LLMProviderSelector";
+import ProxySelector from "../ProxySelector";
 import TemplateSelector from "../TemplateSelector";
 
-import { type LLMProvider } from "../LLMProviders";
+import { type Proxy } from "../Proxies";
 
 import "./styles.css";
 import { gettext } from "@smarter/common";
 
+/** The datalist of the paths that the selected Proxy offers. */
+const PATHS_LIST_ID = "passthrough-request-paths";
+
 export interface ProviderPassthroughRequestProps {
-  providersJson: LLMProvider[];
-  llmProviderId: number;
-  connectivityTestPath: string;
+  proxies: Proxy[];
+  proxyName: string;
+  /** The selected Proxy, or null while the Proxies load. */
+  proxy: Proxy | null;
+  /** The path, after the Proxy's url, which the user may edit. */
+  path: string;
+  /** The paths that the Proxy offers, as suggestions. */
+  paths: string[];
+  /** GET without a body, POST with one. */
+  method: "GET" | "POST";
   templateId: number;
-  providerBaseUrl: string;
   isSending: boolean;
   editor: monaco.IStandaloneCodeEditor | null;
   requestJson: string;
-  onLLMProviderChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onProxyChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onPathChange: (path: string) => void;
   onTemplateChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   onSend: () => void;
   onEditorDidMount: (editorInstance: monaco.IStandaloneCodeEditor) => void;
@@ -28,42 +38,65 @@ export interface ProviderPassthroughRequestProps {
 }
 
 export default function LLMProviderPassthroughRequest({
-  providersJson,
-  llmProviderId,
-  connectivityTestPath,
+  proxies,
+  proxyName,
+  proxy,
+  path,
+  paths,
+  method,
   templateId,
-  providerBaseUrl,
   isSending,
   editor,
   requestJson,
-  onLLMProviderChange,
+  onProxyChange,
+  onPathChange,
   onTemplateChange,
   onSend,
   onEditorDidMount,
   onRequestJsonChange,
 }: ProviderPassthroughRequestProps) {
+  const endpoint = proxy ? `${proxy.upstreamUrl}${path}` : "";
   return (
     <div className="card shadow-sm">
       <div className="card-header d-block py-5">
         <div className="d-flex flex-wrap gap-4 mb-4">
           <label className="passthrough-request-field">
-            <span className="passthrough-request-label">{gettext("LLM provider")}</span>
-            <LLMProviderSelector providersJson={providersJson} value={llmProviderId} onChange={onLLMProviderChange} />
+            <span className="passthrough-request-label">{gettext("Proxy")}</span>
+            <ProxySelector proxies={proxies} value={proxyName} onChange={onProxyChange} />
+          </label>
+          <label className="passthrough-request-field">
+            <span className="passthrough-request-label">{gettext("Path")}</span>
+            <input
+              type="text"
+              aria-label={gettext("Path")}
+              className="form-control form-control-sm font-monospace"
+              style={{ width: "320px" }}
+              list={PATHS_LIST_ID}
+              value={path}
+              onChange={(e) => onPathChange(e.target.value)}
+            />
+            <datalist id={PATHS_LIST_ID}>
+              {paths.map((suggestion) => (
+                <option key={suggestion} value={suggestion} />
+              ))}
+            </datalist>
           </label>
           <label className="passthrough-request-field">
             <span className="passthrough-request-label">{gettext("Prompt template")}</span>
             <TemplateSelector value={templateId} onChange={onTemplateChange} />
           </label>
         </div>
+        {proxy?.description && <p className="text-gray-600 fs-7 mb-4">{proxy.description}</p>}
         <div className="input-group">
+          <span className="input-group-text font-monospace fs-7">{method}</span>
           <input
             type="text"
             aria-label={gettext("Endpoint")}
             className="form-control bg-light font-monospace fs-7"
-            value={providerBaseUrl ? `${providerBaseUrl}${connectivityTestPath}` : ""}
+            value={endpoint}
             readOnly
           />
-          <button className="btn btn-primary px-8" type="button" onClick={onSend} disabled={isSending}>
+          <button className="btn btn-primary px-8" type="button" onClick={onSend} disabled={isSending || !proxy}>
             {isSending ? (
               <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
             ) : (

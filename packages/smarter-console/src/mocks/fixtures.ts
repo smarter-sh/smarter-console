@@ -31,7 +31,7 @@ const branding: ConsoleSession["branding"] = {
 /** The sidebar's links of a user who isn't staff, on a platform without proxies, vectorstores or the terminal. */
 export const userSidebar: ConsoleSidebar = {
   dashboard: "/dashboard/",
-  promptPassthrough: "/dashboard/passthrough/",
+  promptPassthrough: "/proxy/passthrough/",
   manifestDropZone: "/dashboard/dropzone/",
   terminal: null,
   providers: "/provider/",

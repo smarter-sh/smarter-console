@@ -2,7 +2,8 @@
  * The console's tool pages, which Django hosted until they moved here: Apply Manifest, the Prompt
  * Passthrough and the Terminal, each a package's component with a session context from the console's session,
  * whose ApiUrl is the page's api. Each shows only while the session's flag is on, as Django's page did: Apply
- * Manifest's (manifestDropZone) and the Prompt Passthrough's platform settings, and the Terminal's, which is on for a superuser only.
+ * Manifest's (manifestDropZone) and the Prompt Passthrough's platform settings (the Passthrough is the Proxy app's),
+ * and the Terminal's, which is on for a superuser only.
  */
 import { ApplyManifest } from "@smarter/apply-manifest";
 import { PromptPassthrough } from "@smarter/prompt-passthrough";
@@ -53,9 +54,8 @@ export function PassthroughPage() {
     session.flags.passthrough,
     <PromptPassthrough
       sessionContext={sessionContext}
-      defaultLLMProviderId={1}
       defaultTemplateId={1}
-      providerApiUrl={toolUrls.providers}
+      proxiesApiUrl={toolUrls.proxies}
       logStreamUrl={session.flags.serverLogs ? toolUrls.logStream : ""}
     />,
   );

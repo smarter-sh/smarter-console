@@ -235,7 +235,7 @@ export interface ConsoleFlags {
    */
   orchestrator: boolean;
   /**
-   * Whether the Prompt Passthrough page exists.
+   * Whether the Prompt Passthrough page exists: it is the Proxy app's, so it follows its flag.
    */
   passthrough: boolean;
   /**

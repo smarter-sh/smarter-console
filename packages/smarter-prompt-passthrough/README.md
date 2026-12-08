@@ -1,12 +1,19 @@
 # Smarter Prompt Passthrough app. React + TypeScript + Vite
 
 This is the source code for the LLM API prompt passthrough
-page, [http://localhost:9357/dashboard/passthrough/](http://localhost:9357/dashboard/passthrough/).
+page, [http://localhost:9357/proxy/passthrough/](http://localhost:9357/proxy/passthrough/).
+
+The page sends a provider's own, native request through a Smarter Proxy. The user picks a Proxy, from
+the Proxy app's list api, `/api/web/proxy/listview/`, and a path, from the Proxy's allowed paths, and the page writes the selected
+template in the native shape of the path's api: OpenAI's chat completions, Anthropic's Messages, Cohere's
+v2 Chat or Gemini's generateContent (`src/components/Prompt/apiFamilies.ts`). It sends the request to
+`/api/web/proxy/passthrough/<proxy name>/<path>`, with the browser's session and CSRF token, as a POST
+with the request's body, or as a GET without one, and shows the provider's response as it is.
 
 In the web console, `@smarter/console` imports this package (`src/index.ts`) and renders it at
-`/dashboard/passthrough`, with a context built from the console's session. The package has no build of
+`/proxy/passthrough`, with a context built from the console's session. The package has no build of
 its own: its `index.html` and `src/main.tsx` are a development page only (`npm run dev`). Django
-answers the path with the console's page, `smarter.apps.dashboard.views.passthrough.view.PromptPassthroughView`, a `ConsoleAppView` (ADR-035).
+answers the path with the console's page, `smarter.apps.proxy.views.passthrough.ProxyPassthroughPageView`, a `ConsoleAppView` (ADR-035).
 
 ## Setup
 
