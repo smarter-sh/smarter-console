@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeProxy } from "@/mocks/fixtures";
 
-import { familyOfPath, nativeRequest, requestPaths, type TemplateBody } from "./apiFamilies";
+import { familyOfPath, isGeminiUrl, nativeRequest, requestPaths, type TemplateBody } from "./apiFamilies";
 
 const body: TemplateBody = {
   max_tokens: 256,
@@ -62,6 +62,27 @@ describe("requestPaths", () => {
       allowedPaths: ["v1beta/models/*"],
     });
     expect(requestPaths(gemini)).toEqual([]);
+  });
+
+  it("offers no generateContent for an upstream that only mentions Gemini's host", () => {
+    const proxy = makeProxy("googleai", {
+      providerDefaultModel: "gemini-2.5-flash",
+      upstreamUrl: "https://generativelanguage.googleapis.com.example.org/",
+      allowedPaths: ["v1beta/models/*"],
+    });
+    expect(requestPaths(proxy)).toEqual([]);
+  });
+});
+
+describe("isGeminiUrl", () => {
+  it("is true for Gemini's host only", () => {
+    expect(isGeminiUrl("https://generativelanguage.googleapis.com/v1beta")).toBe(true);
+    expect(isGeminiUrl("https://generativelanguage.googleapis.com.example.org/")).toBe(false);
+    expect(isGeminiUrl("https://example.org/?generativelanguage.googleapis.com")).toBe(false);
+  });
+
+  it("is false for a url that doesn't parse", () => {
+    expect(isGeminiUrl("not a url")).toBe(false);
   });
 });
 

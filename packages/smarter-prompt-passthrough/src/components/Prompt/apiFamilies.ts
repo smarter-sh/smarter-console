@@ -67,6 +67,25 @@ export function familyOfPath(path: string): ApiFamily | null {
 /** Gemini's models, whose generateContent the page offers, under a version, e.g. v1beta/models/*. */
 const GEMINI_MODELS = /^(v1beta|v1)\/models\/\*$/;
 
+/** The host of Gemini's api. */
+const GEMINI_HOST = "generativelanguage.googleapis.com";
+
+/**
+ * Whether a url is on Gemini's api host.
+ *
+ * :param url: The url, e.g. a Proxy's upstream url.
+ * :returns: Whether its host is Gemini's; false for a url that doesn't parse.
+ */
+export function isGeminiUrl(url: string): boolean {
+  let hostname: string;
+  try {
+    hostname = new URL(url).hostname;
+  } catch {
+    return false;
+  }
+  return hostname === GEMINI_HOST;
+}
+
 /**
  * The paths that the page offers for a Proxy: its allowed paths that aren't patterns, and, for Gemini's
  * ``v1beta/models/*``, its default model's generateContent. The paths of a family come first. A Proxy that
@@ -81,11 +100,11 @@ export function requestPaths(proxy: Proxy): string[] {
   for (const allowedPath of proxy.allowedPaths) {
     let path = allowedPath;
     if (path.includes("*")) {
-      const isGemini = GEMINI_MODELS.test(path) && proxy.upstreamUrl.includes("generativelanguage.googleapis.com");
+      const isGemini = GEMINI_MODELS.test(path) && isGeminiUrl(proxy.upstreamUrl);
       if (!isGemini || !proxy.providerDefaultModel) {
         continue;
       }
-      path = path.replace("*", `${proxy.providerDefaultModel}:generateContent`);
+      path = path.replaceAll("*", `${proxy.providerDefaultModel}:generateContent`);
     }
     if (familyOfPath(path)) {
       familyPaths.push(path);
