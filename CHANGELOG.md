@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.2.0-alpha.4](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.3...v1.2.0-alpha.4) (2026-12-08)
+
+### Features
+
+* **prompt-passthrough:** send native requests through a Proxy ([c7eae3d](https://github.com/smarter-sh/smarter-console/commit/c7eae3da3fe585f8f99b0de22f0fabc478fdb2ba))
+
 ## [1.2.0-alpha.3](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.2...v1.2.0-alpha.3) (2026-12-08)
 
 ### Bug Fixes
