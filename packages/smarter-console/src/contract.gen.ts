@@ -199,6 +199,10 @@ export interface ConsoleFlags {
    */
   connection: boolean;
   /**
+   * Whether the Custom Domains pages exist.
+   */
+  customdomain: boolean;
+  /**
    * Whether the header shows a Did you know? tip.
    */
   didYouKnow: boolean;
@@ -207,7 +211,7 @@ export interface ConsoleFlags {
    */
   guardrail: boolean;
   /**
-   * Whether the LLMClients and Custom Domains pages exist.
+   * Whether the LLMClients pages exist.
    */
   llmclient: boolean;
   /**
@@ -231,7 +235,7 @@ export interface ConsoleFlags {
    */
   orchestrator: boolean;
   /**
-   * Whether the Prompt Passthrough page exists.
+   * Whether the Prompt Passthrough page exists: it is the Proxy app's, so it follows its flag.
    */
   passthrough: boolean;
   /**
@@ -394,7 +398,7 @@ export interface ConsoleSidebar {
    */
   connections: string | null;
   /**
-   * The Custom Domains list, while LLMClients are enabled.
+   * The Custom Domains list, while Custom Domains are enabled.
    */
   customDomains: string | null;
   /**
