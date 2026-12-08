@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.4.0](https://github.com/smarter-sh/smarter-console/compare/v1.3.0...v1.4.0) (2026-12-08)
+
+### Features
+
+* **proxy-list:** add a Usage tab, by period, user and API key ([c14935e](https://github.com/smarter-sh/smarter-console/commit/c14935ecb68a0f0ade6ef716fc07233f0f27623c))
+
 ## [1.3.0](https://github.com/smarter-sh/smarter-console/compare/v1.2.2...v1.3.0) (2026-12-08)
 
 ### Features
