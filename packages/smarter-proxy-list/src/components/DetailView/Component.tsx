@@ -50,6 +50,15 @@ function DetailView({ sessionContext, object: proxy, onRequery, filtering }: Pro
           wide
           help={gettext("Use it as the base URL of the provider's SDK, with a Smarter API key.")}
         />
+        {proxy.customUrl && (
+          <DetailField
+            label={gettext("Custom domain URL")}
+            value={proxy.customUrl}
+            type="code"
+            wide
+            help={gettext("The Proxy's URL on its own domain: also a base URL for the provider's SDK.")}
+          />
+        )}
       </DetailSection>
 
       <DetailSection title={gettext("Forwarding")} icon="send">

@@ -5,11 +5,12 @@
  *
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
-import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import type { DetailTab, SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
 
 import type { Proxy, ProxyListViewProps, ProxyDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
 import DetailView from "./components/DetailView";
+import ApiKeys from "./components/ApiKeys";
 
 const tabs: Tabs = [
   { key: "owned" as TabKey, label: gettext("Your Proxies") },
@@ -23,6 +24,7 @@ const tabs: Tabs = [
 export type ProxyTabbedViewContext = Omit<TabbedViewContext<Proxy>, "ListView" | "DetailView"> & {
   ListView: React.ComponentType<ProxyListViewProps>;
   DetailView: React.ComponentType<ProxyDetailViewProps>;
+  detailTabs: (Omit<DetailTab<Proxy>, "View"> & { View: React.ComponentType<ProxyDetailViewProps> })[];
 };
 
 const proxyTabbedListViewContext: ProxyTabbedViewContext = {
@@ -31,6 +33,7 @@ const proxyTabbedListViewContext: ProxyTabbedViewContext = {
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: [{ key: "apikeys", label: gettext("API Keys"), icon: "key", View: ApiKeys }],
 };
 
 interface AppProps {

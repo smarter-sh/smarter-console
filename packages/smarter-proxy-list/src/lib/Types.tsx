@@ -63,6 +63,10 @@ export type Proxy = {
 
   /** The path of the Proxy's passthrough endpoint, e.g. "/api/v1/proxy/openai/". Empty if disabled. */
   url: string;
+  /** The Proxy's URL on its custom domain, e.g. "https://openai.llm.example.com/", or null until one is verified. */
+  customUrl: string | null;
+  /** The Proxy's record locator, e.g. "proxy-rc2x": the scope of the API keys that may call only this Proxy. */
+  recordLocator: string;
 };
 
 // ----------------------------------------------------------------------------

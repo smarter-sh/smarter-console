@@ -55,6 +55,8 @@ export function makeObject(id: number, overrides: Partial<Proxy> = {}): Proxy {
     timeout: 60,
     isActive: true,
     url: `/api/v1/proxy/example-${id}/`,
+    customUrl: null,
+    recordLocator: `proxy-r${id}`,
     ...overrides,
   };
 }
