@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.2.0-alpha.3](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.2...v1.2.0-alpha.3) (2026-12-08)
+
+### Bug Fixes
+
+* **custom-domain:** follow Custom Domain to the customdomain app ([9321990](https://github.com/smarter-sh/smarter-console/commit/9321990508c11eee169f294296989600b087d21e))
+
 ## [1.2.0-alpha.2](https://github.com/smarter-sh/smarter-console/compare/v1.2.0-alpha.1...v1.2.0-alpha.2) (2026-11-28)
 
 ### Bug Fixes
