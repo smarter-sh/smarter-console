@@ -79,13 +79,37 @@ export function requestTarget(proxy: ApiFamilyProxy | null): RequestTarget {
 }
 
 /**
+ * Text without its leading and trailing slashes, e.g. ``v1/messages`` for ``/v1/messages/``.
+ *
+ * A loop rather than a regular expression: ``/\/+$/`` takes quadratic time on a long run of slashes followed by
+ * another character (CodeQL's js/polynomial-redos), and a path comes from a Proxy's configuration.
+ *
+ * :param text: The text.
+ * :param leading: Whether to strip the leading slashes too.
+ * :returns: The text, stripped.
+ */
+export function trimSlashes(text: string, leading = true): string {
+  let start = 0;
+  let end = text.length;
+  if (leading) {
+    while (start < end && text[start] === "/") {
+      start += 1;
+    }
+  }
+  while (end > start && text[end - 1] === "/") {
+    end -= 1;
+  }
+  return text.slice(start, end);
+}
+
+/**
  * The family of a path, from its end, or null for a path of no family.
  *
  * :param path: A path of a Proxy, e.g. ``v1/messages``.
  * :returns: The path's family.
  */
 export function familyOfPath(path: string): ApiFamily | null {
-  const trimmed = path.trim().replace(/^\/+/, "").replace(/\/+$/, "");
+  const trimmed = trimSlashes(path.trim());
   if (/(^|\/)chat\/completions$/.test(trimmed)) {
     return "openai";
   }

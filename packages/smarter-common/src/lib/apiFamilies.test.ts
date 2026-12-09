@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   familyOfPath,
+  trimSlashes,
   geminiSchema,
   isGeminiUrl,
   isOpenAIUrl,
@@ -61,6 +62,22 @@ describe("familyOfPath", () => {
     ["", null],
   ])("%s is %s", (path, family) => {
     expect(familyOfPath(path)).toBe(family);
+  });
+});
+
+describe("trimSlashes", () => {
+  it("strips leading and trailing slashes, or only trailing ones", () => {
+    expect(trimSlashes("//v1/messages//")).toBe("v1/messages");
+    expect(trimSlashes("https://example.com/v1//", false)).toBe("https://example.com/v1");
+    expect(trimSlashes("///")).toBe("");
+    expect(trimSlashes("")).toBe("");
+  });
+
+  it("is fast on a long run of slashes", () => {
+    const text = "/".repeat(100_000) + "x";
+    const started = performance.now();
+    expect(trimSlashes(text)).toBe("x");
+    expect(performance.now() - started).toBeLessThan(100);
   });
 });
 

@@ -3,7 +3,7 @@
  * key. Its body is the provider's native request (see apiFamilies.ts in @smarter/common), for the Proxy's Provider's
  * default model.
  */
-import { familyOfPath, nativeRequest, requestPaths, requestTarget } from "@smarter/common";
+import { familyOfPath, nativeRequest, requestPaths, requestTarget, trimSlashes } from "@smarter/common";
 import type { TemplateBody } from "@smarter/common";
 
 import { sdkBaseUrl } from "../../lib/format";
@@ -41,7 +41,7 @@ export function examplePaths(proxy: Proxy): string[] {
  * @returns The url, on the Proxy's custom domain once one is verified.
  */
 export function exampleUrl(proxy: Proxy, path: string): string {
-  const base = sdkBaseUrl(proxy).replace(/\/+$/, "");
+  const base = trimSlashes(sdkBaseUrl(proxy), false);
   const relative = path.replace(/^\/+/, "");
   return `${base}/${relative}`;
 }

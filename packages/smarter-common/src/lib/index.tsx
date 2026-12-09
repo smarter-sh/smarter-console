@@ -44,5 +44,6 @@ export {
   nativeRequest,
   requestPaths,
   requestTarget,
+  trimSlashes,
 } from "./apiFamilies";
 export type { ApiFamily, ApiFamilyProxy, RequestTarget, TemplateBody } from "./apiFamilies";
