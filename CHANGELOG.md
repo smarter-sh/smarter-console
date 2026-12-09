@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.5.0](https://github.com/smarter-sh/smarter-console/compare/v1.4.0...v1.5.0) (2026-12-09)
+
+### Features
+
+* **proxy-list:** add reports, history, example and custom domain tabs ([988c090](https://github.com/smarter-sh/smarter-console/commit/988c0909dbffe2381010f45a1ef2948ea2d075af))
+
+### Bug Fixes
+
+* **common:** strip slashes without a polynomial regular expression ([c09fc3e](https://github.com/smarter-sh/smarter-console/commit/c09fc3ea475410cf6862cd9ed79c2a404a3bfdfd)), closes [smarter-sh/smarter-console#16](https://github.com/smarter-sh/smarter-console/issues/16)
+
 ## [1.4.0](https://github.com/smarter-sh/smarter-console/compare/v1.3.0...v1.4.0) (2026-12-08)
 
 ### Features
