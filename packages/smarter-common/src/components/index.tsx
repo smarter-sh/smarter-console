@@ -42,6 +42,7 @@ import { Skeleton, SkeletonChart, SkeletonCode, SkeletonRegion, SkeletonRows, Sk
 import SortableHeader from "./SortableHeader";
 import TabbedListView from "./TabbedListView";
 import { getCookieForUrl, setCookieForUrl } from "./TabbedListView";
+import { PaginationControls } from "./TabbedListView/PaginationControls";
 import { WorkbenchHelp } from "./WorkbenchHelp";
 
 export {
@@ -73,6 +74,7 @@ export {
   Loading,
   LoadingText,
   NoValue,
+  PaginationControls,
   plainLines,
   PLUGIN_KINDS,
   prettyJson,
@@ -116,3 +118,4 @@ export type { CopyButtonProps } from "./CopyButton";
 export type { KindInfo, NodeId, ResourceTreeNode, ResourceTreeProps, Tone } from "./ResourceTree";
 export type { ToolbarMessages, ToolbarResource } from "./ResourceToolbar";
 export type { SkeletonColumn, SkeletonProps } from "./Skeleton";
+export type { PageDescription, PaginationControlsProps } from "./TabbedListView/PaginationControls";

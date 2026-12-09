@@ -2,6 +2,7 @@ import { createSmarterQueryClient } from "@smarter/common";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { version as reactVersion } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { appContext, serviceHealth } from "@/mocks/fixtures";
@@ -28,13 +29,19 @@ function withHealth(healthy: boolean[]) {
 }
 
 describe("ServiceHealth", () => {
-  it("shows the platform's version, distribution and runtime", async () => {
+  it("shows the versions of the Smarter API and the Smarter Console, and what they run on", async () => {
     renderWith(serviceHealth);
-    expect(await screen.findByText("Smarter v0.18.0 on Debian GNU/Linux 13")).toBeInTheDocument();
+    const consoleVersion = appContext.sessionContext.smarterClientVersion;
+    expect(await screen.findByText(`Smarter API v0.18.0 · Smarter Console v${consoleVersion}`)).toBeInTheDocument();
     const runtime = screen.getByRole("list", { name: "Runtime versions" });
+    expect(runtime).toHaveTextContent("Debian GNU/Linux 13");
     expect(runtime).toHaveTextContent("Python3.14.0");
     expect(runtime).toHaveTextContent("DRF3.16.1");
-    expect(runtime).toHaveAttribute("title", "Python 3.14.0 · Django 6.0.8 · Pydantic 2.13.5 · DRF 3.16.1");
+    expect(runtime).toHaveTextContent(`React${reactVersion}`);
+    expect(runtime).toHaveAttribute(
+      "title",
+      `Debian GNU/Linux 13 · Python 3.14.0 · Django 6.0.8 · Pydantic 2.13.5 · DRF 3.16.1 · React ${reactVersion}`,
+    );
   });
 
   it("marks each check healthy or down", async () => {

@@ -22,7 +22,7 @@ export const StatusBar = ({ vectorstore }: StatusbarProps) => {
   const maintenance = (vectorstore.spec?.maintenance ?? {}) as { snapshots?: boolean };
   const title = vectorstore.statusMessage ? `${badge.help} ${vectorstore.statusMessage}` : badge.help;
   return (
-    <div className="statusbar d-flex align-items-center gap-2">
+    <div className="statusbar d-flex flex-nowrap align-items-center gap-2 text-nowrap">
       <span className={`badge ${badge.className}`} title={title}>
         {badge.label}
       </span>

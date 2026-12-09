@@ -2,8 +2,9 @@
  * ServiceHealth dashboard widget.
  *
  * This component fetches backend service metadata from an API endpoint and
- * renders it in a compact dashboard card: the platform's version and Linux
- * distribution in the header, the runtime versions on one line under it, a ring that shows the
+ * renders it in a compact dashboard card: the versions of the two products, the Smarter API and the
+ * Smarter Console, in the header, what they run on (Linux, Python, Django, Pydantic, DRF and React)
+ * on one line under it, a ring that shows the
  * share of live checks of the backing services that passed, an overall
  * status, one tile per check, whose tooltip says what it tests, and the
  * build, test and deploy badges of the platform's own repository. The ring
@@ -33,6 +34,7 @@
  *
  *     <ServiceHealth sessionContext={sessionContext} apiUrl="/api/web/dashboard/service-health/" />
  */
+import { version as reactVersion } from "react";
 import type { SessionContext } from "@smarter/common";
 import { gettext, interpolate, ngettext } from "@smarter/common";
 
@@ -159,23 +161,29 @@ function HealthCheckItem({ name, healthy }: HealthCheck) {
   );
 }
 
+/**
+ * What the two products run on, from the bottom up: the backend's Linux, which names itself, e.g. "Debian
+ * GNU/Linux 13", its Python, Django, Pydantic and DRF, and the web console's React.
+ */
 function RuntimeVersions({ data }: { data: ServiceHealthData }) {
   const versions: [string, string][] = [
+    ["", data.linux_distribution],
     ["Python", data.python_version],
     ["Django", data.django_version],
     ["Pydantic", data.pydantic_version],
     ["DRF", data.drf_version],
+    ["React", reactVersion],
   ];
-  // one line across the card. A card too narrow for it ends it with an ellipsis, and its tooltip has it all.
+  // a card too narrow for one line wraps it between versions, never inside one (styles.css).
   return (
     <ul
       className="service-health-versions"
       aria-label={gettext("Runtime versions")}
-      title={versions.map(([name, version]) => `${name} ${version}`).join(" · ")}
+      title={versions.map(([name, version]) => `${name} ${version}`.trim()).join(" · ")}
     >
       {versions.map(([name, version]) => (
-        <li key={name}>
-          <span className="service-health-version-name">{name}</span>
+        <li key={name || version}>
+          {name && <span className="service-health-version-name">{name}</span>}
           {version}
         </li>
       ))}
@@ -205,9 +213,10 @@ function ServiceHealth({ sessionContext, apiUrl }: ServiceHealthProps) {
             <h3 className="card-label fw-bold text-gray-800 m-0">{gettext("Service Health")}</h3>
             {data && (
               <span className="text-muted mt-1 fw-semibold fs-7">
-                {interpolate(gettext("Smarter v%(smarter_version)s on %(linux_distribution)s"), {
+                {interpolate(gettext("Smarter API v%(smarter_version)s · Smarter Console v%(console_version)s"), {
                   smarter_version: data.smarter_version,
-                  linux_distribution: data.linux_distribution,
+                  // the console knows its own release.
+                  console_version: sessionContext.smarterClientVersion,
                 })}
               </span>
             )}

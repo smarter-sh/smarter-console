@@ -599,7 +599,7 @@ describe("TabbedListView's resource detail", () => {
     const user = setup();
     await user.click(await screen.findByText("first_example"));
     const detail = within(await dialog("first_example"));
-    for (const tab of ["Manifest", "Hierarchy", "Dependencies"]) {
+    for (const tab of ["Manifest", "Architecture", "Dependencies"]) {
       await user.click(detail.getByRole("tab", { name: new RegExp(tab) }));
       expect(detail.getByRole("status", { name: "Loading" })).toHaveClass("smarter-detail-loading");
     }
@@ -615,7 +615,7 @@ describe("TabbedListView's resource detail", () => {
     expect(detail.getAllByRole("tab").map((tab) => tab.textContent?.replace(/\d+$/, ""))).toEqual([
       "Details",
       "Manifest",
-      "Hierarchy",
+      "Architecture",
       "Dependencies",
     ]);
     expect(detail.getByRole("tab", { name: "Details" })).toHaveAttribute("aria-selected", "true");
@@ -653,9 +653,9 @@ describe("TabbedListView's resource detail", () => {
     expect(within(manifest).getByText("apiVersion")).toHaveClass("yaml-key");
     expect(detail.getByRole("link", { name: "Edit manifest" })).toHaveAttribute("href", "/guardrail/guardrails/r1/");
 
-    await user.click(detail.getByRole("tab", { name: /Hierarchy/ }));
+    await user.click(detail.getByRole("tab", { name: /Architecture/ }));
     expect(detail.getByText("first_example uses 2 resources, 2 levels deep.")).toBeInTheDocument();
-    expect(detail.getByRole("tab", { name: /Hierarchy/ })).toHaveTextContent("2");
+    expect(detail.getByRole("tab", { name: /Architecture/ })).toHaveTextContent("2");
     await user.click(detail.getByRole("button", { name: "Collapse all" }));
     expect(detail.getByRole("button", { name: "Expand all" })).toBeEnabled();
 
@@ -694,7 +694,7 @@ describe("TabbedListView's resource detail", () => {
     // its Manifest tab, without the list's Details, which are another kind's.
     expect(detail.getAllByRole("tab").map((tab) => tab.textContent?.replace(/\d+$/, ""))).toEqual([
       "Manifest",
-      "Hierarchy",
+      "Architecture",
       "Dependencies",
     ]);
     expect(detail.getByRole("tab", { name: /Manifest/ })).toHaveAttribute("aria-selected", "true");
@@ -704,7 +704,7 @@ describe("TabbedListView's resource detail", () => {
     );
 
     // and on, to a resource that it uses.
-    await user.click(detail.getByRole("tab", { name: /Hierarchy/ }));
+    await user.click(detail.getByRole("tab", { name: /Architecture/ }));
     await user.click(detail.getByRole("button", { name: "no_pii" }));
     detail = within(await dialog("no_pii"));
     expect(detail.getByRole("button", { name: "Back to stackademy_sql" })).toBeInTheDocument();
@@ -712,7 +712,7 @@ describe("TabbedListView's resource detail", () => {
     // back, to the tab that each was opened from.
     await user.click(detail.getByRole("button", { name: "Back to stackademy_sql" }));
     detail = within(await dialog("stackademy_sql"));
-    expect(detail.getByRole("tab", { name: /Hierarchy/ })).toHaveAttribute("aria-selected", "true");
+    expect(detail.getByRole("tab", { name: /Architecture/ })).toHaveAttribute("aria-selected", "true");
     await user.click(detail.getByRole("button", { name: "Back to first_example" }));
     detail = within(await dialog("first_example"));
     expect(detail.getByRole("tab", { name: /Details/ })).toBeInTheDocument();

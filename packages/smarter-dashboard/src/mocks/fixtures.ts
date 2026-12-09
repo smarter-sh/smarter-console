@@ -4,8 +4,10 @@
  */
 import type { SessionContext } from "@smarter/common";
 
-import type { BudgetSeries, BudgetStatus } from "../components/BudgetVsActual/types";
+import type { BudgetSeries, BudgetStatus, ChartedBudget } from "../components/BudgetVsActual/types";
 import type { GlobalSearchResponse } from "../components/GlobalSearch/Component";
+import type { ActivityData } from "../components/RecentActivity/Component";
+import type { JournalEntry } from "../components/RecentActivity/EntryDetail";
 import type { DrawnDoodlesResponse } from "../components/NewestDoodles/Component";
 import type { TokenUsageSeries } from "../components/TokenUsage/types";
 import type { AppContextInterface } from "../Types";
@@ -135,12 +137,65 @@ export const gettingStarted = {
   ],
 };
 
-export const activity = {
+/** A staff user's first page of their account's activity, of three: a prompt, a passthrough and two commands. */
+export const activity: ActivityData = {
   journal_enabled: true,
+  scope: "account",
   items: [
-    { created_at: "2026-06-15T12:00:00Z", thing: "LLMClient", command: "apply", status_code: 200, message: null },
-    { created_at: "2026-06-15T11:00:00Z", thing: "Plugin", command: "delete", status_code: 404, message: "Not found" },
+    {
+      key: "journal-entry-1",
+      created_at: "2026-06-15T12:30:00Z",
+      user: "admin",
+      thing: "LLMClient",
+      command: "prompt",
+      status_code: 200,
+      message: null,
+      total_tokens: 1053,
+    },
+    {
+      key: "journal-entry-2",
+      created_at: "2026-06-15T12:15:00Z",
+      user: "student",
+      thing: "Proxy",
+      command: "passthrough",
+      status_code: 200,
+      message: null,
+      total_tokens: 1714,
+    },
+    {
+      key: "journal-entry-3",
+      created_at: "2026-06-15T12:00:00Z",
+      user: "admin",
+      thing: "LLMClient",
+      command: "apply",
+      status_code: 200,
+      message: "LLMClient stackademy applied successfully",
+      total_tokens: null,
+    },
+    {
+      key: "journal-entry-4",
+      created_at: "2026-06-15T11:00:00Z",
+      user: "student",
+      thing: "Plugin",
+      command: "delete",
+      status_code: 404,
+      message: "Not found",
+      total_tokens: null,
+    },
   ],
+  pagination: { page: 1, pageSize: 10, numPages: 3, count: 24 },
+};
+
+/** The first activity item's journal entry, a prompt, with its documents. */
+export const journalEntry: JournalEntry = {
+  key: "journal-entry-1",
+  createdAt: "2026-06-15T12:30:00Z",
+  user: "admin",
+  thing: "LLMClient",
+  command: "prompt",
+  statusCode: 200,
+  request: { body: { session_key: "********", messages: [{ role: "user", content: "Hello" }] } },
+  response: { data: { completion: { model: "test-model", usage: { total_tokens: 1053 } } } },
 };
 
 /** The newest doodles that the Smarter Doodle Artist drew: one whose caption links to a page, and one without a link. */
@@ -231,6 +286,12 @@ export const budgets: BudgetStatus[] = [
     is_locked: true,
     lock_reason: "The daily token budget is exhausted.",
   }),
+];
+
+/** The budgets that the chart offers a superuser: the same, with the kind and name of their resources. */
+export const chartedBudgets: ChartedBudget[] = [
+  { ...budgets[0], resource_kind: "LLMClient", resource_name: "example" },
+  { ...budgets[1], resource_kind: "Proxy", resource_name: "openai" },
 ];
 
 export const budgetSeries: BudgetSeries[] = budgets.map((status) => ({
