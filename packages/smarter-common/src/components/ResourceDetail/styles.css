@@ -94,6 +94,10 @@
   letter-spacing: 0.02em;
   color: var(--bs-gray-600);
 }
+/* the theme's secondary tone, e.g. a Proxy's or a Budget's, is a near-white gray, which a white header would hide. */
+.smarter-detail-header .text-secondary {
+  color: var(--bs-gray-600) !important;
+}
 
 .smarter-detail-title {
   margin: 0.15rem 0 0;

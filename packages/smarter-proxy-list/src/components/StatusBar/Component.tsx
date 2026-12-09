@@ -20,7 +20,7 @@ interface StatusbarProps {
 export const StatusBar = ({ proxy }: StatusbarProps) => {
   const restricted = proxy.allowedPaths?.length > 0;
   return (
-    <div className="statusbar d-flex align-items-center gap-2">
+    <div className="statusbar d-flex flex-nowrap align-items-center gap-2 text-nowrap">
       {/* Active */}
       <span
         className="status-icon"

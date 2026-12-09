@@ -141,7 +141,7 @@ export type DetailViewBaseProps<TObject, TSessionContext> = {
  *
  * - name: the title of the detail. An object without a name, e.g. an Extension, is called by its display name,
  *   title or slug.
- * - detailUrl: the url of the detail's Manifest, Hierarchy and Dependencies tabs. A row without one, e.g. an
+ * - detailUrl: the url of the detail's Manifest, Architecture and Dependencies tabs. A row without one, e.g. an
  *   Extension's, has only the Details tab.
  */
 export type DetailObject = {

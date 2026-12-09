@@ -25,7 +25,7 @@ const TRUST_BADGE_ICONS: Record<Extension["trustBadge"], string> = {
 
 export const ExtensionStatusBar = ({ extension }: ExtensionStatusBarProps) => {
   return (
-    <div className="statusbar d-flex align-items-center gap-2">
+    <div className="statusbar d-flex flex-nowrap align-items-center gap-2 text-nowrap">
       {/* Enabled */}
       <span
         className="status-icon"

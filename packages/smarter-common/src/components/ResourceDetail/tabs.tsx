@@ -83,7 +83,7 @@ export function ManifestTab({ detail }: { detail: ResourceDetailData }) {
 /** Shows another resource's detail, in place of this one's: see ResourceDetail. */
 type OnOpen = (node: ResourceTreeNode) => void;
 
-/** The Hierarchy tab: the tree of the resources that the resource uses, recursively. Their cards show their detail. */
+/** The Architecture tab: the tree of the resources that the resource uses, recursively. Their cards show their detail. */
 export function HierarchyTab({ detail, onOpen }: { detail: ResourceDetailData; onOpen?: OnOpen }) {
   const { tree } = detail;
   const [collapsed, setCollapsed] = useState<ReadonlySet<NodeId>>(() => new Set());

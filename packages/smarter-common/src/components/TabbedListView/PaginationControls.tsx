@@ -44,13 +44,19 @@ function PageInput({ page, numPages, disabled, onPage }: PageInputProps) {
   );
 }
 
-interface PaginationControlsProps {
-  pagination: Pagination;
+/** What the pager reads of a page's description: a list api's Pagination, or any other paged api's. */
+export type PageDescription = Pick<Pagination, "page" | "pageSize" | "numPages" | "count">;
+
+export interface PaginationControlsProps {
+  pagination: PageDescription;
   disabled: boolean;
   onPage: (page: number) => void;
 }
 
-/** The pager of a TabbedListView: what the page shows, the previous and next pages, and the page number box. */
+/**
+ * The pager of a TabbedListView, and of any other paged list, e.g. the dashboard's Recent Activity: what the page
+ * shows, the previous and next pages, and the page number box.
+ */
 export const PaginationControls: React.FC<PaginationControlsProps> = ({ pagination, disabled, onPage }) => {
   const { page, pageSize, numPages, count } = pagination;
   const first = count === 0 ? 0 : (page - 1) * pageSize + 1;

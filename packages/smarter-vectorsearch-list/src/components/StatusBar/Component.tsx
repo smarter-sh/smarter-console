@@ -17,7 +17,7 @@ interface StatusbarProps {
 
 export const StatusBar = ({ vectorsearch }: StatusbarProps) => {
   return (
-    <div className="statusbar d-flex align-items-center gap-2">
+    <div className="statusbar d-flex flex-nowrap align-items-center gap-2 text-nowrap">
       {/* Ready */}
       <span
         className="status-icon"

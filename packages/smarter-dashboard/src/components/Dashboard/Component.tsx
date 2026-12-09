@@ -102,7 +102,8 @@ function Dashboard({ appContext }: { appContext: AppContextInterface }) {
             <UserCharges
               sessionContext={appContext.sessionContext}
               apiUrl={appContext.chargesApiUrl}
-              className={appContext.budgetsApiUrl ? "col-xl-6" : "col-xl-12"}
+              // col-xl fills the row: half of it beside the budget chart, all of it when the chart hides itself.
+              className={appContext.budgetsApiUrl ? "col-xl" : "col-xl-12"}
             />
             {appContext.budgetsApiUrl && (
               <BudgetVsActual

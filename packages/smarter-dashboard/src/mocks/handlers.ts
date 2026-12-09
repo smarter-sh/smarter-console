@@ -9,7 +9,9 @@ import {
   appContext,
   budgetSeries,
   budgets,
+  chartedBudgets,
   gettingStarted,
+  journalEntry,
   globalSearchErrorResponse,
   globalSearchResponse,
   myResources,
@@ -26,6 +28,9 @@ export const gettingStartedHandler = http.post(appContext.gettingStartedApiUrl, 
   HttpResponse.json(gettingStarted),
 );
 export const activityHandler = http.post(appContext.activityApiUrl, () => HttpResponse.json(activity));
+export const journalEntryHandler = http.post(`${appContext.activityApiUrl}:key/`, () =>
+  HttpResponse.json(journalEntry),
+);
 export const newestDoodlesHandler = http.post(appContext.newestDoodlesApiUrl, () => HttpResponse.json(newestDoodles));
 /** Any doodle's artwork, in Storybook: a plain placeholder picture. */
 export const doodleArtworkHandler = http.get(
@@ -46,6 +51,7 @@ export const globalSearchHandler = http.post(appContext.globalSearchApiUrl, asyn
 export const chargesHandler = http.post(appContext.chargesApiUrl, () => HttpResponse.json(tokenUsage));
 export const budgetsHandlers = [
   http.post(appContext.budgetsApiUrl, () => HttpResponse.json(budgets)),
+  http.post(`${appContext.budgetsApiUrl}chart/`, () => HttpResponse.json(chartedBudgets)),
   http.post(`${appContext.budgetsApiUrl}:locator/series/`, () => HttpResponse.json(budgetSeries)),
 ];
 
@@ -57,6 +63,7 @@ export const dashboardHandlers = [
   globalSearchHandler,
   gettingStartedHandler,
   activityHandler,
+  journalEntryHandler,
   newestDoodlesHandler,
   doodleArtworkHandler,
   chargesHandler,

@@ -1,3 +1,44 @@
 .recent-activity-failed td {
   background-color: var(--bs-danger-light, rgba(241, 65, 108, 0.06));
 }
+
+/* a row's timestamp, which opens its journal entry: it looks like the link that it is. */
+.recent-activity-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bs-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.recent-activity-link:hover,
+.recent-activity-link:focus-visible {
+  color: var(--bs-primary-active, var(--bs-primary));
+  text-decoration-thickness: 2px;
+}
+
+/* a journal entry's request or response, in its dialog: tall documents scroll. */
+.recent-activity-document {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+/* a journal entry's facts, in its dialog: a name and a value on each line. */
+.recent-activity-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}
+
+.recent-activity-facts dt {
+  color: var(--bs-gray-600);
+  font-weight: 600;
+}
+
+.recent-activity-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

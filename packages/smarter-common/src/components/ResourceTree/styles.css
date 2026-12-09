@@ -101,6 +101,13 @@
 .architecture-card-dark {
   --architecture-tone: var(--bs-gray-700);
 }
+/* the theme's secondary tone, e.g. a Proxy's or a Budget's, is a near-white gray, which a white card would hide. */
+.architecture-card-secondary {
+  --architecture-tone: var(--bs-gray-600);
+}
+.architecture-card-secondary .text-secondary {
+  color: var(--bs-gray-600) !important;
+}
 /* the theme's dark tone, a Guardrail's, is a dark gray, which a dark mode's card would hide. */
 [data-bs-theme="dark"] .architecture-card-dark .text-dark {
   color: var(--bs-gray-700) !important;

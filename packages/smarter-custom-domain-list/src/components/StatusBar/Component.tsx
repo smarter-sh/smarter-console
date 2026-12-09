@@ -21,7 +21,7 @@ export const StatusBar = ({ customDomain }: StatusbarProps) => {
   const llmclient = customDomain.llmclient;
   const recordCount = customDomain.dnsRecords?.length || 0;
   return (
-    <div className="statusbar d-flex align-items-center gap-2">
+    <div className="statusbar d-flex flex-nowrap align-items-center gap-2 text-nowrap">
       {/* LLMClient */}
       <span
         className="status-icon"

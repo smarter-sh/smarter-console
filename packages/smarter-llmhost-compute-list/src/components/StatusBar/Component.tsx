@@ -67,7 +67,7 @@ export const StatusBar = ({ compute }: StatusbarProps) => {
   const nodeGroup = nodeGroupIndicator(compute);
   const starting = compute.readyNodes < compute.desiredNodes;
   return (
-    <div className="statusbar d-flex align-items-center gap-2">
+    <div className="statusbar d-flex flex-nowrap align-items-center gap-2 text-nowrap">
       {/* Node group */}
       <span className="status-icon" title={nodeGroup.title}>
         <i className={nodeGroup.icon} />

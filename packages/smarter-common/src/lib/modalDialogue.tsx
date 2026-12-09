@@ -11,6 +11,7 @@
  * - onClose (function, optional): Handler for closing the modal (overlay click, Close button, or close icon).
  * - onOk (function, optional): Handler for the OK button.
  * - onCancel (function, optional): Handler for the Cancel button.
+ * - size ("lg" | "xl", optional): A wider dialog, Bootstrap's modal-lg or modal-xl, e.g. for code.
  *
  * At least one of onClose, onOk, or onCancel must be provided.
  *
@@ -34,6 +35,7 @@ export function Modal({
   onClose,
   onOk,
   onCancel,
+  size,
 }: {
   show: boolean;
   title: string;
@@ -42,6 +44,7 @@ export function Modal({
   onClose?: () => void;
   onOk?: () => void;
   onCancel?: () => void;
+  size?: "lg" | "xl";
 }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -121,7 +124,7 @@ export function Modal({
       onClick={handleClose}
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- keeps clicks inside the dialog from closing it. */}
-      <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+      <div className={size ? `modal-dialog modal-${size}` : "modal-dialog"} onClick={(e) => e.stopPropagation()}>
         <div className="modal-content">
           <div className="modal-header">
             <h5 className="modal-title" id={titleId}>

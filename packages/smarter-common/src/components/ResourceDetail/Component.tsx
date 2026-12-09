@@ -6,7 +6,7 @@
  *
  * - Details: the list's own DetailView of the object, built from DetailSection and DetailField.
  * - Manifest: the resource's manifest, as YAML, with Copy, Download and Edit manifest.
- * - Hierarchy: the tree of the resources that it uses, recursively, as in the Prompt Engineer's Workbench's
+ * - Architecture: the tree of the resources that it uses, recursively, as in the Prompt Engineer's Workbench's
  *   Architecture tab.
  * - Dependencies: the resources that use it, which keep it from being deleted.
  * - The list's own tabs, extraTabs, after Details, e.g. a Proxy's API Keys (see DetailTab).
@@ -14,8 +14,8 @@
  * The last three are fetched once, from the object's detailUrl, when the object is shown. An object without a
  * detailUrl, e.g. an Extension, has the Details tab only.
  *
- * The cards of the Hierarchy and Dependencies tabs show the detail of their resource in the same dialog, with its
- * Manifest, Hierarchy and Dependencies tabs, and a Back button that returns to the resource that it was opened from.
+ * The cards of the Architecture and Dependencies tabs show the detail of their resource in the same dialog, with its
+ * Manifest, Architecture and Dependencies tabs, and a Back button that returns to the resource that it was opened from.
  * Its Manifest tab's Edit manifest opens its manifest page. Showing another resource of the list closes them all.
  *
  * Its header has the resource's kind and name, its position in the list, and buttons that show the previous and
@@ -243,7 +243,7 @@ export default function ResourceDetail({
       { key: "manifest", label: gettext("Manifest"), icon: "code" },
       {
         key: "hierarchy",
-        label: gettext("Hierarchy"),
+        label: gettext("Architecture"),
         icon: "data",
         count: data ? countResources(data.tree) - 1 : undefined,
       },

@@ -23,6 +23,15 @@ export interface BudgetStatus {
   lock_reason: string | null;
 }
 
+/**
+ * A budget that the chart offers, from /api/web/dashboard/budgets/chart/: its status, and the kind and name of its
+ * resource, for its label, which are null for a resource that no longer exists.
+ */
+export interface ChartedBudget extends BudgetStatus {
+  resource_kind: string | null;
+  resource_name: string | null;
+}
+
 /** One budget of a resource, with its series, from /api/web/dashboard/budgets/<locator>/series/. */
 export interface BudgetSeries {
   status: BudgetStatus;
