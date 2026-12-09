@@ -1,7 +1,9 @@
 import { act, render, screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { appContext, sessionContext } from "@/mocks/fixtures";
+import { appContext, chartedBudgets, sessionContext } from "@/mocks/fixtures";
+import { server } from "@test/server";
 
 import BudgetVsActual from "@/components/BudgetVsActual/BudgetVsActual";
 import UserCharges from "@/components/TokenUsage/UserCharges";
@@ -73,12 +75,24 @@ describe("useInView", () => {
     expect(screen.getByText("in view")).toBeInTheDocument();
   });
 
-  it.each([
-    ["UserCharges", () => <UserCharges sessionContext={sessionContext} apiUrl={appContext.chargesApiUrl} />],
-    ["BudgetVsActual", () => <BudgetVsActual sessionContext={sessionContext} apiUrl={appContext.budgetsApiUrl} />],
-  ])("%s shows its chart's skeleton, and requests nothing, until it comes near the viewport", (_, card) => {
+  it("UserCharges shows its chart's skeleton, and requests nothing, until it comes near the viewport", () => {
     // an unhandled request would fail the test: the chart's data isn't requested yet.
-    render(card());
+    render(<UserCharges sessionContext={sessionContext} apiUrl={appContext.chargesApiUrl} />);
+    expect(screen.getByRole("status", { name: "Loading…" })).toBeInTheDocument();
+  });
+
+  it("BudgetVsActual asks only for its budgets, and shows its chart's skeleton, until it comes near the viewport", async () => {
+    // the list of budgets is asked for at once, to know whether to show the card at all. Any other request, e.g. the
+    // chart's series, is unhandled, and would fail the test.
+    let asked = false;
+    server.use(
+      http.post(`${appContext.budgetsApiUrl}chart/`, () => {
+        asked = true;
+        return HttpResponse.json(chartedBudgets);
+      }),
+    );
+    render(<BudgetVsActual sessionContext={sessionContext} apiUrl={appContext.budgetsApiUrl} />);
+    await vi.waitFor(() => expect(asked).toBe(true));
     expect(screen.getByRole("status", { name: "Loading…" })).toBeInTheDocument();
   });
 });
