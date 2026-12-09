@@ -17,6 +17,11 @@ export interface Proxy {
   providerName: string;
   /** Its Provider's default model, for the example requests. */
   providerDefaultModel: string | null;
+  /**
+   * The reasoning_effort that a chat completion with tools must send to the default model, e.g. "none"
+   * for OpenAI's models that accept function tools only without reasoning, or null to send none.
+   */
+  providerDefaultModelToolsReasoningEffort?: string | null;
   /** The provider's api, to which the Proxy forwards. */
   upstreamUrl: string;
   /** Glob patterns of the paths that it forwards. Empty means all. */

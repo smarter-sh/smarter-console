@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { makeObject, ownedObjects, sessionContext } from "@/mocks/fixtures";
@@ -19,6 +20,66 @@ describe("ListView", () => {
     for (const object of ownedObjects) {
       expect(await screen.findByRole("row", { name: new RegExp(object.name) })).toBeInTheDocument();
     }
+  });
+
+  it("sorts by every column but Operations, with the list api's sort fields", async () => {
+    const user = userEvent.setup();
+    const onSort = vi.fn();
+    const sortFields = [
+      "name",
+      "description",
+      "tags",
+      "owner",
+      "resourceScope",
+      "lastUsedAt",
+      "expiresAt",
+      "createdAt",
+      "updatedAt",
+      "isActive",
+    ];
+    render(
+      <ListView
+        isLoading={false}
+        ghostRows={3}
+        sessionContext={sessionContext}
+        objects={ownedObjects}
+        onRequery={() => {}}
+        sorting={{ ordering: "", sortFields, onSort }}
+      />,
+    );
+    const headers = screen.getAllByRole("columnheader");
+    const sortable = headers.filter((header) => within(header).queryByRole("button"));
+    expect(sortable).toHaveLength(sortFields.length);
+    expect(headers[headers.length - 1]).toHaveTextContent("Operations");
+    await user.click(screen.getByRole("button", { name: "Last used" }));
+    expect(onSort).toHaveBeenCalledWith("lastUsedAt");
+  });
+
+  it("shows a key's tags, which narrow the list, its scope, and when it expires", async () => {
+    const user = userEvent.setup();
+    const onTag = vi.fn();
+    const tagged = makeObject(200, {
+      name: "tagged_key",
+      tags: ["team-data"],
+      resourceScope: "proxy-rc2x",
+      expiresAt: "2030-01-31T00:00:00Z",
+      lastUsedAt: null,
+    });
+    render(
+      <ListView
+        isLoading={false}
+        ghostRows={3}
+        sessionContext={sessionContext}
+        objects={[tagged]}
+        onRequery={() => {}}
+        filtering={{ tags: [], annotations: [], onTag, onAnnotation: () => {} }}
+      />,
+    );
+    const row = within(await screen.findByRole("row", { name: /tagged_key/ }));
+    await user.click(row.getByRole("button", { name: /team-data/ }));
+    expect(onTag).toHaveBeenCalledWith("team-data");
+    expect(row.getByText("proxy-rc2x")).toBeInTheDocument();
+    expect(row.getByText("Never")).toBeInTheDocument();
   });
 
   it("shows skeleton rows while loading", () => {

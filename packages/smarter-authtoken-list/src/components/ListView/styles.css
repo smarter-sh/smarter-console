@@ -1,0 +1,4 @@
+/* a key's scope, a record locator: small, so that it doesn't widen the table. */
+.authtoken-list-scope {
+  font-size: 0.8rem;
+}

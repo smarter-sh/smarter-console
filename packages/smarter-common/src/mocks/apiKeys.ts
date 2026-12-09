@@ -57,6 +57,8 @@ export function makeApiKey(
     status: "active",
     resourceScope: API_KEY_SCOPE,
     owner: "admin",
+    tags: [],
+    annotations: {},
     createdAt: "2026-06-01T12:00:00Z",
     expiresAt: null,
     lastUsedAt: "2026-06-30T09:15:00Z",

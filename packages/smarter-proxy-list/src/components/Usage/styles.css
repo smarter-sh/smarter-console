@@ -71,7 +71,7 @@
   font-size: 0.8rem;
 }
 
-/* ---- sections: the trend, the detail and the breakdowns -------------------------------------------------------- */
+/* ---- sections: the chart and the tables ----------------------------------------------------------------- */
 
 .smarter-proxy-usage-section {
   display: flex;
@@ -109,20 +109,110 @@
   font-variant-numeric: tabular-nums;
 }
 
-.smarter-proxy-usage-idle {
-  color: var(--bs-gray-500);
-}
+/* ---- the menu of reports --------------------------------------------------------------------------------------- */
 
-.smarter-proxy-usage-selected {
-  background: var(--bs-gray-100);
-}
-
-.smarter-proxy-usage-filter {
-  text-align: left;
-}
-
-.smarter-proxy-usage-breakdowns {
+.smarter-proxy-report-menu {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.smarter-proxy-report-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  text-align: left;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-gray-300);
+  border-radius: 0.65rem;
+}
+
+.smarter-proxy-report-choice:hover:not(:disabled),
+.smarter-proxy-report-choice:focus-visible {
+  border-color: var(--bs-primary);
+}
+
+.smarter-proxy-report-choice:disabled {
+  opacity: 0.6;
+}
+
+.smarter-proxy-report-choice-name {
+  color: var(--bs-gray-900);
+  font-weight: 600;
+}
+
+/* ---- a report's document --------------------------------------------------------------------------------------- */
+
+.smarter-proxy-report {
+  display: flex;
+  flex-direction: column;
   gap: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bs-gray-200);
+}
+
+.smarter-proxy-report-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.smarter-proxy-report-title {
+  margin: 0;
+  color: var(--bs-gray-900);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* ---- a report's tables: each a card, at most two side by side, one on narrow screens ---------------------------- */
+
+.smarter-proxy-report-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 1199.98px) {
+  .smarter-proxy-report-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.smarter-proxy-report-card {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-gray-300);
+  border-radius: 0.65rem;
+}
+
+.smarter-proxy-report-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--bs-gray-100);
+  border-bottom: 1px solid var(--bs-gray-300);
+}
+
+.smarter-proxy-report-card .table th:first-child,
+.smarter-proxy-report-card .table td:first-child {
+  padding-left: 1rem;
+}
+
+.smarter-proxy-report-card .table th:last-child,
+.smarter-proxy-report-card .table td:last-child {
+  padding-right: 1rem;
+}
+
+.smarter-proxy-report-card tfoot tr {
+  border-top: 2px solid var(--bs-gray-300);
+}
+
+.smarter-proxy-report-card-empty {
+  margin: 0;
+  padding: 1rem;
 }

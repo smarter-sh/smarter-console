@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { sessionContext } from "@/mocks/fixtures";
-import { actionHandlers, listErrorHandlers, listHandlers } from "@/mocks/handlers";
+import { actionHandlers, customDomainHandlers, listErrorHandlers, listHandlers } from "@/mocks/handlers";
 
 import App from "@/App";
 
@@ -10,7 +10,10 @@ const meta = {
   title: "Proxy List/App",
   component: App,
   args: { sessionContext },
-  parameters: { layout: "fullscreen", msw: { handlers: [...listHandlers(), ...actionHandlers] } },
+  parameters: {
+    layout: "fullscreen",
+    msw: { handlers: [...listHandlers(), ...actionHandlers, ...customDomainHandlers()] },
+  },
 } satisfies Meta<typeof App>;
 
 export default meta;

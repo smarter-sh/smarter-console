@@ -345,6 +345,8 @@ function TabbedList<TObject>({ sessionContext, tabbedListViewContext }: TabbedLi
       setAnnotations,
     );
   const filtering: Filtering = { tags, annotations, onTag: addTag, onAnnotation: addAnnotation };
+  // the list's own buttons, beside Refresh: see TabbedViewContext.toolbarActions.
+  const ToolbarActions = tabbedListViewContext.toolbarActions;
 
   // request the search once typing pauses, from the first page of each tab.
   useEffect(() => {
@@ -595,6 +597,7 @@ function TabbedList<TObject>({ sessionContext, tabbedListViewContext }: TabbedLi
             ))}
           </div>
           <div className="d-flex flex-wrap align-items-start gap-3">
+            {ToolbarActions && <ToolbarActions sessionContext={sessionContext} onRequery={onRequery} />}
             <AnnotationSelectorBox onAdd={addAnnotation} error={annotationError} />
             <SearchBox
               value={searchInput}

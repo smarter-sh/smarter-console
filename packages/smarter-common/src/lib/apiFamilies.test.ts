@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { makeProxy } from "@/mocks/fixtures";
+import {
+  familyOfPath,
+  geminiSchema,
+  isGeminiUrl,
+  isOpenAIUrl,
+  nativeRequest,
+  requestPaths,
+  requestTarget,
+  type ApiFamilyProxy,
+  type RequestTarget,
+  type TemplateBody,
+} from "./apiFamilies";
 
-import { familyOfPath, isGeminiUrl, nativeRequest, requestPaths, type TemplateBody } from "./apiFamilies";
+/** A Proxy of a provider, with its default model and its api. */
+function makeProxy(name: string, overrides: Partial<ApiFamilyProxy> = {}): ApiFamilyProxy {
+  return {
+    providerDefaultModel: `${name}-model`,
+    upstreamUrl: `https://api.${name}.example.com/v1/`,
+    allowedPaths: ["chat/completions", "models", "models/*"],
+    ...overrides,
+  };
+}
 
 const body: TemplateBody = {
   max_tokens: 256,
@@ -20,6 +39,13 @@ const body: TemplateBody = {
     },
   ],
 };
+
+/** A target of another provider's OpenAI-compatible api, with a model that takes tools at any reasoning effort. */
+function target(model: string, overrides: Partial<RequestTarget> = {}): RequestTarget {
+  return { model, upstreamUrl: "https://api.example.com/v1/", toolsReasoningEffort: null, ...overrides };
+}
+
+const OPENAI_URL = "https://api.openai.com/v1/";
 
 describe("familyOfPath", () => {
   it.each([
@@ -86,14 +112,80 @@ describe("isGeminiUrl", () => {
   });
 });
 
+describe("isOpenAIUrl", () => {
+  it("is true for OpenAI's host only", () => {
+    expect(isOpenAIUrl(OPENAI_URL)).toBe(true);
+    expect(isOpenAIUrl("https://api.openai.com.example.org/v1/")).toBe(false);
+    expect(isOpenAIUrl("https://example.org/?api.openai.com")).toBe(false);
+    expect(isOpenAIUrl("not a url")).toBe(false);
+  });
+});
+
+describe("requestTarget", () => {
+  it("is a Proxy's default model, upstream and reasoning effort for tools", () => {
+    const proxy = makeProxy("openai", {
+      providerDefaultModel: "gpt-6-luna",
+      upstreamUrl: OPENAI_URL,
+      providerDefaultModelToolsReasoningEffort: "none",
+    });
+    expect(requestTarget(proxy)).toEqual({
+      model: "gpt-6-luna",
+      upstreamUrl: OPENAI_URL,
+      toolsReasoningEffort: "none",
+    });
+  });
+
+  it("is empty without a Proxy, and sends no reasoning effort when the Proxy doesn't say", () => {
+    expect(requestTarget(null)).toEqual({ model: "", upstreamUrl: "", toolsReasoningEffort: null });
+    const proxy = makeProxy("openai", { providerDefaultModel: null });
+    expect(requestTarget(proxy)).toEqual({ model: "", upstreamUrl: proxy.upstreamUrl, toolsReasoningEffort: null });
+  });
+});
+
+describe("geminiSchema", () => {
+  it("drops additionalProperties at any depth, and keeps the rest", () => {
+    const schema = {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        filter: { type: "object", additionalProperties: false, properties: { tag: { type: "string" } } },
+        tags: { type: "array", items: [{ type: "object", additionalProperties: true }] },
+      },
+      required: ["filter"],
+    };
+    expect(geminiSchema(schema)).toEqual({
+      type: "object",
+      properties: {
+        filter: { type: "object", properties: { tag: { type: "string" } } },
+        tags: { type: "array", items: [{ type: "object" }] },
+      },
+      required: ["filter"],
+    });
+  });
+});
+
 describe("nativeRequest", () => {
-  it("adds the model to an OpenAI chat completion, and a Cohere v2 chat", () => {
-    expect(nativeRequest("openai", body, "gpt")).toEqual({ model: "gpt", ...body });
-    expect(nativeRequest("cohere", body, "command-a")).toEqual({ model: "command-a", ...body });
+  it("adds the model to another provider's OpenAI chat completion, and a Cohere v2 chat", () => {
+    expect(nativeRequest("openai", body, target("llama"))).toEqual({ model: "llama", ...body });
+    expect(nativeRequest("cohere", body, target("command-a"))).toEqual({ model: "command-a", ...body });
+  });
+
+  it("sends OpenAI's own api max_completion_tokens, which its reasoning models require", () => {
+    const request = nativeRequest("openai", body, target("gpt-4o-mini", { upstreamUrl: OPENAI_URL }));
+    expect(request.max_tokens).toBeUndefined();
+    expect(request.max_completion_tokens).toBe(256);
+    expect(request.reasoning_effort).toBeUndefined();
+  });
+
+  it("sends the target's reasoning effort with tools only", () => {
+    const luna = target("gpt-6-luna", { upstreamUrl: OPENAI_URL, toolsReasoningEffort: "none" });
+    expect(nativeRequest("openai", body, luna).reasoning_effort).toBe("none");
+    const withoutTools = nativeRequest("openai", { messages: [{ role: "user", content: "Hi" }] }, luna);
+    expect(withoutTools).toEqual({ model: "gpt-6-luna", messages: [{ role: "user", content: "Hi" }] });
   });
 
   it("writes an Anthropic message, with its system prompt apart, starting with the user", () => {
-    expect(nativeRequest("anthropic", body, "claude")).toEqual({
+    expect(nativeRequest("anthropic", body, target("claude"))).toEqual({
       model: "claude",
       max_tokens: 256,
       system: "Be brief.",
@@ -107,12 +199,12 @@ describe("nativeRequest", () => {
   });
 
   it("gives an Anthropic message the default max_tokens, and no system or tools without them", () => {
-    const request = nativeRequest("anthropic", { messages: [{ role: "user", content: "Hi" }] }, "claude");
+    const request = nativeRequest("anthropic", { messages: [{ role: "user", content: "Hi" }] }, target("claude"));
     expect(request).toEqual({ model: "claude", max_tokens: 1024, messages: [{ role: "user", content: "Hi" }] });
   });
 
   it("writes a Gemini generateContent request, without the model, which is in its path", () => {
-    expect(nativeRequest("gemini", body, "gemini")).toEqual({
+    expect(nativeRequest("gemini", body, target("gemini"))).toEqual({
       systemInstruction: { parts: [{ text: "Be brief." }] },
       contents: [
         { role: "user", parts: [{ text: "Weather?" }] },
@@ -131,7 +223,7 @@ describe("nativeRequest", () => {
   });
 
   it("writes a Gemini request without a system prompt, tools or max_tokens", () => {
-    const request = nativeRequest("gemini", { messages: [{ role: "user", content: "Hi" }] }, "gemini");
+    const request = nativeRequest("gemini", { messages: [{ role: "user", content: "Hi" }] }, target("gemini"));
     expect(request).toEqual({ contents: [{ role: "user", parts: [{ text: "Hi" }] }] });
   });
 });

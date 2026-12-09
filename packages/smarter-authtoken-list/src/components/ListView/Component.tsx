@@ -3,7 +3,10 @@
  *
  * Renders a responsive, table-based list of authtoken resources with key details and actions.
  * Features:
- * - Displays authtoken information in a styled table with columns for name, dates, provider, model, authtokens, status, and actions.
+ * - Displays the API keys in a table whose columns are all sortable, with the list api, so that a list of hundreds of
+ *   keys is read a page at a time: name, description, tags, owner, the resource that a key may call, when it was
+ *   last used, when it expires, when it was created and updated, and its status. A tag narrows the list to the keys
+ *   with that tag.
  * - Integrates Toolbar for per-authtoken actions (open, edit, clone, rename, delete).
  * - Formats dates and status using shared utilities.
  * - Shows skeleton (ghost) rows while loading, and supports incremental rendering for large lists.
@@ -28,8 +31,8 @@
  */
 import React, { useState, useEffect } from "react";
 
-import { gettext, SkeletonRows, SortableHeader } from "@smarter/common";
-import type { SessionContext, SkeletonColumn, Sorting } from "@smarter/common";
+import { gettext, SkeletonRows, SortableHeader, TagChips } from "@smarter/common";
+import type { Filtering, SessionContext, SkeletonColumn, Sorting } from "@smarter/common";
 import { formatDateTime } from "@smarter/common";
 
 import type { AuthToken, AuthTokenListViewProps } from "../../lib/Types";
@@ -52,16 +55,33 @@ const TableHeader = ({ sorting }: { sorting?: Sorting }) => {
         <SortableHeader column="name" sorting={sorting} className=" p-1">
           {gettext("Name")}
         </SortableHeader>
-        <SortableHeader column="createdAt" sorting={sorting} className="d-none d-lg-table-cell width-100">
-          {gettext("Created")}
-        </SortableHeader>
-        <SortableHeader column="updatedAt" sorting={sorting} className="d-none d-lg-table-cell width-100">
-          {gettext("Updated")}
-        </SortableHeader>
-        <SortableHeader column="description" sorting={sorting} className="">
+        <SortableHeader column="description" sorting={sorting} className="d-none d-md-table-cell">
           {gettext("Description")}
         </SortableHeader>
-        <th className="d-none d-md-table-cell">{gettext("Status")}</th>
+        <SortableHeader column="tags" sorting={sorting} className="">
+          {gettext("Tags")}
+        </SortableHeader>
+        <SortableHeader column="owner" sorting={sorting} className="d-none d-xl-table-cell">
+          {gettext("Owner")}
+        </SortableHeader>
+        <SortableHeader column="resourceScope" sorting={sorting} className="d-none d-xxl-table-cell">
+          {gettext("Scope")}
+        </SortableHeader>
+        <SortableHeader column="lastUsedAt" sorting={sorting} className="d-none d-lg-table-cell width-100">
+          {gettext("Last used")}
+        </SortableHeader>
+        <SortableHeader column="expiresAt" sorting={sorting} className="d-none d-lg-table-cell width-100">
+          {gettext("Expires")}
+        </SortableHeader>
+        <SortableHeader column="createdAt" sorting={sorting} className="d-none d-xl-table-cell width-100">
+          {gettext("Created")}
+        </SortableHeader>
+        <SortableHeader column="updatedAt" sorting={sorting} className="d-none d-xxl-table-cell width-100">
+          {gettext("Updated")}
+        </SortableHeader>
+        <SortableHeader column="isActive" sorting={sorting} className="d-none d-md-table-cell">
+          {gettext("Status")}
+        </SortableHeader>
         <th className="">{gettext("Operations")}</th>
       </tr>
     </thead>
@@ -81,6 +101,19 @@ const UpdatedDate = ({ date, createdAt }: { date: string; createdAt: string }) =
   return <span>{formatDateTime(date, "relative", createdAt)}</span>;
 };
 
+/** When a key was last used, how long ago, with the date and time in its title; or never. */
+const LastUsed = ({ date }: { date: string | null }) => {
+  if (!date) return <span className="text-muted">{gettext("Never")}</span>;
+  const exact = new Date(date).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return <span title={exact}>{formatDateTime(date, "relative", new Date().toISOString())}</span>;
+};
+
+/** When a key expires; or never. */
+const Expires = ({ date }: { date: string | null }) => {
+  if (!date) return <span className="text-muted">{gettext("Never")}</span>;
+  return <span>{formatDateTime(date, "date")}</span>;
+};
+
 /**
  * AuthTokenRow
  *
@@ -94,10 +127,12 @@ const AuthTokenRow = React.memo(function AuthTokenRow({
   authtoken,
   sessionContext,
   onRequery,
+  filtering,
 }: {
   authtoken: AuthToken;
   sessionContext: SessionContext;
   onRequery: () => void;
+  filtering?: Filtering;
 }) {
   return (
     <tr className="" key={authtoken.id}>
@@ -106,16 +141,38 @@ const AuthTokenRow = React.memo(function AuthTokenRow({
         {/* the row opens the authtoken's detail: see TabbedListView. */}
         <span className="fw-semibold text-gray-900">{authtoken.name}</span>
       </td>
-      {/* Created Date */}
+      {/* Description */}
+      <td className="d-none d-md-table-cell">{authtoken.description}</td>
+      {/* Tags: a tag narrows the list to the keys with it */}
+      <td className="">
+        <TagChips tags={authtoken.tags} filtering={filtering} />
+      </td>
+      {/* Owner */}
+      <td className="d-none d-xl-table-cell">{authtoken.userProfile?.user?.username}</td>
+      {/* Scope: the one resource that the key may call, or the whole api */}
+      <td className="d-none d-xxl-table-cell">
+        {authtoken.resourceScope ? (
+          <code className="authtoken-list-scope">{authtoken.resourceScope}</code>
+        ) : (
+          <span className="text-muted">{gettext("Whole api")}</span>
+        )}
+      </td>
+      {/* Last used */}
       <td className="d-none d-lg-table-cell width-100">
+        <LastUsed date={authtoken.lastUsedAt} />
+      </td>
+      {/* Expires */}
+      <td className="d-none d-lg-table-cell width-100">
+        <Expires date={authtoken.expiresAt} />
+      </td>
+      {/* Created Date */}
+      <td className="d-none d-xl-table-cell width-100">
         <CreatedDate date={authtoken.createdAt} />
       </td>
       {/* Updated Date */}
-      <td className="d-none d-lg-table-cell width-100">
+      <td className="d-none d-xxl-table-cell width-100">
         <UpdatedDate date={authtoken.updatedAt} createdAt={authtoken.createdAt} />
       </td>
-      {/* Description */}
-      <td className="">{authtoken.description}</td>
       {/* Status */}
       <td className="d-none d-md-table-cell ">
         <StatusBar authtoken={authtoken} />
@@ -134,9 +191,14 @@ const AuthTokenRow = React.memo(function AuthTokenRow({
  */
 const SKELETON_COLUMNS: SkeletonColumn[] = [
   "p-1 m-0", // Name
-  "d-none d-lg-table-cell width-100", // Created Date
-  "d-none d-lg-table-cell width-100", // Updated Date
-  { className: "", shape: "paragraph" }, // Description
+  { className: "d-none d-md-table-cell", shape: "paragraph" }, // Description
+  "", // Tags
+  "d-none d-xl-table-cell", // Owner
+  "d-none d-xxl-table-cell", // Scope
+  "d-none d-lg-table-cell width-100", // Last used
+  "d-none d-lg-table-cell width-100", // Expires
+  "d-none d-xl-table-cell width-100", // Created Date
+  "d-none d-xxl-table-cell width-100", // Updated Date
   "d-none d-md-table-cell", // Status
   "text-end", // Actions
 ];
@@ -150,17 +212,20 @@ const SKELETON_COLUMNS: SkeletonColumn[] = [
  * @param authtokens - Array of authtoken objects to render.
  * @param sessionContext - Session context for actions.
  * @param onRequery - Callback to refresh authtoken data.
+ * @param filtering - The list's tags, which a row's tag chips add to.
  * @param chunkSize - Number of rows to render per chunk (default: 5).
  */
 function ChunkedRows({
   authtokens,
   sessionContext,
   onRequery,
+  filtering,
   chunkSize = 5,
 }: {
   authtokens: AuthToken[];
   sessionContext: SessionContext;
   onRequery: () => void;
+  filtering?: Filtering;
   chunkSize?: number;
 }) {
   const [visibleCount, setVisibleCount] = useState(chunkSize);
@@ -178,7 +243,13 @@ function ChunkedRows({
   return (
     <>
       {authtokens.slice(0, visibleCount).map((authtoken) => (
-        <AuthTokenRow key={authtoken.id} authtoken={authtoken} sessionContext={sessionContext} onRequery={onRequery} />
+        <AuthTokenRow
+          key={authtoken.id}
+          authtoken={authtoken}
+          sessionContext={sessionContext}
+          onRequery={onRequery}
+          filtering={filtering}
+        />
       ))}
     </>
   );
@@ -196,6 +267,7 @@ function ChunkedRows({
  * @param authtokens - Array of authtoken objects to display.
  * @param onRequery - Callback to refresh authtoken data.
  * @param sorting - The sort of the list, which its sortable column headers change.
+ * @param filtering - The list's tags and annotations, which a row's tag chips add to.
  */
 export function ListView({
   isLoading,
@@ -204,6 +276,7 @@ export function ListView({
   objects,
   onRequery,
   sorting,
+  filtering,
 }: AuthTokenListViewProps) {
   console.debug(
     `${loggerPrefix} ListView() Rendering ListView - {isLoading: ${isLoading}, ghostRows: ${ghostRows}, objects length: ${Array.isArray(objects) ? objects.length : "N/A"}}`,
@@ -216,7 +289,12 @@ export function ListView({
           {isLoading ? (
             <SkeletonRows count={ghostRows} columns={SKELETON_COLUMNS} />
           ) : (
-            <ChunkedRows authtokens={objects} sessionContext={sessionContext} onRequery={onRequery} />
+            <ChunkedRows
+              authtokens={objects}
+              sessionContext={sessionContext}
+              onRequery={onRequery}
+              filtering={filtering}
+            />
           )}
         </tbody>
       </table>

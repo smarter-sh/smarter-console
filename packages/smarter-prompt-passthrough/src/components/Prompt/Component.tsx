@@ -4,7 +4,7 @@
  * Provides a UI for sending a provider's native API request through a Smarter Proxy. Features include:
  * - Proxy, path and template selection: the path is one of the Proxy's allowed paths, or any path that
  *   the user types, and the template is written in the native shape of the path's api (OpenAI's chat
- *   completions, Anthropic's Messages, Cohere's v2 Chat or Gemini's generateContent: see apiFamilies.ts)
+ *   completions, Anthropic's Messages, Cohere's v2 Chat or Gemini's generateContent: see apiFamilies.ts in @smarter/common)
  * - Display of the provider's endpoint, and of the request's method: GET without a body, POST with one
  * - Monaco-based JSON editor for composing request payloads
  * - Editor toolbar for common actions
@@ -21,17 +21,16 @@
  * - @monaco-editor/react — code editor
  * - @smarter/serverlogs — the Server Logs tab's log viewer and log stream
  * - @/components/Toolbar, ProxySelector, TemplateSelector, Response — UI components
- * - ./templates, ./apiFamilies — request templates, in each api's native shape
+ * - ./templates, and @smarter/common's apiFamilies — request templates, in each api's native shape
  */
 import { useEffect, useEffectEvent, useState } from "react";
 import type * as monaco from "monaco-editor";
 
-import { fetchDjangoUrl, getDjangoUrl, gettext } from "@smarter/common";
+import { familyOfPath, fetchDjangoUrl, getDjangoUrl, gettext, requestPaths, requestTarget } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
 import { ServerLogs, logStreamUrlForRequest, newRequestId, useLogStream } from "@smarter/serverlogs";
 
 import { loggerPrefix } from "../../const";
-import { familyOfPath, requestPaths } from "./apiFamilies";
 import getPromptTemplate from "./templates";
 import fetchProxies, { type Proxy } from "../Proxies";
 import LLMProviderPassthroughResponse from "../LLMProviderPassthroughResponse";
@@ -78,7 +77,7 @@ function Prompt({ sessionContext, defaultTemplateId, proxiesApiUrl, logStreamUrl
   // Derived from the state, during render.
   const proxy = proxies.find((p) => p.name === proxyName) ?? null;
   const paths = proxy ? requestPaths(proxy) : [];
-  const model = proxy?.providerDefaultModel ?? "";
+  const target = requestTarget(proxy);
 
   const [requestJson, setRequestJson] = useState("");
   const method = requestJson.trim() ? "POST" : "GET";
@@ -94,7 +93,7 @@ function Prompt({ sessionContext, defaultTemplateId, proxiesApiUrl, logStreamUrl
     const firstPath = selected ? (requestPaths(selected)[0] ?? "") : "";
     setProxyName(selected?.name ?? "");
     setPath(firstPath);
-    setRequestJson(getPromptTemplate(templateId, familyOfPath(firstPath), selected?.providerDefaultModel ?? ""));
+    setRequestJson(getPromptTemplate(templateId, familyOfPath(firstPath), requestTarget(selected)));
   };
 
   // when the Proxies arrive: select the default one. An effect event, so that it reads the current
@@ -131,14 +130,14 @@ function Prompt({ sessionContext, defaultTemplateId, proxiesApiUrl, logStreamUrl
     const family = familyOfPath(newPath);
     // a path of another api gets that api's request; the user's edits are kept within one api.
     if (family !== familyOfPath(path)) {
-      setRequestJson(getPromptTemplate(templateId, family, model));
+      setRequestJson(getPromptTemplate(templateId, family, target));
     }
     setPath(newPath);
   };
   const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newTemplateId = parseInt(e.target.value, 10);
     setTemplateId(newTemplateId);
-    setRequestJson(getPromptTemplate(newTemplateId, familyOfPath(path), model));
+    setRequestJson(getPromptTemplate(newTemplateId, familyOfPath(path), target));
   };
 
   const handleSend = async () => {

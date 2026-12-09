@@ -83,7 +83,7 @@ describe("ApiKeyManager", () => {
     const dialog = screen.getByRole("dialog", { name: "Create an API key" });
     await user.type(within(dialog).getByLabelText("Name"), "new_key");
     await user.type(within(dialog).getByLabelText("Description"), "For the demo.");
-    await user.selectOptions(within(dialog).getByLabelText("Expires after"), "30 days");
+    await user.selectOptions(within(dialog).getByLabelText("Expires"), "After 30 days");
     await user.click(within(dialog).getByRole("button", { name: "OK" }));
     const reveal = await screen.findByRole("dialog", { name: "Your new key: new_key" });
     expect(within(reveal).getByText(createdApiKey.token)).toBeInTheDocument();
@@ -93,13 +93,80 @@ describe("ApiKeyManager", () => {
     expect(created?.body).toEqual({
       name: "new_key",
       description: "For the demo.",
+      tags: [],
+      annotations: {},
       expiresInDays: 30,
+      expiresOn: null,
       resourceScope: API_KEY_SCOPE,
     });
     // the dialog's footer button; the header's close icon has the same name.
     const closeButtons = within(reveal).getAllByRole("button", { name: "Close" });
     await user.click(closeButtons[closeButtons.length - 1]);
     expect(screen.queryByText(createdApiKey.token)).not.toBeInTheDocument();
+  });
+
+  it("issues a key with tags, annotations and a last day", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers());
+    renderManager();
+    await user.click(await screen.findByRole("button", { name: "Create key" }));
+    const dialog = screen.getByRole("dialog", { name: "Create an API key" });
+    await user.type(within(dialog).getByLabelText("Name"), "tagged_key");
+    await user.type(within(dialog).getByLabelText("Tags"), "team-data, notebook, team-data");
+    await user.type(within(dialog).getByLabelText("Annotations"), "acme.com/cost-center=4410");
+    await user.selectOptions(within(dialog).getByLabelText("Expires"), "On a date…");
+    const lastDay = within(dialog).getByLabelText("Last day on which the key works (UTC)");
+    await user.type(lastDay, "2030-01-31");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await screen.findByRole("dialog", { name: /Your new key/ });
+    const created = requests.find((request) => request.method === "POST");
+    expect(created?.body).toEqual({
+      name: "tagged_key",
+      description: "",
+      tags: ["team-data", "notebook"],
+      annotations: { "acme.com/cost-center": "4410" },
+      expiresInDays: null,
+      expiresOn: "2030-01-31",
+      resourceScope: API_KEY_SCOPE,
+    });
+  });
+
+  it("asks again for an annotation that isn't key=value, or a missing last day, without sending the form", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers());
+    renderManager();
+    await user.click(await screen.findByRole("button", { name: "Create key" }));
+    const dialog = screen.getByRole("dialog", { name: "Create an API key" });
+    await user.type(within(dialog).getByLabelText("Name"), "bad_key");
+    await user.type(within(dialog).getByLabelText("Annotations"), "no equals sign");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("no equals sign");
+    await user.clear(within(dialog).getByLabelText("Annotations"));
+    await user.selectOptions(within(dialog).getByLabelText("Expires"), "On a date…");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("Pick the last day");
+    expect(requests.filter((request) => request.method === "POST")).toHaveLength(0);
+  });
+
+  it("shows a key's tags, annotations, and when it was last used, to the minute", async () => {
+    const tagged = {
+      ...apiKeys[0],
+      tags: ["team-data"],
+      annotations: { "acme.com/cost-center": "4410" },
+    };
+    server.use(...apiKeyHandlers({ ...apiKeyList, objects: [tagged] }));
+    renderManager();
+    const production = await card("production_backend");
+    expect(within(production).getByRole("list", { name: "Tags" })).toHaveTextContent("team-data");
+    expect(within(production).getByRole("list", { name: "Annotations" })).toHaveTextContent("acme.com/cost-center");
+    const lastUsed = new Date(tagged.lastUsedAt as string).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+    // the date and time, then how long ago, in one cell.
+    expect(within(production).getByText((text) => text.startsWith(lastUsed))).toBeInTheDocument();
   });
 
   it("shows why a key could not be issued", async () => {

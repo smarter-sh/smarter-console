@@ -5,11 +5,12 @@
  * calls the key manager's api (see api.ts), whose answers are the contract's types (src/contract.gen.ts).
  *
  * - A summary of the keys: how many are active, and their requests, tokens and spending over the last 30 days.
- * - A card for each key: its name, status, prefix, owner and dates, a chart of its tokens per day, its usage, and
+ * - A card for each key: its name, status, prefix, owner, tags, annotations and dates, when it was last used, to
+ *   the minute, a chart of its tokens per day, its usage, and
  *   the budgets attached to it, each with a bar of what the key has spent against it, red when the budget blocks
  *   the key. A user who may manage the key attaches and detaches budgets, revokes or activates it, and deletes it.
- * - Issuing a key: a name, a description and an optional expiry, then the key's secret token, shown once, with a
- *   button that copies it and, when the caller gives one, a snippet that uses it.
+ * - Issuing a key: its name, description, tags, annotations and expiry, then the key's secret token, shown once,
+ *   with a button that copies it and, when the caller gives one, a snippet that uses it. See CreateKey.tsx.
  *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context.
@@ -23,25 +24,18 @@
  * <ApiKeyManager sessionContext={sessionContext} filter={{ scope: proxy.recordLocator }} quickStart={snippet} />
  */
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { formatDateTime } from "../../lib/formatDateTime";
 import { gettext, interpolate, ngettext } from "../../lib/i18n";
 import { Modal } from "../../lib/modalDialogue";
 import { useSmarterQueryClient } from "../../lib/query";
 import type { SessionContext } from "../../lib/Types";
-import type { ApiKeyBudget, ApiKeyBudgetOption, ApiKeyCreated, ApiKeyItem, ApiKeyUsageDay } from "../../contract.gen";
-import CopyButton from "../CopyButton/Component";
+import type { ApiKeyBudget, ApiKeyBudgetOption, ApiKeyItem, ApiKeyUsageDay } from "../../contract.gen";
+import { AnnotationChips, TagChips } from "../MetadataChips/Component";
 
-import {
-  attachBudget,
-  createApiKey,
-  deleteApiKey,
-  detachBudget,
-  fetchApiKeys,
-  setApiKeyActive,
-  type ApiKeyFilter,
-} from "./api";
+import { attachBudget, deleteApiKey, detachBudget, fetchApiKeys, setApiKeyActive, type ApiKeyFilter } from "./api";
+import { CreateApiKeyButton } from "./CreateKey";
 import { budgetPercent, budgetTone, formatBudgetAmount, formatCost, formatCount, formatPeriod, totals } from "./format";
 import "./styles.css";
 
@@ -55,15 +49,6 @@ export interface ApiKeyManagerProps {
 
 /** The first key of every key manager query, e.g. to mark them stale after a change. */
 export const API_KEYS_QUERY_KEY = "smarter-api-keys";
-
-/** The expiries that a new key may have, in days, or null for never. */
-const EXPIRIES: (number | null)[] = [null, 7, 30, 90, 365];
-
-/** An expiry's name, e.g. "30 days". */
-function expiryLabel(days: number | null): string {
-  if (days === null) return gettext("Never");
-  return interpolate(ngettext("%(count)s day", "%(count)s days", days), { count: days });
-}
 
 /** A number of the summary, named by its label. */
 function Stat({ value, label }: { value: string; label: string }) {
@@ -244,6 +229,10 @@ function ApiKeyCard({
   const lastUsed = apiKey.lastUsedAt
     ? formatDateTime(apiKey.lastUsedAt, "relative", new Date().toISOString())
     : gettext("Never");
+  // the date and time, to the minute, in the user's locale.
+  const lastUsedAt = apiKey.lastUsedAt
+    ? new Date(apiKey.lastUsedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    : "";
   const expires = apiKey.expiresAt ? formatDateTime(apiKey.expiresAt, "date") : gettext("Never");
   const created = apiKey.createdAt ? formatDateTime(apiKey.createdAt, "date") : "—";
   return (
@@ -300,7 +289,21 @@ function ApiKeyCard({
         </div>
         <div>
           <dt>{gettext("Last used")}</dt>
-          <dd>{lastUsed}</dd>
+          <dd title={lastUsedAt}>{lastUsedAt ? `${lastUsedAt} (${lastUsed})` : lastUsed}</dd>
+        </div>
+      </dl>
+      <dl className="smarter-apikey-facts smarter-apikey-metadata">
+        <div>
+          <dt>{gettext("Tags")}</dt>
+          <dd>
+            <TagChips tags={apiKey.tags} />
+          </dd>
+        </div>
+        <div>
+          <dt>{gettext("Annotations")}</dt>
+          <dd>
+            <AnnotationChips annotations={apiKey.annotations} />
+          </dd>
         </div>
       </dl>
       <div className="smarter-apikey-usage">
@@ -351,120 +354,6 @@ function ApiKeyCard({
   );
 }
 
-/** The form that issues a key. */
-function CreateKeyDialog({
-  busy,
-  error,
-  onCreate,
-  onCancel,
-}: {
-  busy: boolean;
-  error: string;
-  onCreate: (name: string, description: string, expiresInDays: number | null) => void;
-  onCancel: () => void;
-}) {
-  const nameId = useId();
-  const descriptionId = useId();
-  const expiryId = useId();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [expiry, setExpiry] = useState<number | null>(null);
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault();
-    if (!name.trim() || busy) return;
-    onCreate(name.trim(), description.trim(), expiry);
-  };
-  return (
-    <Modal show title={gettext("Create an API key")} onOk={() => submit()} onCancel={onCancel}>
-      <form className="smarter-apikey-form" onSubmit={submit}>
-        <label htmlFor={nameId} className="form-label required">
-          {gettext("Name")}
-        </label>
-        <input
-          id={nameId}
-          className="form-control"
-          value={name}
-          maxLength={255}
-          // the dialog opens to write the key's name.
-          // eslint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
-          onChange={(event) => setName(event.target.value)}
-        />
-        <label htmlFor={descriptionId} className="form-label">
-          {gettext("Description")}
-        </label>
-        <input
-          id={descriptionId}
-          className="form-control"
-          value={description}
-          placeholder={gettext("What or who uses it")}
-          onChange={(event) => setDescription(event.target.value)}
-        />
-        <label htmlFor={expiryId} className="form-label">
-          {gettext("Expires after")}
-        </label>
-        <select
-          id={expiryId}
-          className="form-select"
-          value={expiry === null ? "" : String(expiry)}
-          onChange={(event) => setExpiry(event.target.value ? Number(event.target.value) : null)}
-        >
-          {EXPIRIES.map((days) => (
-            <option key={days ?? "never"} value={days === null ? "" : String(days)}>
-              {expiryLabel(days)}
-            </option>
-          ))}
-        </select>
-        {error && (
-          <div className="alert alert-danger mt-4 mb-0" role="alert">
-            {error}
-          </div>
-        )}
-      </form>
-    </Modal>
-  );
-}
-
-/** A new key's secret token, shown once. */
-function NewKeyDialog({
-  created,
-  quickStart,
-  onClose,
-}: {
-  created: ApiKeyCreated;
-  quickStart?: (token: string) => string;
-  onClose: () => void;
-}) {
-  const snippet = quickStart ? quickStart(created.token) : "";
-  return (
-    <Modal show title={interpolate(gettext("Your new key: %(name)s"), { name: created.apiKey.name })} onClose={onClose}>
-      <div className="alert alert-warning d-flex gap-3" role="alert">
-        <i className="ki-outline ki-information-5 fs-2" aria-hidden="true" />
-        <span>
-          {gettext(
-            "Copy the key now and keep it somewhere safe. Smarter keeps only its digest, so it can never show it again.",
-          )}
-        </span>
-      </div>
-      <div className="smarter-apikey-token">
-        <code>{created.token}</code>
-        <CopyButton text={created.token} label={gettext("Copy the key")} />
-      </div>
-      {snippet && (
-        <>
-          <p className="smarter-apikey-muted mt-5 mb-2">{gettext("Try it:")}</p>
-          <div className="smarter-apikey-snippet">
-            <pre>
-              <code>{snippet}</code>
-            </pre>
-            <CopyButton text={snippet} label={gettext("Copy the example")} />
-          </div>
-        </>
-      )}
-    </Modal>
-  );
-}
-
 export default function ApiKeyManager({
   sessionContext,
   filter,
@@ -483,9 +372,6 @@ export default function ApiKeyManager({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState("");
-  const [created, setCreated] = useState<ApiKeyCreated | null>(null);
   const [deleting, setDeleting] = useState<ApiKeyItem | null>(null);
 
   /** Runs a change, then reloads the keys, or shows why the change failed. */
@@ -499,26 +385,6 @@ export default function ApiKeyManager({
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
       return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const create = async (name: string, description: string, expiresInDays: number | null) => {
-    setBusy(true);
-    setCreateError("");
-    try {
-      const answer = await createApiKey(sessionContext, {
-        name,
-        description,
-        expiresInDays,
-        resourceScope: filter.scope ?? "",
-      });
-      setCreating(false);
-      setCreated(answer);
-      await queryClient.invalidateQueries({ queryKey: [API_KEYS_QUERY_KEY] });
-    } catch (caught) {
-      setCreateError(caught instanceof Error ? caught.message : String(caught));
     } finally {
       setBusy(false);
     }
@@ -553,18 +419,14 @@ export default function ApiKeyManager({
         <Stat value={formatCount(sum.tokens)} label={gettext("Tokens")} />
         <Stat value={formatCount(sum.requests)} label={gettext("Requests")} />
         {mayCreate && (
-          <button
-            type="button"
-            className="btn btn-sm btn-primary smarter-apikeys-create"
+          <CreateApiKeyButton
+            sessionContext={sessionContext}
+            resourceScope={filter.scope ?? ""}
+            quickStart={quickStart}
             disabled={busy}
-            onClick={() => {
-              setCreateError("");
-              setCreating(true);
-            }}
-          >
-            <i className="ki-outline ki-plus fs-4" aria-hidden="true" />
-            {gettext("Create key")}
-          </button>
+            className="btn btn-sm btn-primary smarter-apikeys-create"
+            onCreated={() => queryClient.invalidateQueries({ queryKey: [API_KEYS_QUERY_KEY] })}
+          />
         )}
       </div>
 
@@ -597,15 +459,6 @@ export default function ApiKeyManager({
         </div>
       )}
 
-      {creating && (
-        <CreateKeyDialog
-          busy={busy}
-          error={createError}
-          onCreate={(name, description, expiresInDays) => void create(name, description, expiresInDays)}
-          onCancel={() => setCreating(false)}
-        />
-      )}
-      {created && <NewKeyDialog created={created} quickStart={quickStart} onClose={() => setCreated(null)} />}
       {deleting && (
         <Modal
           show
