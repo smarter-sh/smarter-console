@@ -21,6 +21,22 @@ describe("ListView", () => {
     }
   });
 
+  it("shows each Proxy's URL: its custom domain's once one is verified, else the platform's", () => {
+    const [own, custom] = ownedObjects;
+    const withCustomUrl = { ...custom, customUrl: "https://openai.llm.example.com/" };
+    render(
+      <ListView
+        isLoading={false}
+        ghostRows={3}
+        sessionContext={sessionContext}
+        objects={[{ ...own, customUrl: null }, withCustomUrl]}
+        onRequery={() => {}}
+      />,
+    );
+    expect(screen.getByText(new URL(own.url, window.location.origin).toString())).toBeInTheDocument();
+    expect(screen.getByText("https://openai.llm.example.com/")).toBeInTheDocument();
+  });
+
   it("shows skeleton rows while loading", () => {
     render(<ListView isLoading ghostRows={4} sessionContext={sessionContext} objects={[]} onRequery={() => {}} />);
     // the header row, and a skeleton row for each of the ghostRows.

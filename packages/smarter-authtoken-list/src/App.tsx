@@ -4,7 +4,7 @@
  * Used to display a list of available authtokens.
  *
  */
-import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
+import { CreateApiKeyButton, gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { DetailTab, SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
 
 import type { AuthToken, AuthTokenListViewProps, AuthTokenDetailViewProps } from "./lib/Types";
@@ -27,6 +27,14 @@ export type AuthTokenTabbedViewContext = Omit<TabbedViewContext<AuthToken>, "Lis
   detailTabs: (Omit<DetailTab<AuthToken>, "View"> & { View: React.ComponentType<AuthTokenDetailViewProps> })[];
 };
 
+/**
+ * The list's Create key button: a key that may call the whole Smarter api, with every field of its metadata. The
+ * list loads again once the key is issued, so that the new key is in it.
+ */
+function CreateKey({ sessionContext, onRequery }: { sessionContext: SessionContext; onRequery: () => void }) {
+  return <CreateApiKeyButton sessionContext={sessionContext} onCreated={onRequery} />;
+}
+
 const authtokenTabbedListViewContext: AuthTokenTabbedViewContext = {
   objectType: {} as AuthToken,
   objectTypeName: "authtoken",
@@ -34,6 +42,7 @@ const authtokenTabbedListViewContext: AuthTokenTabbedViewContext = {
   ListView: ListView,
   DetailView: DetailView,
   detailTabs: [{ key: "usage", label: gettext("Usage & Budgets"), icon: "chart-simple", View: UsageAndBudgets }],
+  toolbarActions: CreateKey,
 };
 
 interface AppProps {

@@ -1,9 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ownedObjects, sessionContext, sharedObjects } from "@/mocks/fixtures";
-import { listErrorHandlers, listHandlers, usageHandlers } from "@/mocks/handlers";
+import { customDomainHandlers, listErrorHandlers, listHandlers, usageHandlers } from "@/mocks/handlers";
 import { apiKeyHandlers } from "@test/apiKeys";
 import { resourceDetailHandler } from "@test/resourceDetail";
 import { server } from "@test/server";
@@ -24,7 +24,7 @@ describe("App", () => {
   });
 
   it("opens a proxy's detail when its row is chosen", async () => {
-    server.use(...listHandlers(), resourceDetailHandler());
+    server.use(...listHandlers(), resourceDetailHandler(), ...customDomainHandlers());
     const user = userEvent.setup();
     render(<App sessionContext={sessionContext} />);
 
@@ -36,7 +36,7 @@ describe("App", () => {
   });
 
   it("shows a proxy's API keys in its API Keys tab", async () => {
-    server.use(...listHandlers(), resourceDetailHandler(), ...apiKeyHandlers());
+    server.use(...listHandlers(), resourceDetailHandler(), ...apiKeyHandlers(), ...customDomainHandlers());
     const user = userEvent.setup();
     render(<App sessionContext={sessionContext} />);
 
@@ -47,16 +47,23 @@ describe("App", () => {
     expect(detail.getByRole("button", { name: "Create key" })).toBeInTheDocument();
   });
 
-  it("shows a proxy's usage in its Usage tab", async () => {
-    server.use(...listHandlers(), resourceDetailHandler(), ...usageHandlers());
+  it("shows a proxy's usage in its Reports tab", async () => {
+    server.use(...listHandlers(), resourceDetailHandler(), ...usageHandlers(), ...customDomainHandlers());
     const user = userEvent.setup();
     render(<App sessionContext={sessionContext} />);
 
     await user.click(await screen.findByRole("row", { name: new RegExp(ownedObjects[0].name) }));
     const detail = within(await screen.findByRole("dialog", { name: ownedObjects[0].name }));
-    await user.click(detail.getByRole("tab", { name: /Usage/ }));
-    expect(await detail.findByRole("group", { name: "Requests" })).toHaveTextContent("30");
-    expect(detail.getByRole("heading", { name: "By API key" })).toBeInTheDocument();
+    const tabNames = detail.getAllByRole("tab").map((tab) => tab.textContent?.trim());
+    expect(tabNames).toEqual(expect.arrayContaining(["Details", "Reports", "API Keys", "History", "Example"]));
+    await user.click(detail.getByRole("tab", { name: /Reports/ }));
+    const byApiKey = await detail.findByRole("button", { name: /^Usage by API key/ });
+    await vi.waitFor(() => expect(byApiKey).toBeEnabled());
+    await user.click(byApiKey);
+    await user.click(detail.getByRole("button", { name: "Run report" }));
+    const report = within(await detail.findByRole("article", { name: "Usage by API key" }));
+    expect(report.getByRole("group", { name: "Requests" })).toHaveTextContent("30");
+    expect(report.getByText("production_backend")).toBeInTheDocument();
   });
 
   it("shows the api's error", async () => {

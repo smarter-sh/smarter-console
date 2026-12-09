@@ -33,6 +33,10 @@ export type AuthToken = {
   isActive: boolean;
   /** When the key was last used, or null if it never was. */
   lastUsedAt: string | null;
+  /** When the key expires, or null for never. */
+  expiresAt: string | null;
+  /** The record locator of the one resource that the key may call, or empty for the whole api. */
+  resourceScope: string;
   manifestUrl: string;
   /** The url of the authtoken's detail: its manifest, what it uses, and what uses it. See ResourceDetail. */
   detailUrl: string | null;
@@ -57,4 +61,5 @@ export interface AuthTokenListViewProps {
   objects: AuthToken[];
   onRequery: () => void;
   sorting?: Sorting;
+  filtering?: Filtering;
 }

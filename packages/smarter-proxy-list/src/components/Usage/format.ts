@@ -1,5 +1,5 @@
 /**
- * Formatting of a Proxy's usage report: the names of its periods, its rates, its metrics, and its CSV download.
+ * Formatting of a Proxy's usage report: the names of its periods, its rates, its metrics, and its CSV fields.
  */
 import { currentLanguage, formatCost, formatCount, gettext, interpolate } from "@smarter/common";
 
@@ -85,43 +85,9 @@ export function formatMetricInFull(metric: Metric, value: number): string {
 }
 
 /** A CSV field, quoted when it holds a comma, a quote or a line break. */
-function csvField(value: string | number): string {
+export function csvField(value: string | number): string {
   const text = String(value);
   if (!/[",\n\r]/.test(text)) return text;
   const escaped = text.replaceAll('"', '""');
   return `"${escaped}"`;
-}
-
-/** The report's periods as CSV, one row per period, with a header row: what the detail table shows. */
-export function reportCsv(report: ProxyUsageReport): string {
-  const header = [
-    "start",
-    "end",
-    "requests",
-    "errors",
-    "prompt_tokens",
-    "completion_tokens",
-    "total_tokens",
-    "cost_usd",
-  ];
-  const lines = [header.join(",")];
-  for (const period of report.periods) {
-    const row = [
-      period.start,
-      period.end,
-      period.requests,
-      period.errors,
-      period.promptTokens,
-      period.completionTokens,
-      period.totalTokens,
-      period.cost,
-    ];
-    lines.push(row.map(csvField).join(","));
-  }
-  return `${lines.join("\n")}\n`;
-}
-
-/** The CSV download's file name, e.g. "openai-usage-day-2026-11-09-2026-12-08.csv". */
-export function csvFileName(report: ProxyUsageReport): string {
-  return `${report.proxyName}-usage-${report.granularity}-${report.start}-${report.end}.csv`;
 }

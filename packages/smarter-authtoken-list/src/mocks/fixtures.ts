@@ -47,6 +47,8 @@ export function makeObject(id: number, overrides: Partial<AuthToken> = {}): Auth
     ready: true,
     isActive: true,
     lastUsedAt: "2026-06-20T12:00:00Z",
+    expiresAt: null,
+    resourceScope: "",
     ...overrides,
   };
 }

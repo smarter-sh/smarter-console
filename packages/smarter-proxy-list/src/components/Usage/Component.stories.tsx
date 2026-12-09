@@ -5,7 +5,7 @@ import { usageErrorHandlers, usageHandlers } from "@/mocks/handlers";
 
 import Usage from "@/components/Usage/Component";
 
-/** The Usage tab of a Proxy's detail: its requests, tokens, cost and errors, by period, user and API key. */
+/** The Reports tab of a Proxy's detail: its requests, tokens, cost and errors, by period, user and API key. */
 const meta = {
   title: "Proxy List/Usage",
   component: Usage,

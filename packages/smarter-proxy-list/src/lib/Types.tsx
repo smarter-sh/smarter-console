@@ -38,6 +38,10 @@ export type Proxy = {
   /** The id of the Provider whose API the Proxy forwards to. */
   provider: number;
   providerName: string;
+  /** The Provider's default model, e.g. "gpt-5-mini", or null. */
+  providerDefaultModel: string | null;
+  /** The reasoning_effort that a chat completion with tools must send to the default model, or null. */
+  providerDefaultModelToolsReasoningEffort: string | null;
   /** The Proxy's own base URL. Empty if the Provider's is used. */
   baseUrl: string;
   /** The base URL to which requests are forwarded: baseUrl, else the Provider's. */
@@ -63,6 +67,8 @@ export type Proxy = {
 
   /** The path of the Proxy's passthrough endpoint, e.g. "/api/v1/proxy/openai/". Empty if disabled. */
   url: string;
+  /** The id of the CustomDomain on which the Proxy is served too, or null. See components/CustomDomain. */
+  customDomain: number | null;
   /** The Proxy's URL on its custom domain, e.g. "https://openai.llm.example.com/", or null until one is verified. */
   customUrl: string | null;
   /** The Proxy's record locator, e.g. "proxy-rc2x": the scope of the API keys that may call only this Proxy. */

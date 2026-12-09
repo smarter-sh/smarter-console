@@ -1,6 +1,7 @@
 import ApiKeyManager, {
   API_KEYS_QUERY_KEY,
   API_KEYS_URL,
+  CreateApiKeyButton,
   formatCost,
   formatCount,
   UsageSparkline,
@@ -49,6 +50,7 @@ export {
   API_KEYS_URL,
   ApiKeyManager,
   asYaml,
+  CreateApiKeyButton,
   AnnotationsRow,
   annotationRequirement,
   branchIds,
@@ -109,7 +111,7 @@ export type {
   ResourceMetadata,
   ResourceMetadataSectionProps,
 } from "./ResourceDetail";
-export type { ApiKeyFilter, ApiKeyManagerProps } from "./ApiKeyManager";
+export type { ApiKeyFilter, ApiKeyManagerProps, CreateApiKeyButtonProps } from "./ApiKeyManager";
 export type { CopyButtonProps } from "./CopyButton";
 export type { KindInfo, NodeId, ResourceTreeNode, ResourceTreeProps, Tone } from "./ResourceTree";
 export type { ToolbarMessages, ToolbarResource } from "./ResourceToolbar";

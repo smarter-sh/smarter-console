@@ -208,4 +208,9 @@ export type TabbedViewContext<TObject> = {
   DetailView: React.ComponentType<DetailViewBaseProps<TObject, SessionContext>>;
   /** The resource detail's own tabs, after Details, e.g. a Proxy's API Keys. */
   detailTabs?: DetailTab<TObject>[];
+  /**
+   * The list's own buttons, beside Refresh, e.g. the API Keys list's Create key. It is given the session, and the
+   * callback that loads the list again, e.g. after a button creates a resource.
+   */
+  toolbarActions?: React.ComponentType<{ sessionContext: SessionContext; onRequery: () => void }>;
 };

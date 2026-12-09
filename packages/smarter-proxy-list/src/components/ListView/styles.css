@@ -1,0 +1,14 @@
+/* the Proxy's URL stays on one line, and a table wider than the page scrolls sideways in its table-responsive
+   wrapper, rather than wrapping every URL. */
+.proxy-list-url {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.proxy-list-table-wrap {
+  overflow-x: auto;
+}
+
+.proxy-list-table-wrap table {
+  min-width: 1200px;
+}

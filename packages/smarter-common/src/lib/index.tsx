@@ -35,3 +35,15 @@ export { currentLanguage, gettext, interpolate, interpolateNodes, ngettext, npge
 export type { CopyToClipboard } from "./clipboard";
 export type { DjangoCatalog } from "./i18n";
 export * from "./Types";
+export {
+  DEFAULT_MAX_TOKENS,
+  familyOfPath,
+  geminiSchema,
+  isGeminiUrl,
+  isOpenAIUrl,
+  nativeRequest,
+  requestPaths,
+  requestTarget,
+  trimSlashes,
+} from "./apiFamilies";
+export type { ApiFamily, ApiFamilyProxy, RequestTarget, TemplateBody } from "./apiFamilies";

@@ -1,16 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { makeUsageReport } from "@/mocks/fixtures";
-
 import {
-  csvFileName,
+  csvField,
   formatErrorRate,
   formatInteger,
   formatMetric,
   formatMetricInFull,
   periodLabel,
   periodName,
-  reportCsv,
 } from "./format";
 
 describe("Usage format", () => {
@@ -35,12 +32,9 @@ describe("Usage format", () => {
     expect(formatMetricInFull("requests", 12345)).toBe("12,345");
   });
 
-  it("writes the periods as CSV, and names the file", () => {
-    const report = makeUsageReport({ proxyName: "my, proxy" });
-    const lines = reportCsv(report).trimEnd().split("\n");
-    expect(lines[0]).toBe("start,end,requests,errors,prompt_tokens,completion_tokens,total_tokens,cost_usd");
-    expect(lines).toHaveLength(report.periods.length + 1);
-    expect(lines[2]).toBe("2026-12-03,2026-12-03,4,0,400,200,600,0.06");
-    expect(csvFileName(report)).toBe("my, proxy-usage-day-2026-12-02-2026-12-08.csv");
+  it("quotes a CSV field only when it must", () => {
+    expect(csvField(12)).toBe("12");
+    expect(csvField("plain")).toBe("plain");
+    expect(csvField('a, "b"')).toBe('"a, ""b"""');
   });
 });

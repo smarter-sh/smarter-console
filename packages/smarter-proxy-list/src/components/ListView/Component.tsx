@@ -3,8 +3,9 @@
  *
  * Renders a responsive, table-based list of proxy resources with key details and actions.
  * Features:
- * - Displays proxy information in a styled table with columns for name, provider, the provider's API host,
- *   the API key's Secret, status, and actions.
+ * - Displays proxy information in a styled table with columns for name, the Proxy's URL (its custom domain's,
+ *   once one is verified, else the platform's), provider, the provider's API host, the API key's Secret, status,
+ *   and actions.
  * - Integrates Toolbar for per-proxy actions (copy URL, edit, clone, rename, delete).
  * - Shows skeleton (ghost) rows while loading, and supports incremental rendering for large lists.
  *
@@ -35,7 +36,7 @@ import type { Proxy, ProxyListViewProps } from "../../lib/Types";
 import { Toolbar } from "../Toolbar";
 import { StatusBar } from "../StatusBar";
 import { loggerPrefix } from "../../lib/const";
-import { formatApiKey, upstreamHost } from "../../lib/format";
+import { formatApiKey, sdkBaseUrl, upstreamHost } from "../../lib/format";
 
 import "./styles.css";
 
@@ -52,6 +53,7 @@ const TableHeader = ({ sorting }: { sorting?: Sorting }) => {
         <SortableHeader column="name" sorting={sorting} className=" p-1">
           {gettext("Name")}
         </SortableHeader>
+        <th className="d-none d-md-table-cell">{gettext("URL")}</th>
         <SortableHeader column="providerName" sorting={sorting} className="">
           {gettext("Provider")}
         </SortableHeader>
@@ -91,6 +93,10 @@ const ProxyRow = React.memo(function ProxyRow({
           {proxy.name}
         </span>
       </td>
+      {/* URL: the base URL of the provider's SDK, on the Proxy's custom domain once one is verified */}
+      <td className="d-none d-md-table-cell">
+        <code className="proxy-list-url">{sdkBaseUrl(proxy)}</code>
+      </td>
       {/* Provider */}
       <td className="">{proxy.providerName}</td>
       {/* Provider API */}
@@ -117,6 +123,7 @@ const ProxyRow = React.memo(function ProxyRow({
  */
 const SKELETON_COLUMNS: SkeletonColumn[] = [
   "p-1 m-0", // Name
+  "d-none d-md-table-cell", // URL
   "", // Provider
   "d-none d-lg-table-cell", // Provider API
   "d-none d-lg-table-cell", // API Key

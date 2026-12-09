@@ -71,20 +71,39 @@ export interface ApiKeyBudgetOption {
 /**
  * The request to issue a key.
  *
+ * A key expires after ``expiresInDays``, or at the end of the day ``expiresOn``, or never: a request
+ * gives one of them at most.
+ *
  * This interface was referenced by `SmarterAPIKeyManagerApiContract`'s JSON-Schema
  * via the `definition` "ApiKeyCreateRequest".
  */
 export interface ApiKeyCreateRequest {
+  /**
+   * The key's annotations, e.g. {"acme.com/team": "data"}.
+   */
+  annotations?: {
+    [k: string]: string;
+  };
   description?: string;
   /**
    * Days until the key expires, or null.
    */
   expiresInDays?: number | null;
+  /**
+   * The last day on which the key works: it expires at the end of it, UTC. Or null.
+   */
+  expiresOn?: string | null;
   name: string;
   /**
    * The record locator of the one resource that the key may call.
    */
   resourceScope?: string;
+  /**
+   * The key's tags.
+   *
+   * @maxItems 50
+   */
+  tags?: string[];
 }
 /**
  * A key that was just issued, with its secret token, which is never shown again.
@@ -106,6 +125,12 @@ export interface ApiKeyCreated {
  * via the `definition` "ApiKeyItem".
  */
 export interface ApiKeyItem {
+  /**
+   * The key's annotations: string keys and values, as in a manifest's metadata.
+   */
+  annotations: {
+    [k: string]: string;
+  };
   budgets: ApiKeyBudget[];
   /**
    * Whether the user may revoke, delete and budget the key.
@@ -139,6 +164,10 @@ export interface ApiKeyItem {
    */
   resourceScope: string;
   status: "active" | "revoked" | "expired";
+  /**
+   * The key's tags, e.g. to group the keys of one team or client.
+   */
+  tags: string[];
   usage: ApiKeyUsage;
 }
 /**

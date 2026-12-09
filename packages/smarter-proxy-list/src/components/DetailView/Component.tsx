@@ -3,7 +3,7 @@
  *
  * The Details tab of a Proxy's detail, which the list opens when one of its rows is chosen (see TabbedListView
  * and ResourceDetail in @smarter/common): the Proxy's description, status and actions, then the URL that callers
- * use, where and how it forwards their requests, how it authenticates with the provider, and the metadata that
+ * use, its custom domain, where and how it forwards their requests, how it authenticates with the provider, and the metadata that
  * every resource has. The provider's API key is never shown: only the name of the Secret that holds it.
  *
  * Props:
@@ -26,6 +26,7 @@ import {
 } from "@smarter/common";
 
 import type { ProxyDetailViewProps } from "../../lib/Types";
+import { CustomDomain } from "../CustomDomain";
 import { StatusBar } from "../StatusBar";
 import { Toolbar } from "../Toolbar";
 import { formatApiKey, formatAuth, proxyUrl } from "../../lib/format";
@@ -50,6 +51,13 @@ function DetailView({ sessionContext, object: proxy, onRequery, filtering }: Pro
           wide
           help={gettext("Use it as the base URL of the provider's SDK, with a Smarter API key.")}
         />
+        <DetailField
+          label={gettext("Custom domain")}
+          wide
+          help={gettext("Serve the Proxy on a Custom Domain of your account too, at <its name>.<the domain>.")}
+        >
+          <CustomDomain sessionContext={sessionContext} proxy={proxy} onRequery={onRequery} />
+        </DetailField>
         {proxy.customUrl && (
           <DetailField
             label={gettext("Custom domain URL")}

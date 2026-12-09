@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { ownedObjects, sessionContext, sharedObjects } from "@/mocks/fixtures";
 import { listErrorHandlers, listHandlers } from "@/mocks/handlers";
-import { apiKeyHandlers, apiKeyList, apiKeys } from "@test/apiKeys";
+import { apiKeyHandlers, apiKeyList, apiKeys, createdApiKey } from "@test/apiKeys";
 import { resourceDetailHandler } from "@test/resourceDetail";
 import { server } from "@test/server";
 
@@ -45,6 +45,27 @@ describe("App", () => {
     await user.click(detail.getByRole("tab", { name: /Usage & Budgets/ }));
     expect(await detail.findByRole("meter", { name: "daily_five_dollars" })).toBeInTheDocument();
     expect(detail.queryByRole("button", { name: "Create key" })).not.toBeInTheDocument();
+  });
+
+  it("issues a key that may call the whole api with the list's Create key button, then lists it", async () => {
+    server.use(...listHandlers(), ...apiKeyHandlers());
+    const requested: unknown[] = [];
+    server.events.on("request:start", async ({ request }) => {
+      if (request.method === "POST" && new URL(request.url).pathname.endsWith("/keys/")) {
+        requested.push(await request.clone().json());
+      }
+    });
+    const user = userEvent.setup();
+    render(<App sessionContext={sessionContext} />);
+    await screen.findByRole("row", { name: new RegExp(ownedObjects[0].name) });
+    await user.click(screen.getByRole("button", { name: "Create key" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Create an API key" }));
+    await user.type(dialog.getByLabelText("Name"), "new_key");
+    await user.type(dialog.getByLabelText("Tags"), "ci");
+    await user.click(dialog.getByRole("button", { name: "OK" }));
+    const reveal = within(await screen.findByRole("dialog", { name: "Your new key: new_key" }));
+    expect(reveal.getByText(createdApiKey.token)).toBeInTheDocument();
+    expect(requested).toEqual([expect.objectContaining({ name: "new_key", tags: ["ci"], resourceScope: "" })]);
   });
 
   it("shows the api's error", async () => {

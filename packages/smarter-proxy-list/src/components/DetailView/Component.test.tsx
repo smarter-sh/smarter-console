@@ -1,12 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeObject, sessionContext } from "@/mocks/fixtures";
+import { customDomainHandlers } from "@/mocks/handlers";
+import { server } from "@test/server";
 
 import DetailView from "@/components/DetailView/Component";
 
 describe("DetailView", () => {
+  beforeEach(() => {
+    server.use(...customDomainHandlers());
+  });
+
   it("shows the Proxy's description, status, actions, sections and metadata", () => {
     render(<DetailView sessionContext={sessionContext} object={makeObject(1)} onRequery={() => {}} />);
     expect(screen.getByText("An example, number 1.")).toBeInTheDocument();
