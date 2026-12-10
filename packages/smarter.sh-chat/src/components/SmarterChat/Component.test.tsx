@@ -601,6 +601,16 @@ describe("SmarterChat", () => {
     expect(screen.getByRole("link", { name: "the catalogue" })).toHaveAttribute("href", "https://stackademy.edu");
   });
 
+  it("gives a width to a markdown image that loads without a size of its own", async () => {
+    server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: configWithImages })));
+    render(<SmarterChat {...props} />);
+    const catalogue = await screen.findByRole("img", { name: "the catalogue" });
+    // jsdom has no layout: the image is displayed, at 0x0, as an svg with only a viewBox is.
+    catalogue.getClientRects = () => [new DOMRect(0, 0, 0, 0)] as unknown as DOMRectList;
+    fireEvent.load(catalogue);
+    expect(catalogue).toHaveClass("smarter-chat-image-unsized");
+  });
+
   it("applies the LLMClient's styles: its colors, font, logo and avatars", async () => {
     server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: configWithStyles })));
     render(<SmarterChat {...props} />);

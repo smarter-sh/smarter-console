@@ -753,6 +753,14 @@ div.cs-message__html-content img.smarter-chat-image {
   border-radius: 6px;
 }
 
+/* an svg, or any image, that has no size of its own, e.g. an svg with a viewBox but no width or
+   height. In its media box, which shrinks to fit, it would be 0x0. A width in px, not %: a percentage
+   of a box that shrinks to fit its content resolves against that content. See sizeUnsizedImage(). */
+div.cs-message__html-content img.smarter-chat-image[src*=".svg" i],
+div.cs-message__html-content img.smarter-chat-image.smarter-chat-image-unsized {
+  width: 240px;
+}
+
 .SmarterChat .cs-message div.cs-message__html-content a:has(> img.smarter-chat-image) {
   filter: none;
 }

@@ -86,6 +86,7 @@ import {
   messageFactory,
   replaceBrokenImage,
   sanitizeInput,
+  sizeUnsizedImage,
   toggleMetadataMessages,
 } from "@/lib/messages";
 import type { ChatConfig, ChatCookies, ChatMessage, ClientContext, SmarterChatProps } from "@/types";
@@ -309,8 +310,14 @@ function SmarterChat({
       const src = image.getAttribute("src") ?? "";
       setBrokenImages((previous) => (previous.has(src) ? previous : new Set(previous).add(src)));
     };
+    // a message's image without a size of its own, e.g. an svg with only a viewBox, is given one.
+    const handleLoad = (event: Event) => sizeUnsizedImage(event.target);
     chatApp?.addEventListener("error", handleError, true);
-    return () => chatApp?.removeEventListener("error", handleError, true);
+    chatApp?.addEventListener("load", handleLoad, true);
+    return () => {
+      chatApp?.removeEventListener("error", handleError, true);
+      chatApp?.removeEventListener("load", handleLoad, true);
+    };
   }, []);
 
   useLayoutEffect(() => {
