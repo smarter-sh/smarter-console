@@ -16,9 +16,11 @@ import {
   messageHtml,
   replaceBrokenImage,
   sanitizeInput,
+  sizeUnsizedImage,
   toggleMetadataMessages,
   toolCallsHtml,
   TOOL_CALL_CLASS,
+  UNSIZED_IMAGE_CLASS,
 } from "./messages";
 
 describe("convertMarkdownLinksToHTML", () => {
@@ -411,5 +413,52 @@ describe("replaceBrokenImage", () => {
     expect(replaceBrokenImage(message.querySelector("p"))).toBe(false);
     expect(replaceBrokenImage(null)).toBe(false);
     expect(message.querySelector("img")).not.toBeNull();
+  });
+});
+
+describe("sizeUnsizedImage", () => {
+  // jsdom has no layout: an image's size, and whether it is displayed, are given here.
+  const loadedImage = (url: string, size: { natural: number; rendered: number; displayed?: boolean }) => {
+    const element = document.createElement("div");
+    element.innerHTML = convertMarkdownToHTML(`![weather](${url})`);
+    const image = element.querySelector("img")!;
+    Object.defineProperty(image, "naturalWidth", { value: size.natural });
+    const rect = new DOMRect(0, 0, size.rendered, size.rendered);
+    image.getBoundingClientRect = () => rect;
+    const displayed = size.displayed ?? true;
+    image.getClientRects = () => (displayed ? [rect] : []) as unknown as DOMRectList;
+    return image;
+  };
+
+  it("gives a width to an image that has no intrinsic size, e.g. an svg with only a viewBox", () => {
+    const image = loadedImage("https://icons.example.com/rain", { natural: 0, rendered: 0 });
+    expect(sizeUnsizedImage(image)).toBe(true);
+    expect(image).toHaveClass("smarter-chat-image", UNSIZED_IMAGE_CLASS);
+  });
+
+  it("gives a width to an image that is displayed at 0x0, though the browser reports a natural size", () => {
+    const image = loadedImage("https://icons.example.com/rain.svg", { natural: 300, rendered: 0 });
+    expect(sizeUnsizedImage(image)).toBe(true);
+    expect(image).toHaveClass(UNSIZED_IMAGE_CLASS);
+  });
+
+  it("leaves an image with a size alone", () => {
+    const image = loadedImage("https://images.example.com/fog.jpg", { natural: 800, rendered: 480 });
+    expect(sizeUnsizedImage(image)).toBe(false);
+    expect(image).not.toHaveClass(UNSIZED_IMAGE_CLASS);
+  });
+
+  it("leaves a hidden image alone", () => {
+    const image = loadedImage("https://images.example.com/fog.jpg", { natural: 800, rendered: 0, displayed: false });
+    expect(sizeUnsizedImage(image)).toBe(false);
+    expect(image).not.toHaveClass(UNSIZED_IMAGE_CLASS);
+  });
+
+  it("leaves other images and elements alone", () => {
+    const element = document.createElement("div");
+    element.innerHTML = '<img class="cs-avatar" src="/avatar.svg" alt="avatar"><p>text</p>';
+    expect(sizeUnsizedImage(element.querySelector("img"))).toBe(false);
+    expect(sizeUnsizedImage(element.querySelector("p"))).toBe(false);
+    expect(sizeUnsizedImage(null)).toBe(false);
   });
 });

@@ -67,6 +67,8 @@ function anchor(href: string, content: string): string {
 }
 
 const IMAGE_CLASS = "smarter-chat-image";
+// a message's image that has no intrinsic size, e.g. an svg with a viewBox but no width or height.
+export const UNSIZED_IMAGE_CLASS = "smarter-chat-image-unsized";
 
 /**
  * An image, sized to fit its chat bubble by the "smarter-chat-image" css class. See styles.css.
@@ -95,6 +97,31 @@ export function replaceBrokenImage(target: EventTarget | null): boolean {
   // the download button of an image that isn't there.
   target.closest(`.${MEDIA_CLASS}`)?.querySelector(":scope > button")?.remove();
   target.replaceWith(description);
+  return true;
+}
+
+/**
+ * Give a message's image that loaded but has no intrinsic size a width, so that it is displayed.
+ *
+ * An svg with a viewBox but no width or height, which icon sets often are, has an aspect ratio but
+ * no size. Its chat bubble's media box shrinks to fit its content, in which such an image is 0×0,
+ * so that only its download button would be seen. The "smarter-chat-image-unsized" css class gives
+ * it a width, as styles.css does for any image whose url is an svg's. This catches the svgs whose
+ * url doesn't say so. A hidden image, which is also 0×0, is left alone.
+ *
+ * Messages are html strings, so SmarterChat calls this from its load listener. See Component.tsx.
+ *
+ * @param target The element that loaded.
+ * @returns Whether it was a message's image without a size, and was given one.
+ */
+export function sizeUnsizedImage(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLImageElement) || !target.classList.contains(IMAGE_CLASS)) return false;
+  const hidden = target.getClientRects().length === 0;
+  if (hidden) return false;
+  const rendered = target.getBoundingClientRect();
+  const hasSize = target.naturalWidth > 0 && rendered.width > 0;
+  if (hasSize) return false;
+  target.classList.add(UNSIZED_IMAGE_CLASS);
   return true;
 }
 
