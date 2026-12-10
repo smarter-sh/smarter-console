@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.5.2](https://github.com/smarter-sh/smarter-console/compare/v1.5.1...v1.5.2) (2026-12-10)
+
+### Bug Fixes
+
+* **chat:** display svg images that have no width or height ([ee7afaa](https://github.com/smarter-sh/smarter-console/commit/ee7afaa6d2576d5f10abb09e1cf252d172e0fbe1)), closes [#18](https://github.com/smarter-sh/smarter-console/issues/18)
+
 ## [1.5.1](https://github.com/smarter-sh/smarter-console/compare/v1.5.0...v1.5.1) (2026-12-09)
 
 ### Bug Fixes
