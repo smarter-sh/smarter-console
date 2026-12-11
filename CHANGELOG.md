@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.7.1](https://github.com/smarter-sh/smarter-console/compare/v1.7.0...v1.7.1) (2026-12-11)
+
+### Bug Fixes
+
+* **console:** stop Scalar's Zod from probing eval on the OpenAPI page ([afffae4](https://github.com/smarter-sh/smarter-console/commit/afffae4e1fb97c18ac91f3fc330cbde19cc63c08)), closes [smarter-sh/smarter#1210](https://github.com/smarter-sh/smarter/issues/1210)
+* **reports:** add Reports and CLI Activity pages, foot every table ([8682c7c](https://github.com/smarter-sh/smarter-console/commit/8682c7c493df7874e14722a440d17b4f311486ae))
+
 ## [1.7.0](https://github.com/smarter-sh/smarter-console/compare/v1.6.1...v1.7.0) (2026-12-11)
 
 ### Features
