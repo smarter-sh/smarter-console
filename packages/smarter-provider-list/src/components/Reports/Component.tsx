@@ -14,14 +14,19 @@
  * users see their own calls only (the report's scope is then "own", and there is no report by user), and only a
  * superuser sees other accounts' (scope "all", which the report by account needs), and the provider's billing.
  *
+ * ProviderReports is the same reports, of a Provider named by its id, for a page that has no Provider object, e.g.
+ * the console's Reports page.
+ *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context.
  * - object (Provider): The Provider.
  *
  * Usage:
  * <Reports sessionContext={sessionContext} object={provider} onRequery={onRequery} />
+ * <ProviderReports sessionContext={sessionContext} providerId={provider.id} />
  */
 import { formatCost, formatCount, formatDateTime, gettext, interpolate, ngettext } from "@smarter/common";
+import type { SessionContext } from "@smarter/common";
 import {
   periodChartRows,
   PeriodTrend,
@@ -134,11 +139,18 @@ function ReportBody({ kind, report, rankBy }: ReportBodyContext<ReportKind, Metr
   );
 }
 
-function Reports({ sessionContext, object: provider }: ProviderDetailViewProps) {
+export interface ProviderReportsProps {
+  sessionContext: SessionContext;
+  /** The Provider's id. */
+  providerId: number;
+}
+
+/** A Provider's reports, by its id. */
+export function ProviderReports({ sessionContext, providerId }: ProviderReportsProps) {
   return (
     <UsageReports<ProviderReportDefinition, Metric, ProviderUsageReport>
-      queryKey={[PROVIDER_USAGE_QUERY_KEY, provider.id]}
-      fetchReport={(query, signal) => fetchUsageReport(sessionContext, provider.id, query, signal)}
+      queryKey={[PROVIDER_USAGE_QUERY_KEY, providerId]}
+      fetchReport={(query, signal) => fetchUsageReport(sessionContext, providerId, query, signal)}
       reports={REPORTS}
       rankingMetrics={METRICS}
       whyNot={whyNot}
@@ -151,6 +163,11 @@ function Reports({ sessionContext, object: provider }: ProviderDetailViewProps) 
       renderBody={(context) => <ReportBody {...context} />}
     />
   );
+}
+
+/** The Reports tab of a Provider's detail. */
+function Reports({ sessionContext, object: provider }: ProviderDetailViewProps) {
+  return <ProviderReports sessionContext={sessionContext} providerId={provider.id} />;
 }
 
 export default Reports;

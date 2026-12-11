@@ -108,9 +108,12 @@ export interface ProxyHistoryQuery {
  */
 export interface ProxyUsageAccount {
   /**
-   * The account's id, or null if it was deleted, or the requests were not journaled.
+   * The account's id, or null for the usage that no account can be named for.
    */
   accountId: number | null;
+  /**
+   * The account's number, or empty for the unattributed usage.
+   */
   accountNumber: string;
   completionTokens: number;
   /**
@@ -122,7 +125,7 @@ export interface ProxyUsageAccount {
    */
   errors: number;
   /**
-   * The account's company name.
+   * The account's company name; '(not attributed)' for the usage that no account can be named for: anonymous requests, deleted accounts and tokens that weren't journaled, so that the accounts add up to the totals.
    */
   name: string;
   promptTokens: number;
@@ -146,11 +149,11 @@ export interface ProxyUsageApiKey {
    */
   errors: number;
   /**
-   * The key's public identifier, or null for requests without a key.
+   * The key's public identifier, or null for the usage that no key can be named for.
    */
   keyId: string | null;
   /**
-   * The key's name, or empty for requests without a key.
+   * The key's name; '(not attributed)' for the usage that no key can be named for, requests without a key and tokens that weren't journaled, so that the keys add up to the totals.
    */
   name: string;
   promptTokens: number;
@@ -174,7 +177,7 @@ export interface ProxyUsageLlmModel {
    */
   errors: number;
   /**
-   * The model that answered, or empty for requests that no model answered.
+   * The model that answered, or empty for requests that no model answered; '(not attributed)' for the tokens that no model can be named for, so that the models' tokens and cost add up to the totals. A model's requests are its calls, so they don't.
    */
   model: string;
   promptTokens: number;
@@ -320,8 +323,11 @@ export interface ProxyUsageUser {
   requests: number;
   totalTokens: number;
   /**
-   * The user's profile id, or null if it was deleted.
+   * The user's profile id, or null for the usage that no user can be named for.
    */
   userProfileId: number | null;
+  /**
+   * The user's username; '(not attributed)' for the usage that no user can be named for: anonymous requests, deleted users and tokens that weren't journaled, so that the users add up to the totals.
+   */
   username: string;
 }

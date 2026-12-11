@@ -103,15 +103,32 @@ export function userName(username: string | null | undefined): string {
   return gettext("(deleted user)");
 }
 
-/** The name of an API key of the report: its name, or what stands in for the usage without a key. */
+/**
+ * The name that the api gives a breakdown's row for the usage that it can't name, so that the breakdown adds up to
+ * the report's totals.
+ */
+export const UNATTRIBUTED = "(not attributed)";
+
+/** A name that the api gave, translated if it is {@link UNATTRIBUTED}, or a fallback for an empty one. */
+export function unattributedName(name: string | null | undefined, fallback: string): string {
+  if (name === UNATTRIBUTED) return gettext("(not attributed)");
+  if (name) return name;
+  return fallback;
+}
+
+/**
+ * The name of an API key of the report: its name, or what stands in for the usage that no key can be named for,
+ * e.g. the requests without a key.
+ */
 export function apiKeyName(keyId: string | null, name: string | null | undefined): string {
-  if (keyId === null) return gettext("No API key");
+  if (keyId === null) return unattributedName(name, gettext("No API key"));
   if (name) return name;
   return gettext("(deleted key)");
 }
 
-/** The name of an account: its company name, and its number. */
+/** The name of an account: its company name, and its number, or what stands in for the unattributed usage. */
 export function accountName(name: string, accountNumber: string): string {
+  if (!accountNumber) return unattributedName(name, gettext("(no account)"));
   if (!name) return accountNumber;
   return interpolate(gettext("%(name)s (%(number)s)"), { name, number: accountNumber });
 }
@@ -141,7 +158,9 @@ export function filterOptions(report: UsageReportBase | null, parameters: Report
   }
   const apiKeys: FilterOption<string>[] = [];
   for (const row of report?.apiKeys ?? []) {
-    apiKeys.push({ value: row.keyId ?? NO_API_KEY, label: apiKeyName(row.keyId, row.name) });
+    // the unattributed row's filter is the requests without a key.
+    const label = row.keyId === null ? gettext("No API key") : apiKeyName(row.keyId, row.name);
+    apiKeys.push({ value: row.keyId ?? NO_API_KEY, label });
   }
   const chosenKey = parameters.apiKey;
   if (chosenKey !== null && !apiKeys.some((option) => option.value === chosenKey)) {
@@ -168,10 +187,15 @@ export function describeFilters(report: UsageReportBase, definition: ReportDefin
   return parts.join(" · ");
 }
 
+/** How a cell's number is written: a whole number, or an amount in USD. A cell without one isn't added up. */
+export type CellFormat = "integer" | "cost";
+
 /** A cell: its text in the table, and its value in the CSV. */
 export interface ReportCell {
   text: string;
   csv: string | number;
+  /** How its number is written, for a cell whose column the totals add up: see integerCell and costCell. */
+  format?: CellFormat;
 }
 
 /** A column: its header in the table, and in the CSV. */
@@ -180,6 +204,11 @@ export interface ReportColumn {
   csvHeader: string;
   /** Whether it holds numbers, which the table aligns to the right. */
   numeric?: boolean;
+  /**
+   * Whether the totals row adds up its rows: by default, a numeric column's. A column of distinct counts, e.g. the
+   * users of each day, whose sum counts a user once per day, is false: its total is the table's own, if it has one.
+   */
+  summable?: boolean;
 }
 
 /** A table of a report, which the tab renders, prints and downloads. */
@@ -202,12 +231,12 @@ export function nameCell(name: string): ReportCell {
 
 /** A whole number as a cell. */
 export function integerCell(value: number): ReportCell {
-  return { text: formatInteger(value), csv: value };
+  return { text: formatInteger(value), csv: value, format: "integer" };
 }
 
 /** A cost, in USD, as a cell. */
 export function costCell(value: number): ReportCell {
-  return { text: formatCost(value), csv: value };
+  return { text: formatCost(value), csv: value, format: "cost" };
 }
 
 /** The totals row, named "Total". */
@@ -319,13 +348,105 @@ export function topTable<U, M extends keyof U & string>(
   return table;
 }
 
-/** A table as CSV, with a header row, and its totals last. */
+/** The largest difference between two costs, in USD, that still foots: half a cent, for rounding. */
+export const COST_TOLERANCE = 0.005;
+
+/** A column whose rows add up to a figure other than its total: the column, the rows' sum, and the total. */
+export interface FootingError {
+  column: string;
+  rows: string;
+  total: string;
+}
+
+/** A table's totals row, and the columns that don't foot. */
+export interface FootedTotals {
+  /** The totals row, or null for a table without rows. */
+  totals: ReportCell[] | null;
+  errors: FootingError[];
+}
+
+/** A column's rows added up, or null for a column that isn't: see ReportColumn.summable. */
+function columnSum(table: ReportTable, index: number): ReportCell | null {
+  const column = table.columns[index];
+  if (!column?.numeric || column.summable === false) return null;
+  let format: CellFormat | undefined;
+  let sum = 0;
+  for (const row of table.rows) {
+    const cell = row[index];
+    if (!cell?.format || typeof cell.csv !== "number") return null;
+    format = cell.format;
+    sum += cell.csv;
+  }
+  if (format === "cost") return costCell(sum);
+  if (format === "integer") return integerCell(sum);
+  return null;
+}
+
+/** Whether a column's rows' sum is its total: costs to within COST_TOLERANCE, whole numbers exactly. */
+function foots(sum: ReportCell, total: ReportCell): boolean {
+  if (typeof total.csv !== "number") return true;
+  const difference = Math.abs(Number(sum.csv) - total.csv);
+  if (sum.format === "cost") return difference < COST_TOLERANCE;
+  return difference === 0;
+}
+
+/**
+ * Foots a table: adds up each of its columns, and checks the sums against the table's totals.
+ *
+ * Every table with rows gets a totals row, so that its reader can check that it foots. A column's total is the
+ * table's own, when it has one, e.g. the range's totals that the api computed; else its rows' sum. A blank cell of
+ * the table's own totals is none. A column whose rows
+ * add up to anything else doesn't foot, and is reported, rather than hidden: the table and the report disagree.
+ *
+ * @param table - The table.
+ * @returns Its totals row, and the columns that don't foot.
+ */
+export function footTable(table: ReportTable): FootedTotals {
+  if (table.rows.length === 0) return { totals: table.totals, errors: [] };
+  const totals: ReportCell[] = [table.totals?.[0] ?? { text: gettext("Total"), csv: "total" }];
+  const errors: FootingError[] = [];
+  for (let index = 1; index < table.columns.length; index++) {
+    const sum = columnSum(table, index);
+    // a blank cell of the table's own totals, e.g. a column that only some of them add up, is no total.
+    const own = table.totals?.[index];
+    const given = own && own.csv !== "" ? own : undefined;
+    if (sum && given && !foots(sum, given)) {
+      errors.push({ column: table.columns[index].header, rows: sum.text, total: given.text });
+    }
+    totals.push(given ?? sum ?? { text: "", csv: "" });
+  }
+  return { totals, errors };
+}
+
+/**
+ * What is wrong with the footing of a report's tables, for its tests: each table with rows but no totals row, and
+ * each column that doesn't foot.
+ *
+ * @param tables - The report's tables.
+ * @returns One line per problem, e.g. "Usage by user: Cost: the rows add up to $1.00, but the total is $1.20", or none.
+ */
+export function footingProblems(tables: ReportTable[]): string[] {
+  const problems: string[] = [];
+  for (const table of tables) {
+    const { totals, errors } = footTable(table);
+    if (table.rows.length > 0 && !totals) problems.push(`${table.title}: no totals row`);
+    for (const error of errors) {
+      problems.push(
+        `${table.title}: ${error.column}: the rows add up to ${error.rows}, but the total is ${error.total}`,
+      );
+    }
+  }
+  return problems;
+}
+
+/** A table as CSV, with a header row, and its totals last: see footTable. */
 export function tableCsv(table: ReportTable): string {
   const lines: string[] = [];
   const headers = table.columns.map((column) => column.csvHeader);
   lines.push(headers.map(csvField).join(","));
   const rows = [...table.rows];
-  if (table.totals) rows.push(table.totals);
+  const { totals } = footTable(table);
+  if (totals) rows.push(totals);
   for (const row of rows) {
     lines.push(row.map((cell) => csvField(cell.csv)).join(","));
   }

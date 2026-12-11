@@ -20,6 +20,13 @@ export const INACTIVE_PATH = "/account/inactive";
 /** The console's dashboard, its home. */
 export const DASHBOARD_PATH = "/dashboard";
 
+/** The CLI Activity page, and its api. See smarter.apps.dashboard.views.cli_activity and smarter.apps.api.web.cli. */
+export const CLI_ACTIVITY_PATH = "/dashboard/cli-activity";
+export const CLI_REPORTS_API_URL = "/api/web/cli/reports/";
+
+/** The Reports page: every usage report in one place. See smarter.apps.dashboard.views.reports and lib/reports. */
+export const REPORTS_PATH = "/dashboard/reports";
+
 /** The Extensions console, and its api. See smarter.apps.llmtool.extension. */
 export const EXTENSIONS_PATH = "/extensions";
 export const EXTENSIONS_API_URL = "/api/web/llmtool/extensions/";

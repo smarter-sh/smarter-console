@@ -55,6 +55,11 @@ export function periodName(period: { start: string; end: string }, granularity: 
   });
 }
 
+/** When something happened, in the browser's time zone, e.g. "Dec 8, 2026, 2:15:07 PM": a history's requests. */
+export function formatWhen(when: string): string {
+  return new Date(when).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
+}
+
 /** A whole number in full, e.g. "12,345", for the tables. */
 export function formatInteger(value: number): string {
   return new Intl.NumberFormat(currentLanguage()).format(value);

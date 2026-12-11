@@ -18,7 +18,15 @@ import { PasswordResetRequestPage } from "@/routes/PasswordResetRequestPage";
 import { RegisterPage } from "@/routes/RegisterPage";
 import { RequireAuth } from "@/routes/RequireAuth";
 import { RouteError } from "@/routes/RouteError";
-import { DASHBOARD_PATH, DOODLES_PATH, EXTENSIONS_PATH, INACTIVE_PATH, LOGIN_PATH } from "@/lib/const";
+import {
+  CLI_ACTIVITY_PATH,
+  DASHBOARD_PATH,
+  DOODLES_PATH,
+  EXTENSIONS_PATH,
+  INACTIVE_PATH,
+  LOGIN_PATH,
+  REPORTS_PATH,
+} from "@/lib/const";
 import { DOCS_PATH, MANIFESTS_PATH } from "@/lib/docs";
 import { LIST_PAGES, type ListPage as ListPageConfig } from "@/lib/lists";
 import { MANIFEST_PAGES, type ManifestPage as ManifestPageConfig } from "@/lib/manifestPages";
@@ -113,6 +121,16 @@ const consoleRoutes: RouteObject[] = [
         path: DASHBOARD_PATH,
         // the dashboard and its widgets load in a chunk of their own, which the sign-in pages don't need.
         lazy: async () => ({ Component: (await import("@/routes/DashboardPage")).DashboardPage }),
+      },
+      // the CLI Activity page, with its reports' charts, in a chunk of its own.
+      {
+        path: CLI_ACTIVITY_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/CliActivityPage")).CliActivityPage }),
+      },
+      // the Reports page, with every kind's reports, in a chunk of its own.
+      {
+        path: REPORTS_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/ReportsPage")).ReportsPage }),
       },
       ...LIST_PAGES.map(listRoute),
       ...MANIFEST_PAGES.map(manifestRoute),

@@ -5,7 +5,15 @@
 import { gettext, interpolate } from "../lib/i18n";
 
 import { NO_PRINT_CLASS } from "./print";
-import { tableCsv, tableCsvFileName, type ReportCell, type ReportColumn, type ReportTable } from "./reports";
+import {
+  footTable,
+  tableCsv,
+  tableCsvFileName,
+  type FootingError,
+  type ReportCell,
+  type ReportColumn,
+  type ReportTable,
+} from "./reports";
 import "./styles.css";
 
 /** A number of the range's totals, named by its label. */
@@ -56,9 +64,34 @@ function TableRow({ cells, columns, bold }: { cells: ReportCell[]; columns: Repo
   );
 }
 
-/** A table of a report, in a card of its own, with its CSV download, named by its file name. */
+/** The columns of a table that don't foot: their rows add up to a figure other than their total. */
+function FootingErrors({ errors }: { errors: FootingError[] }) {
+  if (errors.length === 0) return null;
+  return (
+    <div className="alert alert-warning py-2 px-4 mb-0 fs-7" role="alert">
+      <strong>{gettext("This table doesn't foot.")}</strong>
+      <ul className="mb-0 ps-5">
+        {errors.map((error) => (
+          <li key={error.column}>
+            {interpolate(gettext("%(column)s: the rows add up to %(rows)s, but the total is %(total)s."), {
+              column: error.column,
+              rows: error.rows,
+              total: error.total,
+            })}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * A table of a report, in a card of its own, with its CSV download, named by its file name. Every table with rows has
+ * a totals row, and says so when its rows don't add up to it: see footTable.
+ */
 export function ReportTableView({ table, fileName }: { table: ReportTable; fileName: string }) {
   const csv = `data:text/csv;charset=utf-8,${encodeURIComponent(tableCsv(table))}`;
+  const { totals, errors } = footTable(table);
   return (
     <section className="smarter-report-card">
       <div className="smarter-report-card-header">
@@ -92,14 +125,15 @@ export function ReportTableView({ table, fileName }: { table: ReportTable; fileN
                 <TableRow key={index} cells={row} columns={table.columns} bold={false} />
               ))}
             </tbody>
-            {table.totals && (
+            {totals && (
               <tfoot>
-                <TableRow cells={table.totals} columns={table.columns} bold />
+                <TableRow cells={totals} columns={table.columns} bold />
               </tfoot>
             )}
           </table>
         </div>
       )}
+      <FootingErrors errors={errors} />
     </section>
   );
 }

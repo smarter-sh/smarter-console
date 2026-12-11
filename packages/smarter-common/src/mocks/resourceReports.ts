@@ -86,28 +86,37 @@ export function makeResourceUsageReport(
     scope: "account",
     breakdowns: KIND_BREAKDOWNS[kind],
     totals: makeTotals(30, { unpricedCalls: 2 }),
+    // like the api's, every breakdown foots: its rows add up to the totals, 3 errors and 2 unpriced calls included.
     periods: counts.map((requests, index) => {
       const day = `2026-12-0${index + 2}`;
-      return { start: day, end: day, ...makeTotals(requests) };
+      const errors = [0, 0, 2, 0, 0, 0, 1][index];
+      const unpricedCalls = index === 2 ? 2 : 0;
+      return { start: day, end: day, ...makeTotals(requests, { errors, unpricedCalls }) };
     }),
     users: [
-      { userProfileId: 7, username: "admin", ...makeTotals(20) },
-      { userProfileId: 8, username: "staff", ...makeTotals(8) },
+      { userProfileId: 7, username: "admin", ...makeTotals(20, { unpricedCalls: 2 }) },
+      { userProfileId: 8, username: "staff", ...makeTotals(8, { errors: 1 }) },
       { userProfileId: null, username: "(not attributed)", ...makeTotals(2) },
     ],
     apiKeys: [
-      { keyId: "4f1c2a9e-0d8b-4a57-9b1e-2c3d4e5f6a7b", name: "production_backend", ...makeTotals(18) },
+      {
+        keyId: "4f1c2a9e-0d8b-4a57-9b1e-2c3d4e5f6a7b",
+        name: "production_backend",
+        ...makeTotals(18, { errors: 2, unpricedCalls: 2 }),
+      },
       { keyId: null, name: "", ...makeTotals(12) },
     ],
-    accounts: [{ accountId: 3, accountNumber: "1234-5678-9012", name: "Example Co", ...makeTotals(30) }],
+    accounts: [
+      { accountId: 3, accountNumber: "1234-5678-9012", name: "Example Co", ...makeTotals(30, { unpricedCalls: 2 }) },
+    ],
     models: [
       { model: "gpt-4o-mini", ...makeTotals(26) },
-      { model: "", ...makeTotals(4) },
+      { model: "", ...makeTotals(4, { errors: 1, unpricedCalls: 2 }) },
     ],
-    providers: [{ kind: "provider", id: 1, name: "openai", ...makeTotals(30) }],
+    providers: [{ kind: "provider", id: 1, name: "openai", ...makeTotals(30, { unpricedCalls: 2 }) }],
     sources: [
-      { kind: "llmclient", id: 12, name: "support_bot", ...makeTotals(26) },
-      { kind: "guardrail", id: null, name: "", ...makeTotals(4) },
+      { kind: "llmclient", id: 12, name: "support_bot", ...makeTotals(26, { unpricedCalls: 2 }) },
+      { kind: "guardrail", id: null, name: "", ...makeTotals(4, { errors: 1 }) },
     ],
     tools: [
       { kind: "pluginmeta", id: 5, name: "stackademy_sql", ...makeTotals(0, { calls: 9, totalTokens: 1350 }) },

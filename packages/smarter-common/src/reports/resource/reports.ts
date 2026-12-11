@@ -25,6 +25,7 @@ import {
   periodRows,
   topTable,
   totalsRow,
+  unattributedName,
   userName,
   type NamedUsage,
   type ReportDefinition,
@@ -194,6 +195,21 @@ const USAGE: UsageColumns<ResourceUsageTotals> = {
   ],
 };
 
+/**
+ * The usage of a breakdown whose rows share requests: one request may call several models, Providers or tools, or be
+ * made by an LLMClient and its Guardrail. Their calls, tokens and cost foot to the range's; their requests and errors
+ * are counted once in the range, so their totals are the range's own, not the rows' sums.
+ */
+const SHARED_USAGE: UsageColumns<ResourceUsageTotals> = {
+  columns: USAGE.columns.map((column) =>
+    column.csvHeader === "requests" || column.csvHeader === "errors" ? { ...column, summable: false } : column,
+  ),
+  cells: USAGE.cells,
+};
+
+/** The breakdowns whose rows share requests: see SHARED_USAGE. */
+const SHARED_BREAKDOWNS: Breakdown[] = ["models", "providers", "sources", "tools"];
+
 /** The kinds of the resources that took part in the requests, by name, as their record locators name them. */
 const RELATED_KINDS: Record<string, string> = {
   llmclient: gettext("LLMClient"),
@@ -207,10 +223,11 @@ const RELATED_KINDS: Record<string, string> = {
 };
 
 /**
- * The name of a resource that took part in the requests, with its kind, e.g. "support_bot (LLMClient)", or a
- * placeholder for one that was deleted.
+ * The name of a resource that took part in the requests, with its kind, e.g. "support_bot (LLMClient)", a
+ * placeholder for one that was deleted, or what stands in for the calls that no resource can be named for.
  */
 export function relatedName(related: Pick<ResourceUsageRelated, "kind" | "name">): string {
+  if (!related.kind) return unattributedName(related.name, gettext("(not attributed)"));
   const kind = RELATED_KINDS[related.kind] ?? related.kind;
   if (!related.name) return interpolate(gettext("(deleted %(kind)s)"), { kind });
   return interpolate(gettext("%(name)s (%(kind)s)"), { name: related.name, kind });
@@ -314,7 +331,7 @@ function commandsTable(report: ResourceUsageReport): ReportTable {
       integerCell(row.requests),
       integerCell(row.errors),
     ]),
-    totals: null,
+    totals: totalsRow([nameCell(""), integerCell(report.totals.requests), integerCell(report.totals.errors)]),
     empty: NO_REQUESTS,
   };
 }
@@ -351,5 +368,9 @@ export function resourceReportTables(
   if (kind === "commands") return [commandsTable(report)];
   if (kind === "statuses") return [statusesTable(report)];
   const [title, csvName, header] = BREAKDOWN_TABLES[kind];
-  return [breakdownTable(title, csvName, header, ROWS[kind](report), report.totals, USAGE, NO_REQUESTS)];
+  const usage = SHARED_BREAKDOWNS.includes(kind) ? SHARED_USAGE : USAGE;
+  const table = breakdownTable(title, csvName, header, ROWS[kind](report), report.totals, usage, NO_REQUESTS);
+  // a tool's calls aren't the range's LLM calls: its table's totals are its rows' sums.
+  if (kind === "tools") table.totals = null;
+  return [table];
 }

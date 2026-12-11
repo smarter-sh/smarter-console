@@ -5,6 +5,7 @@ import {
   formatInteger,
   formatMetric,
   formatMetricInFull,
+  formatWhen,
   metricName,
   periodLabel,
   periodName,
@@ -20,6 +21,13 @@ describe("reports format", () => {
     expect(periodName({ start: "2026-12-07", end: "2026-12-13" }, "week")).toBe("Dec 7 – Dec 13, 2026");
     expect(periodName({ start: "2026-12-01", end: "2026-12-31" }, "month")).toBe("December 2026");
     expect(periodName({ start: "2026-01-01", end: "2026-12-31" }, "year")).toBe("2026");
+  });
+
+  it("formats when something happened, in the browser's time zone", () => {
+    const when = "2026-12-08T14:15:07Z";
+    expect(formatWhen(when)).toBe(
+      new Date(when).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" }),
+    );
   });
 
   it("formats counts and metrics", () => {

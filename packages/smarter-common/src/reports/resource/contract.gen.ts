@@ -183,9 +183,12 @@ export interface ResourceSummaryRow {
  */
 export interface ResourceUsageAccount {
   /**
-   * The account's id, or null if it was deleted.
+   * The account's id, or null for the usage that no account can be named for.
    */
   accountId: number | null;
+  /**
+   * The account's number, or empty for the unattributed usage.
+   */
   accountNumber: string;
   /**
    * The LLM calls, or a tool's calls.
@@ -201,7 +204,7 @@ export interface ResourceUsageAccount {
    */
   errors: number;
   /**
-   * The account's company name.
+   * The account's company name; '(not attributed)' for the usage that no account can be named for: anonymous requests, deleted accounts and calls that weren't journaled, so that the accounts add up to the totals.
    */
   name: string;
   promptTokens: number;
@@ -236,11 +239,11 @@ export interface ResourceUsageApiKey {
    */
   errors: number;
   /**
-   * The key's public identifier, or null for requests without a key.
+   * The key's public identifier, or null for the usage that no key can be named for.
    */
   keyId: string | null;
   /**
-   * The key's name, or empty for requests without a key.
+   * The key's name; '(not attributed)' for the usage that no key can be named for, requests without a key and calls that weren't journaled, so that the keys add up to the totals.
    */
   name: string;
   promptTokens: number;
@@ -293,7 +296,7 @@ export interface ResourceUsageLlmModel {
    */
   errors: number;
   /**
-   * The model that answered, or empty if the provider named none.
+   * The model that answered, or empty if the provider named none; '(not attributed)' for the calls that no model can be named for, so that the models' calls, tokens and cost add up to the totals. A request that called two models counts in both, so their requests don't.
    */
   model: string;
   promptTokens: number;
@@ -395,15 +398,15 @@ export interface ResourceUsageRelated {
    */
   errors: number;
   /**
-   * The resource's id, or null if it was deleted.
+   * The resource's id, or null if it was deleted, or for the unattributed calls.
    */
   id: number | null;
   /**
-   * The resource's kind, as its record locator names it: llmclient, proxy, guardrail, provider, pluginmeta (a plugin), mcpclient, extension or vectorsearch.
+   * The resource's kind, as its record locator names it: llmclient, proxy, guardrail, provider, pluginmeta (a plugin), mcpclient, extension or vectorsearch; empty for the unattributed calls.
    */
   kind: string;
   /**
-   * The resource's name, or empty if it was deleted.
+   * The resource's name, or empty if it was deleted; '(not attributed)' for the calls that no Provider or source can be named for, e.g. those that weren't journaled, so that their calls, tokens and cost add up to the totals.
    */
   name: string;
   promptTokens: number;

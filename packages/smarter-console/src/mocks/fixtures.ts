@@ -41,6 +41,8 @@ export const userSidebar: ConsoleSidebar = {
   workbench: "/workbench/",
   orchestrators: "/orchestrator/",
   apiKeys: "/authtoken/",
+  cliActivity: "/dashboard/cli-activity/",
+  reports: "/dashboard/reports/",
   customDomains: "/customdomain/",
   extensions: "/extensions/",
   plugins: "/llm-tools/",

@@ -5,3 +5,4 @@
  * The package's source uses relative imports, so that another package's build can import it.
  */
 export { default as ProviderList } from "./App";
+export { ProviderReports, type ProviderReportsProps } from "./components/Reports/Component";

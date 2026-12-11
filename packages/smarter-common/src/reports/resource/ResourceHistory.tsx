@@ -23,7 +23,7 @@ import { SkeletonChart } from "../../components/Skeleton";
 import { gettext, interpolate, ngettext } from "../../lib/i18n";
 import { useSmarterQueryClient } from "../../lib/query";
 import type { SessionContext } from "../../lib/Types";
-import { formatInteger } from "../format";
+import { formatInteger, formatWhen } from "../format";
 import { apiKeyName } from "../reports";
 import "../styles.css";
 
@@ -39,11 +39,6 @@ export interface ResourceHistoryProps {
 
 /** The statuses from which a request failed. */
 const ERROR_STATUS = 400;
-
-/** When a request ended, in the browser's time zone, e.g. "Dec 8, 2026, 2:15:07 PM". */
-function formatWhen(createdAt: string): string {
-  return new Date(createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
-}
 
 /** What a request was: its command and what it was about, e.g. "prompt Chat", and what it was sent to, if anything. */
 export function requestName(entry: Pick<ResourceHistoryEntry, "command" | "thing" | "targetName">): string {
