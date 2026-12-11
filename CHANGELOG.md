@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.6.1](https://github.com/smarter-sh/smarter-console/compare/v1.6.0...v1.6.1) (2026-12-11)
+
+### Bug Fixes
+
+* **common:** ship the usage reports' stylesheet in the console's build ([634d8a3](https://github.com/smarter-sh/smarter-console/commit/634d8a3d1144fd855e115106f07508070771209c))
+
 ## [1.6.0](https://github.com/smarter-sh/smarter-console/compare/v1.5.2...v1.6.0) (2026-12-11)
 
 ### Features
