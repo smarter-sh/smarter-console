@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.7.0](https://github.com/smarter-sh/smarter-console/compare/v1.6.1...v1.7.0) (2026-12-11)
+
+### Features
+
+* **common:** add reports and history tabs to six resource lists ([4a8cc63](https://github.com/smarter-sh/smarter-console/commit/4a8cc6394c53995c94d75924aa15dc4fe928ca5a))
+
 ## [1.6.1](https://github.com/smarter-sh/smarter-console/compare/v1.6.0...v1.6.1) (2026-12-11)
 
 ### Bug Fixes
