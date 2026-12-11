@@ -6,6 +6,7 @@
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
 
 import type { MCPClient, MCPClientListViewProps, MCPClientDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -25,12 +26,22 @@ export type MCPClientTabbedViewContext = Omit<TabbedViewContext<MCPClient>, "Lis
   DetailView: React.ComponentType<MCPClientDetailViewProps>;
 };
 
+/**
+ * The list's MCPClient usage button: the usage of every MCPClient that the user may read, the unused ones too. See
+ * ResourceSummaryButton in @smarter/common/reports.
+ */
+function UsageSummary({ sessionContext }: { sessionContext: SessionContext }) {
+  return <ResourceSummaryButton sessionContext={sessionContext} kind="mcpclient" title={gettext("MCPClient usage")} />;
+}
+
 const mcpclientTabbedListViewContext: MCPClientTabbedViewContext = {
   objectType: {} as MCPClient,
   objectTypeName: "mcpclient",
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: resourceReportTabs<MCPClient>("mcpclient", (mcpclient) => String(mcpclient.id)),
+  toolbarActions: UsageSummary,
 };
 
 interface AppProps {

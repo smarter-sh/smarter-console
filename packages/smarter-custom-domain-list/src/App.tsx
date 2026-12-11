@@ -6,6 +6,7 @@
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
 
 import type { CustomDomain, CustomDomainListViewProps, CustomDomainDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -25,12 +26,24 @@ export type CustomDomainTabbedViewContext = Omit<TabbedViewContext<CustomDomain>
   DetailView: React.ComponentType<CustomDomainDetailViewProps>;
 };
 
+/**
+ * The list's Custom Domain usage button: the usage of every Custom Domain that the user may read, i.e. of the
+ * LLMClients and Proxies that it serves, the unused ones too. See ResourceSummaryButton in @smarter/common/reports.
+ */
+function UsageSummary({ sessionContext }: { sessionContext: SessionContext }) {
+  return (
+    <ResourceSummaryButton sessionContext={sessionContext} kind="customdomain" title={gettext("Custom Domain usage")} />
+  );
+}
+
 const customDomainTabbedListViewContext: CustomDomainTabbedViewContext = {
   objectType: {} as CustomDomain,
   objectTypeName: "custom domain",
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: resourceReportTabs<CustomDomain>("customdomain", (domain) => String(domain.id)),
+  toolbarActions: UsageSummary,
 };
 
 interface AppProps {

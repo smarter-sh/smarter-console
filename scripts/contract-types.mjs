@@ -42,11 +42,13 @@ function withoutFieldTitles(node, isDefinition = false) {
  *
  * @param {string} root - The package's folder.
  * @param {string} schemaFile - The schema's file name in contract/, e.g. "console-session.schema.json".
+ * @param {string} [typesFile] - The types' path under src/, by default "contract.gen.ts". A package with more than one
+ *   contract writes each of the others elsewhere, e.g. "reports/resource/contract.gen.ts" in smarter-common.
  */
-export function contractPaths(root, schemaFile) {
+export function contractPaths(root, schemaFile, typesFile = "contract.gen.ts") {
   return {
     schemaPath: path.join(root, "contract", schemaFile),
-    typesPath: path.join(root, "src", "contract.gen.ts"),
+    typesPath: path.join(root, "src", typesFile),
   };
 }
 
@@ -58,6 +60,7 @@ export function contractPaths(root, schemaFile) {
  * @param {string} options.schemaFile - The schema's file name in contract/.
  * @param {string} options.typeName - The name of the schema's own, top-level type.
  * @param {string} options.title - What the banner calls the contract, e.g. "The web console session contract".
+ * @param {string} [options.typesFile] - The types' path under src/: see contractPaths().
  */
 export async function contractTypes({ root, schemaFile, typeName, title }) {
   const { schemaPath } = contractPaths(root, schemaFile);
@@ -80,7 +83,7 @@ export async function contractTypes({ root, schemaFile, typeName, title }) {
  * @param {object} options - As for contractTypes().
  */
 export async function runContractTypes(options) {
-  const { typesPath } = contractPaths(options.root, options.schemaFile);
+  const { typesPath } = contractPaths(options.root, options.schemaFile, options.typesFile);
   const types = await contractTypes(options);
   const relativePath = path.relative(options.root, typesPath);
   if (process.argv.includes("--check")) {

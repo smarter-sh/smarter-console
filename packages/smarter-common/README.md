@@ -16,6 +16,11 @@ Contains the following:
   charts with recharts, so it is kept out of the package's index: only the pages that
   import it, which the console loads lazily, download recharts. Workspace tools resolve
   it to its source through `workspaceSources.ts`, which lists it before `@smarter/common`.
+  It also holds the resource usage reports, which LLMClients, API keys, Custom Domains,
+  LLM tools, Extensions and MCPClients share, as they share one backend contract
+  (`contract/resource-usage.schema.json`): `resourceReportTabs()`, a list's Reports and
+  History detail tabs, and `ResourceSummaryButton`, a list's toolbar button that opens
+  the usage of every resource of its kind.
 
 Downstream React apps install this package as
 `npm install ../lib/smarter-common/dist`, leading to the

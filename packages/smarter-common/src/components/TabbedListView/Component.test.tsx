@@ -7,11 +7,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { server } from "@test/server";
 
 import { createSmarterQueryClient, listQueryKey } from "../../lib/query";
-import type { ListPage } from "../../lib/Types";
+import type { ListPage, TabbedViewContext } from "../../lib/Types";
 import {
   API_URL,
   exampleContext,
   exampleContextWithOtherTab,
+  type Example,
   ownedExamples,
   sessionContext,
   sharedExamples,
@@ -441,6 +442,31 @@ describe("TabbedListView", () => {
           .getAllByRole("tab")
           .map((tab) => tab.textContent),
       ).toEqual(["Details"]);
+    });
+
+    it("shows the tab's own detail tabs on its objects, never the list's", async () => {
+      server.use(...listHandlers(), otherHandler());
+      const context: TabbedViewContext<Example> = {
+        ...exampleContextWithOtherTab,
+        detailTabs: [{ key: "lists", label: "List's tab", icon: "graph-up", View: () => <p>The list's</p> }],
+        tabs: exampleContextWithOtherTab.tabs.map((tab) =>
+          tab.key === "others"
+            ? { ...tab, detailTabs: [{ key: "own", label: "Own tab", icon: "time", View: () => <p>The tab's</p> }] }
+            : tab,
+        ),
+      };
+      render(<TabbedListView sessionContext={sessionContext} tabbedListViewContext={context} />);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("button", { name: "Others" }));
+      await user.click(await screen.findByText("An other object"));
+      const dialog = await screen.findByRole("dialog", { name: "An other object" });
+      expect(
+        within(dialog)
+          .getAllByRole("tab")
+          .map((tab) => tab.textContent),
+      ).toEqual(["Details", "Own tab"]);
+      await user.click(within(dialog).getByRole("tab", { name: "Own tab" }));
+      expect(await within(dialog).findByText("The tab's")).toBeInTheDocument();
     });
 
     it("searches the tab too", async () => {

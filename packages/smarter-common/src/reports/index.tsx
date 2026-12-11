@@ -1,6 +1,8 @@
 /**
  * @smarter/common/reports: a resource's usage reports tab (UsageReports), and the charts, tables, formatting and
- * printing that its reports are built from. A Proxy's and a Provider's Reports tabs use it.
+ * printing that its reports are built from. A Proxy's and a Provider's Reports tabs use it. The resource usage
+ * reports (./resource) build on it: the Reports and History tabs, and the usage summary, of LLMClients, API keys,
+ * Custom Domains, LLM tools, Extensions and MCPClients, which share one api contract.
  *
  * It is a subpath of its own, apart from @smarter/common's index, because its charts are drawn with recharts: only
  * the pages that show reports, which the console loads lazily, download it, not the console's first load.
@@ -71,4 +73,25 @@ export type {
 } from "./reports";
 export { ReportTables, ReportTableView, Stat, StatSummary } from "./tables";
 export { UsageReports } from "./UsageReports";
+export {
+  fetchHistoryPage,
+  fetchSummary,
+  fetchUsageReport,
+  historyUrl,
+  RESOURCE_HISTORY_QUERY_KEY,
+  RESOURCE_REPORT_URLS,
+  RESOURCE_SUMMARY_QUERY_KEY,
+  RESOURCE_USAGE_QUERY_KEY,
+  summaryUrl,
+  usageUrl,
+} from "./resource/api";
+export type { ResourceReportKind } from "./resource/api";
+export type * from "./resource/contract.gen";
+export { ResourceHistory } from "./resource/ResourceHistory";
+export type { ResourceHistoryProps } from "./resource/ResourceHistory";
+export { ResourceReports, ResourceTotals } from "./resource/ResourceReports";
+export type { ResourceReportsProps } from "./resource/ResourceReports";
+export { ResourceSummary, ResourceSummaryButton } from "./resource/ResourceSummary";
+export type { ResourceSummaryProps } from "./resource/ResourceSummary";
+export { resourceReportTabs } from "./resource/tabs";
 export type { ReportBodyContext, UsageReportsProps } from "./UsageReports";

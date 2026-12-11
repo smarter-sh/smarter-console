@@ -34,7 +34,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "contract:types": "node scripts/contract-types.mjs"
+    "contract:types": "node scripts/contract-types.mjs && node scripts/resource-usage-types.mjs"
   },
   "peerDependencies": {
     "react": "^19",

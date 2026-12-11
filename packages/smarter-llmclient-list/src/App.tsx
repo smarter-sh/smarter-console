@@ -5,6 +5,7 @@
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
 import { useOnboarding, type OnboardingContext } from "@smarter/onboarding";
 import type { LLMClient, LLMClientListViewProps, LLMClientDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -25,6 +26,14 @@ export type ProviderTabbedViewContext = Omit<TabbedViewContext<LLMClient>, "List
   DetailView: React.ComponentType<LLMClientDetailViewProps>;
 };
 
+/**
+ * The list's LLMClient usage button: the usage of every LLMClient that the user may read, the unused ones too. See
+ * ResourceSummaryButton in @smarter/common/reports.
+ */
+function UsageSummary({ sessionContext }: { sessionContext: SessionContext }) {
+  return <ResourceSummaryButton sessionContext={sessionContext} kind="llmclient" title={gettext("LLMClient usage")} />;
+}
+
 const providerTabbedListViewContext: ProviderTabbedViewContext = {
   objectType: {} as LLMClient,
   objectTypeName: "llmclient",
@@ -33,6 +42,8 @@ const providerTabbedListViewContext: ProviderTabbedViewContext = {
   filters: { pending: gettext("Pending deployment") },
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: resourceReportTabs<LLMClient>("llmclient", (llmclient) => String(llmclient.id)),
+  toolbarActions: UsageSummary,
 };
 
 interface AppProps {

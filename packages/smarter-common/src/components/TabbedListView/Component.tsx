@@ -540,7 +540,11 @@ function TabbedList<TObject>({ sessionContext, tabbedListViewContext }: TabbedLi
             DetailViewBaseProps<unknown, SessionContext>
           >
         }
-        extraTabs={tabbedListViewContext.detailTabs as DetailTab<unknown>[] | undefined}
+        extraTabs={
+          // a tab with its own DetailView has objects of another type than the list's: its own detail tabs, or none.
+          (selectedTab.DetailView ? selectedTab.detailTabs : tabbedListViewContext.detailTabs) as
+            DetailTab<unknown>[] | undefined
+        }
         onRequery={onRequery}
         filtering={filtering}
         position={position}
