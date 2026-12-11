@@ -17,6 +17,7 @@
 #   Custom Domains, LLM tools, Extensions and MCPClients        -> packages/smarter-common
 # - a Proxy's Reports and History tabs                          -> packages/smarter-proxy-list
 # - a Provider's Reports tab                                    -> packages/smarter-provider-list
+# - the CLI Activity page's Reports and History tabs            -> packages/smarter-cli-reports
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -42,6 +43,7 @@ CONTRACTS=(
   "smarter/smarter/lib/reports/engine/resource-usage.schema.json smarter-common resource-usage.schema.json"
   "smarter/smarter/apps/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
   "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
+  "smarter/smarter/apps/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then
@@ -70,7 +72,7 @@ npx --no-install prettier --write --log-level warn "${copied[@]}"
 packages=()
 for contract in "${CONTRACTS[@]}"; do
   read -r _ package _ <<< "$contract"
-  if [[ ! " ${packages[*]} " =~ " $package " ]]; then
+  if [[ ! " ${packages[*]:-} " =~ " $package " ]]; then
     packages+=("$package")
   fi
 done

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeExampleReport, type ExampleUsage } from "../mocks/reports";
 
 import {
+  UNATTRIBUTED,
   accountName,
   apiKeyName,
   breakdownTable,
@@ -12,17 +13,22 @@ import {
   describeFilters,
   filterOptions,
   findReport,
+  footTable,
   integerCell,
+  nameCell,
   modelName,
   periodRows,
   reportQuery,
   tableCsv,
   tableCsvFileName,
   topTable,
+  totalsRow,
   userName,
   type ReportDefinition,
+  type ReportTable,
   type ReportParameters,
   type UsageColumns,
+  unattributedName,
 } from "./reports";
 
 const PARAMETERS: ReportParameters = {
@@ -97,6 +103,11 @@ describe("reports", () => {
     expect(apiKeyName("k1", "")).toBe("(deleted key)");
     expect(accountName("Acme Corp", "3141")).toBe("Acme Corp (3141)");
     expect(accountName("", "3141")).toBe("3141");
+    expect(apiKeyName(null, UNATTRIBUTED)).toBe("(not attributed)");
+    expect(accountName(UNATTRIBUTED, "")).toBe("(not attributed)");
+    expect(accountName("", "")).toBe("(no account)");
+    expect(unattributedName("", "fallback")).toBe("fallback");
+    expect(unattributedName("named", "fallback")).toBe("named");
     expect(modelName("gpt-5-mini")).toBe("gpt-5-mini");
     expect(modelName("")).toBe("(no model)");
   });
@@ -174,5 +185,57 @@ describe("reports", () => {
     expect(tableCsv(ranked).split("\n")[0]).toBe("rank,name,requests,cost_usd");
     const none = topTable("Top days", "top-days", "Day", [], "cost", "Cost", USAGE);
     expect(none.empty).toBe("Nothing to rank by Cost in this range.");
+  });
+});
+
+describe("footing", () => {
+  function table(overrides: Partial<ReportTable> = {}): ReportTable {
+    return {
+      title: "Usage by key",
+      csvName: "usage-by-key",
+      columns: [
+        { header: "Key", csvHeader: "name" },
+        { header: "Requests", csvHeader: "requests", numeric: true },
+        { header: "Users", csvHeader: "users", numeric: true, summable: false },
+        { header: "Cost", csvHeader: "cost_usd", numeric: true },
+        { header: "Rate", csvHeader: "rate", numeric: true },
+      ],
+      rows: [
+        [nameCell("a"), integerCell(2), integerCell(1), costCell(0.1), { text: "5%", csv: 0.05 }],
+        [nameCell("b"), integerCell(3), integerCell(1), costCell(0.2), { text: "0%", csv: 0 }],
+      ],
+      totals: null,
+      empty: "None.",
+      ...overrides,
+    };
+  }
+
+  it("adds up the rows of a table without totals: its summable columns only", () => {
+    const { totals, errors } = footTable(table());
+    expect(totals!.map((cell) => cell.text)).toEqual(["Total", "5", "", "$0.30", ""]);
+    expect(errors).toEqual([]);
+    expect(tableCsv(table())).toContain("\ntotal,5,,0.30000000000000004,\n");
+  });
+
+  it("keeps a table's own totals, and checks its rows against them", () => {
+    const own = totalsRow([integerCell(5), integerCell(2), costCell(0.3), nameCell("")]);
+    expect(footTable(table({ totals: own }))).toEqual({ totals: own, errors: [] });
+    const wrong = totalsRow([integerCell(6), integerCell(9), costCell(0.31), nameCell("")]);
+    expect(footTable(table({ totals: wrong })).errors).toEqual([
+      { column: "Requests", rows: "5", total: "6" },
+      { column: "Cost", rows: "$0.30", total: "$0.31" },
+    ]);
+  });
+
+  it("foots costs to within half a cent, and takes a blank total for none", () => {
+    const close = totalsRow([nameCell(""), integerCell(2), costCell(0.304), nameCell("")]);
+    const { totals, errors } = footTable(table({ totals: close }));
+    expect(errors).toEqual([]);
+    // the blank requests' total is the rows' sum.
+    expect(totals![1].text).toBe("5");
+  });
+
+  it("gives a table without rows no totals row", () => {
+    expect(footTable(table({ rows: [] }))).toEqual({ totals: null, errors: [] });
   });
 });

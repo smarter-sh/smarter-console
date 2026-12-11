@@ -13,14 +13,19 @@
  * users see their own requests only (the report's scope is then "own", and there is no report by user), and only a
  * superuser sees other accounts' (scope "all", which the report by account needs).
  *
+ * ProxyReports is the same reports, of a Proxy named by its id, for a page that has no Proxy object, e.g. the
+ * console's Reports page.
+ *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context.
  * - object (Proxy): The Proxy.
  *
  * Usage:
  * <Usage sessionContext={sessionContext} object={proxy} onRequery={onRequery} />
+ * <ProxyReports sessionContext={sessionContext} proxyId={proxy.id} />
  */
 import { formatCost, formatCount, gettext, interpolate } from "@smarter/common";
+import type { SessionContext } from "@smarter/common";
 import {
   PeriodChart,
   PeriodTrend,
@@ -58,11 +63,18 @@ function ReportBody({ kind, report, rankBy }: ReportBodyContext<ReportKind, Metr
   );
 }
 
-function Usage({ sessionContext, object: proxy }: ProxyDetailViewProps) {
+export interface ProxyReportsProps {
+  sessionContext: SessionContext;
+  /** The Proxy's id. */
+  proxyId: number;
+}
+
+/** A Proxy's reports, by its id. */
+export function ProxyReports({ sessionContext, proxyId }: ProxyReportsProps) {
   return (
     <UsageReports<ProxyReportDefinition, Metric, ProxyUsageReport>
-      queryKey={[PROXY_USAGE_QUERY_KEY, proxy.id]}
-      fetchReport={(query, signal) => fetchUsageReport(sessionContext, proxy.id, query, signal)}
+      queryKey={[PROXY_USAGE_QUERY_KEY, proxyId]}
+      fetchReport={(query, signal) => fetchUsageReport(sessionContext, proxyId, query, signal)}
       reports={REPORTS}
       rankingMetrics={METRICS}
       whyNot={whyNot}
@@ -72,6 +84,11 @@ function Usage({ sessionContext, object: proxy }: ProxyDetailViewProps) {
       renderBody={(context) => <ReportBody {...context} />}
     />
   );
+}
+
+/** The Reports tab of a Proxy's detail. */
+function Usage({ sessionContext, object: proxy }: ProxyDetailViewProps) {
+  return <ProxyReports sessionContext={sessionContext} proxyId={proxy.id} />;
 }
 
 export default Usage;

@@ -26,6 +26,7 @@ import {
   periodRows,
   topTable,
   totalsRow,
+  unattributedName,
   userName,
   type NamedUsage,
   type ReportColumn,
@@ -190,21 +191,25 @@ const USAGE: UsageColumns<ProviderUsageTotals> = {
 };
 
 /** The kinds of source, by name. */
-const SOURCE_KINDS: Record<ProviderUsageSource["source"], string> = {
+const SOURCE_KINDS: Record<NonNullable<ProviderUsageSource["source"]>, string> = {
   llmclient: gettext("LLMClient"),
   proxy: gettext("Proxy"),
   guardrail: gettext("Guardrail"),
 };
 
 /** What stands in for the name of a source that was deleted. */
-const DELETED_SOURCES: Record<ProviderUsageSource["source"], string> = {
+const DELETED_SOURCES: Record<NonNullable<ProviderUsageSource["source"]>, string> = {
   llmclient: gettext("(deleted LLMClient)"),
   proxy: gettext("(deleted Proxy)"),
   guardrail: gettext("(deleted Guardrail)"),
 };
 
-/** The name of a source, with its kind, e.g. "support_bot (LLMClient)", or a placeholder for one that was deleted. */
+/**
+ * The name of a source, with its kind, e.g. "support_bot (LLMClient)", a placeholder for one that was deleted, or
+ * what stands in for the calls that no source can be named for.
+ */
 export function sourceName(source: ProviderUsageSource["source"], name: string): string {
+  if (source === null) return unattributedName(name, gettext("(not attributed)"));
   if (!name) return DELETED_SOURCES[source];
   return interpolate(gettext("%(name)s (%(kind)s)"), { name, kind: SOURCE_KINDS[source] });
 }
@@ -330,7 +335,7 @@ function billingTables(billing: ProviderBilling): ReportTable[] {
     csvName: "billed-by-line-item",
     columns: [{ header: gettext("Line item"), csvHeader: "line_item" }, costColumn],
     rows: [],
-    totals: null,
+    totals: totalsRow([costCell(billing.billedCost)]),
     empty: NOTHING_BILLED,
   };
   for (const item of billing.lineItems) {
@@ -341,7 +346,7 @@ function billingTables(billing: ProviderBilling): ReportTable[] {
     csvName: "billed-by-project",
     columns: [{ header: gettext("Project"), csvHeader: "project" }, costColumn],
     rows: [],
-    totals: null,
+    totals: totalsRow([costCell(billing.billedCost)]),
     empty: NOTHING_BILLED,
   };
   for (const project of billing.projects) {

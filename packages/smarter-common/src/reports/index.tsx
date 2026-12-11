@@ -28,6 +28,7 @@ export {
   formatInteger,
   formatMetric,
   formatMetricInFull,
+  formatWhen,
   GRANULARITIES,
   metricName,
   periodLabel,
@@ -36,15 +37,19 @@ export {
 export type { Granularity, MetricOption } from "./format";
 export { NO_PRINT_CLASS, printElement } from "./print";
 export {
+  UNATTRIBUTED,
   accountName,
   apiKeyName,
   breakdownTable,
   costCell,
+  COST_TOLERANCE,
   currentBillingPeriod,
   dayRows,
   describeFilters,
   filterOptions,
   findReport,
+  footingProblems,
+  footTable,
   integerCell,
   modelName,
   NO_API_KEY,
@@ -56,10 +61,14 @@ export {
   TOP_COUNT,
   topTable,
   totalsRow,
+  unattributedName,
   userName,
 } from "./reports";
 export type {
+  CellFormat,
   FilterOption,
+  FootedTotals,
+  FootingError,
   NamedUsage,
   ReportCell,
   ReportColumn,

@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import { matchPath, useNavigation } from "react-router";
 
-import { DASHBOARD_PATH, EXTENSIONS_PATH } from "@/lib/const";
+import { CLI_ACTIVITY_PATH, DASHBOARD_PATH, EXTENSIONS_PATH, REPORTS_PATH } from "@/lib/const";
 import { DOCS_PATH } from "@/lib/docs";
 import { LIST_PAGES } from "@/lib/lists";
 import { MANIFEST_PAGES } from "@/lib/manifestPages";
@@ -26,6 +26,8 @@ export const SKELETON_DELAY_MS = 150;
 /** The console's pages, by path, and their shapes. The first that matches a path is its page's. */
 const PAGES: { path: string; kind: PageSkeletonKind }[] = [
   { path: DASHBOARD_PATH, kind: "dashboard" },
+  { path: CLI_ACTIVITY_PATH, kind: "page" },
+  { path: REPORTS_PATH, kind: "page" },
   { path: DROPZONE_PATH, kind: "page" },
   { path: PASSTHROUGH_PATH, kind: "page" },
   { path: TERMINAL_PATH, kind: "page" },

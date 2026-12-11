@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { makeOwnResourceUsageReport, makeResourceUsageReport } from "../../mocks/resourceReports";
+import { KIND_BREAKDOWNS, makeOwnResourceUsageReport, makeResourceUsageReport } from "../../mocks/resourceReports";
+import { footingProblems } from "../reports";
+import type { ResourceReportKind } from "./api";
 
 import {
   isResourceReportOffered,
@@ -52,12 +54,28 @@ describe("names", () => {
     expect(relatedName({ kind: "pluginmeta", name: "sql" })).toBe("sql (Plugin)");
     expect(relatedName({ kind: "guardrail", name: "" })).toBe("(deleted Guardrail)");
     expect(relatedName({ kind: "unknown", name: "x" })).toBe("x (unknown)");
+    expect(relatedName({ kind: "", name: "(not attributed)" })).toBe("(not attributed)");
+    expect(relatedName({ kind: "", name: "" })).toBe("(not attributed)");
   });
 
   it("names the usage that no user can be named for", () => {
     expect(resourceUserName({ userProfileId: null, username: "(not attributed)" })).toBe("(not attributed)");
     expect(resourceUserName({ userProfileId: 7, username: "admin" })).toBe("admin");
     expect(resourceUserName({ userProfileId: 7, username: "" })).toBe("(deleted user)");
+  });
+});
+
+describe("footing", () => {
+  const kinds = Object.keys(KIND_BREAKDOWNS) as ResourceReportKind[];
+  it.each(kinds)("every table of a %s's reports foots, with a totals row", (kind) => {
+    const problems: string[] = [];
+    for (const report of [makeResourceUsageReport(kind), makeOwnResourceUsageReport(kind)]) {
+      const offered = RESOURCE_REPORTS.filter((definition) => isResourceReportOffered(definition, report));
+      for (const definition of offered) {
+        problems.push(...footingProblems(resourceReportTables(definition.kind, report)));
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });
 

@@ -5,6 +5,11 @@
  * Scalar is configured to call none of its own services: no telemetry, no fonts.scalar.com, no proxy.scalar.com,
  * and no Scalar-hosted agent or developer tools (share, deploy), so that "Test Request" goes straight to this
  * platform, and a platform without internet access still renders the page. See public/scalar/README.md.
+ *
+ * Scalar bundles Zod 4, which probes whether it may compile its validators by calling `Function("")`. The
+ * platform's Content Security Policy has no 'unsafe-eval', so every visit sent a CSP report (smarter#1210), and
+ * an enforced policy would block the probe each time. Zod reads its configuration from `globalThis`, and skips
+ * the probe when `jitless` is set, so the page sets it before Scalar's script runs.
  */
 import { OPENAPI_JSON_URL, SCALAR_SCRIPT_URL } from "@/lib/docs";
 
@@ -17,10 +22,28 @@ export interface ScalarGlobal {
   createApiReference: (element: HTMLElement, configuration: Record<string, unknown>) => ScalarApp | undefined;
 }
 
+/** The part of Zod's global configuration that the page sets: see {@link configureZodWithoutEval}. */
+export interface ZodGlobalConfig {
+  jitless?: boolean;
+  /** Zod's other settings, such as its locale, which the page keeps. */
+  [setting: string]: unknown;
+}
+
 declare global {
   interface Window {
     Scalar?: ScalarGlobal;
+    __zod_globalConfig?: ZodGlobalConfig;
   }
+}
+
+/**
+ * Tells the Zod that Scalar bundles not to compile validators with `Function`, which the Content Security
+ * Policy doesn't allow. Zod keeps a configuration object that already exists, so this keeps any other setting.
+ */
+export function configureZodWithoutEval(): void {
+  const zodConfig = window.__zod_globalConfig ?? {};
+  zodConfig.jitless = true;
+  window.__zod_globalConfig = zodConfig;
 }
 
 /** The configuration of the reference: the document, and none of Scalar's services. */
@@ -48,6 +71,7 @@ let scalarLoading: Promise<ScalarGlobal> | null = null;
 export function loadScalar(): Promise<ScalarGlobal> {
   if (window.Scalar) return Promise.resolve(window.Scalar);
   if (scalarLoading) return scalarLoading;
+  configureZodWithoutEval();
   scalarLoading = new Promise<ScalarGlobal>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = SCALAR_SCRIPT_URL;

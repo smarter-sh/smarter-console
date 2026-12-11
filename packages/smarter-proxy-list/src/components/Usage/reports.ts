@@ -168,6 +168,17 @@ const USAGE: UsageColumns<ProxyUsageTotals> = {
   ],
 };
 
+/**
+ * The usage of the breakdown by model, whose requests are its calls, the guardrails' included, not the range's
+ * requests: its tokens and cost foot to the range's; its requests and errors don't, so their totals are the range's.
+ */
+const MODEL_USAGE: UsageColumns<ProxyUsageTotals> = {
+  columns: USAGE.columns.map((column) =>
+    column.csvHeader === "requests" || column.csvHeader === "errors" ? { ...column, summable: false } : column,
+  ),
+  cells: USAGE.cells,
+};
+
 const ERROR_COLUMNS: ReportColumn[] = [
   { header: gettext("Requests"), csvHeader: "requests", numeric: true },
   { header: gettext("Errors"), csvHeader: "errors", numeric: true },
@@ -208,12 +219,16 @@ function periodTable(report: ProxyUsageReport): ReportTable {
   };
 }
 
-/** An errors table of a breakdown: the rows with errors, most errors first. */
+/**
+ * An errors table of a breakdown: the rows with errors, most errors first. Their errors foot to the range's; their
+ * requests, of the failing rows only, are added up.
+ */
 function errorBreakdownTable(
   title: string,
   csvName: string,
   header: string,
   rows: NamedUsage<ProxyUsageTotals>[],
+  totalErrors: number,
 ): ReportTable {
   const failing = rows.filter((row) => row.usage.errors > 0);
   failing.sort((a, b) => b.usage.errors - a.usage.errors);
@@ -222,7 +237,7 @@ function errorBreakdownTable(
     csvName,
     columns: [{ header, csvHeader: "name" }, ...ERROR_COLUMNS],
     rows: [],
-    totals: null,
+    totals: totalsRow([nameCell(""), integerCell(totalErrors), nameCell("")]),
     empty: gettext("No errors in this range."),
   };
   for (const row of failing) {
@@ -241,7 +256,7 @@ function statusTable(report: ProxyUsageReport): ReportTable {
       { header: gettext("Errors"), csvHeader: "errors", numeric: true },
     ],
     rows: [],
-    totals: null,
+    totals: totalsRow([integerCell(report.totals.errors)]),
     empty: gettext("No errors in this range."),
   };
   for (const status of report.statuses) {
@@ -261,10 +276,24 @@ function errorTables(report: ProxyUsageReport): ReportTable[] {
       empty: NO_REQUESTS,
     },
     statusTable(report),
-    errorBreakdownTable(gettext("Errors by API key"), "errors-by-api-key", gettext("API key"), apiKeyRows(report)),
+    errorBreakdownTable(
+      gettext("Errors by API key"),
+      "errors-by-api-key",
+      gettext("API key"),
+      apiKeyRows(report),
+      report.totals.errors,
+    ),
   ];
   if (report.scope !== "own") {
-    tables.push(errorBreakdownTable(gettext("Errors by user"), "errors-by-user", gettext("User"), userRows(report)));
+    tables.push(
+      errorBreakdownTable(
+        gettext("Errors by user"),
+        "errors-by-user",
+        gettext("User"),
+        userRows(report),
+        report.totals.errors,
+      ),
+    );
   }
   return tables;
 }
@@ -315,5 +344,6 @@ export function reportTables(kind: ReportKind, report: ProxyUsageReport, rankBy:
   const breakdown = BREAKDOWNS[kind];
   if (!breakdown) throw new Error(`Unknown report: ${kind}`);
   const [title, csvName, header, rowsOf] = breakdown;
-  return [breakdownTable(title, csvName, header, rowsOf(report), report.totals, USAGE, NO_REQUESTS)];
+  const usage = kind === "model" ? MODEL_USAGE : USAGE;
+  return [breakdownTable(title, csvName, header, rowsOf(report), report.totals, usage, NO_REQUESTS)];
 }

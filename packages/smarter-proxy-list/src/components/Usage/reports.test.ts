@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeUsageReport, ownUsageReport } from "@/mocks/fixtures";
 
-import { tableCsv, tableCsvFileName } from "@smarter/common/reports";
+import { footingProblems, footTable, tableCsv, tableCsvFileName } from "@smarter/common/reports";
 
 import { REPORTS, reportDefinition, reportTables, whyNot } from "./reports";
 
@@ -128,7 +128,7 @@ describe("reports", () => {
       "Errors by API key",
       "Errors by user",
     ]);
-    expect(tableCsv(tables[1])).toBe("status,errors\n429,1\n");
+    expect(tableCsv(tables[1])).toBe("status,errors\n429,1\ntotal,1\n");
     expect(tables[0].columns.map((column) => column.csvHeader)).toEqual([
       "period_start",
       "requests",
@@ -136,13 +136,19 @@ describe("reports", () => {
       "error_rate",
     ]);
     expect(tables[2].rows.map((row) => row[0].text)).toEqual(["production_backend"]);
-    expect(tables[2].totals).toBeNull();
+    // the failing rows' errors foot to the range's; their requests are added up.
+    expect(footTable(tables[2]).totals!.map((cell) => cell.text)).toEqual(["Total", "24", "1", ""]);
     expect(tables[3].rows.map((row) => row[0].text)).toEqual(["admin"]);
-    expect(tableCsv(tables[2])).toBe("name,requests,errors,error_rate\nproduction_backend,24,1,0.0417\n");
+    expect(tableCsv(tables[2])).toBe("name,requests,errors,error_rate\nproduction_backend,24,1,0.0417\ntotal,24,1,\n");
   });
 
   it("has no errors by user for a user who sees only their own requests", () => {
     const tables = reportTables("errors", ownUsageReport);
     expect(tables.map((table) => table.title)).toEqual(["Errors by period", "Errors by status", "Errors by API key"]);
+  });
+
+  it.each(REPORTS.map((report) => report.kind))("foots every table of the %s report", (kind) => {
+    const reports = [makeUsageReport(), makeUsageReport({ scope: "all" }), ownUsageReport];
+    expect(reports.flatMap((report) => footingProblems(reportTables(kind, report)))).toEqual([]);
   });
 });

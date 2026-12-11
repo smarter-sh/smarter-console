@@ -18,7 +18,14 @@ and no developer tools (whose Share and Deploy use Scalar's registry). "Test
 Request" sends requests straight to the platform, and a platform without
 internet access still renders the page.
 
+The platform's Content Security Policy has no `'unsafe-eval'`. Scalar bundles Zod 4,
+which compiles its validators with `Function` unless its global configuration
+(`globalThis.__zod_globalConfig`) says `jitless`, so `loadScalar()` sets that before
+the script runs. Without it, every visit sends a CSP report for `eval`.
+
 To upgrade, `npm pack @scalar/api-reference@<version>`, check its integrity
 against `npm view @scalar/api-reference@<version> dist.integrity`, copy
 `dist/browser/standalone.js` here, remove its `sourceMappingURL`, update this
-file, and check the page's network requests for new external hosts.
+file, check the page's network requests for new external hosts, and check that the
+console shows no Content Security Policy report (`Content-Security-Policy-Report-Only`)
+on the page.

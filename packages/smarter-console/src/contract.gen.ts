@@ -394,6 +394,10 @@ export interface ConsoleSidebar {
    */
   budgets: string;
   /**
+   * The CLI Activity page: the cli's usage reports and history.
+   */
+  cliActivity: string;
+  /**
    * The Connections list, while connections are enabled.
    */
   connections: string | null;
@@ -465,6 +469,10 @@ export interface ConsoleSidebar {
    * The Proxies list, while proxies are enabled.
    */
   proxies: string | null;
+  /**
+   * The Reports page: the usage reports of every kind of resource, and the cli's, in one place.
+   */
+  reports: string;
   /**
    * The Secrets list, while secrets are enabled.
    */

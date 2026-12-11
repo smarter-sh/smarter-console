@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeBilling, makeUsageReport, ownUsageReport, superuserUsageReport } from "@/mocks/fixtures";
 
-import { tableCsv, tableCsvFileName } from "@smarter/common/reports";
+import { footingProblems, footTable, tableCsv, tableCsvFileName } from "@smarter/common/reports";
 
 import {
   adminApiKeySecretName,
@@ -59,6 +59,7 @@ describe("reports", () => {
     expect(sourceName("proxy", "passthrough")).toBe("passthrough (Proxy)");
     expect(sourceName("guardrail", "")).toBe("(deleted Guardrail)");
     expect(sourceName("llmclient", "")).toBe("(deleted LLMClient)");
+    expect(sourceName(null, "(not attributed)")).toBe("(not attributed)");
     expect(projectName("proj_example")).toBe("proj_example");
     expect(projectName("")).toBe("(default)");
     expect(billedApiKeyName({ keyId: "k", name: "named", hint: "sk-...1" })).toBe("named");
@@ -185,5 +186,25 @@ describe("reports", () => {
   it("has no usage by user in the top 10 for a user who sees only their own calls", () => {
     const tables = reportTables("top10", ownUsageReport);
     expect(tables.map((table) => table.csvName)).not.toContain("top-users");
+  });
+
+  it.each(REPORTS.map((report) => report.kind))("foots every table of the %s report", (kind) => {
+    const reports = [makeUsageReport(), superuserUsageReport, ownUsageReport];
+    expect(reports.flatMap((report) => footingProblems(reportTables(kind, report)))).toEqual([]);
+  });
+
+  it("totals the billing's projects and line items to what the provider billed, and its API keys' rows", () => {
+    const tables = reportTables("billing", superuserUsageReport);
+    const billed = superuserUsageReport.billing!.billedCost;
+    expect(tables.slice(0, 3).map((table) => footTable(table).totals!.at(-1)!.csv)).toEqual([billed, billed, billed]);
+    const apiKeys = tables[3];
+    const requests = superuserUsageReport.billing!.apiKeys.reduce((sum, key) => sum + key.requests, 0);
+    expect(footTable(apiKeys).totals![3].csv).toBe(requests);
+    // a project's bill that doesn't add up to what the provider billed is flagged.
+    const projects = reportTables("billing", {
+      ...superuserUsageReport,
+      billing: makeBilling({ billedCost: 1000 }),
+    })[2];
+    expect(footTable(projects).errors.map((error) => error.column)).toEqual(["Billed"]);
   });
 });

@@ -6,7 +6,7 @@
 import { gettext, interpolate } from "@smarter/common";
 
 import type { ConsoleBranding, ConsoleSidebar } from "@/contract.gen";
-import { DASHBOARD_PATH, EXTENSIONS_PATH } from "@/lib/const";
+import { CLI_ACTIVITY_PATH, DASHBOARD_PATH, EXTENSIONS_PATH, REPORTS_PATH } from "@/lib/const";
 import { JSON_SCHEMAS_PATH, MANIFESTS_PATH, OPENAPI_PATH } from "@/lib/docs";
 import { DROPZONE_PATH, PASSTHROUGH_PATH, TERMINAL_PATH } from "@/lib/tools";
 import { LIST_PAGES } from "@/lib/lists";
@@ -17,6 +17,8 @@ import { LIST_PAGES } from "@/lib/lists";
  */
 export const CONSOLE_PAGE_PATHS = [
   DASHBOARD_PATH,
+  CLI_ACTIVITY_PATH,
+  REPORTS_PATH,
   EXTENSIONS_PATH,
   DROPZONE_PATH,
   PASSTHROUGH_PATH,
@@ -71,6 +73,7 @@ export function sidebarSections(branding: ConsoleBranding, version: string): Sid
         { key: "promptPassthrough", label: gettext("Prompt Passthrough"), icon: "ki-code" },
         { key: "manifestDropZone", label: gettext("Apply Manifest"), icon: "ki-gear" },
         { key: "terminal", label: gettext("Terminal"), icon: "ki-screen" },
+        { key: "reports", label: gettext("Reports"), icon: "ki-chart-simple" },
       ],
     },
     {
@@ -116,6 +119,7 @@ export function sidebarSections(branding: ConsoleBranding, version: string): Sid
       heading: gettext("Governance"),
       items: [
         { key: "budgets", label: gettext("Budgets"), icon: "ki-dollar" },
+        { key: "cliActivity", label: gettext("CLI Activity"), icon: "ki-graph-up" },
         { key: "guardrails", label: gettext("Guardrails"), icon: "ki-check" },
         { key: "secrets", label: gettext("Secrets"), icon: "ki-lock" },
       ],

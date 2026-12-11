@@ -17,7 +17,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { formatCost, gettext, interpolate, ngettext, SkeletonChart, useSmarterQueryClient } from "@smarter/common";
-import { apiKeyName, formatInteger, userName } from "@smarter/common/reports";
+import { apiKeyName, formatInteger, formatWhen, userName } from "@smarter/common/reports";
 
 import type { ProxyDetailViewProps } from "../../lib/Types";
 import type { ProxyHistoryEntry } from "../../contract.gen";
@@ -27,11 +27,6 @@ import { formatElapsed } from "./format";
 
 /** The statuses from which a request failed. */
 const ERROR_STATUS = 400;
-
-/** When a request ended, in the browser's time zone, e.g. "Dec 8, 2026, 2:15:07 PM". */
-function formatWhen(createdAt: string): string {
-  return new Date(createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
-}
 
 function HistoryRow({ entry }: { entry: ProxyHistoryEntry }) {
   const failed = entry.status >= ERROR_STATUS;

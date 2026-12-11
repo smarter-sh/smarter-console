@@ -153,9 +153,12 @@ export interface ProviderBilling {
  */
 export interface ProviderUsageAccount {
   /**
-   * The account's id, or null if it was deleted.
+   * The account's id, or null for the calls that no account can be named for.
    */
   accountId: number | null;
+  /**
+   * The account's number, or empty for the unattributed calls.
+   */
   accountNumber: string;
   completionTokens: number;
   /**
@@ -163,7 +166,7 @@ export interface ProviderUsageAccount {
    */
   cost: number;
   /**
-   * The account's company name.
+   * The account's company name; '(not attributed)' for the calls that no account can be named for, those of deleted accounts and those that weren't journaled, so that the accounts add up to the report's totals.
    */
   name: string;
   promptTokens: number;
@@ -190,11 +193,11 @@ export interface ProviderUsageApiKey {
    */
   cost: number;
   /**
-   * The key's public identifier, or null for calls without a key.
+   * The key's public identifier, or null for the calls that no key can be named for.
    */
   keyId: string | null;
   /**
-   * The key's name, or empty for calls without a key.
+   * The key's name; '(not attributed)' for the calls that no key can be named for, those without a key and those that weren't journaled, so that the keys add up to the report's totals.
    */
   name: string;
   promptTokens: number;
@@ -221,7 +224,7 @@ export interface ProviderUsageLlmModel {
    */
   cost: number;
   /**
-   * The model that answered, or empty if the provider named none.
+   * The model that answered, or empty if the provider named none; '(not attributed)' for the calls that no model can be named for, so that the models add up to the report's totals.
    */
   model: string;
   promptTokens: number;
@@ -338,7 +341,7 @@ export interface ProviderUsageSource {
    */
   cost: number;
   /**
-   * The LLMClient's, Proxy's or Guardrail's name, or empty if it was deleted.
+   * The LLMClient's, Proxy's or Guardrail's name, or empty if it was deleted; '(not attributed)' for the calls that no source can be named for, e.g. those that weren't journaled, so that the sources add up to the report's totals.
    */
   name: string;
   promptTokens: number;
@@ -346,7 +349,10 @@ export interface ProviderUsageSource {
    * The calls.
    */
   requests: number;
-  source: "llmclient" | "proxy" | "guardrail";
+  /**
+   * The kind of the source, or null for the calls that no source can be named for.
+   */
+  source: ("llmclient" | "proxy" | "guardrail") | null;
   totalTokens: number;
   /**
    * The calls whose model has no LLM price, and whose cost is therefore 0.
@@ -399,8 +405,11 @@ export interface ProviderUsageUser {
    */
   unpricedRequests: number;
   /**
-   * The user's profile id, or null if it was deleted, or the calls were not journaled.
+   * The user's profile id, or null if it was deleted, or the calls can't be attributed.
    */
   userProfileId: number | null;
+  /**
+   * The user's username; empty if the user was deleted; '(not attributed)' for the calls that no user can be named for, e.g. calls that weren't journaled, so that the users add up to the report's totals.
+   */
   username: string;
 }
