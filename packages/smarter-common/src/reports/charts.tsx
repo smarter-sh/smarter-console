@@ -17,6 +17,7 @@ import {
   type MetricOption,
 } from "./format";
 import { NO_PRINT_CLASS } from "./print";
+import "./styles.css";
 
 /** The chart's height, in pixels, which the skeleton of a report that is loading takes too. */
 export const CHART_HEIGHT = 260;

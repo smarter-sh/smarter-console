@@ -7,6 +7,9 @@ import { formatCost } from "../components/ApiKeyManager/format";
 import { gettext, interpolate } from "../lib/i18n";
 
 import { csvField, formatInteger, periodName, type Granularity } from "./format";
+// the shared report classes, for the views that draw their own report markup from these helpers, e.g. the Proxy's
+// History: see index.tsx
+import "./styles.css";
 
 /** Whose usage the user sees: everyone's (a superuser), their account's (an account's admins), or their own. */
 export type UsageScope = "all" | "account" | "own";
