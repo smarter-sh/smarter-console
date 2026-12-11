@@ -17,12 +17,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { formatCost, gettext, interpolate, ngettext, SkeletonChart, useSmarterQueryClient } from "@smarter/common";
+import { apiKeyName, formatInteger, userName } from "@smarter/common/reports";
 
 import type { ProxyDetailViewProps } from "../../lib/Types";
 import type { ProxyHistoryEntry } from "../../contract.gen";
-
-import { formatInteger } from "../Usage/format";
-import { apiKeyName, userName } from "../Usage/reports";
 
 import { fetchHistoryPage, PROXY_HISTORY_QUERY_KEY } from "./api";
 import { formatElapsed } from "./format";
@@ -79,7 +77,7 @@ export default function History({ sessionContext, object: proxy }: ProxyDetailVi
   const scope = query.data?.pages[0]?.scope;
 
   return (
-    <div className="smarter-proxy-usage">
+    <div className="smarter-reports">
       <div className="d-flex flex-wrap gap-3 align-items-center">
         <div className="form-check mb-0">
           <input
@@ -96,7 +94,7 @@ export default function History({ sessionContext, object: proxy }: ProxyDetailVi
         <button type="button" className="btn btn-sm btn-light border" onClick={() => void query.refetch()}>
           <i className="bi bi-arrow-clockwise" aria-hidden="true" /> {gettext("Refresh")}
         </button>
-        {scope === "own" && <span className="smarter-proxy-usage-muted">{gettext("Your own requests only.")}</span>}
+        {scope === "own" && <span className="smarter-report-muted">{gettext("Your own requests only.")}</span>}
       </div>
 
       {query.isError && (
@@ -107,7 +105,7 @@ export default function History({ sessionContext, object: proxy }: ProxyDetailVi
       {query.isPending && <SkeletonChart height={200} />}
 
       {query.isSuccess && entries.length === 0 && (
-        <p className="smarter-proxy-usage-muted">
+        <p className="smarter-report-muted">
           {errorsOnly
             ? gettext("No request through this Proxy has failed.")
             : gettext("No requests through this Proxy yet.")}
@@ -116,7 +114,7 @@ export default function History({ sessionContext, object: proxy }: ProxyDetailVi
 
       {entries.length > 0 && (
         <div className="table-responsive">
-          <table className="table table-row-dashed align-middle fs-7 smarter-proxy-usage-table">
+          <table className="table table-row-dashed align-middle fs-7 smarter-report-table">
             <thead>
               <tr className="text-muted fw-semibold">
                 <th scope="col">{gettext("When")}</th>
@@ -141,7 +139,7 @@ export default function History({ sessionContext, object: proxy }: ProxyDetailVi
 
       {entries.length > 0 && (
         <div className="d-flex gap-3 align-items-center">
-          <span className="smarter-proxy-usage-muted" role="status">
+          <span className="smarter-report-muted" role="status">
             {interpolate(ngettext("%(count)s request shown", "%(count)s requests shown", entries.length), {
               count: formatInteger(entries.length),
             })}

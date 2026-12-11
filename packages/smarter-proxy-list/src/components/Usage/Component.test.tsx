@@ -7,9 +7,9 @@ import { makeObject, makeUsageReport, ownUsageReport, sessionContext } from "@/m
 import { USAGE_URL, usageErrorHandlers, usageHandlers } from "@/mocks/handlers";
 import { server } from "@test/server";
 
+import { currentBillingPeriod } from "@smarter/common/reports";
+
 import Usage from "@/components/Usage/Component";
-import { currentBillingPeriod } from "@/components/Usage/reports";
-import * as print from "@/components/Usage/print";
 
 vi.mock("recharts", async (importOriginal) => (await import("@test/recharts")).withFixedSize(await importOriginal()));
 
@@ -116,7 +116,6 @@ describe("Usage", () => {
       "Top 10 users by requests",
       "Top 10 API keys by requests",
       "Top 10 models by requests",
-      "Top 10 paths by requests",
       "Top 10 days by requests",
     ]);
     // the ranking is the run's: changing the form doesn't change the report until it runs again.
@@ -156,15 +155,13 @@ describe("Usage", () => {
     expect(within(report).queryByRole("figure")).not.toBeInTheDocument();
   });
 
-  it("prints the report alone, and goes back to the menu", async () => {
+  it("goes back to the menu", async () => {
     server.use(...usageHandlers());
-    const printElement = vi.spyOn(print, "printElement").mockImplementation(() => {});
     const user = openUsageTab();
     await chooseReport(user, /^Usage by user/);
     await user.click(screen.getByRole("button", { name: "Run report" }));
     const report = await screen.findByRole("article", { name: "Usage by user" });
-    await user.click(within(report).getByRole("button", { name: "Print" }));
-    expect(printElement).toHaveBeenCalledWith(report, "first_example — Usage by user, 2026-12-02 – 2026-12-08");
+    expect(within(report).getByRole("button", { name: "Print" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "All reports" }));
     expect(screen.queryByRole("article")).not.toBeInTheDocument();

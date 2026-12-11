@@ -44,7 +44,7 @@ export const listErrorHandlers = [
 ];
 
 /** The url of every Proxy's usage report. */
-export const USAGE_URL = "/api/web/proxy/usage/:proxyId/";
+export const USAGE_URL = "/api/web/proxy/reports/usage/:proxyId/";
 
 /** The usage report api: the report, whatever the query. */
 export function usageHandlers(report: ProxyUsageReport = makeUsageReport()) {
@@ -82,7 +82,7 @@ export function customDomainHandlers(choices: CustomDomainChoices = customDomain
 }
 
 /** The url of every Proxy's history. */
-export const HISTORY_URL = "/api/web/proxy/history/:proxyId/";
+export const HISTORY_URL = "/api/web/proxy/reports/history/:proxyId/";
 
 /** The history api: two pages, the second after the cursor "page-2"; only the failed request for errorsOnly. */
 export function historyHandlers(

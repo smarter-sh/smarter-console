@@ -1,0 +1,73 @@
+/**
+ * @smarter/common/reports: a resource's usage reports tab (UsageReports), and the charts, tables, formatting and
+ * printing that its reports are built from. A Proxy's and a Provider's Reports tabs use it.
+ *
+ * It is a subpath of its own, apart from @smarter/common's index, because its charts are drawn with recharts: only
+ * the pages that show reports, which the console loads lazily, download it, not the console's first load.
+ *
+ * Its stylesheet, which every report shares, comes with it.
+ */
+import "./styles.css";
+
+export {
+  CHART_HEIGHT,
+  chartTitle,
+  PeriodChart,
+  PeriodTrend,
+  periodChartRows,
+  tooltipLabel,
+  tooltipValue,
+  TrendChart,
+} from "./charts";
+export type { ChartRow, TrendChartProps } from "./charts";
+export {
+  csvField,
+  formatInteger,
+  formatMetric,
+  formatMetricInFull,
+  GRANULARITIES,
+  metricName,
+  periodLabel,
+  periodName,
+} from "./format";
+export type { Granularity, MetricOption } from "./format";
+export { NO_PRINT_CLASS, printElement } from "./print";
+export {
+  accountName,
+  apiKeyName,
+  breakdownTable,
+  costCell,
+  currentBillingPeriod,
+  dayRows,
+  describeFilters,
+  filterOptions,
+  findReport,
+  integerCell,
+  modelName,
+  NO_API_KEY,
+  nameCell,
+  periodRows,
+  reportQuery,
+  tableCsv,
+  tableCsvFileName,
+  TOP_COUNT,
+  topTable,
+  totalsRow,
+  userName,
+} from "./reports";
+export type {
+  FilterOption,
+  NamedUsage,
+  ReportCell,
+  ReportColumn,
+  ReportDefinition,
+  ReportParameters,
+  ReportTable,
+  UsageColumns,
+  UsageQuery,
+  UsageReportBase,
+  UsageScope,
+} from "./reports";
+export { ReportTables, ReportTableView, Stat, StatSummary } from "./tables";
+export { UsageReports } from "./UsageReports";
+export type { ReportBodyContext, UsageReportsProps } from "./UsageReports";

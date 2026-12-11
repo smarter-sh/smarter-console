@@ -1,5 +1,5 @@
 /**
- * The contract between a Proxy's Usage tab and the Smarter backend: contract/proxy-usage.schema.json, which the
+ * The contract between a Proxy's Reports and History tabs and the Smarter backend: contract/proxy-usage.schema.json, which the
  * backend generates from its Pydantic models (smarter.apps.proxy.api.web.reports.usage_contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
@@ -13,7 +13,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 
-import { makeUsageReport, ownUsageReport } from "@/mocks/fixtures";
+import { makeHistoryPage, makeUsageReport, ownUsageReport } from "@/mocks/fixtures";
 
 const root = path.resolve(import.meta.dirname, "..");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "contract", "proxy-usage.schema.json"), "utf-8"));
@@ -42,6 +42,13 @@ describe("the test fixtures match the contract", () => {
     expect(errors("ProxyUsageReport", makeUsageReport())).toEqual([]);
     expect(errors("ProxyUsageReport", ownUsageReport)).toEqual([]);
     expect(errors("ProxyUsageReport", makeUsageReport({ granularity: "month", user: 7, apiKey: "none" }))).toEqual([]);
+    const [account] = makeUsageReport().accounts;
+    expect(errors("ProxyUsageReport", makeUsageReport({ accounts: [{ ...account, accountId: null }] }))).toEqual([]);
+  });
+
+  it("history pages", () => {
+    expect(errors("ProxyHistoryPage", makeHistoryPage(0, 3, "page-2"))).toEqual([]);
+    expect(errors("ProxyHistoryPage", makeHistoryPage(3, 2, null))).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {
@@ -49,5 +56,8 @@ describe("the test fixtures match the contract", () => {
     expect(errors("ProxyUsageReport", makeUsageReport({ scope: "everyone" as never }))).not.toEqual([]);
     const { totals: _totals, ...withoutTotals } = makeUsageReport();
     expect(errors("ProxyUsageReport", withoutTotals)).not.toEqual([]);
+    expect(errors("ProxyUsageReport", { ...makeUsageReport(), paths: [] })).not.toEqual([]);
+    const [entry] = makeHistoryPage(0, 1, null).entries;
+    expect(errors("ProxyHistoryEntry", { ...entry, id: 1000 })).not.toEqual([]);
   });
 });

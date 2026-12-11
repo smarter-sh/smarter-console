@@ -2,7 +2,7 @@
  * A Proxy's history api: smarter.apps.proxy.api.web.reports.history in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
- * GET /api/web/proxy/history/<proxy id>/, with the query string's before (the previous page's nextCursor), limit,
+ * GET /api/web/proxy/reports/history/<proxy id>/, with the query string's before (the previous page's nextCursor), limit,
  * user, apiKey and errorsOnly. A page is the Proxy's requests, newest first; the backend pages with a keyset, so that
  * a Proxy with many thousands of requests pages as fast as one with ten.
  */
@@ -23,7 +23,7 @@ export function historyUrl(proxyId: number, before: string | null, errorsOnly: b
   params.set("limit", String(HISTORY_PAGE_SIZE));
   if (before) params.set("before", before);
   if (errorsOnly) params.set("errorsOnly", "true");
-  return `/api/web/proxy/history/${proxyId}/?${params.toString()}`;
+  return `/api/web/proxy/reports/history/${proxyId}/?${params.toString()}`;
 }
 
 /**

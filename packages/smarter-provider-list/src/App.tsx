@@ -5,11 +5,12 @@
  *
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
-import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import type { DetailTab, SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
 
 import type { Provider, ProviderListViewProps, ProviderDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
 import DetailView from "./components/DetailView";
+import Reports from "./components/Reports";
 
 const tabs: Tabs = [
   { key: "owned" as TabKey, label: gettext("Your Providers") },
@@ -23,6 +24,7 @@ const tabs: Tabs = [
 export type ProviderTabbedViewContext = Omit<TabbedViewContext<Provider>, "ListView" | "DetailView"> & {
   ListView: React.ComponentType<ProviderListViewProps>;
   DetailView: React.ComponentType<ProviderDetailViewProps>;
+  detailTabs: (Omit<DetailTab<Provider>, "View"> & { View: React.ComponentType<ProviderDetailViewProps> })[];
 };
 
 const providerTabbedListViewContext: ProviderTabbedViewContext = {
@@ -31,6 +33,7 @@ const providerTabbedListViewContext: ProviderTabbedViewContext = {
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: [{ key: "reports", label: gettext("Reports"), icon: "graph-up", View: Reports }],
 };
 
 interface AppProps {

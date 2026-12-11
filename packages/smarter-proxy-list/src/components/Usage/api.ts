@@ -2,7 +2,7 @@
  * A Proxy's usage report api: smarter.apps.proxy.api.web.reports.usage in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
- * GET /api/web/proxy/usage/<proxy id>/, with the query string's granularity (day, week, month or year), start and
+ * GET /api/web/proxy/reports/usage/<proxy id>/, with the query string's granularity (day, week, month or year), start and
  * end (YYYY-MM-DD), user (a user profile id) and apiKey (a key id, or "none" for the requests without a key). Each
  * is optional: by default, the report covers the last 30 days, 12 weeks, 12 months or 5 years, up to today.
  */
@@ -26,7 +26,7 @@ export function usageUrl(proxyId: number, query: ProxyUsageQuery): string {
   if (query.user !== null && query.user !== undefined) params.set("user", String(query.user));
   if (query.apiKey) params.set("apiKey", query.apiKey);
   const search = params.toString();
-  const url = `/api/web/proxy/usage/${proxyId}/`;
+  const url = `/api/web/proxy/reports/usage/${proxyId}/`;
   if (!search) return url;
   return `${url}?${search}`;
 }

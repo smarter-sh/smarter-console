@@ -1,41 +1,41 @@
 /*
- * A Proxy's Usage tab. It is styled with the Keen theme's Bootstrap variables, so that it follows the console's
- * light and dark modes.
+ * A usage report's tab (see UsageReports.tsx), e.g. a Proxy's or a Provider's Reports tab. It is styled with the
+ * Keen theme's Bootstrap variables, so that it follows the console's light and dark modes.
  */
 
-.smarter-proxy-usage {
+.smarter-reports {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-.smarter-proxy-usage-muted {
+.smarter-report-muted {
   color: var(--bs-gray-600);
   font-size: 0.85rem;
 }
 
 /* ---- controls -------------------------------------------------------------------------------------------------- */
 
-.smarter-proxy-usage-controls {
+.smarter-report-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem;
 }
 
-.smarter-proxy-usage-control {
+.smarter-report-control {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   min-width: 9rem;
 }
 
-.smarter-proxy-usage-control label {
+.smarter-report-control label {
   color: var(--bs-gray-600);
   font-size: 0.8rem;
 }
 
-.smarter-proxy-usage-control-inline {
+.smarter-report-control-inline {
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
@@ -44,13 +44,13 @@
 
 /* ---- the range's totals ---------------------------------------------------------------------------------------- */
 
-.smarter-proxy-usage-summary {
+.smarter-report-summary {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-.smarter-proxy-usage-stat {
+.smarter-report-stat {
   display: flex;
   flex-direction: column;
   min-width: 8rem;
@@ -59,65 +59,57 @@
   border-radius: 0.65rem;
 }
 
-.smarter-proxy-usage-stat-value {
+.smarter-report-stat-value {
   color: var(--bs-gray-900);
   font-size: 1.35rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.smarter-proxy-usage-stat-label {
+.smarter-report-stat-label {
   color: var(--bs-gray-600);
   font-size: 0.8rem;
 }
 
 /* ---- sections: the chart and the tables ----------------------------------------------------------------- */
 
-.smarter-proxy-usage-section {
+.smarter-report-section {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
 }
 
-.smarter-proxy-usage-section-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.smarter-proxy-usage-heading {
+.smarter-report-heading {
   margin: 0;
   color: var(--bs-gray-900);
   font-size: 1rem;
   font-weight: 600;
 }
 
-.smarter-proxy-usage-chart {
+.smarter-report-chart {
   margin: 0;
 }
 
-.smarter-proxy-usage-caption {
+.smarter-report-caption {
   color: var(--bs-gray-600);
   font-size: 0.8rem;
 }
 
-.smarter-proxy-usage-table td,
-.smarter-proxy-usage-table tfoot th {
+.smarter-report-table td,
+.smarter-report-table tfoot th {
   font-variant-numeric: tabular-nums;
 }
 
 /* ---- the menu of reports --------------------------------------------------------------------------------------- */
 
-.smarter-proxy-report-menu {
+.smarter-report-menu {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 0.75rem;
 }
 
-.smarter-proxy-report-choice {
+.smarter-report-choice {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -128,23 +120,23 @@
   border-radius: 0.65rem;
 }
 
-.smarter-proxy-report-choice:hover:not(:disabled),
-.smarter-proxy-report-choice:focus-visible {
+.smarter-report-choice:hover:not(:disabled),
+.smarter-report-choice:focus-visible {
   border-color: var(--bs-primary);
 }
 
-.smarter-proxy-report-choice:disabled {
+.smarter-report-choice:disabled {
   opacity: 0.6;
 }
 
-.smarter-proxy-report-choice-name {
+.smarter-report-choice-name {
   color: var(--bs-gray-900);
   font-weight: 600;
 }
 
 /* ---- a report's document --------------------------------------------------------------------------------------- */
 
-.smarter-proxy-report {
+.smarter-report-document {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -152,14 +144,14 @@
   border-top: 1px solid var(--bs-gray-200);
 }
 
-.smarter-proxy-report-header {
+.smarter-report-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.smarter-proxy-report-title {
+.smarter-report-title {
   margin: 0;
   color: var(--bs-gray-900);
   font-size: 1.15rem;
@@ -168,19 +160,19 @@
 
 /* ---- a report's tables: each a card, at most two side by side, one on narrow screens ---------------------------- */
 
-.smarter-proxy-report-tables {
+.smarter-report-tables {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
 @media (max-width: 1199.98px) {
-  .smarter-proxy-report-tables {
+  .smarter-report-tables {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.smarter-proxy-report-card {
+.smarter-report-card {
   min-width: 0;
   overflow: hidden;
   background: var(--bs-body-bg);
@@ -188,7 +180,7 @@
   border-radius: 0.65rem;
 }
 
-.smarter-proxy-report-card-header {
+.smarter-report-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -198,21 +190,21 @@
   border-bottom: 1px solid var(--bs-gray-300);
 }
 
-.smarter-proxy-report-card .table th:first-child,
-.smarter-proxy-report-card .table td:first-child {
+.smarter-report-card .table th:first-child,
+.smarter-report-card .table td:first-child {
   padding-left: 1rem;
 }
 
-.smarter-proxy-report-card .table th:last-child,
-.smarter-proxy-report-card .table td:last-child {
+.smarter-report-card .table th:last-child,
+.smarter-report-card .table td:last-child {
   padding-right: 1rem;
 }
 
-.smarter-proxy-report-card tfoot tr {
+.smarter-report-card tfoot tr {
   border-top: 2px solid var(--bs-gray-300);
 }
 
-.smarter-proxy-report-card-empty {
+.smarter-report-card-empty {
   margin: 0;
   padding: 1rem;
 }

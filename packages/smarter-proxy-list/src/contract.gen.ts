@@ -29,7 +29,10 @@ export interface ProxyHistoryEntry {
    * How long the request took, in milliseconds.
    */
   elapsedMs: number;
-  id: number;
+  /**
+   * The key of the request's journal entry.
+   */
+  id: string;
   /**
    * The API key's public identifier, or null for none.
    */
@@ -104,7 +107,10 @@ export interface ProxyHistoryQuery {
  * via the `definition` "ProxyUsageAccount".
  */
 export interface ProxyUsageAccount {
-  accountId: number;
+  /**
+   * The account's id, or null if it was deleted, or the requests were not journaled.
+   */
+  accountId: number | null;
   accountNumber: string;
   completionTokens: number;
   /**
@@ -176,34 +182,6 @@ export interface ProxyUsageLlmModel {
   totalTokens: number;
 }
 /**
- * The usage of one path of the provider's api over the report's range.
- *
- * This interface was referenced by `SmarterProxyUsageApiContract`'s JSON-Schema
- * via the `definition` "ProxyUsagePath".
- */
-export interface ProxyUsagePath {
-  completionTokens: number;
-  /**
-   * The cost of the tokens, in USD.
-   */
-  cost: number;
-  /**
-   * The requests that failed: an HTTP status of 400 or more.
-   */
-  errors: number;
-  /**
-   * The HTTP method, e.g. POST.
-   */
-  method: string;
-  /**
-   * The path, relative to the Proxy's base URL, e.g. chat/completions.
-   */
-  path: string;
-  promptTokens: number;
-  requests: number;
-  totalTokens: number;
-}
-/**
  * The usage of one day, week, month or year.
  *
  * This interface was referenced by `SmarterProxyUsageApiContract`'s JSON-Schema
@@ -257,10 +235,15 @@ export interface ProxyUsageQuery {
   user?: number | null;
 }
 /**
- * A Proxy's usage report: its totals, one row per period, oldest first, and the usage of each user, API key,
- * account, model and path, and the failed requests of each status.
+ * A Proxy's usage report: its totals, one row per period, oldest first, the usage of each user, API key, account.
  *
- * periods, totals, accounts, models, paths and statuses are filtered by both user and apiKey. users is filtered by
+ * and model, and the failed requests of each status.
+ *
+ * A superuser's unfiltered tokens and costs count every charge that the Proxy ever had, journaled or not. Every
+ * breakdown, and every other report, counts the journaled requests only. A model's requests are its LLM calls,
+ * the guardrails' included, and it has no errors.
+ *
+ * periods, totals, accounts, models and statuses are filtered by both user and apiKey. users is filtered by
  * apiKey only, and apiKeys by user only, so that each lists every choice that the other filter leaves. Each
  * breakdown is costliest first; statuses are the most frequent first.
  *
@@ -274,7 +257,6 @@ export interface ProxyUsageReport {
   end: string;
   granularity: "day" | "week" | "month" | "year";
   models: ProxyUsageLlmModel[];
-  paths: ProxyUsagePath[];
   periods: ProxyUsagePeriod[];
   proxyId: number;
   proxyName: string;

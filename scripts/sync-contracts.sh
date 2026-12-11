@@ -13,7 +13,8 @@
 # - the workbench's Architecture tab                            -> packages/smarter-llmclient-architecture
 # - the API key manager (a Proxy's API Keys tab, an API key's
 #   Usage & Budgets tab)                                        -> packages/smarter-common
-# - a Proxy's Usage tab                                         -> packages/smarter-proxy-list
+# - a Proxy's Reports and History tabs                          -> packages/smarter-proxy-list
+# - a Provider's Reports tab                                    -> packages/smarter-provider-list
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -37,6 +38,7 @@ CONTRACTS=(
   "smarter/smarter/apps/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
   "smarter/smarter/lib/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
   "smarter/smarter/apps/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
+  "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then

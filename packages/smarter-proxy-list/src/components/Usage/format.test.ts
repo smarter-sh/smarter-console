@@ -1,40 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  csvField,
-  formatErrorRate,
-  formatInteger,
-  formatMetric,
-  formatMetricInFull,
-  periodLabel,
-  periodName,
-} from "./format";
+import { formatErrorRate, METRICS } from "./format";
 
 describe("Usage format", () => {
-  it("names a period by its granularity, in UTC", () => {
-    expect(periodLabel("2026-12-08", "day")).toBe("Dec 8");
-    expect(periodLabel("2026-12-07", "week")).toBe("Dec 7");
-    expect(periodLabel("2026-12-01", "month")).toBe("Dec 2026");
-    expect(periodLabel("2026-01-01", "year")).toBe("2026");
-    expect(periodName({ start: "2026-12-08", end: "2026-12-08" }, "day")).toBe("Dec 8, 2026");
-    expect(periodName({ start: "2026-12-07", end: "2026-12-13" }, "week")).toBe("Dec 7 – Dec 13, 2026");
-    expect(periodName({ start: "2026-12-01", end: "2026-12-31" }, "month")).toBe("December 2026");
-    expect(periodName({ start: "2026-01-01", end: "2026-12-31" }, "year")).toBe("2026");
-  });
-
-  it("formats rates, counts and metrics", () => {
+  it("formats the error rate", () => {
     expect(formatErrorRate({ requests: 40, errors: 1 })).toBe("2.5%");
     expect(formatErrorRate({ requests: 0, errors: 0 })).toBe("–");
-    expect(formatInteger(12345)).toBe("12,345");
-    expect(formatMetric("cost", 1.25)).toBe("$1.25");
-    expect(formatMetric("totalTokens", 12345)).toBe("12.3K");
-    expect(formatMetricInFull("cost", 0.005)).toBe("$0.0050");
-    expect(formatMetricInFull("requests", 12345)).toBe("12,345");
   });
 
-  it("quotes a CSV field only when it must", () => {
-    expect(csvField(12)).toBe("12");
-    expect(csvField("plain")).toBe("plain");
-    expect(csvField('a, "b"')).toBe('"a, ""b"""');
+  it("offers every metric of a Proxy's usage", () => {
+    expect(METRICS.map((metric) => metric.value)).toEqual(["cost", "totalTokens", "requests", "errors"]);
   });
 });

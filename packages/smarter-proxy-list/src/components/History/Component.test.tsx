@@ -19,8 +19,10 @@ function openHistoryTab() {
 
 describe("History", () => {
   it("asks for a page, after a cursor, of errors only", () => {
-    expect(historyUrl(3, null, false)).toBe("/api/web/proxy/history/3/?limit=50");
-    expect(historyUrl(3, "123_4", true)).toBe("/api/web/proxy/history/3/?limit=50&before=123_4&errorsOnly=true");
+    expect(historyUrl(3, null, false)).toBe("/api/web/proxy/reports/history/3/?limit=50");
+    expect(historyUrl(3, "123_4", true)).toBe(
+      "/api/web/proxy/reports/history/3/?limit=50&before=123_4&errorsOnly=true",
+    );
   });
 
   it("formats how long a request took", () => {
