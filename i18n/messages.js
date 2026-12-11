@@ -724,13 +724,13 @@ gettext("All API keys");
 // Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
 gettext("Run report");
 // Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
-gettext("All reports");
-// Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
 gettext("Generated %(when)s.");
 // Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
 gettext("Print");
 // Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
 gettext("Choose a report, set its parameters, then print it or download its tables as CSV.");
+// Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
+gettext("All reports");
 // Translators: used in packages/smarter-common/src/reports/UsageReports.tsx
 gettext("The usage report failed: %(error)s");
 // Translators: used in packages/smarter-common/src/reports/UsageReports.tsx

@@ -43,6 +43,7 @@ import {
   type UsageReportBase,
   type UsageScope,
 } from "./reports";
+import "./styles.css";
 
 /** What a report's body is drawn from: which report ran, its answer, and the metric that it ranks by. */
 export interface ReportBodyContext<K extends string, M extends string, R extends UsageReportBase> {
@@ -119,12 +120,11 @@ interface ParametersFormProps<M extends string> {
   rankingMetrics: MetricOption<M>[];
   onChange: (parameters: ReportParameters<M>) => void;
   onRun: () => void;
-  onBack: () => void;
 }
 
-/** A report's parameters, and the buttons that run it, or go back to the menu. */
+/** A report's parameters, and the button that runs it. */
 function ParametersForm<M extends string>(props: ParametersFormProps<M>) {
-  const { definition, parameters, rangeReport, rankingMetrics, onChange, onRun, onBack } = props;
+  const { definition, parameters, rangeReport, rankingMetrics, onChange, onRun } = props;
   const ids = { granularity: useId(), rankBy: useId(), start: useId(), end: useId(), user: useId(), apiKey: useId() };
   const { users, apiKeys } = filterOptions(rangeReport, parameters);
   const showsUser = definition.takesUser && rangeReport !== null && rangeReport.scope !== "own";
@@ -235,9 +235,6 @@ function ParametersForm<M extends string>(props: ParametersFormProps<M>) {
         <button type="submit" className="btn btn-sm btn-primary">
           {gettext("Run report")}
         </button>
-        <button type="button" className="btn btn-sm btn-light" onClick={onBack}>
-          {gettext("All reports")}
-        </button>
       </div>
     </form>
   );
@@ -280,7 +277,7 @@ function ReportDocument(props: ReportDocumentProps) {
             {interpolate(gettext("Generated %(when)s."), { when: generated })}
           </div>
         </div>
-        <button type="button" className={`btn btn-primary ${NO_PRINT_CLASS}`} onClick={print}>
+        <button type="button" className={`btn btn-sm btn-primary ${NO_PRINT_CLASS}`} onClick={print}>
           <i className="bi bi-printer me-2" aria-hidden="true" />
           {gettext("Print")}
         </button>
@@ -360,7 +357,11 @@ export function UsageReports<D extends ReportDefinition, M extends string, R ext
   const report = output.data;
   return (
     <div className="smarter-reports">
-      <div>
+      <div className="smarter-report-intro">
+        <button type="button" className="btn btn-link btn-sm smarter-report-back" onClick={backToMenu}>
+          <i className="bi bi-arrow-left me-1" aria-hidden="true" />
+          {gettext("All reports")}
+        </button>
         <h3 className="smarter-report-title">{definition.name}</h3>
         <p className="smarter-report-muted mb-0">{definition.description}</p>
       </div>
@@ -371,7 +372,6 @@ export function UsageReports<D extends ReportDefinition, M extends string, R ext
         rankingMetrics={rankingMetrics}
         onChange={setParameters}
         onRun={run}
-        onBack={backToMenu}
       />
       {failure && (
         <div className="alert alert-danger py-2 mb-0" role="alert">

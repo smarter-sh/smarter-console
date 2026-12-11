@@ -6,6 +6,7 @@ import { gettext, interpolate } from "../lib/i18n";
 
 import { NO_PRINT_CLASS } from "./print";
 import { tableCsv, tableCsvFileName, type ReportCell, type ReportColumn, type ReportTable } from "./reports";
+import "./styles.css";
 
 /** A number of the range's totals, named by its label. */
 export function Stat({ value, label }: { value: string; label: string }) {

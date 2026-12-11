@@ -16,11 +16,29 @@
 
 /* ---- controls -------------------------------------------------------------------------------------------------- */
 
+/* the chosen report's back link, title and description */
+.smarter-report-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.smarter-report-back {
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+/* the parameters: a panel of compact controls on one row, which wraps on narrow screens */
 .smarter-report-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  background: var(--bs-gray-100);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 0.65rem;
 }
 
 .smarter-report-control {
@@ -36,6 +54,7 @@
 }
 
 .smarter-report-control-inline {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
@@ -99,6 +118,12 @@
 .smarter-report-table td,
 .smarter-report-table tfoot th {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* a row's name, e.g. a day, stays on one line */
+.smarter-report-table th[scope="row"] {
+  white-space: nowrap;
 }
 
 /* ---- the menu of reports --------------------------------------------------------------------------------------- */
@@ -113,19 +138,25 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 1rem;
+  padding: 1rem 1.25rem;
   text-align: left;
+  cursor: pointer;
   background: var(--bs-body-bg);
   border: 1px solid var(--bs-gray-300);
   border-radius: 0.65rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .smarter-report-choice:hover:not(:disabled),
 .smarter-report-choice:focus-visible {
   border-color: var(--bs-primary);
+  box-shadow: var(--bs-box-shadow-sm);
 }
 
 .smarter-report-choice:disabled {
+  cursor: not-allowed;
   opacity: 0.6;
 }
 
@@ -190,13 +221,20 @@
   border-bottom: 1px solid var(--bs-gray-300);
 }
 
-.smarter-report-card .table th:first-child,
-.smarter-report-card .table td:first-child {
+/* a report's only table takes the whole width */
+.smarter-report-card:only-child {
+  grid-column: 1 / -1;
+}
+
+/* above the theme's .table:not(.table-bordered) th:first-child, which takes the padding away, whatever the order in
+   which the stylesheets load */
+.smarter-report-card .table.smarter-report-table th:first-child,
+.smarter-report-card .table.smarter-report-table td:first-child {
   padding-left: 1rem;
 }
 
-.smarter-report-card .table th:last-child,
-.smarter-report-card .table td:last-child {
+.smarter-report-card .table.smarter-report-table th:last-child,
+.smarter-report-card .table.smarter-report-table td:last-child {
   padding-right: 1rem;
 }
 

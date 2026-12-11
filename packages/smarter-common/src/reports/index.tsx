@@ -5,10 +5,11 @@
  * It is a subpath of its own, apart from @smarter/common's index, because its charts are drawn with recharts: only
  * the pages that show reports, which the console loads lazily, download it, not the console's first load.
  *
- * Its stylesheet, which every report shares, comes with it.
+ * Its stylesheet, which every report shares, is imported by the modules that draw a report (UsageReports.tsx,
+ * charts.tsx, tables.tsx) and by reports.ts, whose helpers views such as the Proxy's History use to draw their own,
+ * never by this index: the package's sideEffects make it free of side effects, so a production build skips it, and a
+ * stylesheet that only it imported was left out of the console's build.
  */
-import "./styles.css";
-
 export {
   CHART_HEIGHT,
   chartTitle,
