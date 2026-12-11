@@ -24,6 +24,7 @@ import type { PluginOption } from "vite";
 const HERE = import.meta.dirname;
 const WORKSPACE = path.resolve(HERE, "..");
 const COMMON_SRC = path.join(WORKSPACE, "packages", "smarter-common", "src", "index.tsx");
+const COMMON_REPORTS_SRC = path.join(WORKSPACE, "packages", "smarter-common", "src", "reports", "index.tsx");
 const DIDYOUKNOW_SRC = path.join(WORKSPACE, "packages", "smarter-didyouknow", "src", "index.tsx");
 const ONBOARDING_SRC = path.join(WORKSPACE, "packages", "smarter-onboarding", "src", "index.tsx");
 const WIDGETS_SRC = path.join(WORKSPACE, "packages", "smarter.sh-widgets", "src", "index.tsx");
@@ -53,6 +54,8 @@ export function smarterStorybookConfig(storybookDir: string): StorybookConfig {
         ...config.resolve,
         alias: {
           ...(config.resolve?.alias as Record<string, string> | undefined),
+          // before @smarter/common, whose alias would match it too: the first match wins.
+          "@smarter/common/reports": COMMON_REPORTS_SRC,
           "@smarter/common": COMMON_SRC,
           "@smarter/didyouknow": DIDYOUKNOW_SRC,
           "@smarter/onboarding": ONBOARDING_SRC,

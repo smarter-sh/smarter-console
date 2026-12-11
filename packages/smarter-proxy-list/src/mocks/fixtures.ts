@@ -191,28 +191,6 @@ export function makeUsageReport(overrides: Partial<ProxyUsageReport> = {}): Prox
       },
       { model: "", requests: 3, errors: 1, promptTokens: 0, completionTokens: 0, totalTokens: 0, cost: 0 },
     ],
-    paths: [
-      {
-        method: "POST",
-        path: "chat/completions",
-        requests: 28,
-        errors: 1,
-        promptTokens: 3000,
-        completionTokens: 1500,
-        totalTokens: 4500,
-        cost: 0.45,
-      },
-      {
-        method: "GET",
-        path: "models",
-        requests: 2,
-        errors: 0,
-        promptTokens: 0,
-        completionTokens: 0,
-        totalTokens: 0,
-        cost: 0,
-      },
-    ],
     statuses: [{ status: 429, requests: 1 }],
     ...overrides,
   };
@@ -223,7 +201,8 @@ export function makeHistoryPage(first: number, count: number, nextCursor: string
   const entries: ProxyHistoryEntry[] = [];
   for (let index = first; index < first + count; index++) {
     entries.push({
-      id: 1000 - index,
+      // a journal entry's key: 64 hexadecimal digits.
+      id: `${"5e2d8a7c".repeat(7)}${(1000 - index).toString(16).padStart(8, "0")}`,
       createdAt: new Date(Date.UTC(2026, 11, 8, 12, 30 - index)).toISOString(),
       userProfileId: 7,
       username: "admin",

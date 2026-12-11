@@ -2,31 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { makeUsageReport, ownUsageReport } from "@/mocks/fixtures";
 
-import {
-  accountName,
-  apiKeyName,
-  canRun,
-  currentBillingPeriod,
-  modelName,
-  REPORTS,
-  reportDefinition,
-  reportQuery,
-  reportTables,
-  tableCsv,
-  tableCsvFileName,
-  userName,
-  whyNot,
-  type ReportParameters,
-} from "./reports";
+import { tableCsv, tableCsvFileName } from "@smarter/common/reports";
 
-const PARAMETERS: ReportParameters = {
-  granularity: "week",
-  start: "2026-11-01",
-  end: "2026-11-30",
-  user: 7,
-  apiKey: "none",
-  rankBy: "cost",
-};
+import { REPORTS, reportDefinition, reportTables, whyNot } from "./reports";
 
 describe("reports", () => {
   it("defines each report of the menu", () => {
@@ -37,7 +15,6 @@ describe("reports", () => {
       "user",
       "account",
       "model",
-      "path",
       "errors",
     ]);
     expect(() => reportDefinition("nope" as never)).toThrow("Unknown report: nope");
@@ -46,57 +23,14 @@ describe("reports", () => {
   it("offers a report only to those who see whose requests it needs", () => {
     const user = reportDefinition("user");
     const account = reportDefinition("account");
-    expect([canRun(user, "own"), canRun(user, "account"), canRun(user, "all")]).toEqual([false, true, true]);
-    expect([canRun(account, "own"), canRun(account, "account"), canRun(account, "all")]).toEqual([false, false, true]);
-    expect(canRun(reportDefinition("model"), "own")).toBe(true);
-    expect(whyNot(user)).toBe("Only an account's admins see other users' requests.");
-    expect(whyNot(account)).toBe("Only a superuser sees other accounts' requests.");
-  });
-
-  it("defaults to the current billing period: the calendar month, in UTC", () => {
-    expect(currentBillingPeriod(new Date(Date.UTC(2026, 11, 8, 12)))).toEqual({
-      start: "2026-12-01",
-      end: "2026-12-31",
-    });
-    expect(currentBillingPeriod(new Date(Date.UTC(2028, 1, 29)))).toEqual({ start: "2028-02-01", end: "2028-02-29" });
-    expect(currentBillingPeriod(new Date(Date.UTC(2027, 0, 31, 23, 59)))).toEqual({
-      start: "2027-01-01",
-      end: "2027-01-31",
-    });
-  });
-
-  it("asks only for the parameters that a report takes", () => {
-    expect(reportQuery("period", PARAMETERS)).toEqual({
-      granularity: "week",
-      start: "2026-11-01",
-      end: "2026-11-30",
-      user: 7,
-      apiKey: "none",
-    });
-    expect(reportQuery("apiKey", PARAMETERS)).toEqual({
-      granularity: "day",
-      start: "2026-11-01",
-      end: "2026-11-30",
-      user: 7,
-    });
-    expect(reportQuery("user", PARAMETERS)).toEqual({
-      granularity: "day",
-      start: "2026-11-01",
-      end: "2026-11-30",
-      apiKey: "none",
-    });
-  });
-
-  it("names users and API keys, deleted ones too", () => {
-    expect(userName("admin")).toBe("admin");
-    expect(userName(null)).toBe("(deleted user)");
-    expect(apiKeyName(null, "")).toBe("No API key");
-    expect(apiKeyName("k1", "backend")).toBe("backend");
-    expect(apiKeyName("k1", "")).toBe("(deleted key)");
-    expect(accountName("Acme Corp", "3141")).toBe("Acme Corp (3141)");
-    expect(accountName("", "3141")).toBe("3141");
-    expect(modelName("gpt-5-mini")).toBe("gpt-5-mini");
-    expect(modelName("")).toBe("(no model)");
+    expect([whyNot(user, "account"), whyNot(user, "all")]).toEqual([null, null]);
+    expect(whyNot(user, "own")).toBe("Only an account's admins see other users' requests.");
+    expect([whyNot(account, "own"), whyNot(account, "account")]).toEqual([
+      "Only a superuser sees other accounts' requests.",
+      "Only a superuser sees other accounts' requests.",
+    ]);
+    expect(whyNot(account, "all")).toBeNull();
+    expect(whyNot(reportDefinition("model"), "own")).toBeNull();
   });
 
   it("writes the usage by period, oldest first, with the totals", () => {
@@ -124,7 +58,9 @@ describe("reports", () => {
     expect(lines[2]).toBe("2026-12-03,4,0,0,400,200,600,0.06");
     expect(lines[7]).toBe("2026-12-08,8,0,0,800,400,1200,0.12");
     expect(lines[lines.length - 1]).toBe("total,30,1,0.0333,3000,1500,4500,0.45");
-    expect(tableCsvFileName(report, table)).toBe("first_example-usage-by-day-2026-12-02-2026-12-08.csv");
+    expect(tableCsvFileName(report.proxyName, report, table)).toBe(
+      "first_example-usage-by-day-2026-12-02-2026-12-08.csv",
+    );
   });
 
   it("writes the usage by API key and by user", () => {
@@ -137,15 +73,15 @@ describe("reports", () => {
     expect(byUser.csvName).toBe("usage-by-user");
   });
 
-  it("writes the usage by account, model and path", () => {
+  it("writes the usage by account and model", () => {
     const report = makeUsageReport();
     const [byAccount] = reportTables("account", report);
     expect(byAccount.rows.map((row) => row[0].text)).toEqual(["Acme Corp (3141-5926-5359)"]);
     const [byModel] = reportTables("model", report);
     expect(byModel.rows.map((row) => row[0].text)).toEqual(["gpt-5-mini", "(no model)"]);
-    const [byPath] = reportTables("path", report);
-    expect(byPath.rows.map((row) => row[0].text)).toEqual(["POST chat/completions", "GET models"]);
-    expect(tableCsvFileName(report, byPath)).toBe("first_example-usage-by-path-2026-12-02-2026-12-08.csv");
+    expect(tableCsvFileName(report.proxyName, report, byModel)).toBe(
+      "first_example-usage-by-model-2026-12-02-2026-12-08.csv",
+    );
     expect(() => reportTables("nope" as never, report)).toThrow("Unknown report: nope");
   });
 
@@ -157,10 +93,9 @@ describe("reports", () => {
       "Top 10 API keys by requests",
       "Top 10 accounts by requests",
       "Top 10 models by requests",
-      "Top 10 paths by requests",
       "Top 10 days by requests",
     ]);
-    const days = tables[5];
+    const days = tables[4];
     expect(days.rows.map((row) => row[1].text)).toEqual([
       "Dec 4, 2026",
       "Dec 8, 2026",
@@ -181,8 +116,8 @@ describe("reports", () => {
     const periods = makeUsageReport({ granularity: "day" }).periods;
     const many = Array.from({ length: 14 }, (_, index) => ({ ...periods[1], start: `2026-11-${10 + index}` }));
     const tables = reportTables("top10", makeUsageReport({ scope: "own", users: [], periods: many }));
-    expect(tables.map((table) => table.csvName)).toEqual(["top-api-keys", "top-models", "top-paths", "top-days"]);
-    expect(tables[3].rows).toHaveLength(10);
+    expect(tables.map((table) => table.csvName)).toEqual(["top-api-keys", "top-models", "top-days"]);
+    expect(tables[2].rows).toHaveLength(10);
   });
 
   it("writes the errors by period and status, and the keys and users with errors, most first", () => {

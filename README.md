@@ -137,7 +137,8 @@ console's translatable messages. The smarter repository pins a release in `smart
 ### Contracts and translations
 
 - **Contracts**: the backend owns the JSON Schemas of what the console reads (the session, Smarter Chat's api, the
-  Extensions console, the LLM tool list, a deployed LLMClient's page, the workbench's Architecture tab). Each
+  Extensions console, the LLM tool list, a deployed LLMClient's page, the workbench's Architecture tab, the API key
+  manager, a Proxy's Reports and History tabs, a Provider's Reports tab). Each
   package keeps a copy in its `contract/` folder, with TypeScript generated from it. After the backend's contracts
   change, `make contracts` copies them from a smarter checkout (`SMARTER=../smarter`, and optionally
   `SMARTER_REF=origin/main`) and regenerates the types.

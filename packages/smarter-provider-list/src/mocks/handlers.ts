@@ -4,9 +4,10 @@
  */
 import { http, HttpResponse } from "msw";
 
+import type { ProviderUsageReport } from "../contract.gen";
 import type { Provider } from "../lib/Types";
 
-import { ACTIONS_URL as BASE, API_URL, makeObject, ownedObjects, sharedObjects } from "./fixtures";
+import { ACTIONS_URL as BASE, API_URL, makeObject, makeUsageReport, ownedObjects, sharedObjects } from "./fixtures";
 
 /** The list api: the owned and shared objects. */
 export function listHandlers(owned: Provider[] = ownedObjects, shared: Provider[] = sharedObjects) {
@@ -30,4 +31,17 @@ export const actionHandlers = [
 /** The list api fails. */
 export const listErrorHandlers = [
   http.post(`${API_URL}:tab/`, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+];
+
+/** The url of every Provider's usage report. */
+export const USAGE_URL = "/api/web/provider/reports/usage/:providerId/";
+
+/** The usage report api: the report, whatever the query. */
+export function usageHandlers(report: ProviderUsageReport = makeUsageReport()) {
+  return [http.get(USAGE_URL, () => HttpResponse.json(report))];
+}
+
+/** The usage report api refuses the query. */
+export const usageErrorHandlers = [
+  http.get(USAGE_URL, () => HttpResponse.json({ error: "start must not be after end." }, { status: 400 })),
 ];

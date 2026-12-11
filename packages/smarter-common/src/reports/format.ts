@@ -1,0 +1,88 @@
+/**
+ * Formatting of a usage report: the names of its periods, its metrics, and its CSV fields. Shared by the reports of
+ * a Proxy's and a Provider's Reports tabs (see ./UsageReports).
+ */
+import { formatCost, formatCount } from "../components/ApiKeyManager/format";
+import { currentLanguage, gettext, interpolate } from "../lib/i18n";
+
+/** A report's granularity: the length of each of its periods. */
+export type Granularity = "day" | "week" | "month" | "year";
+
+/** A choice of a metric: its value, the report's field, and its name. */
+export interface MetricOption<M extends string> {
+  value: M;
+  label: string;
+}
+
+/** The granularities, with their names, in the order the control offers them. */
+export const GRANULARITIES: { value: Granularity; label: string }[] = [
+  { value: "day", label: gettext("Day") },
+  { value: "week", label: gettext("Week") },
+  { value: "month", label: gettext("Month") },
+  { value: "year", label: gettext("Year") },
+];
+
+/** A day of the report, YYYY-MM-DD, as a Date at midnight UTC: the report's days are UTC days. */
+function utcDay(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
+
+/** A day, formatted in UTC with the given options, in the console's language. */
+function formatDay(day: string, options: Intl.DateTimeFormatOptions): string {
+  const formatter = new Intl.DateTimeFormat(currentLanguage(), { ...options, timeZone: "UTC" });
+  return formatter.format(utcDay(day));
+}
+
+/**
+ * A period's short name, for the chart's axis: e.g. "Dec 8" for a day or a week, "Dec 2026" for a month, "2026"
+ * for a year.
+ */
+export function periodLabel(start: string, granularity: Granularity): string {
+  if (granularity === "year") return formatDay(start, { year: "numeric" });
+  if (granularity === "month") return formatDay(start, { month: "short", year: "numeric" });
+  return formatDay(start, { month: "short", day: "numeric" });
+}
+
+/** A period's full name, for the table and the tooltip: e.g. "Dec 8, 2026", or "Dec 7 – Dec 13, 2026" for a week. */
+export function periodName(period: { start: string; end: string }, granularity: Granularity): string {
+  if (granularity === "year") return formatDay(period.start, { year: "numeric" });
+  if (granularity === "month") return formatDay(period.start, { month: "long", year: "numeric" });
+  const full: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
+  if (granularity === "day") return formatDay(period.start, full);
+  return interpolate(gettext("%(start)s – %(end)s"), {
+    start: formatDay(period.start, { month: "short", day: "numeric" }),
+    end: formatDay(period.end, full),
+  });
+}
+
+/** A whole number in full, e.g. "12,345", for the tables. */
+export function formatInteger(value: number): string {
+  return new Intl.NumberFormat(currentLanguage()).format(value);
+}
+
+/** A metric's value, compact, e.g. "$1.25" for the cost or "12.3K" for any other, for the chart's axis. */
+export function formatMetric(metric: string, value: number): string {
+  if (metric === "cost") return formatCost(value);
+  return formatCount(value);
+}
+
+/** A metric's value in full, e.g. "$1.25" for the cost or "12,345" for any other, for the chart's tooltip. */
+export function formatMetricInFull(metric: string, value: number): string {
+  if (metric === "cost") return formatCost(value);
+  return formatInteger(value);
+}
+
+/** The name of a metric among its options, e.g. "Cost", or its value if it isn't one of them. */
+export function metricName<M extends string>(metrics: MetricOption<M>[], metric: M): string {
+  const option = metrics.find((candidate) => candidate.value === metric);
+  if (option) return option.label;
+  return metric;
+}
+
+/** A CSV field, quoted when it holds a comma, a quote or a line break. */
+export function csvField(value: string | number): string {
+  const text = String(value);
+  if (!/[",\n\r]/.test(text)) return text;
+  const escaped = text.replaceAll('"', '""');
+  return `"${escaped}"`;
+}

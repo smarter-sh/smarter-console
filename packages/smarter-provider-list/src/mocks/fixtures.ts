@@ -4,6 +4,7 @@
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
+import type { ProviderBilling, ProviderUsagePeriod, ProviderUsageReport } from "../contract.gen";
 import type { Provider } from "../lib/Types";
 
 export const API_URL = "/api/web/provider/listview/";
@@ -95,3 +96,212 @@ export const sharedObjects: Provider[] = [
     canDelete: false,
   }),
 ];
+
+/**
+ * A Provider's usage report, as an account admin sees it: seven days, two users, two API keys, one of them the calls
+ * without a key, two models, and a call of each kind of source. See smarter.apps.provider.reports.usage.
+ */
+export function makeUsageReport(overrides: Partial<ProviderUsageReport> = {}): ProviderUsageReport {
+  const counts = [0, 4, 10, 2, 0, 6, 8];
+  const periods: ProviderUsagePeriod[] = counts.map((requests, index) => {
+    const day = `2026-12-0${index + 2}`;
+    return {
+      start: day,
+      end: day,
+      requests,
+      promptTokens: requests * 100,
+      completionTokens: requests * 50,
+      totalTokens: requests * 150,
+      cost: requests * 0.015,
+      unpricedRequests: index === 2 ? 1 : 0,
+    };
+  });
+  return {
+    providerId: 1,
+    providerName: "first_example",
+    granularity: "day",
+    start: "2026-12-02",
+    end: "2026-12-08",
+    user: null,
+    apiKey: null,
+    scope: "account",
+    totals: {
+      requests: 30,
+      promptTokens: 3000,
+      completionTokens: 1500,
+      totalTokens: 4500,
+      cost: 0.45,
+      unpricedRequests: 1,
+    },
+    periods,
+    users: [
+      {
+        userProfileId: 7,
+        username: "admin",
+        requests: 20,
+        promptTokens: 2000,
+        completionTokens: 1000,
+        totalTokens: 3000,
+        cost: 0.3,
+        unpricedRequests: 1,
+      },
+      {
+        userProfileId: 8,
+        username: "staff",
+        requests: 10,
+        promptTokens: 1000,
+        completionTokens: 500,
+        totalTokens: 1500,
+        cost: 0.15,
+        unpricedRequests: 0,
+      },
+    ],
+    apiKeys: [
+      {
+        keyId: "4f1c2a9e-0d8b-4a57-9b1e-2c3d4e5f6a7b",
+        name: "production_backend",
+        requests: 24,
+        promptTokens: 2400,
+        completionTokens: 1200,
+        totalTokens: 3600,
+        cost: 0.36,
+        unpricedRequests: 1,
+      },
+      {
+        keyId: null,
+        name: "",
+        requests: 6,
+        promptTokens: 600,
+        completionTokens: 300,
+        totalTokens: 900,
+        cost: 0.09,
+        unpricedRequests: 0,
+      },
+    ],
+    accounts: [
+      {
+        accountId: 1,
+        accountNumber: "3141-5926-5359",
+        name: "Acme Corp",
+        requests: 30,
+        promptTokens: 3000,
+        completionTokens: 1500,
+        totalTokens: 4500,
+        cost: 0.45,
+        unpricedRequests: 1,
+      },
+    ],
+    models: [
+      {
+        model: "gpt-5-mini",
+        requests: 29,
+        promptTokens: 2900,
+        completionTokens: 1450,
+        totalTokens: 4350,
+        cost: 0.45,
+        unpricedRequests: 0,
+      },
+      {
+        model: "",
+        requests: 1,
+        promptTokens: 100,
+        completionTokens: 50,
+        totalTokens: 150,
+        cost: 0,
+        unpricedRequests: 1,
+      },
+    ],
+    sources: [
+      {
+        source: "llmclient",
+        name: "support_bot",
+        requests: 18,
+        promptTokens: 1800,
+        completionTokens: 900,
+        totalTokens: 2700,
+        cost: 0.27,
+        unpricedRequests: 0,
+      },
+      {
+        source: "proxy",
+        name: "openai_passthrough",
+        requests: 9,
+        promptTokens: 900,
+        completionTokens: 450,
+        totalTokens: 1350,
+        cost: 0.15,
+        unpricedRequests: 1,
+      },
+      {
+        source: "guardrail",
+        name: "",
+        requests: 3,
+        promptTokens: 300,
+        completionTokens: 150,
+        totalTokens: 450,
+        cost: 0.03,
+        unpricedRequests: 0,
+      },
+    ],
+    billing: null,
+    ...overrides,
+  };
+}
+
+/**
+ * The provider's own billing over the report's range, as a superuser sees it: three days, two line items, two
+ * projects, and two of the provider's API keys, the first of them the one that this platform sends.
+ */
+export function makeBilling(overrides: Partial<ProviderBilling> = {}): ProviderBilling {
+  return {
+    status: "ok",
+    message: "",
+    vendor: "openai",
+    fetchedAt: "2026-12-08T12:00:00Z",
+    billedCost: 0.75,
+    recordedCost: 0.45,
+    unrecordedCost: 0.3,
+    days: [
+      { day: "2026-12-03", cost: 0.1 },
+      { day: "2026-12-04", cost: 0.4 },
+      { day: "2026-12-08", cost: 0.25 },
+    ],
+    lineItems: [
+      { name: "gpt-5-mini, input", cost: 0.5 },
+      { name: "gpt-5-mini, output", cost: 0.25 },
+    ],
+    projects: [
+      { projectId: "proj_example", cost: 0.6 },
+      { projectId: "", cost: 0.15 },
+    ],
+    apiKeys: [
+      {
+        keyId: "key_example_platform",
+        name: "smarter_platform",
+        hint: "sk-...a1b2",
+        projectId: "proj_example",
+        requests: 30,
+        inputTokens: 3000,
+        outputTokens: 1500,
+        isPlatformKey: true,
+      },
+      {
+        keyId: "key_example_developer",
+        name: "",
+        hint: "sk-...c3d4",
+        projectId: "",
+        requests: 12,
+        inputTokens: 2000,
+        outputTokens: 800,
+        isPlatformKey: false,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+/** The usage report of a superuser: everyone's calls, and the provider's billing. */
+export const superuserUsageReport: ProviderUsageReport = makeUsageReport({ scope: "all", billing: makeBilling() });
+
+/** The usage report of a user who sees only their own calls. */
+export const ownUsageReport: ProviderUsageReport = makeUsageReport({ scope: "own", users: [] });

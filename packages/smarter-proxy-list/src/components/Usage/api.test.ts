@@ -9,12 +9,12 @@ import { fetchUsageReport, usageUrl } from "./api";
 
 describe("Usage api", () => {
   it("puts only the query's fields that are set in the url", () => {
-    expect(usageUrl(3, {})).toBe("/api/web/proxy/usage/3/");
+    expect(usageUrl(3, {})).toBe("/api/web/proxy/reports/usage/3/");
     expect(usageUrl(3, { granularity: "week", start: "2026-11-01", end: "2026-12-08", user: 0, apiKey: "none" })).toBe(
-      "/api/web/proxy/usage/3/?granularity=week&start=2026-11-01&end=2026-12-08&user=0&apiKey=none",
+      "/api/web/proxy/reports/usage/3/?granularity=week&start=2026-11-01&end=2026-12-08&user=0&apiKey=none",
     );
     expect(usageUrl(3, { granularity: "day", start: null, end: null, user: null, apiKey: null })).toBe(
-      "/api/web/proxy/usage/3/?granularity=day",
+      "/api/web/proxy/reports/usage/3/?granularity=day",
     );
   });
 

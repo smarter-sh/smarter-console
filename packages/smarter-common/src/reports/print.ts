@@ -1,10 +1,10 @@
 /**
- * Printing a report of the Reports tab: the report's element alone, in a hidden iframe, so that the page around it,
- * the console's sidebar and the detail's modal, isn't printed.
+ * Printing a usage report (see ./UsageReports): the report's element alone, in a hidden iframe, so that the page
+ * around it, the console's sidebar and the detail's modal, isn't printed.
  */
 
 /** The class of the parts of a report that aren't printed, e.g. its buttons. */
-export const NO_PRINT_CLASS = "smarter-proxy-report-no-print";
+export const NO_PRINT_CLASS = "smarter-report-no-print";
 
 /** The theme's colors that the report's chart uses, which the iframe doesn't inherit. */
 const THEME_VARIABLES = ["--bs-primary", "--bs-gray-100", "--bs-gray-200", "--bs-gray-300", "--bs-gray-600"];

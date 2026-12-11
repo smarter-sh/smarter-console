@@ -12,8 +12,12 @@ import path from "node:path";
 
 const WORKSPACE = import.meta.dirname;
 
-/** Each package's name, and the path of its source's entry point: Vite's resolve.alias. */
+/**
+ * Each package's name, or subpath, and the path of its source's entry point: Vite's resolve.alias. A subpath comes
+ * before its package, because an alias also matches the paths under its name, and the first match wins.
+ */
 export const WORKSPACE_SOURCES: Record<string, string> = {
+  "@smarter/common/reports": path.join(WORKSPACE, "packages", "smarter-common", "src", "reports", "index.tsx"),
   "@smarter/common": path.join(WORKSPACE, "packages", "smarter-common", "src", "index.tsx"),
   "@smarter/didyouknow": path.join(WORKSPACE, "packages", "smarter-didyouknow", "src", "index.tsx"),
   "@smarter/onboarding": path.join(WORKSPACE, "packages", "smarter-onboarding", "src", "index.tsx"),

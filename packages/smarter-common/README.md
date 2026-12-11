@@ -10,6 +10,12 @@ Contains the following:
   (Plugin, LLMClient, etcetera). Implements a session-cached
   toggle view of any List REST API response.
 - Django REST API integration functions
+- `@smarter/common/reports`, a subpath of its own: a resource's usage reports tab
+  (`UsageReports`), with the charts, tables, formatting and printing that its reports
+  are built from, which a Proxy's and a Provider's Reports tabs use. It draws its
+  charts with recharts, so it is kept out of the package's index: only the pages that
+  import it, which the console loads lazily, download recharts. Workspace tools resolve
+  it to its source through `workspaceSources.ts`, which lists it before `@smarter/common`.
 
 Downstream React apps install this package as
 `npm install ../lib/smarter-common/dist`, leading to the
