@@ -196,6 +196,8 @@ export interface ReportCell {
   csv: string | number;
   /** How its number is written, for a cell whose column the totals add up: see integerCell and costCell. */
   format?: CellFormat;
+  /** Opens what the cell names, e.g. an account's detail: the table shows its text as a link-styled button. */
+  onSelect?: () => void;
 }
 
 /** A column: its header in the table, and in the CSV. */

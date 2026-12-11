@@ -22,7 +22,7 @@
  * <UsageReports queryKey={["smarter-proxy-usage", proxy.id]} fetchReport={...} reports={REPORTS} ... />
  */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { SkeletonChart } from "../components/Skeleton";
 import { gettext, interpolate } from "../lib/i18n";
@@ -30,7 +30,7 @@ import { useSmarterQueryClient } from "../lib/query";
 
 import { CHART_HEIGHT } from "./charts";
 import { GRANULARITIES, type Granularity, type MetricOption } from "./format";
-import { NO_PRINT_CLASS, printElement } from "./print";
+import { PrintableReport } from "./document";
 import {
   currentBillingPeriod,
   describeFilters,
@@ -254,20 +254,16 @@ interface ReportDocumentProps {
 /** A report, as a document: its title, parameters, and body, which Print prints alone. */
 function ReportDocument(props: ReportDocumentProps) {
   const { definition, report, resourceName, subject, ownScopeNote, generatedAt, children } = props;
-  const element = useRef<HTMLDivElement>(null);
   const filters = describeFilters(report, definition);
   const generated = new Date(generatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   const title = `${resourceName} — ${definition.name}, ${report.start} – ${report.end}`;
 
-  function print() {
-    if (element.current) printElement(element.current, title);
-  }
-
   return (
-    <article className="smarter-report-document" ref={element} aria-label={definition.name}>
-      <header className="smarter-report-header">
-        <div>
-          <h3 className="smarter-report-title">{definition.name}</h3>
+    <PrintableReport
+      heading={definition.name}
+      printTitle={title}
+      details={
+        <>
           <div className="smarter-report-muted">
             {subject}
             {filters && ` · ${filters}`}
@@ -276,14 +272,11 @@ function ReportDocument(props: ReportDocumentProps) {
             {report.scope === "own" && `${ownScopeNote} `}
             {interpolate(gettext("Generated %(when)s."), { when: generated })}
           </div>
-        </div>
-        <button type="button" className={`btn btn-sm btn-primary ${NO_PRINT_CLASS}`} onClick={print}>
-          <i className="bi bi-printer me-2" aria-hidden="true" />
-          {gettext("Print")}
-        </button>
-      </header>
+        </>
+      }
+    >
       {children}
-    </article>
+    </PrintableReport>
   );
 }
 

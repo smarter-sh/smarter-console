@@ -16,7 +16,7 @@
  * <ResourceSummaryButton sessionContext={sessionContext} kind="llmclient" title={gettext("LLMClient usage")} />
  */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 import { SkeletonChart } from "../../components/Skeleton";
 import { gettext, interpolate } from "../../lib/i18n";
@@ -24,7 +24,7 @@ import { Modal } from "../../lib/modalDialogue";
 import { useSmarterQueryClient } from "../../lib/query";
 import type { SessionContext } from "../../lib/Types";
 import { CHART_HEIGHT } from "../charts";
-import { NO_PRINT_CLASS, printElement } from "../print";
+import { PrintableReport } from "../document";
 import { costCell, integerCell, nameCell, totalsRow, type ReportTable } from "../reports";
 import { ReportTableView } from "../tables";
 import "../styles.css";
@@ -89,7 +89,6 @@ export function ResourceSummary({ sessionContext, kind, title }: ResourceSummary
   const ids = { start: useId(), end: useId() };
   const [draft, setDraft] = useState<Range>({ start: null, end: null });
   const [range, setRange] = useState<Range>({ start: null, end: null });
-  const element = useRef<HTMLElement>(null);
   const queryClient = useSmarterQueryClient();
   const query = useQuery(
     {
@@ -101,10 +100,6 @@ export function ResourceSummary({ sessionContext, kind, title }: ResourceSummary
   );
   const summary = query.data;
   const unused = summary ? summary.resources.filter((row) => row.requests === 0 && row.calls === 0).length : 0;
-
-  function print() {
-    if (element.current) printElement(element.current, title);
-  }
 
   return (
     <div className="smarter-reports">
@@ -153,10 +148,11 @@ export function ResourceSummary({ sessionContext, kind, title }: ResourceSummary
       )}
       {query.isPending && <SkeletonChart height={CHART_HEIGHT} />}
       {summary && (
-        <article className="smarter-report-document" ref={element} aria-label={title}>
-          <header className="smarter-report-header">
-            <div>
-              <h3 className="smarter-report-title">{title}</h3>
+        <PrintableReport
+          heading={title}
+          printTitle={title}
+          details={
+            <>
               <div className="smarter-report-muted">
                 {interpolate(gettext("%(start)s to %(end)s (UTC)"), { start: summary.start, end: summary.end })}
               </div>
@@ -167,18 +163,15 @@ export function ResourceSummary({ sessionContext, kind, title }: ResourceSummary
                   total: summary.resources.length,
                 })}
               </div>
-            </div>
-            <button type="button" className={`btn btn-sm btn-primary ${NO_PRINT_CLASS}`} onClick={print}>
-              <i className="bi bi-printer me-2" aria-hidden="true" />
-              {gettext("Print")}
-            </button>
-          </header>
+            </>
+          }
+        >
           <ResourceTotals totals={summary.totals} />
           <ReportTableView
             table={summaryTable(summary)}
             fileName={`${kind}-usage-summary-${summary.start}-${summary.end}.csv`}
           />
-        </article>
+        </PrintableReport>
       )}
     </div>
   );

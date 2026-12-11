@@ -35,6 +35,8 @@ export {
   periodName,
 } from "./format";
 export type { Granularity, MetricOption } from "./format";
+export { PrintableReport } from "./document";
+export type { PrintableReportProps } from "./document";
 export { NO_PRINT_CLASS, printElement } from "./print";
 export {
   UNATTRIBUTED,

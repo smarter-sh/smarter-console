@@ -45,6 +45,16 @@ function alignment(column: ReportColumn | undefined): string | undefined {
   return undefined;
 }
 
+/** A cell's content: its text, or a button with its text when it opens what it names. */
+function CellContent({ cell }: { cell: ReportCell }) {
+  if (!cell.onSelect) return <>{cell.text}</>;
+  return (
+    <button type="button" className="btn btn-link p-0 fs-7 text-start" onClick={cell.onSelect}>
+      {cell.text}
+    </button>
+  );
+}
+
 /** A row of a table: its first cell names the row. */
 function TableRow({ cells, columns, bold }: { cells: ReportCell[]; columns: ReportColumn[]; bold: boolean }) {
   return (
@@ -52,11 +62,11 @@ function TableRow({ cells, columns, bold }: { cells: ReportCell[]; columns: Repo
       {cells.map((cell, index) =>
         index === 0 ? (
           <th key={index} scope="row" className={bold ? undefined : "fw-normal"}>
-            {cell.text}
+            <CellContent cell={cell} />
           </th>
         ) : (
           <td key={index} className={alignment(columns[index])}>
-            {cell.text}
+            <CellContent cell={cell} />
           </td>
         ),
       )}

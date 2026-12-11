@@ -1,18 +1,27 @@
 /**
- * What the Reports page (routes/ReportsPage) reports on: the kinds of resources that have usage reports, and the
- * Smarter cli, and how it lists the resources of a kind.
+ * What the Reports page (routes/ReportsPage) reports on: the kinds of resources that have usage reports, the
+ * Smarter cli, the accounts and the users, and how it lists the resources of a kind.
  *
  * A kind of the resource usage reports (@smarter/common/reports' ResourceReports) lists its resources from its
  * summary, which names every resource of the kind that the user may read. Providers and Proxies have no summary:
- * their list api names them. The cli has no resources: it is one subject.
+ * their list api names them. The cli, the accounts and the users have no resources to choose: each is one subject,
+ * whose reports are @smarter/account-reports' (the users' list leads to a user's detail).
  */
 import { getDjangoUrl, gettext, interpolate, type SessionContext } from "@smarter/common";
 import { fetchSummary, type ResourceReportKind } from "@smarter/common/reports";
 
 import type { ConsoleSession } from "@/contract.gen";
 
-/** A subject's kind: a kind of the resource usage reports, a Provider, a Proxy, or the cli. */
-export type SubjectKind = ResourceReportKind | "provider" | "proxy" | "cli";
+/** A subject's kind: a kind of the resource usage reports, a Provider, a Proxy, the cli, the accounts or the users. */
+export type SubjectKind = ResourceReportKind | "provider" | "proxy" | "cli" | "accounts" | "users";
+
+/** The subjects that have no resources to choose. */
+export type WholeSubjectKind = "cli" | "accounts" | "users";
+
+/** Whether a subject has no resources to choose: the cli, the accounts and the users. */
+export function isWholeSubject(kind: SubjectKind): kind is WholeSubjectKind {
+  return kind === "cli" || kind === "accounts" || kind === "users";
+}
 
 /** A kind of subject that the page offers. */
 export interface Subject {
@@ -35,6 +44,8 @@ export function subjects(): Subject[] {
     { kind: "provider", label: gettext("Providers") },
     { kind: "proxy", label: gettext("Proxies"), visible: (session) => session.flags.proxy },
     { kind: "cli", label: gettext("Smarter CLI") },
+    { kind: "accounts", label: gettext("Accounts") },
+    { kind: "users", label: gettext("Users") },
   ];
 }
 
@@ -50,7 +61,7 @@ export function isSubjectKind(value: string | null): value is SubjectKind {
 
 /** Whether a kind's reports are the resource usage reports, which have a summary of the kind. */
 export function isResourceKind(kind: SubjectKind): kind is ResourceReportKind {
-  return kind !== "provider" && kind !== "proxy" && kind !== "cli";
+  return kind !== "provider" && kind !== "proxy" && !isWholeSubject(kind);
 }
 
 /** The list api of the kinds that have no summary. */
@@ -81,14 +92,14 @@ interface ListObject {
  * Fetches the resources of a kind that the user may read, by name.
  *
  * @param sessionContext - The session, whose cookie authenticates the request.
- * @param kind - The kind: not the cli, which has none.
+ * @param kind - The kind: not the cli, the accounts or the users, which have none.
  * @param signal - Aborts the request.
  * @returns The resources, in alphabetical order.
  * @throws Error if the api fails.
  */
 export async function fetchSubjectResources(
   sessionContext: SessionContext,
-  kind: Exclude<SubjectKind, "cli">,
+  kind: Exclude<SubjectKind, WholeSubjectKind>,
   signal?: AbortSignal,
 ): Promise<SubjectResource[]> {
   let resources: SubjectResource[];

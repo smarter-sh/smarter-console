@@ -3,12 +3,15 @@
  * Smarter cli (see lib/reports), then one resource of the kind, and the page shows that resource's reports, the same
  * as its Reports tab: @smarter/common/reports' ResourceReports, @smarter/provider-list's ProviderReports,
  * @smarter/proxy-list's ProxyReports, or @smarter/cli-reports' CliUsageReports. Without a resource, a kind of the
- * resource usage reports shows its summary: every resource of the kind that the user may read, with its usage.
+ * resource usage reports shows its summary: every resource of the kind that the user may read, with its usage. The
+ * Accounts and Users subjects are @smarter/account-reports': the account summary, and the user list, banded by
+ * account, whose usernames open a user's detail (?kind=users&id=<user profile id>).
  *
  * The choice is the page's query string, ?kind=<kind>&id=<resource id>, so that a report can be linked to, and the
  * browser's back button returns to the previous one. What the user may see is each api's decision. See
  * smarter.apps.dashboard.views.reports.
  */
+import { AccountReports, AccountsReports } from "@smarter/account-reports";
 import { CliUsageReports } from "@smarter/cli-reports";
 import { gettext, interpolate, WorkbenchHelp, type SessionContext } from "@smarter/common";
 import { ResourceReports, ResourceSummary } from "@smarter/common/reports";
@@ -25,10 +28,12 @@ import {
   fetchSubjectResources,
   isResourceKind,
   isSubjectKind,
+  isWholeSubject,
   SUBJECT_RESOURCES_QUERY_KEY,
   visibleSubjects,
   type Subject,
   type SubjectKind,
+  type WholeSubjectKind,
 } from "@/lib/reports";
 import { useConsoleSession } from "@/session/context";
 
@@ -38,7 +43,9 @@ export const DOCS_URL =
 const HELP_TEXT = gettext(
   "Every usage report in one place. Choose what to report on, then a resource, to see its reports: its requests, " +
     "calls, tokens and cost over a range, by user, API key, account, model and more. Without a resource, a kind " +
-    "shows its summary: every resource of the kind that you may read, with its usage.",
+    "shows its summary: every resource of the kind that you may read, with its usage. Accounts summarizes each " +
+    "account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and " +
+    "leads to each one's detail.",
 );
 
 interface SubjectReportsProps {
@@ -48,11 +55,33 @@ interface SubjectReportsProps {
   resourceId: string | null;
   /** The kind's name, for its summary's title. */
   label: string;
+  /** Chooses a resource of the subject, e.g. a user of the user list, or null for none. */
+  onChoose: (resourceId: string | null) => void;
 }
 
 /** The reports of the chosen subject, a kind's summary, or a prompt to choose a resource. */
-function SubjectReports({ sessionContext, kind, resourceId, label }: SubjectReportsProps) {
+function SubjectReports({ sessionContext, kind, resourceId, label, onChoose }: SubjectReportsProps) {
   if (kind === "cli") return <CliUsageReports sessionContext={sessionContext} />;
+  if (kind === "accounts") {
+    const accountId = resourceId === null ? null : Number(resourceId);
+    return (
+      <AccountsReports
+        sessionContext={sessionContext}
+        accountId={accountId}
+        onSelectAccount={(id) => onChoose(id === null ? null : String(id))}
+      />
+    );
+  }
+  if (kind === "users") {
+    const userProfileId = resourceId === null ? null : Number(resourceId);
+    return (
+      <AccountReports
+        sessionContext={sessionContext}
+        userProfileId={userProfileId}
+        onSelectUser={(id) => onChoose(id === null ? null : String(id))}
+      />
+    );
+  }
   if (resourceId === null) {
     if (isResourceKind(kind)) {
       const title = interpolate(gettext("%(kind)s usage"), { kind: label });
@@ -74,7 +103,7 @@ interface ResourceChoiceProps {
 
 /** The menu of a kind's resources, with "all" first: the kind's summary, or, without one, no resource yet. */
 function ResourceChoice({ sessionContext, subject, resourceId, onChange }: ResourceChoiceProps) {
-  const kind = subject.kind as Exclude<SubjectKind, "cli">;
+  const kind = subject.kind as Exclude<SubjectKind, WholeSubjectKind>;
   const query = useQuery({
     queryKey: [SUBJECT_RESOURCES_QUERY_KEY, kind],
     queryFn: ({ signal }) => fetchSubjectResources(sessionContext, kind, signal),
@@ -122,7 +151,8 @@ function Reports({ session }: ReportsProps) {
   const offered = visibleSubjects(session);
   const kindParam = params.get("kind");
   const subject = offered.find((candidate) => isSubjectKind(kindParam) && candidate.kind === kindParam) ?? null;
-  const resourceId = subject && subject.kind !== "cli" ? params.get("id") : null;
+  const takesId = subject !== null && subject.kind !== "cli";
+  const resourceId = takesId ? params.get("id") : null;
   const apiUrl = subject?.kind === "cli" ? CLI_REPORTS_API_URL : "/api/web/";
   const sessionContext = useMemo(() => djangoSessionContext(session, apiUrl), [session, apiUrl]);
 
@@ -155,7 +185,7 @@ function Reports({ session }: ReportsProps) {
             ))}
           </select>
         </div>
-        {subject && subject.kind !== "cli" && (
+        {subject && !isWholeSubject(subject.kind) && (
           <ResourceChoice
             key={subject.kind}
             sessionContext={sessionContext}
@@ -172,6 +202,7 @@ function Reports({ session }: ReportsProps) {
           kind={subject.kind}
           resourceId={resourceId}
           label={subject.label}
+          onChoose={(id) => choose(subject.kind, id)}
         />
       ) : (
         <p className="text-muted">{gettext("Choose what to report on.")}</p>

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 
 import { integerCell, nameCell, totalsRow, type ReportTable } from "./reports";
 import { ReportTableView } from "./tables";
@@ -34,5 +35,14 @@ describe("ReportTableView", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "This table doesn't foot.Requests: the rows add up to 5, but the total is 6.",
     );
+  });
+
+  it("shows a cell that opens what it names as a button", async () => {
+    const onSelect = vi.fn();
+    const rows = [[{ ...nameCell("a"), onSelect }, integerCell(2)]];
+    render(<ReportTableView table={{ ...TABLE, rows }} fileName="usage.csv" />);
+    await userEvent.click(screen.getByRole("button", { name: "a" }));
+    expect(onSelect).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Total" })).not.toBeInTheDocument();
   });
 });
