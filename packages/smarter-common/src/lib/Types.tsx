@@ -168,8 +168,10 @@ export type SessionContext = {
 /**
  * A tab of a TabbedListView. A tab whose objects are of another type than the list's, e.g. the
  * read-only Extensions tab of the LLMTool list, supplies its own ListView, DetailView, and the name
- * of its object type, for the search box. Its ListView and DetailView are typed with `never`
- * objects, so that a component of any object type may be given.
+ * of its object type, for the search box, and the tabs of its objects' detail after Details, if
+ * any: a tab with a DetailView of its own never shows the list's detailTabs, which are for the
+ * list's objects. Its views are typed with `never` objects, so that a component of any object type
+ * may be given.
  */
 export type Tab = {
   key: TabKey;
@@ -177,6 +179,7 @@ export type Tab = {
   objectTypeName?: string;
   ListView?: React.ComponentType<ListViewBaseProps<never, SessionContext>>;
   DetailView?: React.ComponentType<DetailViewBaseProps<never, SessionContext>>;
+  detailTabs?: DetailTab<never>[];
 };
 
 export type Tabs = Tab[];

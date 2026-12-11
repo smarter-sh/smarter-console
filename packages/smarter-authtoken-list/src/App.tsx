@@ -6,6 +6,7 @@
  */
 import { CreateApiKeyButton, gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { DetailTab, SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
 
 import type { AuthToken, AuthTokenListViewProps, AuthTokenDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -28,11 +29,17 @@ export type AuthTokenTabbedViewContext = Omit<TabbedViewContext<AuthToken>, "Lis
 };
 
 /**
- * The list's Create key button: a key that may call the whole Smarter api, with every field of its metadata. The
- * list loads again once the key is issued, so that the new key is in it.
+ * The list's buttons: Create key, a key that may call the whole Smarter api, with every field of its metadata, after
+ * which the list loads again, so that the new key is in it; and API key usage, the usage of every key that the user
+ * may read, the unused ones too (see ResourceSummaryButton in @smarter/common/reports).
  */
-function CreateKey({ sessionContext, onRequery }: { sessionContext: SessionContext; onRequery: () => void }) {
-  return <CreateApiKeyButton sessionContext={sessionContext} onCreated={onRequery} />;
+function ListActions({ sessionContext, onRequery }: { sessionContext: SessionContext; onRequery: () => void }) {
+  return (
+    <>
+      <CreateApiKeyButton sessionContext={sessionContext} onCreated={onRequery} />
+      <ResourceSummaryButton sessionContext={sessionContext} kind="apikey" title={gettext("API key usage")} />
+    </>
+  );
 }
 
 const authtokenTabbedListViewContext: AuthTokenTabbedViewContext = {
@@ -41,8 +48,12 @@ const authtokenTabbedListViewContext: AuthTokenTabbedViewContext = {
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
-  detailTabs: [{ key: "usage", label: gettext("Usage & Budgets"), icon: "chart-simple", View: UsageAndBudgets }],
-  toolbarActions: CreateKey,
+  // an AuthToken's id is its key_id, by which the reports' urls name it.
+  detailTabs: [
+    { key: "usage", label: gettext("Usage & Budgets"), icon: "chart-simple", View: UsageAndBudgets },
+    ...resourceReportTabs<AuthToken>("apikey", (authtoken) => authtoken.id),
+  ],
+  toolbarActions: ListActions,
 };
 
 interface AppProps {

@@ -6,8 +6,9 @@
  *
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
-import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
-import type { LLMTool, LLMToolListViewProps, LLMToolDetailViewProps } from "./lib/Types";
+import type { DetailTab, SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
+import type { Extension, LLMTool, LLMToolListViewProps, LLMToolDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
 import DetailView from "./components/DetailView";
 import ExtensionListView from "./components/ExtensionListView";
@@ -15,7 +16,8 @@ import ExtensionDetailView from "./components/ExtensionDetailView";
 
 // The Extensions tab is read-only for every user, superusers included: superusers manage
 // extensions in the Extensions console. Its objects are Extensions, not LLMTools, so it has
-// its own views, and its list api is <ApiUrl>extensions/.
+// its own views and detail tabs, and its list api is <ApiUrl>extensions/. An Extension's
+// reports name it by its slug.
 const tabs: Tabs = [
   { key: "owned" as TabKey, label: gettext("Your Tool Plugins") },
   { key: "shared" as TabKey, label: gettext("Shared Tool Plugins") },
@@ -25,8 +27,23 @@ const tabs: Tabs = [
     objectTypeName: "Extension",
     ListView: ExtensionListView,
     DetailView: ExtensionDetailView,
+    // typed for any object, as the tab's views are: see Tab in @smarter/common.
+    detailTabs: resourceReportTabs<Extension>("extension", (extension) => extension.slug) as DetailTab<never>[],
   },
 ];
+
+/**
+ * The list's usage buttons: the usage of every plugin, and of every Extension, that the user may read, the unused
+ * ones too. See ResourceSummaryButton in @smarter/common/reports.
+ */
+function UsageSummaries({ sessionContext }: { sessionContext: SessionContext }) {
+  return (
+    <>
+      <ResourceSummaryButton sessionContext={sessionContext} kind="llmtool" title={gettext("Tool Plugin usage")} />
+      <ResourceSummaryButton sessionContext={sessionContext} kind="extension" title={gettext("Extension usage")} />
+    </>
+  );
+}
 
 // Set the TabbedViewContext generic object type to LLMTool,
 // then omit the two abstract attributes ListView and DetailView
@@ -43,6 +60,8 @@ const llmtoolTabbedListViewContext: LLMToolTabbedViewContext = {
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: resourceReportTabs<LLMTool>("llmtool", (plugin) => String(plugin.id)),
+  toolbarActions: UsageSummaries,
 };
 
 interface AppProps {

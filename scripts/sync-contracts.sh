@@ -13,6 +13,8 @@
 # - the workbench's Architecture tab                            -> packages/smarter-llmclient-architecture
 # - the API key manager (a Proxy's API Keys tab, an API key's
 #   Usage & Budgets tab)                                        -> packages/smarter-common
+# - the Reports and History tabs of LLMClients, API keys,
+#   Custom Domains, LLM tools, Extensions and MCPClients        -> packages/smarter-common
 # - a Proxy's Reports and History tabs                          -> packages/smarter-proxy-list
 # - a Provider's Reports tab                                    -> packages/smarter-provider-list
 #
@@ -37,6 +39,7 @@ CONTRACTS=(
   "smarter/smarter/apps/llmclient/views/llmclient-deployment.schema.json smarter-llmclient-deployment llmclient-deployment.schema.json"
   "smarter/smarter/apps/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
   "smarter/smarter/lib/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
+  "smarter/smarter/lib/reports/engine/resource-usage.schema.json smarter-common resource-usage.schema.json"
   "smarter/smarter/apps/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
   "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
 )
@@ -63,7 +66,14 @@ done
 # byte for byte as the backend writes them.
 npx --no-install prettier --write --log-level warn "${copied[@]}"
 
+# once per package: a package with several contracts, e.g. smarter-common, generates all of their types at once.
+packages=()
 for contract in "${CONTRACTS[@]}"; do
   read -r _ package _ <<< "$contract"
+  if [[ ! " ${packages[*]} " =~ " $package " ]]; then
+    packages+=("$package")
+  fi
+done
+for package in "${packages[@]}"; do
   (cd "packages/$package" && npm run --silent contract:types)
 done
