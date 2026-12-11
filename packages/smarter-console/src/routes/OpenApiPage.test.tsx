@@ -33,6 +33,7 @@ function scalarScriptCount(): number {
 
 afterEach(() => {
   delete window.Scalar;
+  delete window.__zod_globalConfig;
   scalarScript()?.remove();
 });
 
@@ -93,6 +94,24 @@ describe("the OpenAPI page", () => {
     scalarScript()?.dispatchEvent(new Event("error"));
     await expect(loading).rejects.toThrow("failed to load");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("turns off Zod's compiled validators before Scalar's script runs, keeping its other settings", async () => {
+    window.__zod_globalConfig = { locale: "en" };
+    const loading = loadScalar();
+    expect(scalarScript()).not.toBeNull();
+    expect(window.__zod_globalConfig).toEqual({ locale: "en", jitless: true });
+
+    window.Scalar = { createApiReference: vi.fn() };
+    scalarScript()?.dispatchEvent(new Event("load"));
+    await loading;
+  });
+
+  it("creates Zod's configuration when there is none", async () => {
+    const loading = loadScalar();
+    expect(window.__zod_globalConfig).toEqual({ jitless: true });
+    scalarScript()?.dispatchEvent(new Event("error"));
+    await expect(loading).rejects.toThrow("failed to load");
   });
 
   it("resolves when the script defines Scalar, and fails when it doesn't", async () => {
