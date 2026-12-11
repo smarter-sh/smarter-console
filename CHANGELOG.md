@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.7.2](https://github.com/smarter-sh/smarter-console/compare/v1.7.1...v1.7.2) (2026-12-11)
+
+### Bug Fixes
+
+* **reports:** add the Accounts and Users reports, all printable ([2788725](https://github.com/smarter-sh/smarter-console/commit/27887254b5c5aca4034de7aeb224fc137447d247))
+
 ## [1.7.1](https://github.com/smarter-sh/smarter-console/compare/v1.7.0...v1.7.1) (2026-12-11)
 
 ### Bug Fixes
