@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.6.0](https://github.com/smarter-sh/smarter-console/compare/v1.5.2...v1.6.0) (2026-12-11)
+
+### Features
+
+* **provider-list:** add a Reports tab with usage and vendor billing ([dd7912a](https://github.com/smarter-sh/smarter-console/commit/dd7912a2cd9f817ae9c40f92c57e30f45b23e2cc))
+
 ## [1.5.2](https://github.com/smarter-sh/smarter-console/compare/v1.5.1...v1.5.2) (2026-12-10)
 
 ### Bug Fixes
