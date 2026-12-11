@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { createMemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handlers as accountReportHandlers } from "@smarter/account-reports/mocks";
 import { usageHandlers as cliUsageHandlers } from "@smarter/cli-reports/mocks";
 import { dashboardHandlers } from "@smarter/dashboard/mocks";
 import { usageHandlers as providerUsageHandlers } from "@smarter/provider-list/mocks";
@@ -72,6 +73,8 @@ describe("the Reports page", () => {
       "MCP Clients",
       "Providers",
       "Smarter CLI",
+      "Accounts",
+      "Users",
     ]);
   });
 
@@ -156,6 +159,35 @@ describe("the Reports page", () => {
     mountAt("/dashboard/reports?kind=cli&id=1");
     expect(await screen.findByRole("button", { name: /^Activity by period/ })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+  });
+
+  it("shows the account summary, without a resource, and an account's detail in its query string", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports?kind=accounts");
+    expect(await screen.findByRole("button", { name: "Acme University" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Last activity" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Acme University" }));
+    expect(router.state.location.search).toBe("?kind=accounts&id=1");
+    expect(await screen.findByRole("heading", { name: "Recent activity" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back to the accounts/ }));
+    expect(router.state.location.search).toBe("?kind=accounts");
+  });
+
+  it("shows the users, banded by account, and a user's detail in its query string", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports");
+    await user.selectOptions(await subjectMenu(), "users");
+    expect(router.state.location.search).toBe("?kind=users");
+    expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Account" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "ada" }));
+    expect(router.state.location.search).toBe("?kind=users&id=7");
+    expect(await screen.findByRole("heading", { name: "ada" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back to the users/ }));
+    expect(router.state.location.search).toBe("?kind=users");
   });
 
   it("ignores a kind that it doesn't offer", async () => {

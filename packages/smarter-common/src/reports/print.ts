@@ -20,6 +20,7 @@ section, figure { break-inside: avoid; margin: 0 0 1em; }
 section { border: 1px solid #999; border-radius: 6px; padding: 0 8px 4px; }
 .text-end { text-align: right; }
 .${NO_PRINT_CLASS} { display: none !important; }
+.btn-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: inherit; }
 `;
 
 /** The theme's colors, from the console's page, as a :root rule. */

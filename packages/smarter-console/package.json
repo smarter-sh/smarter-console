@@ -21,6 +21,7 @@
     "@smarter/apply-manifest": "^0.3.0",
     "@smarter/authtoken-list": "^0.2.0",
     "@smarter/budget-list": "^0.2.0",
+    "@smarter/account-reports": "^0.1.0",
     "@smarter/cli-reports": "^0.1.0",
     "@smarter/common": "^0.2.0",
     "@smarter/connection-list": "^0.2.0",

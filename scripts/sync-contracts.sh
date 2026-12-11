@@ -18,6 +18,7 @@
 # - a Proxy's Reports and History tabs                          -> packages/smarter-proxy-list
 # - a Provider's Reports tab                                    -> packages/smarter-provider-list
 # - the CLI Activity page's Reports and History tabs            -> packages/smarter-cli-reports
+# - the Reports page's Users reports                            -> packages/smarter-account-reports
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -44,6 +45,7 @@ CONTRACTS=(
   "smarter/smarter/apps/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
   "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
   "smarter/smarter/apps/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"
+  "smarter/smarter/apps/account/api/web/reports/account-reports.schema.json smarter-account-reports account-reports.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then

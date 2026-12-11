@@ -1,0 +1,94 @@
+/**
+ * MSW request handlers for the Django api that this package calls. Stories and tests use them to answer its
+ * requests. See storybook/preview.ts and test/server.ts in the workspace.
+ */
+import { http, HttpResponse } from "msw";
+
+import type { AccountDetailReport, AccountSummaryReport, AccountUsersReport, UserDetailReport } from "../contract.gen";
+import { ACCOUNT_REPORTS_URL } from "../lib/api";
+
+import { accountChoices, makeAccountDetail, makeAccountSummary, makeUserDetail, makeUsersReport } from "./fixtures";
+
+/** The url of the user list. */
+export const USERS_URL = `${ACCOUNT_REPORTS_URL}users/`;
+
+/** The url of the Account filter's suggestions. */
+export const CHOICES_URL = `${ACCOUNT_REPORTS_URL}accounts/`;
+
+/** The url pattern of a user's detail. */
+export const DETAIL_URL = `${ACCOUNT_REPORTS_URL}user/:userProfileId/`;
+
+/** The url pattern of an account's detail. */
+export const ACCOUNT_DETAIL_URL = `${ACCOUNT_REPORTS_URL}account/:accountId/`;
+
+/** The url of the account summary. */
+export const SUMMARY_URL = `${ACCOUNT_REPORTS_URL}account-summary/`;
+
+/** Only the bands whose company name contains a filter, ignoring case, as the backend does. */
+function filtered(report: AccountUsersReport, account: string | null): AccountUsersReport {
+  if (!account) return report;
+  const text = account.toLowerCase();
+  const accounts = report.accounts.filter((band) => band.companyName.toLowerCase().includes(text));
+  const totals = { requests: 0, promptTokens: 0, completionTokens: 0, totalTokens: 0, cost: 0 };
+  let users = 0;
+  for (const band of accounts) {
+    users += band.users.length;
+    totals.requests += band.totals.requests;
+    totals.promptTokens += band.totals.promptTokens;
+    totals.completionTokens += band.totals.completionTokens;
+    totals.totalTokens += band.totals.totalTokens;
+    totals.cost += band.totals.cost;
+  }
+  return { ...report, account, accounts, users, totals };
+}
+
+/** The user list api, with its Account filter, and the suggestions api. */
+export function usersHandlers(report: AccountUsersReport = makeUsersReport()) {
+  return [
+    http.get(USERS_URL, ({ request }) => {
+      const account = new URL(request.url).searchParams.get("account");
+      return HttpResponse.json(filtered(report, account));
+    }),
+    http.get(CHOICES_URL, ({ request }) => {
+      const text = new URL(request.url).searchParams.get("q") ?? "";
+      const lower = text.toLowerCase();
+      const accounts = accountChoices.accounts.filter((choice) => choice.companyName.toLowerCase().includes(lower));
+      return HttpResponse.json({ query: text, accounts });
+    }),
+  ];
+}
+
+/** A user's detail api: the detail, whatever the user and range. */
+export function detailHandlers(report: UserDetailReport = makeUserDetail()) {
+  return [http.get(DETAIL_URL, () => HttpResponse.json(report))];
+}
+
+/** The account summary api: the report, with the month asked for. */
+export function summaryHandlers(report: AccountSummaryReport = makeAccountSummary()) {
+  return [
+    http.get(SUMMARY_URL, ({ request }) => {
+      const month = new URL(request.url).searchParams.get("month");
+      if (!month) return HttpResponse.json(report);
+      return HttpResponse.json({ ...report, month, start: `${month}-01` });
+    }),
+  ];
+}
+
+/** An account's detail api: the detail, whatever the account and range. */
+export function accountDetailHandlers(report: AccountDetailReport = makeAccountDetail()) {
+  return [http.get(ACCOUNT_DETAIL_URL, () => HttpResponse.json(report))];
+}
+
+/** Every api refuses or fails. */
+export const errorHandlers = [
+  http.get(USERS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(CHOICES_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(DETAIL_URL, () => HttpResponse.json({ error: "User 7 not found." }, { status: 404 })),
+  http.get(SUMMARY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(ACCOUNT_DETAIL_URL, () => HttpResponse.json({ error: "Account 1 not found." }, { status: 404 })),
+];
+
+/** Every api, answered. */
+export function handlers() {
+  return [...usersHandlers(), ...detailHandlers(), ...summaryHandlers(), ...accountDetailHandlers()];
+}
