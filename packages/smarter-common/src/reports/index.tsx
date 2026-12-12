@@ -28,6 +28,7 @@ export type { BackButtonProps, RangeControlsProps, RangeQuery, ReportStatusProps
 export {
   csvField,
   datedPeriods,
+  formatDuration,
   formatInteger,
   formatMetric,
   formatMetricInFull,
@@ -55,6 +56,7 @@ export {
   dayCell,
   dayRows,
   describeFilters,
+  durationCell,
   filterOptions,
   findReport,
   footingProblems,

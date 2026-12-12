@@ -6,7 +6,15 @@
 import { formatCost } from "../components/ApiKeyManager/format";
 import { gettext, interpolate } from "../lib/i18n";
 
-import { csvField, formatInteger, formatPercent, formatWhen, periodName, type Granularity } from "./format";
+import {
+  csvField,
+  formatDuration,
+  formatInteger,
+  formatPercent,
+  formatWhen,
+  periodName,
+  type Granularity,
+} from "./format";
 // the shared report classes, for the views that draw their own report markup from these helpers, e.g. the Proxy's
 // History: see index.tsx
 import "./styles.css";
@@ -239,6 +247,12 @@ export function integerCell(value: number): ReportCell {
 /** A cost, in USD, as a cell. */
 export function costCell(value: number): ReportCell {
   return { text: formatCost(value), csv: value, format: "cost" };
+}
+
+/** How long something took, in milliseconds, as a cell, or a dash if it isn't known. Percentiles aren't added up. */
+export function durationCell(ms: number | null): ReportCell {
+  if (ms === null) return { text: "—", csv: "" };
+  return { text: formatDuration(ms), csv: ms };
 }
 
 /** A blank cell: no figure, and no total. */

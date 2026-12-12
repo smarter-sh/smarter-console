@@ -55,11 +55,14 @@ export function periodName(period: { start: string; end: string }, granularity: 
   });
 }
 
-/** The last day of a day or week that starts on a day, YYYY-MM-DD: the day itself, or the week's Sunday. */
-function periodEnd(start: string, granularity: "day" | "week"): string {
+/** The last day, YYYY-MM-DD, of a period that starts on a day, e.g. a week's Sunday. A day's is itself. */
+function periodEnd(start: string, granularity: Granularity): string {
   if (granularity === "day") return start;
-  const end = new Date(`${start}T00:00:00Z`);
-  end.setUTCDate(end.getUTCDate() + 6);
+  const end = utcDay(start);
+  if (granularity === "week") end.setUTCDate(end.getUTCDate() + 6);
+  // day 0 of the month after is the last of this one.
+  if (granularity === "month") end.setUTCMonth(end.getUTCMonth() + 1, 0);
+  if (granularity === "year") end.setUTCFullYear(end.getUTCFullYear(), 11, 31);
   return end.toISOString().slice(0, 10);
 }
 
@@ -69,7 +72,7 @@ function periodEnd(start: string, granularity: "day" | "week"): string {
  */
 export function datedPeriods<P extends { start: string }>(
   periods: P[],
-  granularity: "day" | "week",
+  granularity: Granularity,
 ): (P & { end: string })[] {
   return periods.map((period) => ({ ...period, end: periodEnd(period.start, granularity) }));
 }
@@ -90,14 +93,39 @@ export function formatPercent(share: number): string {
   return formatter.format(share);
 }
 
-/** A metric's value, compact, e.g. "$1.25" for the cost or "12.3K" for any other, for the chart's axis. */
+/** How long something took, e.g. "840 ms", "1.24 s" or "2 min 5 s". */
+export function formatDuration(ms: number): string {
+  if (ms < 1000) return interpolate(gettext("%(count)s ms"), { count: Math.round(ms) });
+  const seconds = ms / 1000;
+  if (seconds < 60) {
+    const formatter = new Intl.NumberFormat(currentLanguage(), { maximumFractionDigits: 2 });
+    return interpolate(gettext("%(count)s s"), { count: formatter.format(seconds) });
+  }
+  const whole = Math.round(seconds);
+  return interpolate(gettext("%(minutes)s min %(seconds)s s"), {
+    minutes: formatInteger(Math.floor(whole / 60)),
+    seconds: whole % 60,
+  });
+}
+
+/** Whether a metric is a time in milliseconds, as its name says, e.g. "medianMs". */
+function isDuration(metric: string): boolean {
+  return metric.endsWith("Ms");
+}
+
+/**
+ * A metric's value, compact, for the chart's axis, e.g. "$1.25" for the cost, "1.24 s" for a time in milliseconds
+ * (whose name ends in Ms), or "12.3K" for any other.
+ */
 export function formatMetric(metric: string, value: number): string {
+  if (isDuration(metric)) return formatDuration(value);
   if (metric === "cost") return formatCost(value);
   return formatCount(value);
 }
 
-/** A metric's value in full, e.g. "$1.25" for the cost or "12,345" for any other, for the chart's tooltip. */
+/** A metric's value in full, as formatMetric's but "12,345" for a count, for the chart's tooltip. */
 export function formatMetricInFull(metric: string, value: number): string {
+  if (isDuration(metric)) return formatDuration(value);
   if (metric === "cost") return formatCost(value);
   return formatInteger(value);
 }

@@ -25,11 +25,11 @@ export const CHART_HEIGHT = 260;
 /** The color of the trend's bars: the theme's primary color, which follows the console's light and dark modes. */
 const BAR_COLOR = "var(--bs-primary)";
 
-/** A bar of the chart: its axis label, its full name for the tooltip, and its value. */
+/** A bar of the chart: its axis label, its full name for the tooltip, and its value, or null for no bar. */
 export interface ChartRow {
   label: string;
   name: string;
-  value: number;
+  value: number | null;
 }
 
 /** The chart's title, e.g. "Cost per day", of a metric's name. */
@@ -47,7 +47,7 @@ export function chartTitle(metricLabel: string, granularity: Granularity): strin
 export function periodChartRows<P extends { start: string; end: string }>(
   periods: P[],
   granularity: Granularity,
-  value: (period: P) => number,
+  value: (period: P) => number | null,
 ): ChartRow[] {
   const rows: ChartRow[] = [];
   for (const period of periods) {
@@ -75,7 +75,7 @@ export function tooltipValue(metric: string, metricLabel: string, value: unknown
 export interface TrendChartProps {
   title: string;
   rows: ChartRow[];
-  /** The metric whose values the bars are, which formats them: "cost" as an amount, any other as a count. */
+  /** The metric whose values the bars are, which formats them: see formatMetric. */
   metric: string;
   /** The metric's name, for the tooltip. */
   metricLabel: string;
@@ -118,7 +118,7 @@ export function TrendChart({ title, rows, metric, metricLabel }: TrendChartProps
 }
 
 /** A metric's trend over a report's periods. */
-export function PeriodChart<M extends string, P extends { start: string; end: string } & Record<M, number>>({
+export function PeriodChart<M extends string, P extends { start: string; end: string } & Record<M, number | null>>({
   periods,
   granularity,
   metric,
@@ -135,7 +135,7 @@ export function PeriodChart<M extends string, P extends { start: string; end: st
 }
 
 /** A trend over a report's periods, with a control that chooses its metric, which isn't printed. */
-export function PeriodTrend<M extends string, P extends { start: string; end: string } & Record<M, number>>({
+export function PeriodTrend<M extends string, P extends { start: string; end: string } & Record<M, number | null>>({
   periods,
   granularity,
   metrics,

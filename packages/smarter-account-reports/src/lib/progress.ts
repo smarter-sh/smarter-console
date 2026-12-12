@@ -263,7 +263,7 @@ export function failuresTable(report: StudentProgressReport): ReportTable {
   };
 }
 
-/** Why a progress report's range starts no earlier than a day: the backend deletes older requests. */
+/** Why the range of a report of the journal starts no earlier than a day: the backend deletes older requests. */
 export function progressEarliestNote(earliest: string): string {
   return interpolate(gettext("Older requests are deleted, so a range starts no earlier than %(earliest)s."), {
     earliest,

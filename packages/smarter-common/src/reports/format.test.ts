@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   csvField,
   datedPeriods,
+  formatDuration,
   formatInteger,
   formatMetric,
   formatMetricInFull,
@@ -17,6 +18,22 @@ describe("reports format", () => {
     const periods = [{ start: "2026-12-28", requests: 2 }];
     expect(datedPeriods(periods, "day")).toEqual([{ start: "2026-12-28", end: "2026-12-28", requests: 2 }]);
     expect(datedPeriods(periods, "week")[0].end).toBe("2027-01-03");
+  });
+
+  it("ends a month on its last day, and a year on December 31st", () => {
+    expect(datedPeriods([{ start: "2028-02-01" }], "month")[0].end).toBe("2028-02-29");
+    expect(datedPeriods([{ start: "2026-12-01" }], "month")[0].end).toBe("2026-12-31");
+    expect(datedPeriods([{ start: "2026-01-01" }], "year")[0].end).toBe("2026-12-31");
+  });
+
+  it("formats how long something took", () => {
+    expect(formatDuration(0)).toBe("0 ms");
+    expect(formatDuration(840)).toBe("840 ms");
+    expect(formatDuration(1240)).toBe("1.24 s");
+    expect(formatDuration(30000)).toBe("30 s");
+    expect(formatDuration(125000)).toBe("2 min 5 s");
+    expect(formatMetric("p95Ms", 1900)).toBe("1.9 s");
+    expect(formatMetricInFull("p95Ms", 1900)).toBe("1.9 s");
   });
 
   it("names a period by its granularity, in UTC", () => {

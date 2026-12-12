@@ -21,6 +21,8 @@
  *   the spending of its last billing periods.
  * - GET /api/web/account/reports/credentials/: the Secrets and Smarter API keys of the users whom the user may see,
  *   without their values.
+ * - GET /api/web/account/reports/latency/: how long requests took, with kind (prompts, the default, or commands),
+ *   granularity, start and end. By default, it covers the last 30 days, 12 weeks or 12 months.
  *
  * Whom a user sees is the backend's decision: a superuser everyone, an account's administrator their account's
  * users, anyone else only themselves, and no account in the account summary or an account's detail.
@@ -39,6 +41,8 @@ import type {
   ClassProgressQuery,
   ClassProgressReport,
   CredentialsReport,
+  LatencyQuery,
+  LatencyReport,
   StudentProgressQuery,
   StudentProgressReport,
   UserDetailQuery,
@@ -74,6 +78,9 @@ export const BUDGET_HISTORY_QUERY_KEY = "smarter-budget-history";
 
 /** The first key of the credentials' query. */
 export const CREDENTIALS_QUERY_KEY = "smarter-credentials";
+
+/** The first key of every latency query. */
+export const LATENCY_QUERY_KEY = "smarter-latency";
 
 /** The url of the budget history. */
 export const BUDGET_HISTORY_URL = `${ACCOUNT_REPORTS_URL}budget-history/`;
@@ -156,6 +163,16 @@ export function studentProgressUrl(userProfileId: number, query: StudentProgress
   return withQuery(`${ACCOUNT_REPORTS_URL}student-progress/${userProfileId}/`, progressParams(query));
 }
 
+/** The url of the latency report. The defaults are left out. */
+export function latencyUrl(query: LatencyQuery): string {
+  const params = new URLSearchParams();
+  if (query.kind === "commands") params.set("kind", query.kind);
+  if (query.granularity && query.granularity !== "day") params.set("granularity", query.granularity);
+  if (query.start) params.set("start", query.start);
+  if (query.end) params.set("end", query.end);
+  return withQuery(`${ACCOUNT_REPORTS_URL}latency/`, params);
+}
+
 /** Fetches the user list. See fetchReport. */
 export function fetchUsers(
   sessionContext: SessionContext,
@@ -230,4 +247,13 @@ export function fetchBudgetHistory(sessionContext: SessionContext, signal?: Abor
 /** Fetches the credentials. See fetchReport. */
 export function fetchCredentials(sessionContext: SessionContext, signal?: AbortSignal): Promise<CredentialsReport> {
   return fetchReport(sessionContext, CREDENTIALS_URL, signal);
+}
+
+/** Fetches the latency report. See fetchReport. */
+export function fetchLatency(
+  sessionContext: SessionContext,
+  query: LatencyQuery,
+  signal?: AbortSignal,
+): Promise<LatencyReport> {
+  return fetchReport(sessionContext, latencyUrl(query), signal);
 }

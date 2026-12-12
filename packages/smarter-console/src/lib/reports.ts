@@ -20,7 +20,16 @@ export type SubjectKind = ResourceReportKind | "provider" | "proxy" | WholeSubje
 
 /** The subjects that have no resources to choose. */
 export type WholeSubjectKind =
-  "cli" | "guardrails" | "modelcosts" | "llmhosts" | "accounts" | "users" | "progress" | "budgets" | "credentials";
+  | "cli"
+  | "guardrails"
+  | "modelcosts"
+  | "llmhosts"
+  | "accounts"
+  | "users"
+  | "progress"
+  | "budgets"
+  | "credentials"
+  | "latency";
 
 /** The whole subjects' kinds. */
 const WHOLE_SUBJECTS: readonly SubjectKind[] = [
@@ -33,6 +42,7 @@ const WHOLE_SUBJECTS: readonly SubjectKind[] = [
   "progress",
   "budgets",
   "credentials",
+  "latency",
 ];
 
 /** Whether a subject has no resources to choose, e.g. the cli or the users. */
@@ -71,6 +81,7 @@ export function subjects(): Subject[] {
     { kind: "progress", label: gettext("Class progress") },
     { kind: "budgets", label: gettext("Budgets") },
     { kind: "credentials", label: gettext("Credentials") },
+    { kind: "latency", label: gettext("Latency") },
   ];
 }
 

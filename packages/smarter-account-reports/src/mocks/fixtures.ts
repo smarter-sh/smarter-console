@@ -18,6 +18,9 @@ import type {
   ClassProgressReport,
   CredentialRow,
   CredentialsReport,
+  LatencyPeriod,
+  LatencyReport,
+  SlowRequest,
   StudentProgress,
   StudentProgressReport,
   UserDetailReport,
@@ -662,4 +665,87 @@ export function makeCredentials(overrides: Partial<CredentialsReport> = {}): Cre
     ],
     ...overrides,
   };
+}
+
+/** The first days of the latency report's week. */
+const LATENCY_DAYS = ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"];
+
+/** The days of the latency report: the first has no requests, and the last had the slowest. */
+function makeLatencyPeriods(): LatencyPeriod[] {
+  return LATENCY_DAYS.map((start, index) => ({
+    start,
+    requests: index * 10,
+    errors: index === 4 ? 2 : 0,
+    untimed: index === 1 ? 5 : 0,
+    medianMs: index === 0 ? null : 800 + index * 100,
+    p95Ms: index === 0 ? null : 2000 + index * 1000,
+    p99Ms: index === 0 ? null : 3000 + index * 1500,
+  }));
+}
+
+/** One of the slowest requests: a prompt that an LLMClient answered, by default. */
+export function makeSlowRequest(overrides: Partial<SlowRequest> = {}): SlowRequest {
+  return {
+    key: "1f7e0c2d9a8b4c5d6e7f1f7e0c2d9a8b4c5d6e7f1f7e0c2d9a8b4c5d6e7f1234",
+    createdAt: "2026-12-11T14:15:07Z",
+    durationMs: 9000,
+    statusCode: 200,
+    thing: "LLMClient",
+    command: "prompt",
+    resourceKind: "llmclient",
+    resourceName: "stackademy_sql",
+    model: "gpt-6-luna",
+    username: "ada",
+    ...overrides,
+  };
+}
+
+/** The latency of 100 prompts, as a superuser sees it: 2 that failed, and 5 whose time isn't known. */
+export function makeLatency(overrides: Partial<LatencyReport> = {}): LatencyReport {
+  const client = { requests: 80, errors: 1, untimed: 5, medianMs: 1200, p95Ms: 6000, p99Ms: 9000 };
+  const proxy = { requests: 19, errors: 0, untimed: 0, medianMs: 450, p95Ms: 900, p99Ms: 950 };
+  const refused = { requests: 1, errors: 1, untimed: 0, medianMs: null, p95Ms: null, p99Ms: null };
+  return {
+    scope: "all",
+    kind: "prompts",
+    granularity: "day",
+    start: "2026-12-07",
+    end: "2026-12-11",
+    earliest: "2025-12-13",
+    journalEnabled: true,
+    totals: { requests: 100, errors: 2, untimed: 5, medianMs: 1100, p95Ms: 5500, p99Ms: 9000 },
+    periods: makeLatencyPeriods(),
+    resources: [
+      { kind: "llmclient", resourceId: 4, name: "stackademy_sql", ...client },
+      { kind: "proxy", resourceId: 2, name: "classroom", ...proxy },
+      { kind: "llmclient", resourceId: null, name: "", ...refused },
+    ],
+    commands: [],
+    models: [
+      { model: "gpt-6-luna", provider: "openai", ...client },
+      { model: "claude-haiku", provider: "anthropic", ...proxy },
+      { model: "", provider: "", ...refused },
+    ],
+    slowest: [
+      makeSlowRequest({ key: "ffee0c2d9a8b4c5d6e7f", durationMs: 125000, statusCode: 504, model: "", username: "" }),
+      makeSlowRequest(),
+      makeSlowRequest({ key: "0c2d9a8b4c5d6e7f1f7e", durationMs: 850, thing: "Proxy", resourceName: "" }),
+    ],
+    ...overrides,
+  };
+}
+
+/** The latency of the commands, as the api answers for them. */
+export function makeCommandLatency(): LatencyReport {
+  const totals = { requests: 100, errors: 2, untimed: 5, medianMs: 24, p95Ms: 310, p99Ms: 900 };
+  return makeLatency({
+    kind: "commands",
+    totals,
+    resources: [{ kind: "", resourceId: null, name: "", ...totals }],
+    commands: [{ thing: "Guardrail", command: "apply", ...totals }],
+    models: [],
+    slowest: [
+      makeSlowRequest({ durationMs: 900, thing: "Guardrail", command: "apply", resourceKind: "", resourceName: "" }),
+    ],
+  });
 }

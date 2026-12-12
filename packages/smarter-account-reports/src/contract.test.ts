@@ -18,7 +18,9 @@ import {
   makeAccountSummary,
   makeBudgetHistory,
   makeClassProgress,
+  makeCommandLatency,
   makeCredentials,
+  makeLatency,
   makeStudentProgress,
   makeUserDetail,
   makeUsersReport,
@@ -74,6 +76,11 @@ describe("the test fixtures match the contract", () => {
   it("budget histories and credentials", () => {
     expect(errors("BudgetHistoryReport", makeBudgetHistory())).toEqual([]);
     expect(errors("CredentialsReport", makeCredentials())).toEqual([]);
+  });
+
+  it("latency", () => {
+    expect(errors("LatencyReport", makeLatency())).toEqual([]);
+    expect(errors("LatencyReport", makeCommandLatency())).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {

@@ -89,6 +89,7 @@ describe("the Reports page", () => {
       "Class progress",
       "Budgets",
       "Credentials",
+      "Latency",
     ]);
   });
 
@@ -279,6 +280,12 @@ describe("the Reports page", () => {
     await user.click(await screen.findByRole("button", { name: "grace (inactive)" }));
     expect(router.state.location.search).toBe("?kind=users&id=8");
     expect(await screen.findByRole("button", { name: /Back to the users/ })).toBeInTheDocument();
+  });
+
+  it("shows the latency", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    mountAt("/dashboard/reports?kind=latency");
+    expect(await screen.findByRole("article", { name: "Latency of prompts" })).toBeInTheDocument();
   });
 
   it("shows the LLMHosts", async () => {

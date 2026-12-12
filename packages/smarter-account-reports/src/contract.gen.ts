@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, and the credentials. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
+ * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, the credentials, and the latency. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
  */
 export interface SmarterAccountReportsApiContract {
   [k: string]: unknown;
@@ -892,6 +892,300 @@ export interface CredentialsReport {
   idleAfterDays: number;
   scope: "all" | "account" | "own";
   totals: CredentialTotals;
+}
+/**
+ * How long one command of one kind of resource took.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyCommand".
+ */
+export interface LatencyCommand {
+  /**
+   * The command, e.g. apply.
+   */
+  command: string;
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * Half of the requests took this long or less.
+   */
+  medianMs: number | null;
+  /**
+   * 95% of the requests took this long or less.
+   */
+  p95Ms: number | null;
+  /**
+   * 99% of the requests took this long or less.
+   */
+  p99Ms: number | null;
+  /**
+   * Every request, failed ones included.
+   */
+  requests: number;
+  /**
+   * The kind of resource, e.g. Guardrail.
+   */
+  thing: string;
+  /**
+   * Those that succeeded, and whose time isn't known, e.g. from before it was recorded.
+   */
+  untimed: number;
+}
+/**
+ * How long the prompts that one LLM answered took.
+ *
+ * One that called several LLMs counts as the first one's.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyModel".
+ */
+export interface LatencyModel {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * Half of the requests took this long or less.
+   */
+  medianMs: number | null;
+  /**
+   * The LLM, or empty if none was charged for, e.g. a prompt that was refused.
+   */
+  model: string;
+  /**
+   * 95% of the requests took this long or less.
+   */
+  p95Ms: number | null;
+  /**
+   * 99% of the requests took this long or less.
+   */
+  p99Ms: number | null;
+  /**
+   * The name of the Provider that answered, or empty if it isn't known.
+   */
+  provider: string;
+  /**
+   * Every request, failed ones included.
+   */
+  requests: number;
+  /**
+   * Those that succeeded, and whose time isn't known, e.g. from before it was recorded.
+   */
+  untimed: number;
+}
+/**
+ * How long the requests of a day, week, month or year took.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyPeriod".
+ */
+export interface LatencyPeriod {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * Half of the requests took this long or less.
+   */
+  medianMs: number | null;
+  /**
+   * 95% of the requests took this long or less.
+   */
+  p95Ms: number | null;
+  /**
+   * 99% of the requests took this long or less.
+   */
+  p99Ms: number | null;
+  /**
+   * Every request, failed ones included.
+   */
+  requests: number;
+  /**
+   * The period's first day. A week starts on Monday.
+   */
+  start: string;
+  /**
+   * Those that succeeded, and whose time isn't known, e.g. from before it was recorded.
+   */
+  untimed: number;
+}
+/**
+ * The query string of the latency report.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyQuery".
+ */
+export interface LatencyQuery {
+  /**
+   * The last day. Today, in UTC, by default.
+   */
+  end?: string | null;
+  granularity?: "day" | "week" | "month" | "year";
+  kind?: "prompts" | "commands";
+  /**
+   * The first day. 30 days, 12 weeks, 12 months or 5 years by default.
+   */
+  start?: string | null;
+}
+/**
+ * How long the requests of a range of days took, of those that the signed-in user may see.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyReport".
+ */
+export interface LatencyReport {
+  /**
+   * The slowest first. Empty for a report of prompts.
+   */
+  commands: LatencyCommand[];
+  /**
+   * The first day that a range may have: older requests are deleted.
+   */
+  earliest: string;
+  end: string;
+  granularity: "day" | "week" | "month" | "year";
+  /**
+   * Whether the journal is being written.
+   */
+  journalEnabled: boolean;
+  kind: "prompts" | "commands";
+  /**
+   * The slowest first. Empty for a report of commands.
+   */
+  models: LatencyModel[];
+  /**
+   * Every period of the range, oldest first.
+   */
+  periods: LatencyPeriod[];
+  /**
+   * The slowest first, by their 95th percentile.
+   */
+  resources: LatencyResource[];
+  scope: "all" | "account" | "own";
+  /**
+   * The slowest requests, failed ones included.
+   */
+  slowest: SlowRequest[];
+  start: string;
+  totals: LatencyTimes;
+}
+/**
+ * How long the requests to one resource took.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyResource".
+ */
+export interface LatencyResource {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * The resource's kind, e.g. llmclient, or empty for requests that name none.
+   */
+  kind: string;
+  /**
+   * Half of the requests took this long or less.
+   */
+  medianMs: number | null;
+  /**
+   * Its name, or empty for a deleted one.
+   */
+  name: string;
+  /**
+   * 95% of the requests took this long or less.
+   */
+  p95Ms: number | null;
+  /**
+   * 99% of the requests took this long or less.
+   */
+  p99Ms: number | null;
+  /**
+   * Every request, failed ones included.
+   */
+  requests: number;
+  /**
+   * Its id, or null for a deleted one.
+   */
+  resourceId: number | null;
+  /**
+   * Those that succeeded, and whose time isn't known, e.g. from before it was recorded.
+   */
+  untimed: number;
+}
+/**
+ * One of the slowest requests: never what its user, or an LLM, wrote.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "SlowRequest".
+ */
+export interface SlowRequest {
+  command: string;
+  /**
+   * When it was answered.
+   */
+  createdAt: string;
+  durationMs: number;
+  /**
+   * The key of its journal entry.
+   */
+  key: string;
+  /**
+   * The LLM that answered, or empty.
+   */
+  model: string;
+  /**
+   * Its resource's kind, or empty.
+   */
+  resourceKind: string;
+  /**
+   * Its resource's name, or empty.
+   */
+  resourceName: string;
+  statusCode: number;
+  thing: string;
+  /**
+   * Who sent it, or empty if nobody signed in.
+   */
+  username: string;
+}
+/**
+ * How long a set of requests took.
+ *
+ * The times are of the requests that succeeded and have one: ``requests`` less ``errors`` less ``untimed``. A refused
+ * request is answered at once, so counting it would make a failing service look fast. Each time is a request's own,
+ * by the nearest-rank method, never an average of two, and null if there is none.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "LatencyTimes".
+ */
+export interface LatencyTimes {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * Half of the requests took this long or less.
+   */
+  medianMs: number | null;
+  /**
+   * 95% of the requests took this long or less.
+   */
+  p95Ms: number | null;
+  /**
+   * 99% of the requests took this long or less.
+   */
+  p99Ms: number | null;
+  /**
+   * Every request, failed ones included.
+   */
+  requests: number;
+  /**
+   * Those that succeeded, and whose time isn't known, e.g. from before it was recorded.
+   */
+  untimed: number;
 }
 /**
  * A resource that the user owns, with its own lifetime usage.

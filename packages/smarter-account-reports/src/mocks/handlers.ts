@@ -11,6 +11,7 @@ import type {
   BudgetHistoryReport,
   ClassProgressReport,
   CredentialsReport,
+  LatencyReport,
   StudentProgressReport,
   UserDetailReport,
 } from "../contract.gen";
@@ -22,7 +23,9 @@ import {
   makeAccountSummary,
   makeBudgetHistory,
   makeClassProgress,
+  makeCommandLatency,
   makeCredentials,
+  makeLatency,
   makeStudentProgress,
   makeUserDetail,
   makeUsersReport,
@@ -48,6 +51,9 @@ export const CLASS_PROGRESS_URL = `${ACCOUNT_REPORTS_URL}class-progress/`;
 
 /** The url pattern of a student's progress. */
 export const STUDENT_PROGRESS_URL = `${ACCOUNT_REPORTS_URL}student-progress/:userProfileId/`;
+
+/** The url of the latency report. */
+export const LATENCY_URL = `${ACCOUNT_REPORTS_URL}latency/`;
 
 /** Only the bands whose company name contains a filter, ignoring case, as the backend does. */
 function filtered(report: AccountUsersReport, account: string | null): AccountUsersReport {
@@ -135,6 +141,17 @@ export function credentialsHandlers(report: CredentialsReport = makeCredentials(
   return [http.get(CREDENTIALS_URL, () => HttpResponse.json(report))];
 }
 
+/** The latency api: the report of the prompts, or of the commands, by the periods asked for. */
+export function latencyHandlers(prompts: LatencyReport = makeLatency(), commands = makeCommandLatency()) {
+  return [
+    http.get(LATENCY_URL, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const report = params.get("kind") === "commands" ? commands : prompts;
+      return HttpResponse.json({ ...report, granularity: params.get("granularity") ?? "day" });
+    }),
+  ];
+}
+
 /** Every api refuses or fails. */
 export const errorHandlers = [
   http.get(USERS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
@@ -146,6 +163,7 @@ export const errorHandlers = [
   http.get(STUDENT_PROGRESS_URL, () => HttpResponse.json({ error: "User 7 not found." }, { status: 404 })),
   http.get(BUDGET_HISTORY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
   http.get(CREDENTIALS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(LATENCY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
 ];
 
 /** Every api, answered. */
@@ -159,5 +177,6 @@ export function handlers() {
     ...studentProgressHandlers(),
     ...budgetHistoryHandlers(),
     ...credentialsHandlers(),
+    ...latencyHandlers(),
   ];
 }
