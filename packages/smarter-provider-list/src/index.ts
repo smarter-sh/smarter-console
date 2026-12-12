@@ -6,3 +6,4 @@
  */
 export { default as ProviderList } from "./App";
 export { ProviderReports, type ProviderReportsProps } from "./components/Reports/Component";
+export { ModelCostReports, type ModelCostReportsProps } from "./components/ModelCosts";

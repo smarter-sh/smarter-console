@@ -25,18 +25,19 @@ import {
 } from "@smarter/common";
 
 import type { HostStatus, LLMHost, LLMHostDetailViewProps } from "../../lib/Types";
+import { hostStatusNames } from "../../lib/status";
 import { Toolbar } from "../Toolbar";
 
-/** The badge of each lifecycle status of an LLMHost's deployment. */
-const STATUS_BADGES: Record<HostStatus, { className: string; label: string }> = {
-  provisioning: { className: "badge-light-warning", label: gettext("Provisioning") },
-  pending: { className: "badge-light", label: gettext("Pending") },
-  downloading: { className: "badge-light-warning", label: gettext("Downloading") },
-  deploying: { className: "badge-light-warning", label: gettext("Deploying") },
-  active: { className: "badge-light-success", label: gettext("Active") },
-  degraded: { className: "badge-light-warning", label: gettext("Degraded") },
-  inactive: { className: "badge-light", label: gettext("Inactive") },
-  error: { className: "badge-light-danger", label: gettext("Error") },
+/** The badge's class of each lifecycle status of an LLMHost's deployment. */
+const STATUS_BADGES: Record<HostStatus, string> = {
+  provisioning: "badge-light-warning",
+  pending: "badge-light",
+  downloading: "badge-light-warning",
+  deploying: "badge-light-warning",
+  active: "badge-light-success",
+  degraded: "badge-light-warning",
+  inactive: "badge-light",
+  error: "badge-light-danger",
 };
 
 /** What the model can do, of streaming, function calling, vision and reasoning. */
@@ -56,12 +57,13 @@ function formatCost(costPerHour: string | null): string | null {
 }
 
 function DetailView({ sessionContext, object: llmhost, onRequery, filtering }: LLMHostDetailViewProps) {
-  const status = STATUS_BADGES[llmhost.status] ?? { className: "badge-light", label: llmhost.status };
+  const badge = STATUS_BADGES[llmhost.status] ?? "badge-light";
+  const statusName = hostStatusNames()[llmhost.status] ?? llmhost.status;
   return (
     <>
       <DetailOverview description={llmhost.description}>
-        <span className={`badge ${status.className} fw-semibold`} title={llmhost.statusMessage || undefined}>
-          {status.label}
+        <span className={`badge ${badge} fw-semibold`} title={llmhost.statusMessage || undefined}>
+          {statusName}
         </span>
         {!llmhost.isActive && <span className="badge badge-light fw-semibold">{gettext("Disabled")}</span>}
         <Toolbar sessionContext={sessionContext} llmhost={llmhost} onRequery={onRequery} />
@@ -145,7 +147,7 @@ function DetailView({ sessionContext, object: llmhost, onRequery, filtering }: L
       </DetailSection>
 
       <DetailSection title={gettext("Deployment")} icon="cloud">
-        <DetailField label={gettext("Status")} value={status.label} />
+        <DetailField label={gettext("Status")} value={statusName} />
         <DetailField label={gettext("Deployed")} value={llmhost.deployedAt} type="dateTime" />
         <DetailField
           label={gettext("Endpoint")}

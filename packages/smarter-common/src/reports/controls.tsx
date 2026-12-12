@@ -1,7 +1,7 @@
 /**
  * The parts around a report that isn't a tab of UsageReports, such as a guardrail's, an account's or a class's:
  *
- * - RangeControls: its range, From and To, and, for a report by day or week, its periods;
+ * - RangeControls: its range, From and To, and, for a report by day, week or month, its periods;
  * - ReportStatus: what it shows before its answer, or instead of it;
  * - BackButton: returns to the list that it was opened from;
  * - ReportTerms: what its subject is, as a list of terms and their values.
@@ -12,6 +12,7 @@ import { useId } from "react";
 
 import { gettext } from "../lib/i18n";
 
+import { GRANULARITIES } from "./format";
 import { NO_PRINT_CLASS } from "./print";
 
 import "./styles.css";
@@ -20,8 +21,11 @@ import "./styles.css";
 export interface RangeQuery {
   start?: string | null;
   end?: string | null;
-  granularity?: "day" | "week";
+  granularity?: "day" | "week" | "month";
 }
+
+/** The lengths of the periods that the controls offer, in order. */
+const PERIOD_GRANULARITIES = ["day", "week", "month"] as const;
 
 export interface RangeControlsProps<Q extends RangeQuery> {
   query: Q;
@@ -32,6 +36,8 @@ export interface RangeControlsProps<Q extends RangeQuery> {
   note?: string;
   /** Whether the report is by day or week, which the user chooses. */
   hasGranularity?: boolean;
+  /** Whether a report that has a granularity may be by month too. */
+  hasMonths?: boolean;
 }
 
 export function RangeControls<Q extends RangeQuery>({
@@ -40,10 +46,16 @@ export function RangeControls<Q extends RangeQuery>({
   earliest,
   note,
   hasGranularity = false,
+  hasMonths = false,
 }: RangeControlsProps<Q>) {
   const fromId = useId();
   const toId = useId();
   const granularityId = useId();
+  const offered = PERIOD_GRANULARITIES.filter((granularity) => granularity !== "month" || hasMonths);
+  function chooseGranularity(value: string) {
+    const granularity = offered.find((candidate) => candidate === value);
+    onChange({ ...query, granularity });
+  }
   return (
     <div className={NO_PRINT_CLASS}>
       <div className="smarter-report-controls">
@@ -76,10 +88,15 @@ export function RangeControls<Q extends RangeQuery>({
               id={granularityId}
               className="form-select form-select-sm"
               value={query.granularity ?? "day"}
-              onChange={(event) => onChange({ ...query, granularity: event.target.value === "week" ? "week" : "day" })}
+              onChange={(event) => chooseGranularity(event.target.value)}
             >
-              <option value="day">{gettext("Day")}</option>
-              <option value="week">{gettext("Week")}</option>
+              {GRANULARITIES.filter((option) => offered.some((granularity) => granularity === option.value)).map(
+                (option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ),
+              )}
             </select>
           </div>
         )}
@@ -117,7 +134,7 @@ export interface BackButtonProps {
 
 export function BackButton({ label, onBack }: BackButtonProps) {
   return (
-    <button type="button" className={`btn btn-sm btn-light mb-5 ${NO_PRINT_CLASS}`} onClick={onBack}>
+    <button type="button" className={`btn btn-sm btn-light align-self-start mb-5 ${NO_PRINT_CLASS}`} onClick={onBack}>
       <i className="ki-outline ki-arrow-left fs-5" aria-hidden="true" />
       {label}
     </button>

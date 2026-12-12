@@ -12,8 +12,10 @@
  */
 import { gettext, interpolate } from "@smarter/common";
 import {
+  blankCell,
   costCell,
   datedPeriods,
+  dayCell,
   formatWhen,
   integerCell,
   nameCell,
@@ -32,8 +34,6 @@ import type {
   StudentProgress,
   StudentProgressReport,
 } from "../contract.gen";
-
-import { blankCell } from "./reports";
 
 /** The counts of a set of requests: a student's, a class's, or a period's. */
 export type ProgressCounts = Pick<
@@ -100,12 +100,6 @@ export function studentMetrics(): MetricOption<StudentMetric>[] {
 /** The metrics of a class's chart, the first shown at first. */
 export function classMetrics(): MetricOption<StudentMetric | "activeStudents">[] {
   return [{ value: "activeStudents", label: gettext("Active students") }, ...studentMetrics()];
-}
-
-/** The day of something, in the browser's time zone, as a cell of a wide table, with its exact time in the CSV. */
-export function dayCell(when: string | null, never = "—"): ReportCell {
-  if (!when) return { text: never, csv: "" };
-  return { text: new Date(when).toLocaleDateString(undefined, { dateStyle: "medium" }), csv: when };
 }
 
 /** Whether a student has several rows: one in each of a class's accounts that they are in. */

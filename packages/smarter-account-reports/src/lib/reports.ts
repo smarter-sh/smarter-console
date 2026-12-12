@@ -13,6 +13,7 @@
  */
 import { gettext, interpolate, ngettext } from "@smarter/common";
 import {
+  blankCell,
   costCell,
   footingProblems,
   formatWhen,
@@ -20,6 +21,7 @@ import {
   nameCell,
   periodName,
   totalsRow,
+  whenCell,
   type MetricOption,
   type ReportCell,
   type ReportColumn,
@@ -59,11 +61,6 @@ export function usageCostText(cost: number): string {
   return costCell(cost).text;
 }
 
-/** A blank cell: no figure, and no total. */
-export function blankCell(): ReportCell {
-  return { text: "", csv: "" };
-}
-
 /** Whether a user may sign in, as a cell. */
 export function statusCell(isActive: boolean): ReportCell {
   if (isActive) return { text: gettext("Active"), csv: "active" };
@@ -72,8 +69,7 @@ export function statusCell(isActive: boolean): ReportCell {
 
 /** When a user last signed in, as a cell: "Never" if they haven't. */
 export function lastLoginCell(lastLogin: string | null): ReportCell {
-  if (!lastLogin) return { text: gettext("Never"), csv: "" };
-  return { text: formatWhen(lastLogin), csv: lastLogin };
+  return whenCell(lastLogin, gettext("Never"));
 }
 
 /** The metrics that a user's chart of months offers. */
@@ -233,8 +229,7 @@ export function resourcesTable(report: Pick<UserDetailReport, "resources">): Rep
 
 /** When an account was last active, as a cell: "Never" if it hasn't been. */
 export function lastActivityCell(lastActivity: string | null): ReportCell {
-  if (!lastActivity) return { text: gettext("Never"), csv: "" };
-  return { text: formatWhen(lastActivity), csv: lastActivity };
+  return whenCell(lastActivity, gettext("Never"));
 }
 
 /**

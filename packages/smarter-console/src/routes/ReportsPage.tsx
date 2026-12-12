@@ -9,18 +9,28 @@
  * @smarter/guardrail-reports': what each guardrail caught, a guardrail's detail (?kind=guardrails&id=<guardrail id>),
  * and the events that await review (?kind=guardrails&id=awaiting). The Class progress subject is
  * @smarter/account-reports' too: an account as a class, and a student's progress
- * (?kind=progress&id=class-<account id>-student-<user profile id>).
+ * (?kind=progress&id=class-<account id>-student-<user profile id>). So are the Budgets, and one budget's past billing
+ * periods (?kind=budgets&id=<constraint id>), and the Credentials, whose owners open in the Users subject. The Model
+ * costs subject is @smarter/provider-list's: what each model cost, and one model
+ * (?kind=modelcosts&id=<provider id>-<model>). The LLMHosts subject is @smarter/llmhost-list's.
  *
  * The choice is the page's query string, ?kind=<kind>&id=<resource id>, so that a report can be linked to, and the
  * browser's back button returns to the previous one. What the user may see is each api's decision. See
  * smarter.apps.dashboard.views.reports.
  */
-import { AccountReports, AccountsReports, ClassProgressReports } from "@smarter/account-reports";
+import {
+  AccountReports,
+  AccountsReports,
+  BudgetReports,
+  ClassProgressReports,
+  CredentialsReports,
+} from "@smarter/account-reports";
 import { CliUsageReports } from "@smarter/cli-reports";
 import { gettext, interpolate, WorkbenchHelp, type SessionContext } from "@smarter/common";
 import { ResourceReports, ResourceSummary } from "@smarter/common/reports";
 import { GuardrailReports } from "@smarter/guardrail-reports";
-import { ProviderReports } from "@smarter/provider-list";
+import { LLMHostReports } from "@smarter/llmhost-list";
+import { ModelCostReports, ProviderReports } from "@smarter/provider-list";
 import { ProxyReports } from "@smarter/proxy-list";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -49,9 +59,10 @@ const HELP_TEXT = gettext(
   "Every usage report in one place. Choose what to report on, then a resource, to see its reports: its requests, " +
     "calls, tokens and cost over a range, by user, API key, account, model and more. Without a resource, a kind " +
     "shows its summary: every resource of the kind that you may read, with its usage. Guardrails shows what each " +
-    "guardrail caught, and what awaits review. Accounts summarizes each " +
-    "account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and " +
-    "leads to each one's detail. Class progress shows what each student of an account did, and who hasn't started.",
+    "guardrail caught, and what awaits review. Model costs compares what the LLM models cost, and finds those without " +
+    "a price. LLMHosts shows what is running, and what its nodes cost. Accounts summarizes each account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and " +
+    "leads to each one's detail. Class progress shows what each student of an account did, and who hasn't started. Budgets shows which budgets " +
+    "were overrun, and how often, and Credentials which Secrets and API keys expire or aren't used.",
 );
 
 interface SubjectReportsProps {
@@ -63,10 +74,12 @@ interface SubjectReportsProps {
   label: string;
   /** Chooses a resource of the subject, e.g. a user of the user list, or null for none. */
   onChoose: (resourceId: string | null) => void;
+  /** Opens a user's detail, in the Users subject. */
+  onSelectUser: (userProfileId: number) => void;
 }
 
 /** The reports of the chosen subject, a kind's summary, or a prompt to choose a resource. */
-function SubjectReports({ sessionContext, kind, resourceId, label, onChoose }: SubjectReportsProps) {
+function SubjectReports({ sessionContext, kind, resourceId, label, onChoose, onSelectUser }: SubjectReportsProps) {
   if (kind === "cli") return <CliUsageReports sessionContext={sessionContext} />;
   if (kind === "guardrails") {
     return <GuardrailReports sessionContext={sessionContext} choice={resourceId} onChoose={onChoose} />;
@@ -94,6 +107,14 @@ function SubjectReports({ sessionContext, kind, resourceId, label, onChoose }: S
   if (kind === "progress") {
     return <ClassProgressReports sessionContext={sessionContext} choice={resourceId} onChoose={onChoose} />;
   }
+  if (kind === "budgets") {
+    return <BudgetReports sessionContext={sessionContext} choice={resourceId} onChoose={onChoose} />;
+  }
+  if (kind === "credentials") return <CredentialsReports sessionContext={sessionContext} onSelectUser={onSelectUser} />;
+  if (kind === "modelcosts") {
+    return <ModelCostReports sessionContext={sessionContext} choice={resourceId} onChoose={onChoose} />;
+  }
+  if (kind === "llmhosts") return <LLMHostReports sessionContext={sessionContext} />;
   if (resourceId === null) {
     if (isResourceKind(kind)) {
       const title = interpolate(gettext("%(kind)s usage"), { kind: label });
@@ -153,6 +174,9 @@ function ResourceChoice({ sessionContext, subject, resourceId, onChange }: Resou
   );
 }
 
+/** The subjects whose reports stay mounted when their choice changes. */
+const KEPT_MOUNTED: readonly SubjectKind[] = ["progress", "modelcosts", "budgets"];
+
 interface ReportsProps {
   session: ConsoleSession;
 }
@@ -168,8 +192,10 @@ function Reports({ session }: ReportsProps) {
   const apiUrl = subject?.kind === "cli" ? CLI_REPORTS_API_URL : "/api/web/";
   const sessionContext = useMemo(() => djangoSessionContext(session, apiUrl), [session, apiUrl]);
 
-  // the class progress keeps its range from a class to its student and back, so it isn't mounted anew for each.
-  const reportsKey = subject?.kind === "progress" ? subject.kind : `${subject?.kind}-${resourceId ?? ""}`;
+  // the class progress and the model costs keep their range from a list to one of its rows and back, and the budgets
+  // their answer, so they aren't mounted anew for each.
+  const isKeptMounted = subject !== null && KEPT_MOUNTED.includes(subject.kind);
+  const reportsKey = isKeptMounted ? subject.kind : `${subject?.kind}-${resourceId ?? ""}`;
 
   function choose(kind: SubjectKind | null, id: string | null) {
     const next = new URLSearchParams();
@@ -218,6 +244,7 @@ function Reports({ session }: ReportsProps) {
           resourceId={resourceId}
           label={subject.label}
           onChoose={(id) => choose(subject.kind, id)}
+          onSelectUser={(userProfileId) => choose("users", String(userProfileId))}
         />
       ) : (
         <p className="text-muted">{gettext("Choose what to report on.")}</p>

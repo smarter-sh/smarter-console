@@ -6,7 +6,14 @@ import { describe, expect, it, vi } from "vitest";
 import { BackButton, RangeControls, ReportStatus, ReportTerms, type RangeQuery } from "./controls";
 
 /** The controls, with a range of their own, as a report has. */
-function Controls({ onChange, ...props }: { onChange: (query: RangeQuery) => void; hasGranularity?: boolean }) {
+function Controls({
+  onChange,
+  ...props
+}: {
+  onChange: (query: RangeQuery) => void;
+  hasGranularity?: boolean;
+  hasMonths?: boolean;
+}) {
   const [query, setQuery] = useState<RangeQuery>({ start: null, end: null });
   function change(next: RangeQuery) {
     setQuery(next);
@@ -30,6 +37,15 @@ describe("RangeControls", () => {
     await user.clear(screen.getByLabelText("From"));
     await user.clear(screen.getByLabelText("To"));
     expect(onChange).toHaveBeenLastCalledWith({ start: null, end: null, granularity: "day" });
+  });
+
+  it("offers months to a report that has them, and only to it", async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Controls onChange={onChange} hasGranularity hasMonths />);
+    await userEvent.setup().selectOptions(screen.getByLabelText("Period"), "Month");
+    expect(onChange).toHaveBeenLastCalledWith({ start: null, end: null, granularity: "month" });
+    rerender(<Controls onChange={onChange} hasGranularity />);
+    expect(screen.queryByRole("option", { name: "Month" })).not.toBeInTheDocument();
   });
 
   it("has no periods for a report that isn't by day or week", () => {

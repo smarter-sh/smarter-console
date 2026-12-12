@@ -4,10 +4,20 @@
  */
 import { http, HttpResponse } from "msw";
 
-import type { ProviderUsageReport } from "../contract.gen";
+import { MODEL_COST_DETAIL_URL, MODEL_COSTS_URL } from "../components/ModelCosts/api";
+import type { ModelCostDetailReport, ModelCostsReport, ProviderUsageReport } from "../contract.gen";
 import type { Provider } from "../lib/Types";
 
-import { ACTIONS_URL as BASE, API_URL, makeObject, makeUsageReport, ownedObjects, sharedObjects } from "./fixtures";
+import {
+  ACTIONS_URL as BASE,
+  API_URL,
+  makeModelCostDetail,
+  makeModelCosts,
+  makeObject,
+  makeUsageReport,
+  ownedObjects,
+  sharedObjects,
+} from "./fixtures";
 
 /** The list api: the owned and shared objects. */
 export function listHandlers(owned: Provider[] = ownedObjects, shared: Provider[] = sharedObjects) {
@@ -44,4 +54,20 @@ export function usageHandlers(report: ProviderUsageReport = makeUsageReport()) {
 /** The usage report api refuses the query. */
 export const usageErrorHandlers = [
   http.get(USAGE_URL, () => HttpResponse.json({ error: "start must not be after end." }, { status: 400 })),
+];
+
+/** The Model costs api: the report, whatever the range. */
+export function modelCostsHandlers(report: ModelCostsReport = makeModelCosts()) {
+  return [http.get(MODEL_COSTS_URL, () => HttpResponse.json(report))];
+}
+
+/** One model's api: the report, whatever the model and range. */
+export function modelCostDetailHandlers(report: ModelCostDetailReport = makeModelCostDetail()) {
+  return [http.get(MODEL_COST_DETAIL_URL, () => HttpResponse.json(report))];
+}
+
+/** The Model costs apis refuse or fail. */
+export const modelCostsErrorHandlers = [
+  http.get(MODEL_COSTS_URL, () => HttpResponse.json({ error: "start must not be after end." }, { status: 400 })),
+  http.get(MODEL_COST_DETAIL_URL, () => HttpResponse.json({ error: "Provider 9 not found." }, { status: 404 })),
 ];

@@ -11,13 +11,14 @@
  */
 import { gettext } from "@smarter/common";
 import {
+  blankCell,
   breakdownTable,
   datedPeriods,
-  formatWhen,
   integerCell,
   nameCell,
   periodRows,
   totalsRow,
+  whenCell,
   type MetricOption,
   type NamedUsage,
   type ReportCell,
@@ -82,8 +83,7 @@ export function chartMetrics(): MetricOption<ChartMetric>[] {
 
 /** When a guardrail last triggered, as a cell: "Never" if it hasn't. */
 export function lastTriggeredCell(lastEventAt: string | null): ReportCell {
-  if (!lastEventAt) return { text: gettext("Never"), csv: "" };
-  return { text: formatWhen(lastEventAt), csv: lastEventAt };
+  return whenCell(lastEventAt, gettext("Never"));
 }
 
 /** A guardrail's category, as a cell: blank for a deleted guardrail. */
@@ -97,7 +97,7 @@ function categoryCell(row: GuardrailSummaryRow): ReportCell {
  * onSelect, each name opens the guardrail's detail, or a deleted one's events: see lib/choices.
  */
 export function summaryTable(report: GuardrailSummaryReport, onSelect?: (choice: string) => void): ReportTable {
-  const blank: ReportCell = { text: "", csv: "" };
+  const blank = blankCell();
   return {
     title: gettext("Guardrails"),
     csvName: "summary",

@@ -9,7 +9,12 @@ import { handlers as accountReportHandlers } from "@smarter/account-reports/mock
 import { usageHandlers as cliUsageHandlers } from "@smarter/cli-reports/mocks";
 import { dashboardHandlers } from "@smarter/dashboard/mocks";
 import { handlers as guardrailReportHandlers } from "@smarter/guardrail-reports/mocks";
-import { usageHandlers as providerUsageHandlers } from "@smarter/provider-list/mocks";
+import { reportHandlers as llmhostReportHandlers } from "@smarter/llmhost-list/mocks";
+import {
+  modelCostDetailHandlers,
+  modelCostsHandlers,
+  usageHandlers as providerUsageHandlers,
+} from "@smarter/provider-list/mocks";
 import { usageHandlers as proxyUsageHandlers } from "@smarter/proxy-list/mocks";
 
 import { recordRequestPaths, resourceReportErrorHandlers, resourceReportHandlers } from "@test/resourceReports";
@@ -72,12 +77,18 @@ describe("the Reports page", () => {
       "LLM Tools",
       "Extensions",
       "MCP Clients",
+      "Vectorsearches",
+      "Vectorstores",
       "Providers",
+      "Model costs",
       "Guardrails",
+      "LLMHosts",
       "Smarter CLI",
       "Accounts",
       "Users",
       "Class progress",
+      "Budgets",
+      "Credentials",
     ]);
   });
 
@@ -231,6 +242,66 @@ describe("the Reports page", () => {
     await user.click(screen.getByRole("button", { name: /Back to the class/ }));
     expect(router.state.location.search).toBe("?kind=progress&id=class-1");
     expect(screen.getByLabelText("Period")).toHaveValue("week");
+  });
+
+  it("shows what the models cost, and one model in its query string, and keeps the range between them", async () => {
+    server.use(userSessionHandler, ...modelCostsHandlers(), ...modelCostDetailHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports");
+    await user.selectOptions(await subjectMenu(), "modelcosts");
+    expect(router.state.location.search).toBe("?kind=modelcosts");
+    expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+    await user.selectOptions(await screen.findByLabelText("Period"), "month");
+    const [button] = await screen.findAllByRole("button", { name: "meta-llama/llama-4" });
+    await user.click(button);
+    expect(new URLSearchParams(router.state.location.search).get("id")).toBe("2-meta-llama/llama-4");
+    expect(await screen.findByRole("heading", { name: "Usage by source" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Period")).toHaveValue("month");
+    await user.click(screen.getByRole("button", { name: /Back to every model/ }));
+    expect(router.state.location.search).toBe("?kind=modelcosts");
+  });
+
+  it("shows the budgets, and one's past billing periods in its query string", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports?kind=budgets");
+    await user.click(await screen.findByRole("button", { name: "monthly_ten_dollars" }));
+    expect(router.state.location.search).toBe("?kind=budgets&id=1");
+    expect(screen.getByRole("article", { name: "monthly_ten_dollars · ada" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back to the budgets/ }));
+    expect(router.state.location.search).toBe("?kind=budgets");
+  });
+
+  it("shows the credentials, and opens an owner in the Users subject", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports?kind=credentials");
+    await user.click(await screen.findByRole("button", { name: "grace (inactive)" }));
+    expect(router.state.location.search).toBe("?kind=users&id=8");
+    expect(await screen.findByRole("button", { name: /Back to the users/ })).toBeInTheDocument();
+  });
+
+  it("shows the LLMHosts", async () => {
+    server.use(userSessionHandler, ...llmhostReportHandlers());
+    mountAt("/dashboard/reports?kind=llmhosts");
+    expect(await screen.findByRole("article", { name: "LLMHosts" })).toBeInTheDocument();
+  });
+
+  it("offers the LLMHosts and the vector databases only when they are enabled", async () => {
+    const flags = { ...userSession.flags, llmhost: false, vectorsearch: false, vectorstore: false };
+    server.use(sessionHandler({ ...userSession, flags }));
+    mountAt("/dashboard/reports?kind=llmhosts");
+    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
+    const menu = within(await subjectMenu());
+    for (const name of ["LLMHosts", "Vectorsearches", "Vectorstores"]) {
+      expect(menu.queryByRole("option", { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it("shows the Vectorstores' summary", async () => {
+    server.use(userSessionHandler, ...resourceReportHandlers("vectorstore"));
+    mountAt("/dashboard/reports?kind=vectorstore");
+    expect(await screen.findByRole("article", { name: "Vectorstores usage" })).toBeInTheDocument();
   });
 
   it("ignores a kind that it doesn't offer", async () => {

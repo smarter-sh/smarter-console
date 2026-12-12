@@ -2,8 +2,8 @@
  * Formatting of a Proxy's usage report that its Reports tab adds to @smarter/common/reports': its metrics and its
  * error rate.
  */
-import { currentLanguage, gettext } from "@smarter/common";
-import type { MetricOption } from "@smarter/common/reports";
+import { gettext } from "@smarter/common";
+import { formatPercent, type MetricOption } from "@smarter/common/reports";
 
 import type { ProxyUsageTotals } from "../../contract.gen";
 
@@ -21,6 +21,5 @@ export const METRICS: MetricOption<Metric>[] = [
 /** The share of requests that failed, e.g. "2.5%", or "–" when there were none. */
 export function formatErrorRate(totals: Pick<ProxyUsageTotals, "requests" | "errors">): string {
   if (totals.requests === 0) return "–";
-  const formatter = new Intl.NumberFormat(currentLanguage(), { style: "percent", maximumFractionDigits: 1 });
-  return formatter.format(totals.errors / totals.requests);
+  return formatPercent(totals.errors / totals.requests);
 }

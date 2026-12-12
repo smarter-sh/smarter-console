@@ -4,7 +4,13 @@
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
-import type { ProviderBilling, ProviderUsagePeriod, ProviderUsageReport } from "../contract.gen";
+import type {
+  ModelCostDetailReport,
+  ModelCostsReport,
+  ProviderBilling,
+  ProviderUsagePeriod,
+  ProviderUsageReport,
+} from "../contract.gen";
 import type { Provider } from "../lib/Types";
 
 export const API_URL = "/api/web/provider/listview/";
@@ -305,3 +311,131 @@ export const superuserUsageReport: ProviderUsageReport = makeUsageReport({ scope
 
 /** The usage report of a user who sees only their own calls. */
 export const ownUsageReport: ProviderUsageReport = makeUsageReport({ scope: "own", users: [] });
+
+/**
+ * The Model costs report, as a superuser sees it: a model with a price, one whose calls before its price had none, one
+ * without a price, one of a deleted Provider, and the calls that no model can be named for. See
+ * smarter.apps.provider.reports.model_costs.
+ */
+export function makeModelCosts(overrides: Partial<ModelCostsReport> = {}): ModelCostsReport {
+  const { periods } = makeUsageReport();
+  return {
+    scope: "all",
+    granularity: "day",
+    start: "2026-12-02",
+    end: "2026-12-08",
+    totals: {
+      requests: 30,
+      promptTokens: 3000,
+      completionTokens: 1500,
+      totalTokens: 4500,
+      cost: 0.45,
+      unpricedRequests: 6,
+    },
+    periods: periods.map((period, index) => ({ ...period, unpricedRequests: index === 2 ? 6 : 0 })),
+    models: [
+      {
+        providerId: 1,
+        providerName: "first_example",
+        model: "gpt-5-mini",
+        requests: 16,
+        promptTokens: 1600,
+        completionTokens: 800,
+        totalTokens: 2400,
+        cost: 0.36,
+        unpricedRequests: 0,
+        costPerMillion: 150,
+        isPriced: true,
+        lastCalledAt: "2026-12-08T09:30:00Z",
+      },
+      {
+        providerId: 1,
+        providerName: "first_example",
+        model: "gpt-5-mini-2026-08-07",
+        requests: 6,
+        promptTokens: 600,
+        completionTokens: 300,
+        totalTokens: 900,
+        cost: 0.06,
+        unpricedRequests: 2,
+        costPerMillion: 0.2364,
+        isPriced: true,
+        lastCalledAt: "2026-12-07T09:30:00Z",
+      },
+      {
+        providerId: null,
+        providerName: "",
+        model: "retired-model",
+        requests: 2,
+        promptTokens: 200,
+        completionTokens: 100,
+        totalTokens: 300,
+        cost: 0.03,
+        unpricedRequests: 0,
+        costPerMillion: 100,
+        isPriced: false,
+        lastCalledAt: "2026-12-03T09:30:00Z",
+      },
+      {
+        providerId: 2,
+        providerName: "second_example",
+        model: "meta-llama/llama-4",
+        requests: 4,
+        promptTokens: 400,
+        completionTokens: 200,
+        totalTokens: 600,
+        cost: 0,
+        unpricedRequests: 4,
+        costPerMillion: null,
+        isPriced: false,
+        lastCalledAt: "2026-12-04T09:30:00Z",
+      },
+      {
+        providerId: null,
+        providerName: "",
+        model: "(not attributed)",
+        requests: 2,
+        promptTokens: 200,
+        completionTokens: 100,
+        totalTokens: 300,
+        cost: 0,
+        unpricedRequests: 0,
+        costPerMillion: 0,
+        isPriced: false,
+        lastCalledAt: null,
+      },
+    ],
+    pricesUrl: "/admin/account/llmprices/",
+    ...overrides,
+  };
+}
+
+/** One model's report, as a superuser sees it: a dated release that has its base model's price. */
+export function makeModelCostDetail(overrides: Partial<ModelCostDetailReport> = {}): ModelCostDetailReport {
+  const { granularity, start, end, totals, periods, accounts, users, sources } = makeUsageReport();
+  return {
+    scope: "all",
+    providerId: 1,
+    providerName: "first_example",
+    model: "gpt-5-mini-2026-08-07",
+    granularity,
+    start,
+    end,
+    price: {
+      model: "gpt-5-mini",
+      price: 0.6875,
+      inputPrice: 0.25,
+      outputPrice: 2,
+      source: "llm",
+      sourceUrl: "https://example.com/pricing",
+      checkedAt: "2026-12-06T06:00:00Z",
+    },
+    pricesUrl: "/admin/account/llmprices/",
+    totals,
+    periods,
+    accounts,
+    users,
+    sources,
+    ...overrides,
+  };
+}

@@ -22,7 +22,16 @@ describe("the reports' urls", () => {
     expect(usageUrl("apikey", "4f1c2a9e", {})).toBe("/api/web/authtoken/reports/usage/4f1c2a9e/");
     expect(usageUrl("extension", "weather", {})).toBe("/api/web/llmtool/reports/extensions/usage/weather/");
     expect(Object.keys(RESOURCE_REPORT_URLS).sort()).toEqual(
-      ["apikey", "customdomain", "extension", "llmclient", "llmtool", "mcpclient"].sort(),
+      [
+        "apikey",
+        "customdomain",
+        "extension",
+        "llmclient",
+        "llmtool",
+        "mcpclient",
+        "vectorsearch",
+        "vectorstore",
+      ].sort(),
     );
   });
 

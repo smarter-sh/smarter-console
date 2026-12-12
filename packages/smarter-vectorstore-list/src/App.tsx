@@ -6,6 +6,7 @@
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
 
 import type { Vectorstore, VectorstoreListViewProps, VectorstoreDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -25,12 +26,24 @@ export type VectorstoreTabbedViewContext = Omit<TabbedViewContext<Vectorstore>, 
   DetailView: React.ComponentType<VectorstoreDetailViewProps>;
 };
 
+/**
+ * The list's Vectorstore usage button: the usage of every Vectorstore that the user may read, the unused ones too. See
+ * ResourceSummaryButton in @smarter/common/reports.
+ */
+function UsageSummary({ sessionContext }: { sessionContext: SessionContext }) {
+  return (
+    <ResourceSummaryButton sessionContext={sessionContext} kind="vectorstore" title={gettext("Vectorstore usage")} />
+  );
+}
+
 const vectorstoreTabbedListViewContext: VectorstoreTabbedViewContext = {
   objectType: {} as Vectorstore,
   objectTypeName: "vectorstore",
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: resourceReportTabs<Vectorstore>("vectorstore", (vectorstore) => String(vectorstore.id)),
+  toolbarActions: UsageSummary,
 };
 
 interface AppProps {

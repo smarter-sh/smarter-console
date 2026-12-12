@@ -12,7 +12,12 @@ import type {
   AccountUser,
   AccountUsersBand,
   AccountUsersReport,
+  BudgetHistoryPeriod,
+  BudgetHistoryReport,
+  BudgetHistoryRow,
   ClassProgressReport,
+  CredentialRow,
+  CredentialsReport,
   StudentProgress,
   StudentProgressReport,
   UserDetailReport,
@@ -506,6 +511,155 @@ export function makeStudentProgress(overrides: Partial<StudentProgressReport> = 
       { thing: "Proxy", command: "passthrough", statusCode: 429, requests: 1 },
     ],
     resources: makeUserDetail().resources,
+    ...overrides,
+  };
+}
+
+/** A budget's billing periods: their beginnings, and what was spent in each, against a limit. */
+function makePeriods(starts: string[], actuals: number[], limit: number | null): BudgetHistoryPeriod[] {
+  return starts.map((start, index) => {
+    const actual = actuals[index];
+    return {
+      start,
+      actual,
+      percent: limit === null ? null : (actual / limit) * 100,
+      isOver: limit !== null && actual >= limit,
+    };
+  });
+}
+
+/** A budget that is attached to a user: $10 per month, over it now, which blocks them. */
+export function makeBudgetRow(overrides: Partial<BudgetHistoryRow> = {}): BudgetHistoryRow {
+  const periods = makePeriods(
+    ["2026-10-01T00:00:00Z", "2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z"],
+    [4, 11, 12.5],
+    10,
+  );
+  return {
+    constraintId: 1,
+    budgetId: 1,
+    budgetName: "monthly_ten_dollars",
+    resourceKind: "UserProfile",
+    resourceName: "ada",
+    period: "month",
+    unit: "cost",
+    action: "block",
+    startDate: "2026-10-03T09:00:00Z",
+    expiresAt: null,
+    isActive: true,
+    isExpired: false,
+    isLocked: true,
+    periodicLimit: 10,
+    periodicActual: 12.5,
+    periodicPercent: 125,
+    absoluteLimit: 100,
+    absoluteActual: 27.5,
+    absolutePercent: 27.5,
+    isOver: true,
+    warnedAt: "2026-12-07T10:00:00Z",
+    exceededAt: "2026-12-09T15:00:00Z",
+    periodsOver: 2,
+    periods,
+    ...overrides,
+  };
+}
+
+/** The budget history, as a superuser sees it: a locked user, an API key's tokens by week, and a deleted resource. */
+export function makeBudgetHistory(overrides: Partial<BudgetHistoryReport> = {}): BudgetHistoryReport {
+  const weekly = makeBudgetRow({
+    constraintId: 2,
+    budgetId: 2,
+    budgetName: "weekly_tokens",
+    resourceKind: "SmarterAuthToken",
+    resourceName: "production_backend",
+    period: "week",
+    unit: "tokens",
+    action: "warn",
+    isLocked: false,
+    periodicLimit: 40000,
+    periodicActual: 12000,
+    periodicPercent: 30,
+    absoluteLimit: null,
+    absoluteActual: null,
+    absolutePercent: null,
+    isOver: false,
+    warnedAt: null,
+    exceededAt: null,
+    periodsOver: 0,
+    periods: makePeriods(["2026-11-30T00:00:00Z", "2026-12-07T00:00:00Z"], [8000, 12000], 40000),
+  });
+  const total = makeBudgetRow({
+    constraintId: 3,
+    budgetId: 3,
+    budgetName: "total_only",
+    resourceKind: "LLMClient",
+    resourceName: "",
+    period: "hour",
+    isActive: false,
+    isLocked: false,
+    isOver: false,
+    periodicLimit: null,
+    periodicActual: 0.5,
+    periodicPercent: null,
+    exceededAt: null,
+    periodsOver: 0,
+    periods: makePeriods(["2026-12-11T14:00:00Z"], [0.5], null),
+  });
+  return {
+    scope: "all",
+    totals: { attached: 3, overNow: 1, locked: 1, withOverruns: 1 },
+    budgets: [makeBudgetRow(), weekly, total],
+    ...overrides,
+  };
+}
+
+/** A credential: an API key that is in use, by default. */
+export function makeCredential(overrides: Partial<CredentialRow> = {}): CredentialRow {
+  return {
+    kind: "apikey",
+    credentialId: "4f1c2a9e-0d8b-4a57-9b1e-2c3d4e5f6a7b",
+    name: "production_backend",
+    userProfileId: 7,
+    username: "ada",
+    ownerIsActive: true,
+    accountId: 1,
+    companyName: "Acme University",
+    createdAt: "2026-06-01T10:00:00Z",
+    lastUsedAt: "2026-12-11T08:00:00Z",
+    expiresAt: null,
+    usedBy: null,
+    status: "ok",
+    ...overrides,
+  };
+}
+
+/** The credentials, as a superuser sees them: an expired Secret, a key that nobody used, and one in use. */
+export function makeCredentials(overrides: Partial<CredentialsReport> = {}): CredentialsReport {
+  return {
+    scope: "all",
+    expiringWithinDays: 30,
+    idleAfterDays: 90,
+    totals: { secrets: 1, apiKeys: 2, expired: 1, expiring: 0, inactive: 0, neverUsed: 1, idle: 0, ok: 1 },
+    credentials: [
+      makeCredential({
+        kind: "secret",
+        credentialId: "12",
+        name: "example_api_key",
+        expiresAt: "2026-12-01T00:00:00Z",
+        usedBy: 2,
+        status: "expired",
+      }),
+      makeCredential({
+        credentialId: "9a1c2a9e-0d8b-4a57-9b1e-2c3d4e5f6a7b",
+        name: "old_laptop",
+        userProfileId: 8,
+        username: "grace",
+        ownerIsActive: false,
+        lastUsedAt: null,
+        status: "never_used",
+      }),
+      makeCredential(),
+    ],
     ...overrides,
   };
 }

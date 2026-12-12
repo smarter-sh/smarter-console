@@ -26,6 +26,7 @@ import {
   type SessionContext,
 } from "@smarter/common";
 import {
+  blankCell,
   NO_PRINT_CLASS,
   PrintableReport,
   StatSummary,
@@ -123,7 +124,7 @@ function Band({ band, onSelectUser }: { band: AccountUsersBand; onSelectUser: (u
 
 /** Some blank cells. */
 function blankCells(count: number): ReportCell[] {
-  return Array.from({ length: count }, () => ({ text: "", csv: "" }));
+  return Array.from({ length: count }, () => blankCell());
 }
 
 /** The banded table: one band per account, and the report's totals. */

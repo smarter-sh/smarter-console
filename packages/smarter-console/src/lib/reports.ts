@@ -1,13 +1,14 @@
 /**
  * What the Reports page (routes/ReportsPage) reports on: the kinds of resources that have usage reports, the
- * Smarter cli, the guardrails, the accounts and the users, and how it lists the resources of a kind.
+ * Smarter cli, the guardrails, the LLM models, the LLMHosts, the accounts and their users, and how it lists the
+ * resources of a kind.
  *
  * A kind of the resource usage reports (@smarter/common/reports' ResourceReports) lists its resources from its
  * summary, which names every resource of the kind that the user may read. Providers and Proxies have no summary:
- * their list api names them. The cli, the guardrails, the accounts and the users have no resources to choose: each is
- * one subject, whose reports are a package's own (@smarter/cli-reports, @smarter/guardrail-reports and
- * @smarter/account-reports), and lead to a guardrail's, an account's or a user's detail. So is the class progress,
- * @smarter/account-reports' too, which leads to a student's.
+ * their list api names them. The whole subjects, e.g. the cli, the guardrails and the users, have no resources to
+ * choose: each one's reports are a package's own (@smarter/cli-reports, @smarter/guardrail-reports,
+ * @smarter/provider-list, @smarter/llmhost-list and @smarter/account-reports), and most lead to a detail, e.g. a
+ * guardrail's, a model's or a user's.
  */
 import { getDjangoUrl, gettext, interpolate, type SessionContext } from "@smarter/common";
 import { fetchSummary, type ResourceReportKind } from "@smarter/common/reports";
@@ -18,12 +19,23 @@ import type { ConsoleSession } from "@/contract.gen";
 export type SubjectKind = ResourceReportKind | "provider" | "proxy" | WholeSubjectKind;
 
 /** The subjects that have no resources to choose. */
-export type WholeSubjectKind = "cli" | "guardrails" | "accounts" | "users" | "progress";
+export type WholeSubjectKind =
+  "cli" | "guardrails" | "modelcosts" | "llmhosts" | "accounts" | "users" | "progress" | "budgets" | "credentials";
 
 /** The whole subjects' kinds. */
-const WHOLE_SUBJECTS: readonly SubjectKind[] = ["cli", "guardrails", "accounts", "users", "progress"];
+const WHOLE_SUBJECTS: readonly SubjectKind[] = [
+  "cli",
+  "guardrails",
+  "modelcosts",
+  "llmhosts",
+  "accounts",
+  "users",
+  "progress",
+  "budgets",
+  "credentials",
+];
 
-/** Whether a subject has no resources to choose: the cli, the guardrails, the accounts, the users and the classes. */
+/** Whether a subject has no resources to choose, e.g. the cli or the users. */
 export function isWholeSubject(kind: SubjectKind): kind is WholeSubjectKind {
   return WHOLE_SUBJECTS.includes(kind);
 }
@@ -46,13 +58,19 @@ export function subjects(): Subject[] {
     { kind: "llmtool", label: gettext("LLM Tools") },
     { kind: "extension", label: gettext("Extensions") },
     { kind: "mcpclient", label: gettext("MCP Clients") },
+    { kind: "vectorsearch", label: gettext("Vectorsearches"), visible: (session) => session.flags.vectorsearch },
+    { kind: "vectorstore", label: gettext("Vectorstores"), visible: (session) => session.flags.vectorstore },
     { kind: "provider", label: gettext("Providers") },
+    { kind: "modelcosts", label: gettext("Model costs") },
     { kind: "proxy", label: gettext("Proxies"), visible: (session) => session.flags.proxy },
     { kind: "guardrails", label: gettext("Guardrails"), visible: (session) => session.flags.guardrail },
+    { kind: "llmhosts", label: gettext("LLMHosts"), visible: (session) => session.flags.llmhost },
     { kind: "cli", label: gettext("Smarter CLI") },
     { kind: "accounts", label: gettext("Accounts") },
     { kind: "users", label: gettext("Users") },
     { kind: "progress", label: gettext("Class progress") },
+    { kind: "budgets", label: gettext("Budgets") },
+    { kind: "credentials", label: gettext("Credentials") },
   ];
 }
 

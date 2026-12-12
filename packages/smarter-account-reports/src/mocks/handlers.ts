@@ -8,17 +8,21 @@ import type {
   AccountDetailReport,
   AccountSummaryReport,
   AccountUsersReport,
+  BudgetHistoryReport,
   ClassProgressReport,
+  CredentialsReport,
   StudentProgressReport,
   UserDetailReport,
 } from "../contract.gen";
-import { ACCOUNT_REPORTS_URL } from "../lib/api";
+import { ACCOUNT_REPORTS_URL, BUDGET_HISTORY_URL, CREDENTIALS_URL } from "../lib/api";
 
 import {
   accountChoices,
   makeAccountDetail,
   makeAccountSummary,
+  makeBudgetHistory,
   makeClassProgress,
+  makeCredentials,
   makeStudentProgress,
   makeUserDetail,
   makeUsersReport,
@@ -121,6 +125,16 @@ export function studentProgressHandlers(report: StudentProgressReport = makeStud
   return [http.get(STUDENT_PROGRESS_URL, () => HttpResponse.json(report))];
 }
 
+/** The budget history api: the report. */
+export function budgetHistoryHandlers(report: BudgetHistoryReport = makeBudgetHistory()) {
+  return [http.get(BUDGET_HISTORY_URL, () => HttpResponse.json(report))];
+}
+
+/** The credentials api: the report. */
+export function credentialsHandlers(report: CredentialsReport = makeCredentials()) {
+  return [http.get(CREDENTIALS_URL, () => HttpResponse.json(report))];
+}
+
 /** Every api refuses or fails. */
 export const errorHandlers = [
   http.get(USERS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
@@ -130,6 +144,8 @@ export const errorHandlers = [
   http.get(ACCOUNT_DETAIL_URL, () => HttpResponse.json({ error: "Account 1 not found." }, { status: 404 })),
   http.get(CLASS_PROGRESS_URL, () => HttpResponse.json({ error: "Account 9 not found." }, { status: 404 })),
   http.get(STUDENT_PROGRESS_URL, () => HttpResponse.json({ error: "User 7 not found." }, { status: 404 })),
+  http.get(BUDGET_HISTORY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(CREDENTIALS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
 ];
 
 /** Every api, answered. */
@@ -141,5 +157,7 @@ export function handlers() {
     ...accountDetailHandlers(),
     ...classProgressHandlers(),
     ...studentProgressHandlers(),
+    ...budgetHistoryHandlers(),
+    ...credentialsHandlers(),
   ];
 }

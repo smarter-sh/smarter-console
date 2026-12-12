@@ -6,7 +6,7 @@
 import { formatCost } from "../components/ApiKeyManager/format";
 import { gettext, interpolate } from "../lib/i18n";
 
-import { csvField, formatInteger, periodName, type Granularity } from "./format";
+import { csvField, formatInteger, formatPercent, formatWhen, periodName, type Granularity } from "./format";
 // the shared report classes, for the views that draw their own report markup from these helpers, e.g. the Proxy's
 // History: see index.tsx
 import "./styles.css";
@@ -239,6 +239,29 @@ export function integerCell(value: number): ReportCell {
 /** A cost, in USD, as a cell. */
 export function costCell(value: number): ReportCell {
   return { text: formatCost(value), csv: value, format: "cost" };
+}
+
+/** A blank cell: no figure, and no total. */
+export function blankCell(): ReportCell {
+  return { text: "", csv: "" };
+}
+
+/** A share, e.g. 0.125, as a cell, "12.5%", or a dash if there is none. Shares aren't added up. */
+export function percentCell(share: number | null): ReportCell {
+  if (share === null) return { text: "—", csv: "" };
+  return { text: formatPercent(share), csv: share };
+}
+
+/** When something happened, as a cell, or what says that it never did, e.g. "Never", or a dash. */
+export function whenCell(when: string | null, never = "—"): ReportCell {
+  if (!when) return { text: never, csv: "" };
+  return { text: formatWhen(when), csv: when };
+}
+
+/** The day of something, in the browser's time zone, as a cell of a wide table, with its exact time in the CSV. */
+export function dayCell(when: string | null, never = "—"): ReportCell {
+  if (!when) return { text: never, csv: "" };
+  return { text: new Date(when).toLocaleDateString(undefined, { dateStyle: "medium" }), csv: when };
 }
 
 /** The totals row, named "Total". */

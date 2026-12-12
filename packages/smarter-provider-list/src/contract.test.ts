@@ -1,5 +1,5 @@
 /**
- * The contract between a Provider's Reports tab and the Smarter backend: contract/provider-usage.schema.json, which
+ * The contract between a Provider's Reports tab, the Model costs reports and the Smarter backend: contract/provider-usage.schema.json, which
  * the backend generates from its Pydantic models (smarter.apps.provider.api.web.reports.usage_contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
@@ -13,7 +13,14 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 
-import { makeBilling, makeUsageReport, ownUsageReport, superuserUsageReport } from "@/mocks/fixtures";
+import {
+  makeBilling,
+  makeModelCostDetail,
+  makeModelCosts,
+  makeUsageReport,
+  ownUsageReport,
+  superuserUsageReport,
+} from "@/mocks/fixtures";
 
 const root = path.resolve(import.meta.dirname, "..");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "contract", "provider-usage.schema.json"), "utf-8"));
@@ -61,6 +68,12 @@ describe("the test fixtures match the contract", () => {
       apiKeys: [],
     });
     expect(errors("ProviderBilling", notConfigured)).toEqual([]);
+  });
+
+  it("model costs, and one model's", () => {
+    expect(errors("ModelCostsReport", makeModelCosts())).toEqual([]);
+    expect(errors("ModelCostDetailReport", makeModelCostDetail())).toEqual([]);
+    expect(errors("ModelCostDetailReport", makeModelCostDetail({ price: null, pricesUrl: null }))).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {

@@ -1,8 +1,8 @@
 /**
  * Example data and MSW handlers of the resource usage reports (@smarter/common/reports' ResourceReports,
  * ResourceHistory and ResourceSummary), for the tests and stories of this package, and of the list packages that show
- * them: an LLMClient's, API key's, Custom Domain's, LLM tool's, Extension's or MCPClient's Reports and History tabs,
- * and their lists' usage summaries.
+ * them: an LLMClient's, API key's, Custom Domain's, LLM tool's, Extension's, MCPClient's, Vectorsearch's or
+ * Vectorstore's Reports and History tabs, and their lists' usage summaries.
  *
  *     import { resourceReportHandlers } from "@test/resourceReports";
  *     server.use(...listHandlers(), resourceDetailHandler(), ...resourceReportHandlers("llmclient"));
@@ -50,6 +50,8 @@ export const KIND_BREAKDOWNS: Record<ResourceReportKind, ResourceUsageReport["br
   llmtool: TOOL,
   extension: TOOL,
   mcpclient: TOOL,
+  vectorsearch: TOOL,
+  vectorstore: TOOL,
 };
 
 /** A usage, from its requests: each costs 2 calls of 150 tokens, at $0.0075 a call, and one in ten fails. */

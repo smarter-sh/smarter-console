@@ -84,6 +84,12 @@ export function formatInteger(value: number): string {
   return new Intl.NumberFormat(currentLanguage()).format(value);
 }
 
+/** A share, e.g. 0.125 as "12.5%", with at most one decimal. */
+export function formatPercent(share: number): string {
+  const formatter = new Intl.NumberFormat(currentLanguage(), { style: "percent", maximumFractionDigits: 1 });
+  return formatter.format(share);
+}
+
 /** A metric's value, compact, e.g. "$1.25" for the cost or "12.3K" for any other, for the chart's axis. */
 export function formatMetric(metric: string, value: number): string {
   if (metric === "cost") return formatCost(value);

@@ -17,6 +17,10 @@
  *   default, it covers the last 30 days, or 12 weeks.
  * - GET /api/web/account/reports/student-progress/<user profile id>/: one student's progress, with granularity, start
  *   and end.
+ * - GET /api/web/account/reports/budget-history/: every budget that is attached to a resource that the user may see, with
+ *   the spending of its last billing periods.
+ * - GET /api/web/account/reports/credentials/: the Secrets and Smarter API keys of the users whom the user may see,
+ *   without their values.
  *
  * Whom a user sees is the backend's decision: a superuser everyone, an account's administrator their account's
  * users, anyone else only themselves, and no account in the account summary or an account's detail.
@@ -31,8 +35,10 @@ import type {
   AccountSummaryQuery,
   AccountSummaryReport,
   AccountUsersReport,
+  BudgetHistoryReport,
   ClassProgressQuery,
   ClassProgressReport,
+  CredentialsReport,
   StudentProgressQuery,
   StudentProgressReport,
   UserDetailQuery,
@@ -62,6 +68,18 @@ export const CLASS_PROGRESS_QUERY_KEY = "smarter-class-progress";
 
 /** The first key of every student progress query. */
 export const STUDENT_PROGRESS_QUERY_KEY = "smarter-student-progress";
+
+/** The first key of the budget history's query. */
+export const BUDGET_HISTORY_QUERY_KEY = "smarter-budget-history";
+
+/** The first key of the credentials' query. */
+export const CREDENTIALS_QUERY_KEY = "smarter-credentials";
+
+/** The url of the budget history. */
+export const BUDGET_HISTORY_URL = `${ACCOUNT_REPORTS_URL}budget-history/`;
+
+/** The url of the credentials. */
+export const CREDENTIALS_URL = `${ACCOUNT_REPORTS_URL}credentials/`;
 
 /** What a class's and a student's progress share: the range, its periods, and whether administrators are listed. */
 export interface ProgressQuery {
@@ -202,4 +220,14 @@ export function fetchStudentProgress(
   signal?: AbortSignal,
 ): Promise<StudentProgressReport> {
   return fetchReport(sessionContext, studentProgressUrl(userProfileId, query), signal);
+}
+
+/** Fetches the budget history. See fetchReport. */
+export function fetchBudgetHistory(sessionContext: SessionContext, signal?: AbortSignal): Promise<BudgetHistoryReport> {
+  return fetchReport(sessionContext, BUDGET_HISTORY_URL, signal);
+}
+
+/** Fetches the credentials. See fetchReport. */
+export function fetchCredentials(sessionContext: SessionContext, signal?: AbortSignal): Promise<CredentialsReport> {
+  return fetchReport(sessionContext, CREDENTIALS_URL, signal);
 }

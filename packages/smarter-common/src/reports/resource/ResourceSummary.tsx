@@ -25,7 +25,7 @@ import { useSmarterQueryClient } from "../../lib/query";
 import type { SessionContext } from "../../lib/Types";
 import { CHART_HEIGHT } from "../charts";
 import { PrintableReport } from "../document";
-import { costCell, integerCell, nameCell, totalsRow, type ReportTable } from "../reports";
+import { blankCell, costCell, integerCell, nameCell, totalsRow, type ReportTable } from "../reports";
 import { ReportTableView } from "../tables";
 import "../styles.css";
 
@@ -80,7 +80,7 @@ export function summaryTable(summary: ResourceUsageSummary): ReportTable {
   for (const row of summary.resources) {
     table.rows.push([nameCell(row.name), ...usage(row), { text: lastUsed(row.lastUsedAt), csv: row.lastUsedAt ?? "" }]);
   }
-  table.totals = [...totalsRow(usage(summary.totals)), { text: "", csv: "" }];
+  table.totals = [...totalsRow(usage(summary.totals)), blankCell()];
   return table;
 }
 

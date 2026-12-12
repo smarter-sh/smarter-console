@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, and a class's and a student's progress. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
+ * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, and the credentials. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
  */
 export interface SmarterAccountReportsApiContract {
   [k: string]: unknown;
@@ -433,6 +433,148 @@ export interface AccountUsersReport {
   users: number;
 }
 /**
+ * A resource's spending in one billing period, beside the budget's periodic limit as it is now.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "BudgetHistoryPeriod".
+ */
+export interface BudgetHistoryPeriod {
+  /**
+   * The spending, in the budget's unit, from when the budget was attached.
+   */
+  actual: number;
+  /**
+   * Whether the spending reached the periodic limit.
+   */
+  isOver: boolean;
+  /**
+   * The spending's share of the periodic limit, or null for none.
+   */
+  percent: number | null;
+  /**
+   * The period's beginning. A week starts on Monday.
+   */
+  start: string;
+}
+/**
+ * Every budget that is attached to a resource that the signed-in user may see, the most overrun first.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "BudgetHistoryReport".
+ */
+export interface BudgetHistoryReport {
+  budgets: BudgetHistoryRow[];
+  scope: "all" | "account" | "own";
+  totals: BudgetHistoryTotals;
+}
+/**
+ * A budget that is attached to a resource, and the resource's spending against it.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "BudgetHistoryRow".
+ */
+export interface BudgetHistoryRow {
+  /**
+   * All the spending since the budget was attached, or null without an absolute limit.
+   */
+  absoluteActual: number | null;
+  /**
+   * The limit of all the spending, or null for none.
+   */
+  absoluteLimit: number | null;
+  absolutePercent: number | null;
+  action: "block" | "warn";
+  budgetId: number;
+  budgetName: string;
+  /**
+   * The id of the budget's attachment to the resource.
+   */
+  constraintId: number;
+  /**
+   * When a limit was last reached.
+   */
+  exceededAt: string | null;
+  /**
+   * When it stops applying, or null for never.
+   */
+  expiresAt: string | null;
+  /**
+   * Whether the budget is enforced on the resource.
+   */
+  isActive: boolean;
+  /**
+   * Whether its duration has ended.
+   */
+  isExpired: boolean;
+  /**
+   * Whether it blocks charges to the resource now.
+   */
+  isLocked: boolean;
+  /**
+   * Whether the spending has reached either limit now.
+   */
+  isOver: boolean;
+  period: "hour" | "day" | "week" | "month";
+  /**
+   * The spending in the current billing period.
+   */
+  periodicActual: number;
+  /**
+   * The limit of a billing period, or null for none.
+   */
+  periodicLimit: number | null;
+  periodicPercent: number | null;
+  /**
+   * The last 12 billing periods, oldest first: fewer for a budget that was attached later. An hourly budget's are this month's, because older usage is kept by day.
+   */
+  periods: BudgetHistoryPeriod[];
+  /**
+   * How many of ``periods`` reached the periodic limit.
+   */
+  periodsOver: number;
+  /**
+   * The kind of resource, e.g. UserProfile, Account or LLMClient.
+   */
+  resourceKind: string;
+  /**
+   * Its name, e.g. a user's username, or empty for a deleted one.
+   */
+  resourceName: string;
+  /**
+   * When the budget began to apply to the resource.
+   */
+  startDate: string;
+  unit: "cost" | "tokens";
+  /**
+   * When its warning was last sent.
+   */
+  warnedAt: string | null;
+}
+/**
+ * The rows of a budget history, counted.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "BudgetHistoryTotals".
+ */
+export interface BudgetHistoryTotals {
+  /**
+   * The resources with a budget: the rows.
+   */
+  attached: number;
+  /**
+   * Those that a budget blocks now.
+   */
+  locked: number;
+  /**
+   * Those whose spending has reached a limit now.
+   */
+  overNow: number;
+  /**
+   * Those with a period that reached its limit.
+   */
+  withOverruns: number;
+}
+/**
  * One day's or week's requests of a class.
  *
  * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
@@ -673,6 +815,83 @@ export interface ClassProgressTotals {
   requests: number;
   students: number;
   unknown: number;
+}
+/**
+ * A Secret or a Smarter API key: never its value, nor any part of it.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "CredentialRow".
+ */
+export interface CredentialRow {
+  accountId: number;
+  companyName: string;
+  createdAt: string;
+  /**
+   * The Secret's id, or the API key's public key id.
+   */
+  credentialId: string;
+  /**
+   * When it expires, or null for never.
+   */
+  expiresAt: string | null;
+  kind: "secret" | "apikey";
+  /**
+   * When a use of it was last recorded, or null for never.
+   */
+  lastUsedAt: string | null;
+  name: string;
+  /**
+   * Whether its owner may sign in.
+   */
+  ownerIsActive: boolean;
+  /**
+   * A Secret that is attached to a resource is neither never_used nor idle.
+   */
+  status: "expired" | "expiring" | "inactive" | "never_used" | "idle" | "ok";
+  /**
+   * How many resources a Secret is attached to; null for an API key.
+   */
+  usedBy: number | null;
+  /**
+   * Its owner's profile id, for the owner's detail.
+   */
+  userProfileId: number;
+  username: string;
+}
+/**
+ * The rows of a credentials report, counted by kind, and by status.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "CredentialTotals".
+ */
+export interface CredentialTotals {
+  apiKeys: number;
+  expired: number;
+  expiring: number;
+  idle: number;
+  inactive: number;
+  neverUsed: number;
+  ok: number;
+  secrets: number;
+}
+/**
+ * The credentials of the users whom the signed-in user may see, those that need attention first.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "CredentialsReport".
+ */
+export interface CredentialsReport {
+  credentials: CredentialRow[];
+  /**
+   * How soon a credential that is expiring expires.
+   */
+  expiringWithinDays: number;
+  /**
+   * How long ago an idle credential was last used.
+   */
+  idleAfterDays: number;
+  scope: "all" | "account" | "own";
+  totals: CredentialTotals;
 }
 /**
  * A resource that the user owns, with its own lifetime usage.

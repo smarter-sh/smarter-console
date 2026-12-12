@@ -171,7 +171,8 @@ export function reportDefinition(kind: ReportKind): ProviderReportDefinition {
   return findReport(REPORTS, kind);
 }
 
-const USAGE: UsageColumns<ProviderUsageTotals> = {
+/** The columns of a set of calls' usage, and its cells in them. */
+export const USAGE: UsageColumns<ProviderUsageTotals> = {
   columns: [
     { header: gettext("Calls"), csvHeader: "calls", numeric: true },
     { header: gettext("Prompt tokens"), csvHeader: "prompt_tokens", numeric: true },
@@ -218,11 +219,13 @@ function apiKeyRows(report: ProviderUsageReport): NamedUsage<ProviderUsageTotals
   return report.apiKeys.map((apiKey) => ({ name: apiKeyName(apiKey.keyId, apiKey.name), usage: apiKey }));
 }
 
-function userRows(report: ProviderUsageReport): NamedUsage<ProviderUsageTotals>[] {
+/** The usage of each user, named. One model's report has its users, accounts and sources too. */
+export function userRows(report: Pick<ProviderUsageReport, "users">): NamedUsage<ProviderUsageTotals>[] {
   return report.users.map((user) => ({ name: userName(user.username), usage: user }));
 }
 
-function accountRows(report: ProviderUsageReport): NamedUsage<ProviderUsageTotals>[] {
+/** The usage of each account, named. */
+export function accountRows(report: Pick<ProviderUsageReport, "accounts">): NamedUsage<ProviderUsageTotals>[] {
   return report.accounts.map((account) => ({ name: accountName(account.name, account.accountNumber), usage: account }));
 }
 
@@ -230,13 +233,16 @@ function modelRows(report: ProviderUsageReport): NamedUsage<ProviderUsageTotals>
   return report.models.map((model) => ({ name: modelName(model.model), usage: model }));
 }
 
-function sourceRows(report: ProviderUsageReport): NamedUsage<ProviderUsageTotals>[] {
+/** The usage of each source, named. */
+export function sourceRows(report: Pick<ProviderUsageReport, "sources">): NamedUsage<ProviderUsageTotals>[] {
   return report.sources.map((source) => ({ name: sourceName(source.source, source.name), usage: source }));
 }
 
-const NO_CALLS = gettext("No calls in this range.");
+/** What a table without rows says. */
+export const NO_CALLS = gettext("No calls in this range.");
 
-function periodTable(report: ProviderUsageReport): ReportTable {
+/** The usage per period, with the range's totals. */
+export function periodTable(report: Pick<ProviderUsageReport, "granularity" | "periods" | "totals">): ReportTable {
   return {
     title: gettext("Usage by period"),
     csvName: `usage-by-${report.granularity}`,

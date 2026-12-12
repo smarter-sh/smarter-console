@@ -1,7 +1,7 @@
 /**
  * The Reports and History tabs of a list's resource detail, for every kind that the resource usage reports cover:
- * LLMClients, API keys, Custom Domains, LLM tools, Extensions and MCPClients. A list adds them to its
- * TabbedViewContext's detailTabs, or to a tab's own, e.g. the LLM tool list's Extensions tab:
+ * LLMClients, API keys, Custom Domains, LLM tools, Extensions, MCPClients, Vectorsearches and Vectorstores. A list
+ * adds them to its TabbedViewContext's detailTabs, or to a tab's own, e.g. the LLM tool list's Extensions tab:
  *
  *     detailTabs: resourceReportTabs<LLMClient>("llmclient", (llmclient) => String(llmclient.id)),
  */

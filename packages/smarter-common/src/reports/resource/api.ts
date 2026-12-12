@@ -30,6 +30,8 @@ export const RESOURCE_REPORT_URLS: Record<ResourceReportKind, string> = {
   llmtool: "/api/web/llmtool/reports/",
   extension: "/api/web/llmtool/reports/extensions/",
   mcpclient: "/api/web/mcpclient/reports/",
+  vectorsearch: "/api/web/vectorsearch/reports/",
+  vectorstore: "/api/web/vectorstore/reports/",
 };
 
 /** The first key of every usage report query, of every kind. */

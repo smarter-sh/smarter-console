@@ -1,5 +1,5 @@
 /**
- * The contract between the Users and Accounts reports and the Smarter backend: contract/account-reports.schema.json,
+ * The contract between the account reports and the Smarter backend: contract/account-reports.schema.json,
  * which the backend generates from its Pydantic models (smarter.apps.account.api.web.reports.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
@@ -16,7 +16,9 @@ import { describe, expect, it } from "vitest";
 import {
   accountChoices,
   makeAccountSummary,
+  makeBudgetHistory,
   makeClassProgress,
+  makeCredentials,
   makeStudentProgress,
   makeUserDetail,
   makeUsersReport,
@@ -67,6 +69,11 @@ describe("the test fixtures match the contract", () => {
     expect(errors("ClassProgressReport", makeClassProgress())).toEqual([]);
     expect(errors("ClassProgressReport", ownClassProgress)).toEqual([]);
     expect(errors("StudentProgressReport", makeStudentProgress())).toEqual([]);
+  });
+
+  it("budget histories and credentials", () => {
+    expect(errors("BudgetHistoryReport", makeBudgetHistory())).toEqual([]);
+    expect(errors("CredentialsReport", makeCredentials())).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {
