@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.7.3](https://github.com/smarter-sh/smarter-console/compare/v1.7.2...v1.7.3) (2026-12-12)
+
+### Bug Fixes
+
+* **reports:** add the Class progress reports for instructors ([f63081b](https://github.com/smarter-sh/smarter-console/commit/f63081b396c0a658f081f930f6c3f92dcc7e9b7c))
+* **reports:** add the errors page ([f90ac42](https://github.com/smarter-sh/smarter-console/commit/f90ac42ea653a8cb3420ce21781bcccf3e889607))
+* **reports:** add the Guardrails reports and the review of their events ([7e901b2](https://github.com/smarter-sh/smarter-console/commit/7e901b26eadc384d85fb09b413e5ba681cc639be))
+* **reports:** add the latency page ([9caf82b](https://github.com/smarter-sh/smarter-console/commit/9caf82b1e8b90c0bfb58c4230edc327efec2967a))
+* **reports:** add the model, budget, credential, host and vector pages ([5042f14](https://github.com/smarter-sh/smarter-console/commit/5042f140626667652859fd8db21512b03b003690))
+* **reports:** make printed reports and their warnings readable ([d3048e4](https://github.com/smarter-sh/smarter-console/commit/d3048e4fdb1875997e08f3dcd0c5154081afaae9))
+
+### Refactoring
+
+* **reports:** share one report fetcher between the report packages ([5e7a793](https://github.com/smarter-sh/smarter-console/commit/5e7a793cc6cce06af270e38f4aff9c0dc26f627c))
+
 ## [1.7.2](https://github.com/smarter-sh/smarter-console/compare/v1.7.1...v1.7.2) (2026-12-11)
 
 ### Bug Fixes
