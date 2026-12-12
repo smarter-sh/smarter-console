@@ -14,6 +14,11 @@
   font-size: 0.85rem;
 }
 
+/* the theme's own color is too pale to read on its pale background */
+.smarter-reports .alert-warning {
+  color: var(--bs-gray-900);
+}
+
 /* ---- controls -------------------------------------------------------------------------------------------------- */
 
 /* the chosen report's back link, title and description */
@@ -221,8 +226,8 @@
   border-bottom: 1px solid var(--bs-gray-300);
 }
 
-/* a report's only table takes the whole width */
-.smarter-report-card:only-child {
+/* a table with nothing beside it takes the whole width */
+.smarter-report-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
