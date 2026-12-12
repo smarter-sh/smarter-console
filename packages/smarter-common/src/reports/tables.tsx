@@ -50,7 +50,7 @@ function alignment(column: ReportColumn | undefined): string | undefined {
 function CellContent({ cell }: { cell: ReportCell }) {
   if (!cell.onSelect) return <>{cell.text}</>;
   return (
-    <button type="button" className="btn btn-link p-0 fs-7 text-start" onClick={cell.onSelect}>
+    <button type="button" className="btn btn-link text-primary p-0 fs-7 text-start" onClick={cell.onSelect}>
       {cell.text}
     </button>
   );

@@ -47,8 +47,27 @@ async function runReport(user: ReturnType<typeof userEvent.setup>, name: RegExp)
   await user.click(screen.getByRole("button", { name: "Run report" }));
 }
 
-function subjectMenu() {
-  return screen.findByRole("combobox", { name: "Report on" });
+/** The gallery's search, which is there only before a report is chosen. */
+function gallerySearch() {
+  return screen.findByRole("searchbox", { name: "Find a report" });
+}
+
+/** The names of the gallery's reports, by section. */
+function galleryReports() {
+  const reports: Record<string, string[]> = {};
+  for (const section of within(screen.getByRole("main")).queryAllByRole("region")) {
+    const heading = within(section).queryByRole("heading", { level: 3 });
+    if (!heading?.textContent) continue;
+    const links = within(section).getAllByRole("link");
+    reports[heading.textContent] = links.map((link) => link.getAttribute("aria-label") ?? "");
+  }
+  return reports;
+}
+
+/** Opens a report from the gallery. */
+async function openReport(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await gallerySearch();
+  await user.click(within(screen.getByRole("main")).getByRole("link", { name }));
 }
 
 function resourceMenu() {
@@ -60,51 +79,81 @@ beforeEach(() => {
 });
 
 describe("the Reports page", () => {
-  it("is the Workbench's last item, and asks what to report on", async () => {
-    server.use(userSessionHandler);
-    mountAt("/dashboard/reports");
-    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
-    const sidebar = within(screen.getByRole("navigation", { name: "Main" }));
-    expect(sidebar.getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
-    const options = within(await subjectMenu())
-      .getAllByRole("option")
-      .map((option) => option.textContent);
-    expect(options).toEqual([
-      "Choose…",
-      "LLMClients",
-      "API Keys",
-      "Custom Domains",
-      "LLM Tools",
-      "Extensions",
-      "MCP Clients",
-      "Vectorsearches",
-      "Vectorstores",
-      "Providers",
-      "Model costs",
-      "Guardrails",
-      "LLMHosts",
-      "Smarter CLI",
-      "Accounts",
-      "Users",
-      "Class progress",
-      "Budgets",
-      "Credentials",
-      "Latency",
-      "Errors",
-    ]);
-  });
-
-  it("offers the Proxies when they are enabled", async () => {
+  it("is the Workbench's last item, and shows every report in sections, with the question that it answers", async () => {
     server.use(sessionHandler(proxySession));
     mountAt("/dashboard/reports");
-    expect(within(await subjectMenu()).getByRole("option", { name: "Proxies" })).toBeInTheDocument();
+    await gallerySearch();
+    const sidebar = within(screen.getByRole("navigation", { name: "Main" }));
+    expect(sidebar.getByRole("link", { name: "Reports" })).toHaveAttribute("aria-current", "page");
+    // the most important section first, and the most used report of each first.
+    expect(Object.entries(galleryReports())).toEqual([
+      ["Costs", ["Providers", "Proxies", "Model costs", "Budgets"]],
+      ["Security", ["API Keys", "Guardrails", "Credentials"]],
+      [
+        "Applications and tools",
+        [
+          "LLMClients",
+          "LLM Tools",
+          "Smarter CLI",
+          "MCP Clients",
+          "Custom Domains",
+          "Extensions",
+          "Vectorsearches",
+          "Vectorstores",
+        ],
+      ],
+      ["People", ["Accounts", "Users", "Class progress"]],
+      ["Health", ["Errors", "Latency", "LLMHosts"]],
+    ]);
+    const errors = within(screen.getByRole("main")).getByRole("link", { name: "Errors" });
+    expect(errors).toHaveAttribute("href", "/dashboard/reports?kind=errors");
+    expect(errors).toHaveAccessibleDescription("Which requests failed, for whom, and why?");
+  });
+
+  it("finds a report by what the user wants to know, and opens the first one on Enter", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports");
+    const search = await gallerySearch();
+    await user.type(search, "SLOW");
+    expect(galleryReports()).toEqual({ Health: ["Latency"] });
+    await user.type(search, "{Enter}");
+    expect(router.state.location.search).toBe("?kind=latency");
+    expect(await screen.findByRole("article", { name: "Latency of prompts" })).toBeInTheDocument();
+  });
+
+  it("says when no report matches, and shows them all again", async () => {
+    server.use(userSessionHandler);
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports");
+    await user.type(await gallerySearch(), "zebra{Enter}");
+    expect(router.state.location.search).toBe("");
+    expect(galleryReports()).toEqual({});
+    expect(screen.getByText(/No report matches “zebra”/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show every report" }));
+    expect(Object.keys(galleryReports())).toHaveLength(5);
+  });
+
+  it("goes from a report to another of its section, and back to every report", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports?kind=errors");
+    const section = within(await screen.findByRole("navigation", { name: "Reports: Health" }));
+    expect(section.getAllByRole("link").map((link) => link.textContent)).toEqual(["Errors", "Latency", "LLMHosts"]);
+    expect(section.getByRole("link", { name: "Errors" })).toHaveAttribute("aria-current", "page");
+    await user.click(section.getByRole("link", { name: "Latency" }));
+    expect(router.state.location.search).toBe("?kind=latency");
+    expect(screen.getByRole("heading", { level: 2, name: "Latency" })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Every report" }));
+    expect(router.state.location.search).toBe("");
+    expect(await gallerySearch()).toBeInTheDocument();
   });
 
   it("shows a kind's summary, then a resource's reports", async () => {
     server.use(userSessionHandler, ...resourceReportHandlers("llmclient"));
     const router = mountAt("/dashboard/reports");
     const user = userEvent.setup();
-    await user.selectOptions(await subjectMenu(), "llmclient");
+    await openReport(user, "LLMClients");
     expect(router.state.location.search).toBe("?kind=llmclient");
     expect(await screen.findByRole("article", { name: "LLMClients usage" })).toBeInTheDocument();
     const menu = await resourceMenu();
@@ -118,9 +167,14 @@ describe("the Reports page", () => {
     expect(await screen.findByRole("button", { name: /^Usage by source/ })).toBeInTheDocument();
     await user.selectOptions(await resourceMenu(), "");
     expect(router.state.location.search).toBe("?kind=llmclient");
-    await user.selectOptions(await subjectMenu(), "");
-    expect(router.state.location.search).toBe("");
-    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
+  });
+
+  it("opens a resource's reports from its name in the summary", async () => {
+    server.use(userSessionHandler, ...resourceReportHandlers("llmclient"));
+    const router = mountAt("/dashboard/reports?kind=llmclient");
+    await userEvent.click(await screen.findByRole("button", { name: "support_bot" }));
+    expect(router.state.location.search).toBe("?kind=llmclient&id=12");
+    expect(await screen.findByRole("button", { name: /^Usage by source/ })).toBeInTheDocument();
   });
 
   it("opens a linked resource that the menu doesn't list", async () => {
@@ -143,15 +197,16 @@ describe("the Reports page", () => {
     );
     const paths = recordRequestPaths();
     mountAt("/dashboard/reports?kind=provider");
-    expect(await screen.findByText("Choose a resource to see its reports.")).toBeInTheDocument();
+    expect(await screen.findByText("Choose one to see its reports.")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "openai" }));
     const menu = await resourceMenu();
-    await vi.waitFor(() => expect(menu).toBeEnabled());
+    expect(menu).toHaveValue("7");
     const names = within(menu)
       .getAllByRole("option")
       .map((option) => option.textContent);
-    expect(names).toEqual(["Choose…", "anthropic", "openai"]);
-    const user = userEvent.setup();
-    await user.selectOptions(menu, "7");
+    expect(names).toEqual(["All", "anthropic", "openai"]);
     await runReport(user, /^Usage by period/);
     await vi.waitFor(() =>
       expect(paths.some((path) => path.startsWith("/api/web/provider/reports/usage/7/"))).toBe(true),
@@ -181,7 +236,7 @@ describe("the Reports page", () => {
     server.use(userSessionHandler, ...guardrailReportHandlers());
     const user = userEvent.setup();
     const router = mountAt("/dashboard/reports");
-    await user.selectOptions(await subjectMenu(), "guardrails");
+    await openReport(user, "Guardrails");
     expect(router.state.location.search).toBe("?kind=guardrails");
     expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "mask_pii" }));
@@ -196,8 +251,8 @@ describe("the Reports page", () => {
   it("offers the guardrails only when they are enabled", async () => {
     server.use(sessionHandler({ ...userSession, flags: { ...userSession.flags, guardrail: false } }));
     mountAt("/dashboard/reports?kind=guardrails");
-    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
-    expect(within(await subjectMenu()).queryByRole("option", { name: "Guardrails" })).not.toBeInTheDocument();
+    await gallerySearch();
+    expect(galleryReports().Security).toEqual(["API Keys", "Credentials"]);
   });
 
   it("shows the account summary, without a resource, and an account's detail in its query string", async () => {
@@ -218,7 +273,7 @@ describe("the Reports page", () => {
     server.use(userSessionHandler, ...accountReportHandlers());
     const user = userEvent.setup();
     const router = mountAt("/dashboard/reports");
-    await user.selectOptions(await subjectMenu(), "users");
+    await openReport(user, "Users");
     expect(router.state.location.search).toBe("?kind=users");
     expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
     expect(await screen.findByRole("combobox", { name: "Account" })).toBeInTheDocument();
@@ -233,7 +288,7 @@ describe("the Reports page", () => {
     server.use(userSessionHandler, ...accountReportHandlers());
     const user = userEvent.setup();
     const router = mountAt("/dashboard/reports");
-    await user.selectOptions(await subjectMenu(), "progress");
+    await openReport(user, "Class progress");
     expect(router.state.location.search).toBe("?kind=progress");
     expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
     await user.selectOptions(await screen.findByLabelText("Period"), "week");
@@ -250,7 +305,7 @@ describe("the Reports page", () => {
     server.use(userSessionHandler, ...modelCostsHandlers(), ...modelCostDetailHandlers());
     const user = userEvent.setup();
     const router = mountAt("/dashboard/reports");
-    await user.selectOptions(await subjectMenu(), "modelcosts");
+    await openReport(user, "Model costs");
     expect(router.state.location.search).toBe("?kind=modelcosts");
     expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
     await user.selectOptions(await screen.findByLabelText("Period"), "month");
@@ -307,11 +362,9 @@ describe("the Reports page", () => {
     const flags = { ...userSession.flags, llmhost: false, vectorsearch: false, vectorstore: false };
     server.use(sessionHandler({ ...userSession, flags }));
     mountAt("/dashboard/reports?kind=llmhosts");
-    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
-    const menu = within(await subjectMenu());
-    for (const name of ["LLMHosts", "Vectorsearches", "Vectorstores"]) {
-      expect(menu.queryByRole("option", { name })).not.toBeInTheDocument();
-    }
+    expect(await gallerySearch()).toBeInTheDocument();
+    const offered = Object.values(galleryReports()).flat();
+    for (const name of ["LLMHosts", "Vectorsearches", "Vectorstores"]) expect(offered).not.toContain(name);
   });
 
   it("shows the Vectorstores' summary", async () => {
@@ -323,7 +376,7 @@ describe("the Reports page", () => {
   it("ignores a kind that it doesn't offer", async () => {
     server.use(userSessionHandler);
     mountAt("/dashboard/reports?kind=proxy&id=4");
-    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
+    expect(await gallerySearch()).toBeInTheDocument();
   });
 
   it("says when a kind's resources can't be listed", async () => {
@@ -335,15 +388,13 @@ describe("the Reports page", () => {
     expect(await screen.findByText("Failed to list the resources: 503")).toBeInTheDocument();
   });
 
-  it("lists no resources when a list api answers without objects", async () => {
+  it("says when the user has none of a kind's resources", async () => {
     server.use(
       userSessionHandler,
       http.get(LIST_API_URLS.provider, () => HttpResponse.json({})),
     );
     mountAt("/dashboard/reports?kind=provider");
-    const menu = await resourceMenu();
-    await vi.waitFor(() => expect(menu).toBeEnabled());
-    expect(within(menu).getAllByRole("option")).toHaveLength(1);
+    expect(await screen.findByText("You have none of these resources.")).toBeInTheDocument();
   });
 
   it("says when a kind's summary fails", async () => {

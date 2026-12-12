@@ -29,6 +29,14 @@ describe("summaryTable", () => {
     expect(table.totals?.[1].csv).toBe(40);
     expect(lastUsed(null)).toBe("Never");
   });
+
+  it("opens a resource from its name, when it is told how", () => {
+    const opened: string[] = [];
+    const summary = makeResourceSummary();
+    expect(summaryTable(summary).rows[0][0].onSelect).toBeUndefined();
+    summaryTable(summary, (resourceId) => opened.push(resourceId)).rows[0][0].onSelect?.();
+    expect(opened).toEqual([summary.resources[0].resourceId]);
+  });
 });
 
 describe("ResourceSummary", () => {
