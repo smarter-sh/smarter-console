@@ -4,9 +4,11 @@
  */
 import { http, HttpResponse } from "msw";
 
+import type { LLMHostsReport } from "../contract.gen";
+import { LLMHOSTS_REPORT_URL } from "../lib/api";
 import type { LLMHost } from "../lib/Types";
 
-import { ACTIONS_URL as BASE, API_URL, makeObject, ownedObjects, sharedObjects } from "./fixtures";
+import { ACTIONS_URL as BASE, API_URL, makeLLMHostsReport, makeObject, ownedObjects, sharedObjects } from "./fixtures";
 
 /** The list api: the owned and shared objects. */
 export function listHandlers(owned: LLMHost[] = ownedObjects, shared: LLMHost[] = sharedObjects) {
@@ -30,4 +32,14 @@ export const actionHandlers = [
 /** The list api fails. */
 export const listErrorHandlers = [
   http.post(`${API_URL}:tab/`, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+];
+
+/** The LLMHosts report api: the report, whatever the range. */
+export function reportHandlers(report: LLMHostsReport = makeLLMHostsReport()) {
+  return [http.get(LLMHOSTS_REPORT_URL, () => HttpResponse.json(report))];
+}
+
+/** The LLMHosts report api refuses the range. */
+export const reportErrorHandlers = [
+  http.get(LLMHOSTS_REPORT_URL, () => HttpResponse.json({ error: "start must not be after end." }, { status: 400 })),
 ];

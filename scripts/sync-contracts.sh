@@ -14,11 +14,17 @@
 # - the API key manager (a Proxy's API Keys tab, an API key's
 #   Usage & Budgets tab)                                        -> packages/smarter-common
 # - the Reports and History tabs of LLMClients, API keys,
-#   Custom Domains, LLM tools, Extensions and MCPClients        -> packages/smarter-common
+#   Custom Domains, LLM tools, Extensions, MCPClients,
+#   Vectorsearches and Vectorstores                             -> packages/smarter-common
 # - a Proxy's Reports and History tabs                          -> packages/smarter-proxy-list
-# - a Provider's Reports tab                                    -> packages/smarter-provider-list
+# - a Provider's Reports tab, and the Reports page's Model
+#   costs reports                                               -> packages/smarter-provider-list
 # - the CLI Activity page's Reports and History tabs            -> packages/smarter-cli-reports
-# - the Reports page's Users reports                            -> packages/smarter-account-reports
+# - the Reports page's Accounts, Users, Class progress, Budgets
+#   and Credentials reports                                     -> packages/smarter-account-reports
+# - the Reports page's Guardrails reports, and a guardrail's
+#   Reports tab                                                 -> packages/smarter-guardrail-reports
+# - the Reports page's LLMHosts report                          -> packages/smarter-llmhost-list
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -46,6 +52,8 @@ CONTRACTS=(
   "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
   "smarter/smarter/apps/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"
   "smarter/smarter/apps/account/api/web/reports/account-reports.schema.json smarter-account-reports account-reports.schema.json"
+  "smarter/smarter/apps/guardrail/api/web/reports/guardrail-reports.schema.json smarter-guardrail-reports guardrail-reports.schema.json"
+  "smarter/smarter/apps/llmhost/api/web/reports/llmhost-reports.schema.json smarter-llmhost-list llmhost-reports.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then

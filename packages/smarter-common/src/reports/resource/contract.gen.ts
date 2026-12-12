@@ -78,7 +78,8 @@ export interface ResourceHistoryEntry {
  */
 export interface ResourceHistoryPage {
   entries: ResourceHistoryEntry[];
-  kind: "llmclient" | "apikey" | "customdomain" | "extension" | "llmtool" | "mcpclient";
+  kind:
+    "llmclient" | "apikey" | "customdomain" | "extension" | "llmtool" | "mcpclient" | "vectorsearch" | "vectorstore";
   /**
    * The cursor of the next page, or null on the last page.
    */
@@ -443,7 +444,8 @@ export interface ResourceUsageReport {
   commands: ResourceUsageCommand[];
   end: string;
   granularity: "day" | "week" | "month" | "year";
-  kind: "llmclient" | "apikey" | "customdomain" | "extension" | "llmtool" | "mcpclient";
+  kind:
+    "llmclient" | "apikey" | "customdomain" | "extension" | "llmtool" | "mcpclient" | "vectorsearch" | "vectorstore";
   models: ResourceUsageLlmModel[];
   periods: ResourceUsagePeriod[];
   providers: ResourceUsageRelated[];
@@ -560,7 +562,8 @@ export interface ResourceUsageUser {
  */
 export interface ResourceUsageSummary {
   end: string;
-  kind: "llmclient" | "apikey" | "customdomain" | "extension" | "llmtool" | "mcpclient";
+  kind:
+    "llmclient" | "apikey" | "customdomain" | "extension" | "llmtool" | "mcpclient" | "vectorsearch" | "vectorstore";
   resources: ResourceSummaryRow[];
   scope: "all" | "account" | "own";
   start: string;

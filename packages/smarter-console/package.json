@@ -32,6 +32,7 @@
     "@smarter/doodle": "^0.1.0",
     "@smarter/extension-console": "^0.1.0",
     "@smarter/guardrail-list": "^0.2.0",
+    "@smarter/guardrail-reports": "^0.1.0",
     "@smarter/infrastructure-resource-list": "^0.1.0",
     "@smarter/llmclient-list": "^0.4.0",
     "@smarter/llmhost-compute-list": "^0.2.0",

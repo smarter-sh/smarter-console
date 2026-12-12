@@ -220,6 +220,7 @@ const RELATED_KINDS: Record<string, string> = {
   mcpclient: gettext("MCPClient"),
   extension: gettext("Extension"),
   vectorsearch: gettext("Vectorsearch"),
+  vectorstore: gettext("Vectorstore"),
 };
 
 /**

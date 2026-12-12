@@ -2,7 +2,7 @@
  * @smarter/common/reports: a resource's usage reports tab (UsageReports), and the charts, tables, formatting and
  * printing that its reports are built from. A Proxy's and a Provider's Reports tabs use it. The resource usage
  * reports (./resource) build on it: the Reports and History tabs, and the usage summary, of LLMClients, API keys,
- * Custom Domains, LLM tools, Extensions and MCPClients, which share one api contract.
+ * Custom Domains, LLM tools, Extensions, MCPClients, Vectorsearches and Vectorstores, which share one api contract.
  *
  * It is a subpath of its own, apart from @smarter/common's index, because its charts are drawn with recharts: only
  * the pages that show reports, which the console loads lazily, download it, not the console's first load.
@@ -23,11 +23,16 @@ export {
   TrendChart,
 } from "./charts";
 export type { ChartRow, TrendChartProps } from "./charts";
+export { BackButton, RangeControls, ReportStatus, ReportTerms } from "./controls";
+export type { BackButtonProps, RangeControlsProps, RangeQuery, ReportStatusProps, ReportTerm } from "./controls";
 export {
   csvField,
+  datedPeriods,
+  formatDuration,
   formatInteger,
   formatMetric,
   formatMetricInFull,
+  formatPercent,
   formatWhen,
   GRANULARITIES,
   metricName,
@@ -37,17 +42,21 @@ export {
 export type { Granularity, MetricOption } from "./format";
 export { PrintableReport } from "./document";
 export type { PrintableReportProps } from "./document";
+export { fetchReport, readReport, withQuery } from "./fetch";
 export { NO_PRINT_CLASS, printElement } from "./print";
 export {
   UNATTRIBUTED,
   accountName,
   apiKeyName,
+  blankCell,
   breakdownTable,
   costCell,
   COST_TOLERANCE,
   currentBillingPeriod,
+  dayCell,
   dayRows,
   describeFilters,
+  durationCell,
   filterOptions,
   findReport,
   footingProblems,
@@ -56,6 +65,7 @@ export {
   modelName,
   NO_API_KEY,
   nameCell,
+  percentCell,
   periodRows,
   reportQuery,
   tableCsv,
@@ -65,6 +75,7 @@ export {
   totalsRow,
   unattributedName,
   userName,
+  whenCell,
 } from "./reports";
 export type {
   CellFormat,

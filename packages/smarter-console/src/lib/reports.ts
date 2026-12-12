@@ -1,26 +1,55 @@
 /**
  * What the Reports page (routes/ReportsPage) reports on: the kinds of resources that have usage reports, the
- * Smarter cli, the accounts and the users, and how it lists the resources of a kind.
+ * Smarter cli, the guardrails, the LLM models, the LLMHosts, the accounts and their users, and how it lists the
+ * resources of a kind.
  *
  * A kind of the resource usage reports (@smarter/common/reports' ResourceReports) lists its resources from its
  * summary, which names every resource of the kind that the user may read. Providers and Proxies have no summary:
- * their list api names them. The cli, the accounts and the users have no resources to choose: each is one subject,
- * whose reports are @smarter/account-reports' (the users' list leads to a user's detail).
+ * their list api names them. The whole subjects, e.g. the cli, the guardrails and the users, have no resources to
+ * choose: each one's reports are a package's own (@smarter/cli-reports, @smarter/guardrail-reports,
+ * @smarter/provider-list, @smarter/llmhost-list and @smarter/account-reports), and most lead to a detail, e.g. a
+ * guardrail's, a model's or a user's.
  */
 import { getDjangoUrl, gettext, interpolate, type SessionContext } from "@smarter/common";
 import { fetchSummary, type ResourceReportKind } from "@smarter/common/reports";
 
 import type { ConsoleSession } from "@/contract.gen";
 
-/** A subject's kind: a kind of the resource usage reports, a Provider, a Proxy, the cli, the accounts or the users. */
-export type SubjectKind = ResourceReportKind | "provider" | "proxy" | "cli" | "accounts" | "users";
+/** A subject's kind: a kind of the resource usage reports, a Provider, a Proxy, or a whole subject. */
+export type SubjectKind = ResourceReportKind | "provider" | "proxy" | WholeSubjectKind;
 
 /** The subjects that have no resources to choose. */
-export type WholeSubjectKind = "cli" | "accounts" | "users";
+export type WholeSubjectKind =
+  | "cli"
+  | "guardrails"
+  | "modelcosts"
+  | "llmhosts"
+  | "accounts"
+  | "users"
+  | "progress"
+  | "budgets"
+  | "credentials"
+  | "latency"
+  | "errors";
 
-/** Whether a subject has no resources to choose: the cli, the accounts and the users. */
+/** The whole subjects' kinds. */
+const WHOLE_SUBJECTS: readonly SubjectKind[] = [
+  "cli",
+  "guardrails",
+  "modelcosts",
+  "llmhosts",
+  "accounts",
+  "users",
+  "progress",
+  "budgets",
+  "credentials",
+  "latency",
+  "errors",
+];
+
+/** Whether a subject has no resources to choose, e.g. the cli or the users. */
 export function isWholeSubject(kind: SubjectKind): kind is WholeSubjectKind {
-  return kind === "cli" || kind === "accounts" || kind === "users";
+  return WHOLE_SUBJECTS.includes(kind);
 }
 
 /** A kind of subject that the page offers. */
@@ -41,11 +70,21 @@ export function subjects(): Subject[] {
     { kind: "llmtool", label: gettext("LLM Tools") },
     { kind: "extension", label: gettext("Extensions") },
     { kind: "mcpclient", label: gettext("MCP Clients") },
+    { kind: "vectorsearch", label: gettext("Vectorsearches"), visible: (session) => session.flags.vectorsearch },
+    { kind: "vectorstore", label: gettext("Vectorstores"), visible: (session) => session.flags.vectorstore },
     { kind: "provider", label: gettext("Providers") },
+    { kind: "modelcosts", label: gettext("Model costs") },
     { kind: "proxy", label: gettext("Proxies"), visible: (session) => session.flags.proxy },
+    { kind: "guardrails", label: gettext("Guardrails"), visible: (session) => session.flags.guardrail },
+    { kind: "llmhosts", label: gettext("LLMHosts"), visible: (session) => session.flags.llmhost },
     { kind: "cli", label: gettext("Smarter CLI") },
     { kind: "accounts", label: gettext("Accounts") },
     { kind: "users", label: gettext("Users") },
+    { kind: "progress", label: gettext("Class progress") },
+    { kind: "budgets", label: gettext("Budgets") },
+    { kind: "credentials", label: gettext("Credentials") },
+    { kind: "latency", label: gettext("Latency") },
+    { kind: "errors", label: gettext("Errors") },
   ];
 }
 
@@ -92,7 +131,7 @@ interface ListObject {
  * Fetches the resources of a kind that the user may read, by name.
  *
  * @param sessionContext - The session, whose cookie authenticates the request.
- * @param kind - The kind: not the cli, the accounts or the users, which have none.
+ * @param kind - The kind: not a whole subject, which has none.
  * @param signal - Aborts the request.
  * @returns The resources, in alphabetical order.
  * @throws Error if the api fails.

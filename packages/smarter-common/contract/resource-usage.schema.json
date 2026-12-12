@@ -134,7 +134,16 @@
           "type": "array"
         },
         "kind": {
-          "enum": ["llmclient", "apikey", "customdomain", "extension", "llmtool", "mcpclient"],
+          "enum": [
+            "llmclient",
+            "apikey",
+            "customdomain",
+            "extension",
+            "llmtool",
+            "mcpclient",
+            "vectorsearch",
+            "vectorstore"
+          ],
           "title": "Kind",
           "type": "string"
         },
@@ -914,7 +923,16 @@
           "type": "string"
         },
         "kind": {
-          "enum": ["llmclient", "apikey", "customdomain", "extension", "llmtool", "mcpclient"],
+          "enum": [
+            "llmclient",
+            "apikey",
+            "customdomain",
+            "extension",
+            "llmtool",
+            "mcpclient",
+            "vectorsearch",
+            "vectorstore"
+          ],
           "title": "Kind",
           "type": "string"
         },
@@ -1054,7 +1072,16 @@
           "type": "string"
         },
         "kind": {
-          "enum": ["llmclient", "apikey", "customdomain", "extension", "llmtool", "mcpclient"],
+          "enum": [
+            "llmclient",
+            "apikey",
+            "customdomain",
+            "extension",
+            "llmtool",
+            "mcpclient",
+            "vectorsearch",
+            "vectorstore"
+          ],
           "title": "Kind",
           "type": "string"
         },

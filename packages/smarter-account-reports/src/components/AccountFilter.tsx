@@ -13,12 +13,10 @@
  * Usage:
  * <AccountFilter sessionContext={sessionContext} value={account} onChange={setAccount} />
  */
-import { gettext, useSmarterQueryClient, type SessionContext } from "@smarter/common";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { gettext, type SessionContext } from "@smarter/common";
 import { useId } from "react";
 
-import { ACCOUNT_CHOICES_QUERY_KEY, fetchAccountChoices } from "../lib/api";
-import { useDebounced } from "../lib/useDebounced";
+import { useAccountChoices } from "../lib/useAccountChoices";
 
 export interface AccountFilterProps {
   sessionContext: SessionContext;
@@ -29,16 +27,7 @@ export interface AccountFilterProps {
 export function AccountFilter({ sessionContext, value, onChange }: AccountFilterProps) {
   const inputId = useId();
   const listId = useId();
-  const text = useDebounced(value.trim());
-  const queryClient = useSmarterQueryClient();
-  const query = useQuery(
-    {
-      queryKey: [ACCOUNT_CHOICES_QUERY_KEY, text],
-      queryFn: ({ signal }) => fetchAccountChoices(sessionContext, text, signal),
-      placeholderData: keepPreviousData,
-    },
-    queryClient,
-  );
+  const query = useAccountChoices(sessionContext, value);
   const accounts = query.data?.accounts ?? [];
   return (
     <div className="col-md-5">

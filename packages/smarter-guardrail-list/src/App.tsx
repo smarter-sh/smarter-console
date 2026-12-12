@@ -6,6 +6,7 @@
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { GuardrailDetail } from "@smarter/guardrail-reports";
 
 import type { Guardrail, GuardrailListViewProps, GuardrailDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -25,12 +26,18 @@ export type GuardrailTabbedViewContext = Omit<TabbedViewContext<Guardrail>, "Lis
   DetailView: React.ComponentType<GuardrailDetailViewProps>;
 };
 
+/** A guardrail's Reports tab: what it caught, and its events. See @smarter/guardrail-reports. */
+function ReportsTab({ sessionContext, object }: GuardrailDetailViewProps) {
+  return <GuardrailDetail sessionContext={sessionContext} guardrailId={object.id} />;
+}
+
 const guardrailTabbedListViewContext: GuardrailTabbedViewContext = {
   objectType: {} as Guardrail,
   objectTypeName: "guardrail",
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: [{ key: "reports", label: gettext("Reports"), icon: "graph-up", View: ReportsTab }],
 };
 
 interface AppProps {

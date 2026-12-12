@@ -6,8 +6,8 @@
  * end (YYYY-MM-DD), user (a user profile id) and apiKey (a key id, or "none" for the requests without a key). Each
  * is optional: by default, the report covers the last 30 days, 12 weeks, 12 months or 5 years, up to today.
  */
-import { getDjangoUrl } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
+import { fetchReport, withQuery } from "@smarter/common/reports";
 
 import type { ProxyUsageQuery, ProxyUsageReport } from "../../contract.gen";
 
@@ -25,10 +25,7 @@ export function usageUrl(proxyId: number, query: ProxyUsageQuery): string {
   if (query.end) params.set("end", query.end);
   if (query.user !== null && query.user !== undefined) params.set("user", String(query.user));
   if (query.apiKey) params.set("apiKey", query.apiKey);
-  const search = params.toString();
-  const url = `/api/web/proxy/reports/usage/${proxyId}/`;
-  if (!search) return url;
-  return `${url}?${search}`;
+  return withQuery(`/api/web/proxy/reports/usage/${proxyId}/`, params);
 }
 
 /**
@@ -41,16 +38,11 @@ export function usageUrl(proxyId: number, query: ProxyUsageQuery): string {
  * @returns The report.
  * @throws Error - With the server's message, or the status of a failed response.
  */
-export async function fetchUsageReport(
+export function fetchUsageReport(
   sessionContext: SessionContext,
   proxyId: number,
   query: ProxyUsageQuery,
   signal?: AbortSignal,
 ): Promise<ProxyUsageReport> {
-  const response = await getDjangoUrl(sessionContext, usageUrl(proxyId, query), signal);
-  const body = (await response.json().catch(() => null)) as (ProxyUsageReport & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
+  return fetchReport(sessionContext, usageUrl(proxyId, query), signal);
 }

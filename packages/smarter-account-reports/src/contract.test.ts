@@ -1,5 +1,5 @@
 /**
- * The contract between the Users and Accounts reports and the Smarter backend: contract/account-reports.schema.json,
+ * The contract between the account reports and the Smarter backend: contract/account-reports.schema.json,
  * which the backend generates from its Pydantic models (smarter.apps.account.api.web.reports.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
@@ -16,9 +16,18 @@ import { describe, expect, it } from "vitest";
 import {
   accountChoices,
   makeAccountSummary,
+  makeBudgetHistory,
+  makeClassProgress,
+  makeCommandLatency,
+  makeCredentials,
+  makeErrors,
+  makeFailedRequests,
+  makeLatency,
+  makeStudentProgress,
   makeUserDetail,
   makeUsersReport,
   ownAccountSummary,
+  ownClassProgress,
   ownUsersReport,
 } from "@/mocks/fixtures";
 
@@ -58,6 +67,28 @@ describe("the test fixtures match the contract", () => {
   it("account summaries", () => {
     expect(errors("AccountSummaryReport", makeAccountSummary())).toEqual([]);
     expect(errors("AccountSummaryReport", ownAccountSummary)).toEqual([]);
+  });
+
+  it("class and student progress", () => {
+    expect(errors("ClassProgressReport", makeClassProgress())).toEqual([]);
+    expect(errors("ClassProgressReport", ownClassProgress)).toEqual([]);
+    expect(errors("StudentProgressReport", makeStudentProgress())).toEqual([]);
+  });
+
+  it("budget histories and credentials", () => {
+    expect(errors("BudgetHistoryReport", makeBudgetHistory())).toEqual([]);
+    expect(errors("CredentialsReport", makeCredentials())).toEqual([]);
+  });
+
+  it("latency", () => {
+    expect(errors("LatencyReport", makeLatency())).toEqual([]);
+    expect(errors("LatencyReport", makeCommandLatency())).toEqual([]);
+  });
+
+  it("errors", () => {
+    expect(errors("ErrorsReport", makeErrors())).toEqual([]);
+    const page = { scope: "all", requests: makeFailedRequests(), nextCursor: null };
+    expect(errors("FailedRequestsPage", page)).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {

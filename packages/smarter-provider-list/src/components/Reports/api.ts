@@ -7,8 +7,8 @@
  * a key). Each is optional: by default, the report covers the last 30 days, 12 weeks, 12 months or 5 years, up to
  * today.
  */
-import { getDjangoUrl } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
+import { fetchReport, withQuery } from "@smarter/common/reports";
 
 import type { ProviderUsageQuery, ProviderUsageReport } from "../../contract.gen";
 
@@ -26,10 +26,7 @@ export function usageUrl(providerId: number, query: ProviderUsageQuery): string 
   if (query.end) params.set("end", query.end);
   if (query.user !== null && query.user !== undefined) params.set("user", String(query.user));
   if (query.apiKey) params.set("apiKey", query.apiKey);
-  const search = params.toString();
-  const url = `/api/web/provider/reports/usage/${providerId}/`;
-  if (!search) return url;
-  return `${url}?${search}`;
+  return withQuery(`/api/web/provider/reports/usage/${providerId}/`, params);
 }
 
 /**
@@ -42,16 +39,11 @@ export function usageUrl(providerId: number, query: ProviderUsageQuery): string 
  * @returns The report.
  * @throws Error - With the server's message, or the status of a failed response.
  */
-export async function fetchUsageReport(
+export function fetchUsageReport(
   sessionContext: SessionContext,
   providerId: number,
   query: ProviderUsageQuery,
   signal?: AbortSignal,
 ): Promise<ProviderUsageReport> {
-  const response = await getDjangoUrl(sessionContext, usageUrl(providerId, query), signal);
-  const body = (await response.json().catch(() => null)) as (ProviderUsageReport & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
+  return fetchReport(sessionContext, usageUrl(providerId, query), signal);
 }
