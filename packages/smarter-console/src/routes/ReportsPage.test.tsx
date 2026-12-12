@@ -90,6 +90,7 @@ describe("the Reports page", () => {
       "Budgets",
       "Credentials",
       "Latency",
+      "Errors",
     ]);
   });
 
@@ -286,6 +287,14 @@ describe("the Reports page", () => {
     server.use(userSessionHandler, ...accountReportHandlers());
     mountAt("/dashboard/reports?kind=latency");
     expect(await screen.findByRole("article", { name: "Latency of prompts" })).toBeInTheDocument();
+  });
+
+  it("shows the errors, whose users open in the Users subject", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    mountAt("/dashboard/reports?kind=errors");
+    expect(await screen.findByRole("article", { name: "Errors" })).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole("button", { name: "ada" })[0]);
+    expect(await screen.findByRole("button", { name: /Back to the users/ })).toBeInTheDocument();
   });
 
   it("shows the LLMHosts", async () => {

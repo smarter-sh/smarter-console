@@ -20,6 +20,8 @@ import {
   makeClassProgress,
   makeCommandLatency,
   makeCredentials,
+  makeErrors,
+  makeFailedRequests,
   makeLatency,
   makeStudentProgress,
   makeUserDetail,
@@ -81,6 +83,12 @@ describe("the test fixtures match the contract", () => {
   it("latency", () => {
     expect(errors("LatencyReport", makeLatency())).toEqual([]);
     expect(errors("LatencyReport", makeCommandLatency())).toEqual([]);
+  });
+
+  it("errors", () => {
+    expect(errors("ErrorsReport", makeErrors())).toEqual([]);
+    const page = { scope: "all", requests: makeFailedRequests(), nextCursor: null };
+    expect(errors("FailedRequestsPage", page)).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {

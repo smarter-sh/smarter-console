@@ -219,6 +219,8 @@ export interface ReportColumn {
    * users of each day, whose sum counts a user once per day, is false: its total is the table's own, if it has one.
    */
   summable?: boolean;
+  /** Whether its text wraps, e.g. an error's message: by default, a cell stays on one line, and the table scrolls. */
+  wraps?: boolean;
 }
 
 /** A table of a report, which the tab renders, prints and downloads. */

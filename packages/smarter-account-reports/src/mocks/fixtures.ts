@@ -18,6 +18,9 @@ import type {
   ClassProgressReport,
   CredentialRow,
   CredentialsReport,
+  ErrorCounts,
+  ErrorsReport,
+  FailedRequest,
   LatencyPeriod,
   LatencyReport,
   SlowRequest,
@@ -748,4 +751,105 @@ export function makeCommandLatency(): LatencyReport {
       makeSlowRequest({ durationMs: 900, thing: "Guardrail", command: "apply", resourceKind: "", resourceName: "" }),
     ],
   });
+}
+
+/** No requests, and no errors. */
+export const noErrorCounts: ErrorCounts = { requests: 0, errors: 0, signIn: 0, limits: 0, rejected: 0, server: 0 };
+
+/** The errors of 200 requests, as a superuser sees them: 20 that failed, 4 of which nobody signed in for. */
+export function makeErrors(overrides: Partial<ErrorsReport> = {}): ErrorsReport {
+  const yesterday: ErrorCounts = { requests: 50, errors: 5, signIn: 1, limits: 1, rejected: 3, server: 0 };
+  const today: ErrorCounts = { requests: 150, errors: 15, signIn: 3, limits: 1, rejected: 5, server: 6 };
+  const ada: ErrorCounts = { requests: 100, errors: 16, signIn: 0, limits: 2, rejected: 8, server: 6 };
+  const nobody: ErrorCounts = { requests: 4, errors: 4, signIn: 4, limits: 0, rejected: 0, server: 0 };
+  return {
+    scope: "all",
+    kind: "all",
+    granularity: "day",
+    start: "2026-12-09",
+    end: "2026-12-11",
+    earliest: "2025-12-13",
+    journalEnabled: true,
+    totals: { requests: 200, errors: 20, signIn: 4, limits: 2, rejected: 8, server: 6 },
+    periods: [
+      { start: "2026-12-09", ...noErrorCounts },
+      { start: "2026-12-10", ...yesterday },
+      { start: "2026-12-11", ...today },
+    ],
+    commands: [
+      {
+        thing: "Guardrail",
+        command: "apply",
+        statuses: [
+          { statusCode: 400, errors: 8 },
+          { statusCode: 500, errors: 6 },
+        ],
+        ...{ requests: 40, errors: 14, signIn: 0, limits: 0, rejected: 8, server: 6 },
+      },
+      { thing: "", command: "", statuses: [{ statusCode: 401, errors: 4 }], ...nobody },
+      {
+        thing: "LLMClient",
+        command: "prompt",
+        statuses: [{ statusCode: 429, errors: 2 }],
+        ...{ requests: 60, errors: 2, signIn: 0, limits: 2, rejected: 0, server: 0 },
+      },
+    ],
+    users: [
+      { userProfileId: 7, username: "ada", ...ada },
+      { userProfileId: null, username: "", ...nobody },
+    ],
+    accounts: [
+      { accountId: 1, accountNumber: "1234-5678-9012", companyName: "Example University", users: 1, ...ada },
+      { accountId: null, accountNumber: "", companyName: "", users: 0, ...nobody },
+    ],
+    ...overrides,
+  };
+}
+
+/** A request that failed: a manifest that was refused, by default. */
+export function makeFailedRequest(overrides: Partial<FailedRequest> = {}): FailedRequest {
+  return {
+    key: "1f7e0c2d9a8b4c5d6e7f1f7e0c2d9a8b4c5d6e7f1f7e0c2d9a8b4c5d6e7f1234",
+    createdAt: "2026-12-11T14:15:07Z",
+    userProfileId: 7,
+    username: "ada",
+    thing: "Guardrail",
+    command: "apply",
+    resourceKind: "guardrail",
+    resourceName: "pii_input",
+    statusCode: 400,
+    errorClass: "SAMValidationError",
+    message: "spec.strategy is required",
+    ...overrides,
+  };
+}
+
+/** Four failed requests, the newest first: one without a message, and one that nobody signed in for. */
+export function makeFailedRequests(): FailedRequest[] {
+  return [
+    makeFailedRequest(),
+    makeFailedRequest({ key: "2a7e0c2d9a8b", statusCode: 500, errorClass: "ValueError", message: "" }),
+    makeFailedRequest({
+      key: "3b7e0c2d9a8b",
+      userProfileId: null,
+      username: "",
+      thing: "",
+      command: "",
+      resourceKind: "",
+      resourceName: "",
+      statusCode: 401,
+      errorClass: "SmarterTokenAuthenticationError",
+      message: "Invalid token",
+    }),
+    makeFailedRequest({
+      key: "4c7e0c2d9a8b",
+      thing: "LLMClient",
+      command: "prompt",
+      resourceKind: "llmclient",
+      resourceName: "",
+      statusCode: 429,
+      errorClass: "",
+      message: "Too many requests",
+    }),
+  ];
 }

@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, the credentials, and the latency. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
+ * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, the credentials, the latency, and the errors. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
  */
 export interface SmarterAccountReportsApiContract {
   [k: string]: unknown;
@@ -892,6 +892,349 @@ export interface CredentialsReport {
   idleAfterDays: number;
   scope: "all" | "account" | "own";
   totals: CredentialTotals;
+}
+/**
+ * The failed requests of one account's users.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorAccount".
+ */
+export interface ErrorAccount {
+  /**
+   * The account's id, or null if nobody signed in.
+   */
+  accountId: number | null;
+  accountNumber: string;
+  companyName: string;
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * 402 and 429: a spent budget, or too many requests.
+   */
+  limits: number;
+  /**
+   * Any other 4xx, e.g. an invalid manifest.
+   */
+  rejected: number;
+  /**
+   * Every request, failed or not.
+   */
+  requests: number;
+  /**
+   * 500 or more: Smarter failed, or an LLM provider did.
+   */
+  server: number;
+  /**
+   * 401 and 403: not signed in, or not allowed.
+   */
+  signIn: number;
+  /**
+   * How many of its users had a request that failed.
+   */
+  users: number;
+}
+/**
+ * The failed requests of one command of one kind of resource.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorCommand".
+ */
+export interface ErrorCommand {
+  /**
+   * The command, e.g. apply, or empty.
+   */
+  command: string;
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * 402 and 429: a spent budget, or too many requests.
+   */
+  limits: number;
+  /**
+   * Any other 4xx, e.g. an invalid manifest.
+   */
+  rejected: number;
+  /**
+   * Every request, failed or not.
+   */
+  requests: number;
+  /**
+   * 500 or more: Smarter failed, or an LLM provider did.
+   */
+  server: number;
+  /**
+   * 401 and 403: not signed in, or not allowed.
+   */
+  signIn: number;
+  /**
+   * Its errors by HTTP status, the most first.
+   */
+  statuses: ErrorStatusCount[];
+  /**
+   * The kind of resource, e.g. Guardrail, or empty.
+   */
+  thing: string;
+}
+/**
+ * How many requests failed with one HTTP status.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorStatusCount".
+ */
+export interface ErrorStatusCount {
+  errors: number;
+  statusCode: number;
+}
+/**
+ * A set of requests, and those that failed, by reason: the four :data:`ErrorGroup` counts add up to the errors.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorCounts".
+ */
+export interface ErrorCounts {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * 402 and 429: a spent budget, or too many requests.
+   */
+  limits: number;
+  /**
+   * Any other 4xx, e.g. an invalid manifest.
+   */
+  rejected: number;
+  /**
+   * Every request, failed or not.
+   */
+  requests: number;
+  /**
+   * 500 or more: Smarter failed, or an LLM provider did.
+   */
+  server: number;
+  /**
+   * 401 and 403: not signed in, or not allowed.
+   */
+  signIn: number;
+}
+/**
+ * The failed requests of a day, week, month or year.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorPeriod".
+ */
+export interface ErrorPeriod {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * 402 and 429: a spent budget, or too many requests.
+   */
+  limits: number;
+  /**
+   * Any other 4xx, e.g. an invalid manifest.
+   */
+  rejected: number;
+  /**
+   * Every request, failed or not.
+   */
+  requests: number;
+  /**
+   * 500 or more: Smarter failed, or an LLM provider did.
+   */
+  server: number;
+  /**
+   * 401 and 403: not signed in, or not allowed.
+   */
+  signIn: number;
+  /**
+   * The period's first day. A week starts on Monday.
+   */
+  start: string;
+}
+/**
+ * The failed requests of one user.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorUser".
+ */
+export interface ErrorUser {
+  /**
+   * Those that failed, with an HTTP status of 400 or more.
+   */
+  errors: number;
+  /**
+   * 402 and 429: a spent budget, or too many requests.
+   */
+  limits: number;
+  /**
+   * Any other 4xx, e.g. an invalid manifest.
+   */
+  rejected: number;
+  /**
+   * Every request, failed or not.
+   */
+  requests: number;
+  /**
+   * 500 or more: Smarter failed, or an LLM provider did.
+   */
+  server: number;
+  /**
+   * 401 and 403: not signed in, or not allowed.
+   */
+  signIn: number;
+  /**
+   * The user's profile id, or null if nobody signed in.
+   */
+  userProfileId: number | null;
+  /**
+   * The user's name, or empty if nobody signed in.
+   */
+  username: string;
+}
+/**
+ * The query string of the errors report.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorsQuery".
+ */
+export interface ErrorsQuery {
+  /**
+   * The last day. Today, in UTC, by default.
+   */
+  end?: string | null;
+  granularity?: "day" | "week" | "month" | "year";
+  kind?: "all" | "prompts" | "commands";
+  /**
+   * The first day. 30 days, 12 weeks, 12 months or 5 years by default.
+   */
+  start?: string | null;
+}
+/**
+ * The requests of a range of days that failed, of those that the signed-in user may see.
+ *
+ * ``commands``, ``users`` and ``accounts`` have only the rows with an error, the most errors first, so their errors
+ * add up to the totals', and their requests don't.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "ErrorsReport".
+ */
+export interface ErrorsReport {
+  /**
+   * For a superuser only: empty for anyone else.
+   */
+  accounts: ErrorAccount[];
+  commands: ErrorCommand[];
+  /**
+   * The first day that a range may have: older requests are deleted.
+   */
+  earliest: string;
+  end: string;
+  granularity: "day" | "week" | "month" | "year";
+  /**
+   * Whether the journal is being written.
+   */
+  journalEnabled: boolean;
+  kind: "all" | "prompts" | "commands";
+  /**
+   * Every period of the range, oldest first.
+   */
+  periods: ErrorPeriod[];
+  scope: "all" | "account" | "own";
+  start: string;
+  totals: ErrorCounts;
+  /**
+   * With a row, for a superuser, for the requests of nobody.
+   */
+  users: ErrorUser[];
+}
+/**
+ * A request that failed, and why: never its stack trace.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "FailedRequest".
+ */
+export interface FailedRequest {
+  command: string;
+  /**
+   * When it was answered.
+   */
+  createdAt: string;
+  /**
+   * The error's class, e.g. SAMBrokerErrorNotFound, or a provider's type of error, or empty.
+   */
+  errorClass: string;
+  /**
+   * The key of its journal entry.
+   */
+  key: string;
+  /**
+   * What the caller was told, shortened, or empty. It may quote what the caller sent.
+   */
+  message: string;
+  /**
+   * Its resource's kind, or empty.
+   */
+  resourceKind: string;
+  /**
+   * Its resource's name, or empty.
+   */
+  resourceName: string;
+  statusCode: number;
+  thing: string;
+  /**
+   * Who sent it, by profile id, or null if nobody signed in.
+   */
+  userProfileId: number | null;
+  /**
+   * Who sent it, or empty if nobody signed in.
+   */
+  username: string;
+}
+/**
+ * A page of the requests that failed, the newest first.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "FailedRequestsPage".
+ */
+export interface FailedRequestsPage {
+  /**
+   * The next page's before, or null on the last page.
+   */
+  nextCursor: string | null;
+  requests: FailedRequest[];
+  scope: "all" | "account" | "own";
+}
+/**
+ * The query string of a page of the requests that failed.
+ *
+ * This interface was referenced by `SmarterAccountReportsApiContract`'s JSON-Schema
+ * via the `definition` "FailedRequestsQuery".
+ */
+export interface FailedRequestsQuery {
+  /**
+   * The nextCursor of the previous page. By default, the newest.
+   */
+  before?: string | null;
+  /**
+   * The last day. Today, in UTC, by default.
+   */
+  end?: string | null;
+  /**
+   * Only those that failed for this reason.
+   */
+  group?: ("sign_in" | "limits" | "rejected" | "server") | null;
+  kind?: "all" | "prompts" | "commands";
+  limit?: number;
+  /**
+   * The first day. 30 days by default.
+   */
+  start?: string | null;
 }
 /**
  * How long one command of one kind of resource took.

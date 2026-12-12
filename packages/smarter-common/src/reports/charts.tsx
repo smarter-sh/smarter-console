@@ -10,6 +10,7 @@ import { gettext, interpolate } from "../lib/i18n";
 import {
   formatMetric,
   formatMetricInFull,
+  isShare,
   metricName,
   periodLabel,
   periodName,
@@ -102,7 +103,7 @@ export function TrendChart({ title, rows, metric, metricLabel }: TrendChartProps
             axisLine={false}
             tick={{ fill: "var(--bs-gray-600)", fontSize: 12 }}
             tickFormatter={(value: number) => formatMetric(metric, value)}
-            allowDecimals={metric === "cost"}
+            allowDecimals={metric === "cost" || isShare(metric)}
             width={64}
           />
           <Tooltip

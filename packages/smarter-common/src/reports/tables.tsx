@@ -39,9 +39,10 @@ export function StatSummary({ stats }: { stats: { value: string; label: string }
   );
 }
 
-/** The class of a column's cells: numbers align to the right, so that their digits line up. */
+/** The class of a column's cells: numbers align to the right, so that their digits line up, and long text wraps. */
 function alignment(column: ReportColumn | undefined): string | undefined {
   if (column?.numeric) return "text-end";
+  if (column?.wraps) return "smarter-report-wraps";
   return undefined;
 }
 

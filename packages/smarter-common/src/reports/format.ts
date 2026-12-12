@@ -113,12 +113,18 @@ function isDuration(metric: string): boolean {
   return metric.endsWith("Ms");
 }
 
+/** Whether a metric is a share, e.g. 0.125, as its name says, e.g. "errorRate". */
+export function isShare(metric: string): boolean {
+  return metric.endsWith("Rate");
+}
+
 /**
  * A metric's value, compact, for the chart's axis, e.g. "$1.25" for the cost, "1.24 s" for a time in milliseconds
- * (whose name ends in Ms), or "12.3K" for any other.
+ * (whose name ends in Ms), "12.5%" for a share (whose name ends in Rate), or "12.3K" for any other.
  */
 export function formatMetric(metric: string, value: number): string {
   if (isDuration(metric)) return formatDuration(value);
+  if (isShare(metric)) return formatPercent(value);
   if (metric === "cost") return formatCost(value);
   return formatCount(value);
 }
@@ -126,6 +132,7 @@ export function formatMetric(metric: string, value: number): string {
 /** A metric's value in full, as formatMetric's but "12,345" for a count, for the chart's tooltip. */
 export function formatMetricInFull(metric: string, value: number): string {
   if (isDuration(metric)) return formatDuration(value);
+  if (isShare(metric)) return formatPercent(value);
   if (metric === "cost") return formatCost(value);
   return formatInteger(value);
 }

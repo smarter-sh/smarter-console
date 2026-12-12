@@ -13,10 +13,11 @@
  * <CredentialsReports sessionContext={sessionContext} />
  */
 import { formatCount, gettext, interpolate, useSmarterQueryClient, type SessionContext } from "@smarter/common";
-import { NO_PRINT_CLASS, PrintableReport, ReportStatus, ReportTableView, StatSummary } from "@smarter/common/reports";
+import { PrintableReport, ReportStatus, ReportTableView, StatSummary } from "@smarter/common/reports";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useState } from "react";
 
+import { ChoiceMenu, type Choice } from "./components/ChoiceMenu";
 import type { CredentialsReport } from "./contract.gen";
 import { CREDENTIALS_QUERY_KEY, fetchCredentials } from "./lib/api";
 import {
@@ -53,39 +54,15 @@ function Notes({ report }: { report: CredentialsReport }) {
   );
 }
 
-/** The menu of the statuses, each with how many credentials have it. */
-function StatusFilter({
-  report,
-  value,
-  onChange,
-}: {
-  report: CredentialsReport;
-  value: CredentialFilter;
-  onChange: (value: CredentialFilter) => void;
-}) {
-  const id = useId();
+/** The statuses that the list may be narrowed to, each with how many credentials have it. */
+function statusChoices(report: CredentialsReport): Choice<CredentialFilter>[] {
   const names = credentialStatusNames();
-  return (
-    <div className={`smarter-report-control smarter-report-control-inline ${NO_PRINT_CLASS}`}>
-      <label htmlFor={id}>{gettext("Show")}</label>
-      <select
-        id={id}
-        className="form-select form-select-sm w-auto"
-        value={value}
-        onChange={(event) => onChange(event.target.value as CredentialFilter)}
-      >
-        <option value="all">{gettext("All")}</option>
-        {(Object.keys(names) as CredentialStatus[]).map((status) => (
-          <option key={status} value={status}>
-            {interpolate(gettext("%(name)s (%(count)s)"), {
-              name: names[status],
-              count: statusCount(report.totals, status),
-            })}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+  const statuses = Object.keys(names) as CredentialStatus[];
+  const choices = statuses.map((status) => {
+    const count = statusCount(report.totals, status);
+    return { value: status, label: interpolate(gettext("%(name)s (%(count)s)"), { name: names[status], count }) };
+  });
+  return [{ value: "all", label: gettext("All") }, ...choices];
 }
 
 export function CredentialsReports({ sessionContext, onSelectUser }: CredentialsReportsProps) {
@@ -120,7 +97,7 @@ export function CredentialsReports({ sessionContext, onSelectUser }: Credentials
               { value: formatCount(report.totals.idle), label: names.idle },
             ]}
           />
-          <StatusFilter report={report} value={filter} onChange={setFilter} />
+          <ChoiceMenu value={filter} options={statusChoices(report)} onChange={setFilter} />
           <ReportTableView table={table} fileName={`${table.csvName}.csv`} />
         </PrintableReport>
       )}

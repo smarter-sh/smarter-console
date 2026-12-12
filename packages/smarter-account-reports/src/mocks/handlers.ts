@@ -11,6 +11,8 @@ import type {
   BudgetHistoryReport,
   ClassProgressReport,
   CredentialsReport,
+  ErrorsReport,
+  FailedRequest,
   LatencyReport,
   StudentProgressReport,
   UserDetailReport,
@@ -25,6 +27,8 @@ import {
   makeClassProgress,
   makeCommandLatency,
   makeCredentials,
+  makeErrors,
+  makeFailedRequests,
   makeLatency,
   makeStudentProgress,
   makeUserDetail,
@@ -54,6 +58,12 @@ export const STUDENT_PROGRESS_URL = `${ACCOUNT_REPORTS_URL}student-progress/:use
 
 /** The url of the latency report. */
 export const LATENCY_URL = `${ACCOUNT_REPORTS_URL}latency/`;
+
+/** The url of the errors report. */
+export const ERRORS_URL = `${ACCOUNT_REPORTS_URL}errors/`;
+
+/** The url of the failed requests. */
+export const FAILED_REQUESTS_URL = `${ACCOUNT_REPORTS_URL}failed-requests/`;
 
 /** Only the bands whose company name contains a filter, ignoring case, as the backend does. */
 function filtered(report: AccountUsersReport, account: string | null): AccountUsersReport {
@@ -152,6 +162,32 @@ export function latencyHandlers(prompts: LatencyReport = makeLatency(), commands
   ];
 }
 
+/** The requests of a page of the failed ones: fewer than the api's, so that a few examples have two pages. */
+const FAILED_PAGE_SIZE = 3;
+
+/** The errors api, and a page of the failed requests, with the reason asked for. A cursor is the next one's index. */
+export function errorsHandlers(report: ErrorsReport = makeErrors(), requests: FailedRequest[] = makeFailedRequests()) {
+  return [
+    http.get(ERRORS_URL, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const kind = params.get("kind") ?? "all";
+      return HttpResponse.json({ ...report, kind, granularity: params.get("granularity") ?? "day" });
+    }),
+    http.get(FAILED_REQUESTS_URL, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const isServer = params.get("group") === "server";
+      const found = requests.filter((candidate) => !isServer || candidate.statusCode >= 500);
+      const first = Number(params.get("before") ?? 0);
+      const next = first + FAILED_PAGE_SIZE;
+      return HttpResponse.json({
+        scope: report.scope,
+        requests: found.slice(first, next),
+        nextCursor: next < found.length ? String(next) : null,
+      });
+    }),
+  ];
+}
+
 /** Every api refuses or fails. */
 export const errorHandlers = [
   http.get(USERS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
@@ -164,6 +200,8 @@ export const errorHandlers = [
   http.get(BUDGET_HISTORY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
   http.get(CREDENTIALS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
   http.get(LATENCY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(ERRORS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+  http.get(FAILED_REQUESTS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
 ];
 
 /** Every api, answered. */
@@ -178,5 +216,6 @@ export function handlers() {
     ...budgetHistoryHandlers(),
     ...credentialsHandlers(),
     ...latencyHandlers(),
+    ...errorsHandlers(),
   ];
 }

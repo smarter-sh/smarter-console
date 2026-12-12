@@ -36,6 +36,11 @@ describe("reports format", () => {
     expect(formatMetricInFull("p95Ms", 1900)).toBe("1.9 s");
   });
 
+  it("formats a share as a percentage", () => {
+    expect(formatMetric("errorRate", 0.125)).toBe("12.5%");
+    expect(formatMetricInFull("errorRate", 0.04)).toBe("4%");
+  });
+
   it("names a period by its granularity, in UTC", () => {
     expect(periodLabel("2026-12-08", "day")).toBe("Dec 8");
     expect(periodLabel("2026-12-07", "week")).toBe("Dec 7");

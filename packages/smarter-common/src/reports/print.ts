@@ -30,6 +30,7 @@ tr { break-inside: avoid; }
 th, td { border-bottom: 1px solid #ccc; padding: 4px 6px; text-align: left; }
 .${LONG_WORD_CLASS} { overflow-wrap: anywhere; }
 td.text-end { white-space: nowrap; }
+td.smarter-report-wraps { min-width: 10em; }
 tfoot th, tfoot td { font-weight: bold; border-top: 2px solid #000; }
 section, figure { margin: 0 0 1em; }
 figure { break-inside: avoid; }

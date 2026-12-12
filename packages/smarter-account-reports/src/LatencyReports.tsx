@@ -17,7 +17,6 @@ import { formatCount, gettext, interpolate, useSmarterQueryClient, type SessionC
 import {
   datedPeriods,
   durationCell,
-  NO_PRINT_CLASS,
   PeriodTrend,
   PrintableReport,
   RangeControls,
@@ -26,14 +25,15 @@ import {
   StatSummary,
 } from "@smarter/common/reports";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useState } from "react";
 
+import { ChoiceMenu } from "./components/ChoiceMenu";
 import { JournalOff } from "./components/JournalOff";
 import type { LatencyReport } from "./contract.gen";
 import { fetchLatency, LATENCY_QUERY_KEY } from "./lib/api";
 import {
   latencyCommandsTable,
-  latencyKindNames,
+  latencyKinds,
   latencyMetrics,
   latencyModelsTable,
   latencyPeriodsTable,
@@ -73,26 +73,6 @@ function Notes({ report }: { report: LatencyReport }) {
         <div>{gettext("Untimed requests are from before Smarter recorded how long each one took.")}</div>
       )}
       {report.scope === "own" && <div>{gettext("You see only your own requests.")}</div>}
-    </div>
-  );
-}
-
-/** The menu of which requests to report on. */
-function KindChoice({ value, onChange }: { value: LatencyKind; onChange: (value: LatencyKind) => void }) {
-  const id = useId();
-  const names = latencyKindNames();
-  return (
-    <div className={`smarter-report-control smarter-report-control-inline ${NO_PRINT_CLASS}`}>
-      <label htmlFor={id}>{gettext("Show")}</label>
-      <select
-        id={id}
-        className="form-select form-select-sm w-auto"
-        value={value}
-        onChange={(event) => onChange(event.target.value as LatencyKind)}
-      >
-        <option value="prompts">{names.prompts}</option>
-        <option value="commands">{names.commands}</option>
-      </select>
     </div>
   );
 }
@@ -149,7 +129,7 @@ export function LatencyReports({ sessionContext }: LatencyReportsProps) {
   const report = query.data;
   return (
     <div id="latency-report" className="smarter-reports">
-      <KindChoice value={kind} onChange={(value) => setChoice({ ...choice, kind: value })} />
+      <ChoiceMenu value={kind} options={latencyKinds()} onChange={(value) => setChoice({ ...choice, kind: value })} />
       <RangeControls
         query={choice}
         onChange={setChoice}

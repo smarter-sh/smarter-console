@@ -23,6 +23,10 @@
  *   without their values.
  * - GET /api/web/account/reports/latency/: how long requests took, with kind (prompts, the default, or commands),
  *   granularity, start and end. By default, it covers the last 30 days, 12 weeks or 12 months.
+ * - GET /api/web/account/reports/errors/: the requests that failed, counted, with kind (all, the default, prompts or
+ *   commands), granularity, start and end, as the latency's.
+ * - GET /api/web/account/reports/failed-requests/: a page of those requests, the newest first, with kind, group (the
+ *   reason), start, end, and before (the previous page's nextCursor).
  *
  * Whom a user sees is the backend's decision: a superuser everyone, an account's administrator their account's
  * users, anyone else only themselves, and no account in the account summary or an account's detail.
@@ -41,6 +45,10 @@ import type {
   ClassProgressQuery,
   ClassProgressReport,
   CredentialsReport,
+  ErrorsQuery,
+  ErrorsReport,
+  FailedRequestsPage,
+  FailedRequestsQuery,
   LatencyQuery,
   LatencyReport,
   StudentProgressQuery,
@@ -81,6 +89,12 @@ export const CREDENTIALS_QUERY_KEY = "smarter-credentials";
 
 /** The first key of every latency query. */
 export const LATENCY_QUERY_KEY = "smarter-latency";
+
+/** The first key of every errors query. */
+export const ERRORS_QUERY_KEY = "smarter-errors";
+
+/** The first key of every query of the failed requests. */
+export const FAILED_REQUESTS_QUERY_KEY = "smarter-failed-requests";
 
 /** The url of the budget history. */
 export const BUDGET_HISTORY_URL = `${ACCOUNT_REPORTS_URL}budget-history/`;
@@ -173,6 +187,27 @@ export function latencyUrl(query: LatencyQuery): string {
   return withQuery(`${ACCOUNT_REPORTS_URL}latency/`, params);
 }
 
+/** The url of the errors report. The defaults are left out. */
+export function errorsUrl(query: ErrorsQuery): string {
+  const params = new URLSearchParams();
+  if (query.kind && query.kind !== "all") params.set("kind", query.kind);
+  if (query.granularity && query.granularity !== "day") params.set("granularity", query.granularity);
+  if (query.start) params.set("start", query.start);
+  if (query.end) params.set("end", query.end);
+  return withQuery(`${ACCOUNT_REPORTS_URL}errors/`, params);
+}
+
+/** The url of a page of the failed requests: the page before query.before, or the newest. */
+export function failedRequestsUrl(query: FailedRequestsQuery): string {
+  const params = new URLSearchParams();
+  if (query.kind && query.kind !== "all") params.set("kind", query.kind);
+  if (query.group) params.set("group", query.group);
+  if (query.start) params.set("start", query.start);
+  if (query.end) params.set("end", query.end);
+  if (query.before) params.set("before", query.before);
+  return withQuery(`${ACCOUNT_REPORTS_URL}failed-requests/`, params);
+}
+
 /** Fetches the user list. See fetchReport. */
 export function fetchUsers(
   sessionContext: SessionContext,
@@ -256,4 +291,22 @@ export function fetchLatency(
   signal?: AbortSignal,
 ): Promise<LatencyReport> {
   return fetchReport(sessionContext, latencyUrl(query), signal);
+}
+
+/** Fetches the errors report. See fetchReport. */
+export function fetchErrors(
+  sessionContext: SessionContext,
+  query: ErrorsQuery,
+  signal?: AbortSignal,
+): Promise<ErrorsReport> {
+  return fetchReport(sessionContext, errorsUrl(query), signal);
+}
+
+/** Fetches a page of the failed requests. See fetchReport. */
+export function fetchFailedRequests(
+  sessionContext: SessionContext,
+  query: FailedRequestsQuery,
+  signal?: AbortSignal,
+): Promise<FailedRequestsPage> {
+  return fetchReport(sessionContext, failedRequestsUrl(query), signal);
 }

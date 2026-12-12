@@ -126,6 +126,13 @@
   white-space: nowrap;
 }
 
+/* long text, e.g. an error's message, wraps instead of scrolling out of view */
+.smarter-report-table td.smarter-report-wraps {
+  min-width: 18rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* a row's name, e.g. a day, stays on one line */
 .smarter-report-table th[scope="row"] {
   white-space: nowrap;

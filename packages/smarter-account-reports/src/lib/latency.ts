@@ -23,14 +23,18 @@ import {
   type ReportTable,
 } from "@smarter/common/reports";
 
+import type { Choice } from "../components/ChoiceMenu";
 import type { LatencyReport, LatencyTimes, SlowRequest } from "../contract.gen";
 
 /** The requests that the report covers. */
 export type LatencyKind = LatencyReport["kind"];
 
-/** The kinds of requests, named. */
-export function latencyKindNames(): Record<LatencyKind, string> {
-  return { prompts: gettext("Prompts"), commands: gettext("Commands") };
+/** The requests that the report may cover, in the menu's order. */
+export function latencyKinds(): Choice<LatencyKind>[] {
+  return [
+    { value: "prompts", label: gettext("Prompts") },
+    { value: "commands", label: gettext("Commands") },
+  ];
 }
 
 /** The metrics of the report's chart. */
@@ -157,7 +161,7 @@ export function latencyModelsTable(report: LatencyReport): ReportTable {
 }
 
 /** A command's name, or what stands in for a request's that the journal has no command for, e.g. a malformed one. */
-function commandName(command: string): string {
+export function commandName(command: string): string {
   return command || gettext("(no command)");
 }
 

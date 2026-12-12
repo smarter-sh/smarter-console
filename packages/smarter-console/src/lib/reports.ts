@@ -29,7 +29,8 @@ export type WholeSubjectKind =
   | "progress"
   | "budgets"
   | "credentials"
-  | "latency";
+  | "latency"
+  | "errors";
 
 /** The whole subjects' kinds. */
 const WHOLE_SUBJECTS: readonly SubjectKind[] = [
@@ -43,6 +44,7 @@ const WHOLE_SUBJECTS: readonly SubjectKind[] = [
   "budgets",
   "credentials",
   "latency",
+  "errors",
 ];
 
 /** Whether a subject has no resources to choose, e.g. the cli or the users. */
@@ -82,6 +84,7 @@ export function subjects(): Subject[] {
     { kind: "budgets", label: gettext("Budgets") },
     { kind: "credentials", label: gettext("Credentials") },
     { kind: "latency", label: gettext("Latency") },
+    { kind: "errors", label: gettext("Errors") },
   ];
 }
 

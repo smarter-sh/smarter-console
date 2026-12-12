@@ -10,8 +10,8 @@
  * and the events that await review (?kind=guardrails&id=awaiting). The Class progress subject is
  * @smarter/account-reports' too: an account as a class, and a student's progress
  * (?kind=progress&id=class-<account id>-student-<user profile id>). So are the Budgets, and one budget's past billing
- * periods (?kind=budgets&id=<constraint id>), and the Credentials, whose owners open in the Users subject, and the Latency:
- * how long requests took. The Model
+ * periods (?kind=budgets&id=<constraint id>), and the Credentials, whose owners open in the Users subject, the Latency:
+ * how long requests took, and the Errors: those that failed, and why. The Model
  * costs subject is @smarter/provider-list's: what each model cost, and one model
  * (?kind=modelcosts&id=<provider id>-<model>). The LLMHosts subject is @smarter/llmhost-list's.
  *
@@ -25,6 +25,7 @@ import {
   BudgetReports,
   ClassProgressReports,
   CredentialsReports,
+  ErrorReports,
   LatencyReports,
 } from "@smarter/account-reports";
 import { CliUsageReports } from "@smarter/cli-reports";
@@ -65,7 +66,7 @@ const HELP_TEXT = gettext(
     "a price. LLMHosts shows what is running, and what its nodes cost. Accounts summarizes each account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and " +
     "leads to each one's detail. Class progress shows what each student of an account did, and who hasn't started. Budgets shows which budgets " +
     "were overrun, and how often, and Credentials which Secrets and API keys expire or aren't used. Latency shows how " +
-    "long prompts and commands take, and the slowest of them.",
+    "long prompts and commands take, and the slowest of them, and Errors which requests failed, and why.",
 );
 
 interface SubjectReportsProps {
@@ -115,6 +116,7 @@ function SubjectReports({ sessionContext, kind, resourceId, label, onChoose, onS
   }
   if (kind === "credentials") return <CredentialsReports sessionContext={sessionContext} onSelectUser={onSelectUser} />;
   if (kind === "latency") return <LatencyReports sessionContext={sessionContext} />;
+  if (kind === "errors") return <ErrorReports sessionContext={sessionContext} onSelectUser={onSelectUser} />;
   if (kind === "modelcosts") {
     return <ModelCostReports sessionContext={sessionContext} choice={resourceId} onChoose={onChoose} />;
   }
