@@ -1,7 +1,7 @@
 /** Plain links to the console's own pages, which open in place instead of loading the whole console again. */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { dashboardHandlers } from "@smarter/dashboard/mocks";
 import { listHandlers } from "@smarter/guardrail-list/mocks";
@@ -54,6 +54,16 @@ describe("consolePath()", () => {
 
 describe("a plain link in the console", () => {
   let link: HTMLAnchorElement;
+
+  // the routes load their pages when they are first opened, which takes most of findBy*()'s 5 seconds on a CI runner.
+  // Loaded here, they aren't part of a test's wait.
+  beforeAll(async () => {
+    await Promise.all([
+      import("@/routes/DashboardPage"),
+      import("@/routes/ListPage"),
+      import("@smarter/guardrail-list"),
+    ]);
+  }, 30_000);
 
   beforeEach(() => {
     server.use(...dashboardHandlers, ...listHandlers(), sessionHandler(userSession));
