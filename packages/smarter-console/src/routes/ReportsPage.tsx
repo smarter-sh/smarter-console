@@ -5,7 +5,9 @@
  * @smarter/proxy-list's ProxyReports, or @smarter/cli-reports' CliUsageReports. Without a resource, a kind of the
  * resource usage reports shows its summary: every resource of the kind that the user may read, with its usage. The
  * Accounts and Users subjects are @smarter/account-reports': the account summary, and the user list, banded by
- * account, whose usernames open a user's detail (?kind=users&id=<user profile id>).
+ * account, whose usernames open a user's detail (?kind=users&id=<user profile id>). The Guardrails subject is
+ * @smarter/guardrail-reports': what each guardrail caught, a guardrail's detail (?kind=guardrails&id=<guardrail id>),
+ * and the events that await review (?kind=guardrails&id=awaiting).
  *
  * The choice is the page's query string, ?kind=<kind>&id=<resource id>, so that a report can be linked to, and the
  * browser's back button returns to the previous one. What the user may see is each api's decision. See
@@ -15,6 +17,7 @@ import { AccountReports, AccountsReports } from "@smarter/account-reports";
 import { CliUsageReports } from "@smarter/cli-reports";
 import { gettext, interpolate, WorkbenchHelp, type SessionContext } from "@smarter/common";
 import { ResourceReports, ResourceSummary } from "@smarter/common/reports";
+import { GuardrailReports } from "@smarter/guardrail-reports";
 import { ProviderReports } from "@smarter/provider-list";
 import { ProxyReports } from "@smarter/proxy-list";
 import { useQuery } from "@tanstack/react-query";
@@ -43,7 +46,8 @@ export const DOCS_URL =
 const HELP_TEXT = gettext(
   "Every usage report in one place. Choose what to report on, then a resource, to see its reports: its requests, " +
     "calls, tokens and cost over a range, by user, API key, account, model and more. Without a resource, a kind " +
-    "shows its summary: every resource of the kind that you may read, with its usage. Accounts summarizes each " +
+    "shows its summary: every resource of the kind that you may read, with its usage. Guardrails shows what each " +
+    "guardrail caught, and what awaits review. Accounts summarizes each " +
     "account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and " +
     "leads to each one's detail.",
 );
@@ -62,6 +66,9 @@ interface SubjectReportsProps {
 /** The reports of the chosen subject, a kind's summary, or a prompt to choose a resource. */
 function SubjectReports({ sessionContext, kind, resourceId, label, onChoose }: SubjectReportsProps) {
   if (kind === "cli") return <CliUsageReports sessionContext={sessionContext} />;
+  if (kind === "guardrails") {
+    return <GuardrailReports sessionContext={sessionContext} choice={resourceId} onChoose={onChoose} />;
+  }
   if (kind === "accounts") {
     const accountId = resourceId === null ? null : Number(resourceId);
     return (

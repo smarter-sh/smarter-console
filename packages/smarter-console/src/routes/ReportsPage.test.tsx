@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handlers as accountReportHandlers } from "@smarter/account-reports/mocks";
 import { usageHandlers as cliUsageHandlers } from "@smarter/cli-reports/mocks";
 import { dashboardHandlers } from "@smarter/dashboard/mocks";
+import { handlers as guardrailReportHandlers } from "@smarter/guardrail-reports/mocks";
 import { usageHandlers as providerUsageHandlers } from "@smarter/provider-list/mocks";
 import { usageHandlers as proxyUsageHandlers } from "@smarter/proxy-list/mocks";
 
@@ -72,6 +73,7 @@ describe("the Reports page", () => {
       "Extensions",
       "MCP Clients",
       "Providers",
+      "Guardrails",
       "Smarter CLI",
       "Accounts",
       "Users",
@@ -159,6 +161,29 @@ describe("the Reports page", () => {
     mountAt("/dashboard/reports?kind=cli&id=1");
     expect(await screen.findByRole("button", { name: /^Activity by period/ })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+  });
+
+  it("shows the guardrails, a guardrail's detail and the events to review in its query string", async () => {
+    server.use(userSessionHandler, ...guardrailReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports");
+    await user.selectOptions(await subjectMenu(), "guardrails");
+    expect(router.state.location.search).toBe("?kind=guardrails");
+    expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "mask_pii" }));
+    expect(router.state.location.search).toBe("?kind=guardrails&id=1");
+    expect(await screen.findByRole("article", { name: "mask_pii" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Back to the guardrails/ }));
+    await user.click(await screen.findByRole("button", { name: "Events awaiting review" }));
+    expect(router.state.location.search).toBe("?kind=guardrails&id=awaiting");
+    expect(await screen.findByText("2 events shown")).toBeInTheDocument();
+  });
+
+  it("offers the guardrails only when they are enabled", async () => {
+    server.use(sessionHandler({ ...userSession, flags: { ...userSession.flags, guardrail: false } }));
+    mountAt("/dashboard/reports?kind=guardrails");
+    expect(await screen.findByText("Choose what to report on.")).toBeInTheDocument();
+    expect(within(await subjectMenu()).queryByRole("option", { name: "Guardrails" })).not.toBeInTheDocument();
   });
 
   it("shows the account summary, without a resource, and an account's detail in its query string", async () => {

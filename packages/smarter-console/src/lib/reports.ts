@@ -1,26 +1,27 @@
 /**
  * What the Reports page (routes/ReportsPage) reports on: the kinds of resources that have usage reports, the
- * Smarter cli, the accounts and the users, and how it lists the resources of a kind.
+ * Smarter cli, the guardrails, the accounts and the users, and how it lists the resources of a kind.
  *
  * A kind of the resource usage reports (@smarter/common/reports' ResourceReports) lists its resources from its
  * summary, which names every resource of the kind that the user may read. Providers and Proxies have no summary:
- * their list api names them. The cli, the accounts and the users have no resources to choose: each is one subject,
- * whose reports are @smarter/account-reports' (the users' list leads to a user's detail).
+ * their list api names them. The cli, the guardrails, the accounts and the users have no resources to choose: each is
+ * one subject, whose reports are a package's own (@smarter/cli-reports, @smarter/guardrail-reports and
+ * @smarter/account-reports), and lead to a guardrail's, an account's or a user's detail.
  */
 import { getDjangoUrl, gettext, interpolate, type SessionContext } from "@smarter/common";
 import { fetchSummary, type ResourceReportKind } from "@smarter/common/reports";
 
 import type { ConsoleSession } from "@/contract.gen";
 
-/** A subject's kind: a kind of the resource usage reports, a Provider, a Proxy, the cli, the accounts or the users. */
-export type SubjectKind = ResourceReportKind | "provider" | "proxy" | "cli" | "accounts" | "users";
+/** A subject's kind: a kind of the resource usage reports, a Provider, a Proxy, or a whole subject. */
+export type SubjectKind = ResourceReportKind | "provider" | "proxy" | WholeSubjectKind;
 
 /** The subjects that have no resources to choose. */
-export type WholeSubjectKind = "cli" | "accounts" | "users";
+export type WholeSubjectKind = "cli" | "guardrails" | "accounts" | "users";
 
-/** Whether a subject has no resources to choose: the cli, the accounts and the users. */
+/** Whether a subject has no resources to choose: the cli, the guardrails, the accounts and the users. */
 export function isWholeSubject(kind: SubjectKind): kind is WholeSubjectKind {
-  return kind === "cli" || kind === "accounts" || kind === "users";
+  return kind === "cli" || kind === "guardrails" || kind === "accounts" || kind === "users";
 }
 
 /** A kind of subject that the page offers. */
@@ -43,6 +44,7 @@ export function subjects(): Subject[] {
     { kind: "mcpclient", label: gettext("MCP Clients") },
     { kind: "provider", label: gettext("Providers") },
     { kind: "proxy", label: gettext("Proxies"), visible: (session) => session.flags.proxy },
+    { kind: "guardrails", label: gettext("Guardrails"), visible: (session) => session.flags.guardrail },
     { kind: "cli", label: gettext("Smarter CLI") },
     { kind: "accounts", label: gettext("Accounts") },
     { kind: "users", label: gettext("Users") },
@@ -92,7 +94,7 @@ interface ListObject {
  * Fetches the resources of a kind that the user may read, by name.
  *
  * @param sessionContext - The session, whose cookie authenticates the request.
- * @param kind - The kind: not the cli, the accounts or the users, which have none.
+ * @param kind - The kind: not a whole subject, which has none.
  * @param signal - Aborts the request.
  * @returns The resources, in alphabetical order.
  * @throws Error if the api fails.

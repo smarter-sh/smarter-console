@@ -2,15 +2,15 @@
 // gettext() calls. Don't edit it: run `make i18n-messages`. Django's makemessages reads it
 // for the djangojs domain. It is never loaded by a browser.
 
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx
 gettext("Never");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts
 gettext("Account number");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
 gettext("Status");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx
 gettext("Active");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx
 gettext("Inactive");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Default account");
@@ -52,7 +52,7 @@ gettext("Lifetime tokens");
 gettext("Lifetime cost");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Back to the accounts");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-console/src/routes/ReportsPage.tsx, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-dashboard-user-menu/src/components/ChangeProfile/Component.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-console/src/routes/ReportsPage.tsx, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-dashboard-user-menu/src/components/ChangeProfile/Component.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/components/ReportStatus.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
 gettext("Loading…");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx
 gettext("Usage by month, %(start)s to %(end)s");
@@ -78,9 +78,9 @@ gettext("Account summary, %(month)s");
 gettext("Accounts whose company name contains “%(account)s”.");
 // Translators: used in packages/smarter-account-reports/src/components/AccountSummary.tsx
 gettext("Only an account's administrators see its summary.");
-// Translators: used in packages/smarter-account-reports/src/components/RangeControls.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-common/src/reports/UsageReports.tsx
+// Translators: used in packages/smarter-account-reports/src/components/RangeControls.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-common/src/reports/UsageReports.tsx, packages/smarter-guardrail-reports/src/components/ReportControls.tsx
 gettext("From");
-// Translators: used in packages/smarter-account-reports/src/components/RangeControls.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-common/src/reports/UsageReports.tsx
+// Translators: used in packages/smarter-account-reports/src/components/RangeControls.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-common/src/reports/UsageReports.tsx, packages/smarter-guardrail-reports/src/components/ReportControls.tsx
 gettext("To");
 // Translators: used in packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-account-reports/src/lib/reports.ts
 gettext("Administrator");
@@ -149,7 +149,7 @@ ngettext("%(count)s command", "%(count)s commands", 1);
 // Translators: used in packages/smarter-account-reports/src/lib/reports.ts
 gettext("Recent activity");
 // Translators: the column of the date and time that a command ran.
-// Translators: used in packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-dashboard/src/components/RecentActivity/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-dashboard/src/components/RecentActivity/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx
 gettext("When");
 // Translators: used in packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-dashboard/src/components/RecentActivity/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Command");
@@ -301,7 +301,7 @@ gettext("(done)");
 gettext("Manifests attempted");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx
 gettext("%(done)s of %(total)s");
-// Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx
+// Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/components/GuardrailEvents.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx
 gettext("All");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx
 gettext("Commit %(commit)s");
@@ -433,7 +433,7 @@ gettext("No limit");
 gettext("%(amount)s of %(amount2)s");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-dashboard/src/components/BudgetVsActual/Chart.tsx
 gettext("Ended");
-// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-dashboard/src/components/BudgetVsActual/Chart.tsx
+// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-dashboard/src/components/BudgetVsActual/Chart.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-guardrail-reports/src/lib/reports.ts
 gettext("Blocked");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("Within budget");
@@ -443,7 +443,7 @@ gettext("Hide");
 gettext("Chart");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("Show resources");
-// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
+// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("Block");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("Warn");
@@ -475,7 +475,7 @@ gettext("There are no budgets. Create one with a Budget manifest: smarter apply 
 gettext("No budgets apply to you, or to your resources.");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("Limits");
-// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
+// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx
 gettext("Action");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/format.tsx, packages/smarter-dashboard/src/components/BudgetVsActual/format.tsx
 ngettext("%(count)s token", "%(count)s tokens", 1);
@@ -485,7 +485,7 @@ gettext("Week of %(date)s");
 gettext("Failed to load the budget series (%(status)s).");
 // Translators: used in packages/smarter-cli-reports/src/App.tsx
 gettext("Every command that the Smarter cli sends is journaled: who sent it, with which API key, to which resource, and whether it failed. Run a report of them over a range, or read them one by one in the History.");
-// Translators: used in packages/smarter-cli-reports/src/App.tsx, packages/smarter-common/src/reports/resource/tabs.tsx, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/ReportsPage.tsx, packages/smarter-provider-list/src/App.tsx, packages/smarter-proxy-list/src/App.tsx
+// Translators: used in packages/smarter-cli-reports/src/App.tsx, packages/smarter-common/src/reports/resource/tabs.tsx, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/ReportsPage.tsx, packages/smarter-guardrail-list/src/App.tsx, packages/smarter-provider-list/src/App.tsx, packages/smarter-proxy-list/src/App.tsx
 gettext("Reports");
 // Translators: used in packages/smarter-cli-reports/src/App.tsx, packages/smarter-common/src/reports/resource/tabs.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/App.tsx
 gettext("History");
@@ -509,11 +509,11 @@ gettext("The history failed: %(error)s");
 gettext("API key");
 // Translators: used in packages/smarter-cli-reports/src/components/History.tsx
 ngettext("%(count)s command shown", "%(count)s commands shown", 1);
-// Translators: used in packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx
+// Translators: used in packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx
 gettext("Load more");
 // Translators: used in packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts
 gettext("Commands");
-// Translators: used in packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-common/src/reports/resource/ResourceReports.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-proxy-list/src/components/Usage/format.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
+// Translators: used in packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-common/src/reports/resource/ResourceReports.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-proxy-list/src/components/Usage/format.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("Errors");
 // Translators: used in packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx
 gettext("API keys");
@@ -551,7 +551,7 @@ gettext("The resources that the commands were sent to, and how often they change
 gettext("Failures");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
 gettext("The failed commands per HTTP status, and the commands that failed most.");
-// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
+// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-guardrail-reports/src/components/ReportControls.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("Period");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
 gettext("No commands in this range.");
@@ -559,7 +559,7 @@ gettext("No commands in this range.");
 gettext("(anonymous)");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts
 gettext("(deleted %(kind)s)");
-// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts
+// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-provider-list/src/components/Reports/reports.ts
 gettext("%(name)s (%(kind)s)");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
 gettext("%(command)s → %(target)s");
@@ -577,7 +577,7 @@ gettext("Top 10 accounts by %(metric)s");
 gettext("Top 10 resources by %(metric)s");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("Top 10 days by %(metric)s");
-// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/format.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
+// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/format.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-guardrail-reports/src/components/ReportControls.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("Day");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
 gettext("Commands by name");
@@ -914,7 +914,7 @@ gettext("%(metric)s per month");
 gettext("%(metric)s per year");
 // Translators: used in packages/smarter-common/src/reports/document.tsx
 gettext("Print");
-// Translators: used in packages/smarter-common/src/reports/format.ts, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx
+// Translators: used in packages/smarter-common/src/reports/format.ts, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-guardrail-reports/src/components/ReportControls.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
 gettext("Week");
 // Translators: used in packages/smarter-common/src/reports/format.ts, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx
 gettext("Year");
@@ -996,11 +996,11 @@ gettext("Completion tokens");
 gettext("Total tokens");
 // Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts
 gettext("Unpriced calls");
-// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-custom-domain-list/src/components/DetailView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts
+// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-custom-domain-list/src/components/DetailView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts
 gettext("LLMClient");
-// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughRequest/Component.tsx, packages/smarter-prompt-passthrough/src/components/ProxySelector/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts
+// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughRequest/Component.tsx, packages/smarter-prompt-passthrough/src/components/ProxySelector/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts
 gettext("Proxy");
-// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts
+// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/components/GuardrailEvents.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-provider-list/src/components/Reports/reports.ts
 gettext("Guardrail");
 // Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx
 gettext("Provider");
@@ -1014,7 +1014,7 @@ gettext("Extension");
 gettext("Vectorsearch");
 // Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmtool-list/src/components/DetailView/Component.tsx, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx
 gettext("Model");
-// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-extension-console/src/components/ExtensionPage.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-vectorsearch-list/src/components/DetailView/Component.tsx
+// Translators: used in packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-extension-console/src/components/ExtensionPage.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-vectorsearch-list/src/components/DetailView/Component.tsx
 gettext("Source");
 // Translators: used in packages/smarter-common/src/reports/resource/reports.ts
 gettext("Tool");
@@ -1220,6 +1220,8 @@ gettext("MCP Clients");
 gettext("Providers");
 // Translators: used in packages/smarter-console/src/lib/reports.ts, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-proxy-list/src/App.tsx
 gettext("Proxies");
+// Translators: used in packages/smarter-console/src/lib/reports.ts, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-guardrail-list/src/App.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-llmclient-architecture/src/components/GettingStarted.tsx, packages/smarter-llmclient-deployment/src/components/SmarterProject.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter.sh-widgets/src/components/WhatsNew/Component.tsx
+gettext("Guardrails");
 // Translators: used in packages/smarter-console/src/lib/reports.ts, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-console/src/routes/DocsPages.tsx
 gettext("Smarter CLI");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
@@ -1256,9 +1258,7 @@ gettext("Vectorsearches");
 gettext("Vectorstores");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Governance");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-guardrail-list/src/App.tsx, packages/smarter-llmclient-architecture/src/components/GettingStarted.tsx, packages/smarter-llmclient-deployment/src/components/SmarterProject.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter.sh-widgets/src/components/WhatsNew/Component.tsx
-gettext("Guardrails");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-secret-list/src/App.tsx
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-secret-list/src/App.tsx
 gettext("Secrets");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter.sh-widgets/src/components/Cli/Component.tsx, packages/smarter.sh-widgets/src/components/McpServer/Component.tsx, packages/smarter.sh-widgets/src/components/Sdk/Component.tsx, packages/smarter.sh-widgets/src/components/VSCodeExtension/Component.tsx
 gettext("Documentation");
@@ -1409,7 +1409,7 @@ gettext("Didn't get the email?");
 // Translators: used in packages/smarter-console/src/routes/RegisterPage.tsx
 gettext("Already have an account?");
 // Translators: used in packages/smarter-console/src/routes/ReportsPage.tsx
-gettext("Every usage report in one place. Choose what to report on, then a resource, to see its reports: its requests, calls, tokens and cost over a range, by user, API key, account, model and more. Without a resource, a kind shows its summary: every resource of the kind that you may read, with its usage. Accounts summarizes each account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and leads to each one's detail.");
+gettext("Every usage report in one place. Choose what to report on, then a resource, to see its reports: its requests, calls, tokens and cost over a range, by user, API key, account, model and more. Without a resource, a kind shows its summary: every resource of the kind that you may read, with its usage. Guardrails shows what each guardrail caught, and what awaits review. Accounts summarizes each account's users and usage in a month, and leads to each one's detail; Users lists the users by account, and leads to each one's detail.");
 // Translators: used in packages/smarter-console/src/routes/ReportsPage.tsx
 gettext("%(kind)s usage");
 // Translators: used in packages/smarter-console/src/routes/ReportsPage.tsx
@@ -2039,7 +2039,7 @@ gettext("No extensions are installed.");
 gettext("Trust");
 // Translators: used in packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-extension-console/src/components/ExtensionPage.tsx, packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx, packages/smarter-vectorsearch-list/src/components/DetailView/Component.tsx
 gettext("Enabled");
-// Translators: used in packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx
+// Translators: used in packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx
 gettext("Error");
 // Translators: used in packages/smarter-extension-console/src/components/ExtensionList.tsx
 gettext("%(latestVersion)s available");
@@ -2233,13 +2233,13 @@ gettext("Classification");
 gettext("Stage");
 // Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
 gettext("Whether it checks the user's prompt (input), the LLM's reply (output), or both.");
-// Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
 gettext("Category");
 // Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx
 gettext("Priority");
 // Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
 gettext("Guardrails with a lower priority run first.");
-// Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
+// Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
 gettext("Severity");
 // Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
 gettext("Fails closed");
@@ -2247,7 +2247,7 @@ gettext("Fails closed");
 gettext("Whether a failure of the guardrail itself blocks the request, rather than letting it through.");
 // Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
 gettext("Detection");
-// Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx
 gettext("Strategy");
 // Translators: used in packages/smarter-guardrail-list/src/components/DetailView/Component.tsx
 gettext("Threshold");
@@ -2311,6 +2311,158 @@ gettext("Successfully renamed guardrail");
 gettext("Failed to delete guardrail (%(status)s): %(error)s");
 // Translators: used in packages/smarter-guardrail-list/src/components/Toolbar/Component.tsx
 gettext("Successfully deleted guardrail");
+// Translators: used in packages/smarter-guardrail-reports/src/components/BackButton.tsx
+gettext("Back to the guardrails");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Confidence: %(confidence)s");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Awaiting review");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Reviewed by %(username)s");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Reviewed");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Select event %(id)s");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("%(name)s (deleted)");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Outcome");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Review");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Source: %(source)s");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Mark reviewed (%(count)s)");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+ngettext("%(count)s event marked as reviewed.", "%(count)s events marked as reviewed.", 1);
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("No events await review.");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("No events match.");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("Select every event shown that awaits review");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+gettext("What triggered it");
+// Translators: used in packages/smarter-guardrail-reports/src/components/EventsList.tsx
+ngettext("%(count)s event shown", "%(count)s events shown", 1);
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx
+gettext("Screens");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Last triggered");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("%(start)s to %(end)s");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Findings");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Redacted");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Monitored");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Events");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailEvents.tsx
+gettext("Guardrail events");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("Events awaiting review");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("All events");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("Guardrail summary");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("Guardrail summary, %(range)s");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("These count what guardrails found, not prompts: one prompt may have several findings.");
+// Translators: used in packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx
+gettext("Events that await review are counted whatever their day.");
+// Translators: used in packages/smarter-guardrail-reports/src/components/ReportControls.tsx
+gettext("Older events are deleted, so a range starts no earlier than %(earliest)s.");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Personal information");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Prompt injection");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Jailbreak");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Toxicity");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Self-harm");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Hallucination");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Off topic");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Compliance");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Formatting");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Custom");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Transformed");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Escalated");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-provider-list/src/components/DetailView/Component.tsx
+gettext("Flagged");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Logged");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-llmtool-list/src/components/DetailView/Component.tsx
+gettext("Prompt");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx
+gettext("Reply");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Prompt and reply");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Regular expression");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Keywords");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Detector");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Semantic similarity");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Moderation model");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("LLM judge");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Log");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Flag");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Redact");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Transform");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Escalate");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-manifest-editor/src/App.tsx
+gettext("Deleted");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Monitoring");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Enforcing");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("(deleted)");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Only the events of your own LLMClients and Proxies.");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Only the events of your account's LLMClients, Proxies and requests.");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("No guardrails to show.");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Findings by week");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Findings by day");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("No days in this range.");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Nothing was found in this range.");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("By source");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("By outcome");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("By stage");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("Screened");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/reports.ts
+gettext("By severity");
 // Translators: used in packages/smarter-infrastructure-resource-list/src/App.tsx
 gettext("The ledger of the cloud resources that the platform has created, whichever cloud provider created them: DNS zones and records, TLS certificates, and billable Kubernetes resources, such as volumes and load balancers. Billable resources cost money for as long as they exist. The platform records each resource when it creates or destroys it, so this list is read-only.");
 // Translators: used in packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx
@@ -3342,8 +3494,6 @@ gettext("When the plugin's tool is offered to the LLM: always, or only when the 
 // Translators: used in packages/smarter-llmtool-list/src/components/DetailView/Component.tsx
 gettext("Search terms");
 // Translators: used in packages/smarter-llmtool-list/src/components/DetailView/Component.tsx
-gettext("Prompt");
-// Translators: used in packages/smarter-llmtool-list/src/components/DetailView/Component.tsx
 gettext("The system prompt that the LLM is given with the plugin's tool.");
 // Translators: used in packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx
 gettext("Whether the extension's tools are offered to LLMs. A platform administrator enables it.");
@@ -3449,8 +3599,6 @@ gettext("Cloned");
 gettext("Clone Failed");
 // Translators: used in packages/smarter-manifest-editor/src/App.tsx
 gettext("%(kind)s %(name)s deleted");
-// Translators: used in packages/smarter-manifest-editor/src/App.tsx
-gettext("Deleted");
 // Translators: used in packages/smarter-manifest-editor/src/App.tsx
 gettext("Delete Failed");
 // Translators: used in packages/smarter-manifest-editor/src/App.tsx
@@ -3827,8 +3975,6 @@ gettext("The response isn't JSON. It's shown below, as it is.");
 gettext("Time to respond");
 // Translators: used in packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/Component.tsx
 gettext("Response size");
-// Translators: used in packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx
-gettext("Reply");
 // Translators: used in packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx, packages/smarter-workbench/src/components/WorkbenchTour/steps.ts
 gettext("Tool calls");
 // Translators: used in packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx
@@ -3892,8 +4038,6 @@ gettext("Official provider");
 gettext("Whether the provider belongs to the platform's administrator, rather than to an account.");
 // Translators: used in packages/smarter-provider-list/src/components/DetailView/Component.tsx
 gettext("Featured");
-// Translators: used in packages/smarter-provider-list/src/components/DetailView/Component.tsx
-gettext("Flagged");
 // Translators: used in packages/smarter-provider-list/src/components/DetailView/Component.tsx
 gettext("Website");
 // Translators: used in packages/smarter-provider-list/src/components/DetailView/Component.tsx
