@@ -16,7 +16,8 @@
  * Whom a user sees is the backend's decision: a superuser everyone, an account's administrator their account's
  * users, anyone else only themselves, and no account in the account summary or an account's detail.
  */
-import { getDjangoUrl, type SessionContext } from "@smarter/common";
+import type { SessionContext } from "@smarter/common";
+import { fetchReport, withQuery } from "@smarter/common/reports";
 
 import type {
   AccountChoices,
@@ -49,13 +50,6 @@ export const USER_DETAIL_QUERY_KEY = "smarter-user-detail";
 
 /** How long the Account filter waits after a keystroke before it asks for suggestions and filters, in ms. */
 export const FILTER_DELAY_MS = 300;
-
-/** A url with its query string, or without one if it has no parameters. */
-function withQuery(url: string, params: URLSearchParams): string {
-  const search = params.toString();
-  if (!search) return url;
-  return `${url}?${search}`;
-}
 
 /** The url of the user list, with its Account filter. */
 export function usersUrl(account: string): string {
@@ -96,24 +90,6 @@ export function summaryUrl(query: AccountSummaryQuery): string {
   const account = query.account?.trim();
   if (account) params.set("account", account);
   return withQuery(`${ACCOUNT_REPORTS_URL}account-summary/`, params);
-}
-
-/**
- * Fetches one of the reports.
- *
- * @param sessionContext - The request's authentication and headers.
- * @param url - The report's url, with its query.
- * @param signal - Aborts the request, when TanStack Query no longer needs it.
- * @returns The report.
- * @throws Error - With the server's message, or the status of a failed response.
- */
-async function fetchReport<R>(sessionContext: SessionContext, url: string, signal?: AbortSignal): Promise<R> {
-  const response = await getDjangoUrl(sessionContext, url, signal);
-  const body = (await response.json().catch(() => null)) as (R & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
 }
 
 /** Fetches the user list. See fetchReport. */

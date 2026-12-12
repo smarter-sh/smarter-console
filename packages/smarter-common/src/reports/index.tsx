@@ -37,6 +37,7 @@ export {
 export type { Granularity, MetricOption } from "./format";
 export { PrintableReport } from "./document";
 export type { PrintableReportProps } from "./document";
+export { fetchReport, readReport, withQuery } from "./fetch";
 export { NO_PRINT_CLASS, printElement } from "./print";
 export {
   UNATTRIBUTED,

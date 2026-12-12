@@ -13,8 +13,8 @@
  *
  * A resource's id in these urls is its id, or an API key's key id, or an Extension's slug.
  */
-import { getDjangoUrl } from "../../lib/django";
 import type { SessionContext } from "../../lib/Types";
+import { fetchReport, withQuery } from "../fetch";
 import type { UsageQuery } from "../reports";
 
 import type { ResourceHistoryPage, ResourceUsageReport, ResourceUsageSummary } from "./contract.gen";
@@ -43,13 +43,6 @@ export const RESOURCE_SUMMARY_QUERY_KEY = "smarter-resource-summary";
 
 /** The requests of a history page. */
 export const HISTORY_PAGE_SIZE = 50;
-
-/** A url with its query string, or without one if it has no parameters. */
-function withQuery(url: string, params: URLSearchParams): string {
-  const search = params.toString();
-  if (!search) return url;
-  return `${url}?${search}`;
-}
 
 /** The url of a resource's usage report, with its query. */
 export function usageUrl(kind: ResourceReportKind, resourceId: string, query: UsageQuery): string {
@@ -84,24 +77,6 @@ export function summaryUrl(kind: ResourceReportKind, range: { start?: string | n
   if (range.start) params.set("start", range.start);
   if (range.end) params.set("end", range.end);
   return withQuery(`${RESOURCE_REPORT_URLS[kind]}summary/`, params);
-}
-
-/**
- * Fetches one of the reports.
- *
- * @param sessionContext - The request's authentication and headers.
- * @param url - The report's url, with its query.
- * @param signal - Aborts the request, when TanStack Query no longer needs it.
- * @returns The report.
- * @throws Error - With the server's message, or the status of a failed response.
- */
-async function fetchReport<R>(sessionContext: SessionContext, url: string, signal?: AbortSignal): Promise<R> {
-  const response = await getDjangoUrl(sessionContext, url, signal);
-  const body = (await response.json().catch(() => null)) as (R & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
 }
 
 /** Fetches a resource's usage report. See fetchReport. */

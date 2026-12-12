@@ -6,8 +6,8 @@
  * user, apiKey and errorsOnly. A page is the Proxy's requests, newest first; the backend pages with a keyset, so that
  * a Proxy with many thousands of requests pages as fast as one with ten.
  */
-import { getDjangoUrl } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
+import { fetchReport } from "@smarter/common/reports";
 
 import type { ProxyHistoryPage } from "../../contract.gen";
 
@@ -37,17 +37,12 @@ export function historyUrl(proxyId: number, before: string | null, errorsOnly: b
  * @returns The page.
  * @throws Error - With the server's message, or the status of a failed response.
  */
-export async function fetchHistoryPage(
+export function fetchHistoryPage(
   sessionContext: SessionContext,
   proxyId: number,
   before: string | null,
   errorsOnly: boolean,
   signal?: AbortSignal,
 ): Promise<ProxyHistoryPage> {
-  const response = await getDjangoUrl(sessionContext, historyUrl(proxyId, before, errorsOnly), signal);
-  const body = (await response.json().catch(() => null)) as (ProxyHistoryPage & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
+  return fetchReport(sessionContext, historyUrl(proxyId, before, errorsOnly), signal);
 }
