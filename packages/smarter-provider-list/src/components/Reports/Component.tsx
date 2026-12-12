@@ -52,7 +52,39 @@ import {
   type ReportKind,
 } from "./reports";
 
-/** The usage's totals, and a note on the calls whose cost is unknown. */
+/**
+ * What the recorded cost is, and isn't, for a superuser: the provider's bill for the same days beside it, or why it
+ * can't be shown. A user's or key's filter narrows the report's totals, but not the bill, so this compares the bill
+ * with everything that Smarter recorded.
+ */
+function BilledNote({ billing, providerName }: { billing: ProviderBilling; providerName: string }) {
+  const notice = billingNotice(billing, providerName);
+  if (notice !== null) return <p className="smarter-report-muted mb-0">{notice}</p>;
+  const costs = { billed: formatCost(billing.billedCost), recorded: formatCost(billing.recordedCost) };
+  // the provider reports its costs hours late, so a recent range can have more recorded than billed.
+  const message =
+    billing.unrecordedCost > 0
+      ? interpolate(
+          gettext(
+            "The provider billed %(billed)s for these days, for its whole organization. This platform recorded %(recorded)s. The other %(unrecorded)s is not in this report: the Provider billing report shows the API keys and line items of the whole bill.",
+          ),
+          { ...costs, unrecorded: formatCost(billing.unrecordedCost) },
+        )
+      : interpolate(
+          gettext("The provider has billed %(billed)s so far for these days. This platform recorded %(recorded)s."),
+          costs,
+        );
+  return (
+    <div className="alert alert-info py-2 mb-0" role="status">
+      {message}
+    </div>
+  );
+}
+
+/**
+ * The usage's totals, a note on the calls whose cost is unknown, and, for a superuser, how the cost compares with the
+ * provider's bill. The cost is named as Smarter's record, because it is never the provider's bill.
+ */
 function UsageSummary({ report }: { report: ProviderUsageReport }) {
   const unpriced = report.totals.unpricedRequests;
   return (
@@ -61,9 +93,10 @@ function UsageSummary({ report }: { report: ProviderUsageReport }) {
         stats={[
           { value: formatCount(report.totals.requests), label: gettext("Calls") },
           { value: formatCount(report.totals.totalTokens), label: gettext("Tokens") },
-          { value: formatCost(report.totals.cost), label: gettext("Cost") },
+          { value: formatCost(report.totals.cost), label: gettext("Cost recorded by Smarter") },
         ]}
       />
+      {report.billing && <BilledNote billing={report.billing} providerName={report.providerName} />}
       {unpriced > 0 && (
         <p className="smarter-report-muted mb-0">
           {interpolate(
@@ -109,7 +142,7 @@ function BillingSummary({ billing, providerName }: { billing: ProviderBilling; p
       />
       <p className="smarter-report-muted mb-0">
         {gettext(
-          "The provider bills its whole organization: every API key and project, Smarter's and others'. What Smarter didn't record was used outside this platform, or by models without an LLM price. A provider reports its costs some hours late, so the last day may be incomplete.",
+          "The provider bills its whole organization: every API key and project, Smarter's and others'. What Smarter didn't record was used outside this platform (another deployment, a test run, a developer's tool, or a leaked key), by models without an LLM price, or is a fee that isn't charged by the token, such as web search. A provider reports its costs some hours late, so the last day may be incomplete.",
         )}
         {fetched &&
           ` ${interpolate(gettext("Read from %(vendor)s at %(when)s."), { vendor: billing.vendor, when: fetched })}`}

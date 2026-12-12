@@ -1,0 +1,57 @@
+/*
+The Reports page's gallery (ReportGallery.tsx), and a report's header (ReportHeader.tsx). Styled with the theme's
+variables, so that it follows the console's light and dark modes. Its classes are report-gallery-*, because @smarter/common/reports'
+styles, on the same page, have the smarter-report-* ones.
+*/
+
+.report-gallery-control {
+  max-width: 28rem;
+}
+
+/* as many cards to a row as fit: four on a desktop, one on a phone */
+.report-gallery-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.report-gallery-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  height: 100%;
+  padding: 1rem;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-gray-200);
+  border-radius: 0.65rem;
+  transition:
+    border-color 150ms ease-in-out,
+    box-shadow 150ms ease-in-out;
+}
+
+.report-gallery-card:hover,
+.report-gallery-card:focus-visible {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.06);
+}
+
+.report-gallery-card:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.report-gallery-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-gallery-card {
+    transition: none;
+  }
+}
