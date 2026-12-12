@@ -81,7 +81,7 @@ describe("Reports", () => {
     expect(searches.at(-1)).toBe(`?granularity=week&start=2026-11-01&end=${period.end}&user=8&apiKey=none`);
     expect(within(report).getByText(/Provider first_example · 2026-12-02 to 2026-12-08 \(UTC\)/)).toBeInTheDocument();
     expect(within(report).getByRole("group", { name: "Calls" })).toHaveTextContent("30");
-    expect(within(report).getByRole("group", { name: "Cost" })).toHaveTextContent("$0.45");
+    expect(within(report).getByRole("group", { name: "Cost recorded by Smarter" })).toHaveTextContent("$0.45");
     expect(
       within(report).getByText("1 call used a model that has no LLM price, so its cost counts as $0."),
     ).toBeInTheDocument();
@@ -184,6 +184,40 @@ describe("Reports", () => {
     const platformKey = within(report).getByRole("row", { name: /smarter_platform/ });
     expect(platformKey).toHaveTextContent("Yes, this platform's key");
     expect(within(report).getByRole("row", { name: /sk-\.\.\.c3d4/ })).not.toHaveTextContent("this platform's key");
+  });
+
+  it.each([
+    {
+      name: "what it billed beyond what Smarter recorded",
+      billing: makeBilling(),
+      note: "The provider billed $0.75 for these days, for its whole organization. This platform recorded $0.45. The other $0.30 is not in this report",
+    },
+    {
+      name: "a bill that is still behind what Smarter recorded",
+      billing: makeBilling({ billedCost: 0.4, unrecordedCost: -0.05 }),
+      note: "The provider has billed $0.40 so far for these days. This platform recorded $0.45.",
+    },
+    {
+      name: "which Secret to create to see the bill",
+      billing: makeBilling({ status: "not_configured", fetchedAt: null }),
+      note: "Create the Secret openai_admin_api_key",
+    },
+  ])("tells a superuser, in every usage report, $name", async ({ billing, note }) => {
+    server.use(...usageHandlers(makeUsageReport({ scope: "all", providerName: "OpenAI", billing })));
+    const user = openReportsTab();
+    await chooseReport(user, /^Top 10/);
+    await user.click(screen.getByRole("button", { name: "Run report" }));
+    const report = await screen.findByRole("article", { name: "Top 10" });
+    expect(report).toHaveTextContent(note);
+  });
+
+  it("says nothing of the provider's bill to a user who isn't a superuser", async () => {
+    server.use(...usageHandlers());
+    const user = openReportsTab();
+    await chooseReport(user, /^Top 10/);
+    await user.click(screen.getByRole("button", { name: "Run report" }));
+    const report = await screen.findByRole("article", { name: "Top 10" });
+    expect(report).not.toHaveTextContent(/billed/);
   });
 
   it("tells a superuser which Secret to create for the provider's billing", async () => {

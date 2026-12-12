@@ -109,6 +109,9 @@ from any package, for example `packages/smarter-guardrail-list/`:
   and `vitest.shared.ts` gives each test 15. Don't shorten them. Vitest's own
   `vi.waitFor()` doesn't use that setting and still defaults to 1 second, so
   prefer Testing Library's `waitFor()`, or pass `vi.waitFor()` a `timeout`.
+  A test that opens a lazy route waits for its code to load too, which can take
+  most of the 5 seconds: `import()` the route's modules in `beforeAll()`, with a
+  timeout of 30 seconds, as `inPlaceLinks.test.tsx` does.
 - **Locale and time zone**: amounts rendered as "US$" and shifted dates come
   from the machine's locale. They're pinned in `vitest.shared.ts`.
 - **MSW's `sse()` needs a global `EventSource` when the handler is created**,

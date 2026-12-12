@@ -6,7 +6,8 @@
  * so that unused ones can be found. See build_summary in the backend's smarter.lib.reports.engine.usage.
  *
  * - ResourceSummary: the summary, with its range, which the user changes, and its table, which they print or download
- *   as CSV. By default, the range is the last 12 months.
+ *   as CSV. By default, the range is the last 12 months. With onSelectResource, a resource's name opens its own
+ *   reports.
  * - ResourceSummaryButton: a list's toolbar button (see TabbedViewContext.toolbarActions) that opens the summary in a
  *   dialog.
  *
@@ -38,6 +39,8 @@ export interface ResourceSummaryProps {
   kind: ResourceReportKind;
   /** The summary's title, e.g. "LLMClient usage", for its document and its CSV file's name. */
   title: string;
+  /** Opens a resource's own reports, from its name in the table. By default, the names are plain text. */
+  onSelectResource?: (resourceId: string) => void;
 }
 
 /** A range: null for the api's default end, or start. */
@@ -52,8 +55,16 @@ export function lastUsed(lastUsedAt: string | null): string {
   return new Date(lastUsedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-/** The summary as a table: a row per resource, the costliest first, as the api sorts them, with the totals. */
-export function summaryTable(summary: ResourceUsageSummary): ReportTable {
+/**
+ * The summary as a table: a row per resource, the costliest first, as the api sorts them, with the totals.
+ *
+ * @param summary - The api's answer.
+ * @param onSelectResource - Opens a resource's own reports, from its name, or undefined for plain names.
+ */
+export function summaryTable(
+  summary: ResourceUsageSummary,
+  onSelectResource?: (resourceId: string) => void,
+): ReportTable {
   const table: ReportTable = {
     title: gettext("Usage by resource"),
     csvName: "usage-summary",
@@ -78,14 +89,16 @@ export function summaryTable(summary: ResourceUsageSummary): ReportTable {
     costCell(row.cost),
   ];
   for (const row of summary.resources) {
-    table.rows.push([nameCell(row.name), ...usage(row), { text: lastUsed(row.lastUsedAt), csv: row.lastUsedAt ?? "" }]);
+    const name = nameCell(row.name);
+    if (onSelectResource) name.onSelect = () => onSelectResource(row.resourceId);
+    table.rows.push([name, ...usage(row), { text: lastUsed(row.lastUsedAt), csv: row.lastUsedAt ?? "" }]);
   }
   table.totals = [...totalsRow(usage(summary.totals)), blankCell()];
   return table;
 }
 
 /** A kind's summary, with its range. */
-export function ResourceSummary({ sessionContext, kind, title }: ResourceSummaryProps) {
+export function ResourceSummary({ sessionContext, kind, title, onSelectResource }: ResourceSummaryProps) {
   const ids = { start: useId(), end: useId() };
   const [draft, setDraft] = useState<Range>({ start: null, end: null });
   const [range, setRange] = useState<Range>({ start: null, end: null });
@@ -168,7 +181,7 @@ export function ResourceSummary({ sessionContext, kind, title }: ResourceSummary
         >
           <ResourceTotals totals={summary.totals} />
           <ReportTableView
-            table={summaryTable(summary)}
+            table={summaryTable(summary, onSelectResource)}
             fileName={`${kind}-usage-summary-${summary.start}-${summary.end}.csv`}
           />
         </PrintableReport>
