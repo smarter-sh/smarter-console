@@ -12,6 +12,9 @@ import type {
   AccountUser,
   AccountUsersBand,
   AccountUsersReport,
+  ClassProgressReport,
+  StudentProgress,
+  StudentProgressReport,
   UserDetailReport,
   UserUsageMonth,
 } from "../contract.gen";
@@ -347,6 +350,162 @@ export function makeAccountDetail(overrides: Partial<AccountDetailReport> = {}):
         cost: 3,
       },
     ],
+    ...overrides,
+  };
+}
+
+/** A student of a class, who hasn't started. */
+export function makeStudent(overrides: Partial<StudentProgress> = {}): StudentProgress {
+  return {
+    userProfileId: 8,
+    username: "grace",
+    fullName: "Grace Hopper",
+    email: "grace@example.com",
+    accountId: 1,
+    companyName: "Acme University",
+    isAccountAdmin: false,
+    inOtherAccounts: false,
+    status: "not_started",
+    dateJoined: "2026-11-30T10:00:00Z",
+    lastLogin: null,
+    firstPrompt: null,
+    lastActive: null,
+    daysActive: 0,
+    llmclients: 0,
+    llmclientsDeployed: 0,
+    cost: 0,
+    requests: 0,
+    prompts: 0,
+    manifestsApplied: 0,
+    rejected: 0,
+    platformErrors: 0,
+    ...overrides,
+  };
+}
+
+/** A student who works: two days, 8 requests, 3 of them failed. */
+export const activeStudent: StudentProgress = makeStudent({
+  userProfileId: 7,
+  username: "ada",
+  fullName: "Ada Lovelace",
+  email: "ada@example.com",
+  inOtherAccounts: true,
+  status: "active",
+  lastLogin: "2026-12-10T09:00:00Z",
+  firstPrompt: "2026-12-09T15:00:00Z",
+  lastActive: "2026-12-10T16:00:00Z",
+  daysActive: 2,
+  llmclients: 2,
+  llmclientsDeployed: 1,
+  cost: 0.75,
+  requests: 8,
+  prompts: 3,
+  manifestsApplied: 2,
+  rejected: 2,
+  platformErrors: 1,
+});
+
+/** A class over three days, as a superuser sees it: one student who hasn't started, and one who works. */
+export function makeClassProgress(overrides: Partial<ClassProgressReport> = {}): ClassProgressReport {
+  const none = { requests: 0, prompts: 0, manifestsApplied: 0, rejected: 0, platformErrors: 0 };
+  return {
+    scope: "all",
+    accountId: 1,
+    accountNumber: "1234-5678-0001",
+    companyName: "Acme University",
+    childAccounts: 2,
+    includeChildren: false,
+    includeAdministrators: false,
+    granularity: "day",
+    start: "2026-12-09",
+    end: "2026-12-11",
+    earliest: "2025-12-12",
+    journalEnabled: true,
+    inactiveAfterDays: 7,
+    totals: {
+      students: 2,
+      notStarted: 1,
+      active: 1,
+      inactive: 0,
+      unknown: 0,
+      prompted: 1,
+      built: 1,
+      deployed: 1,
+      llmclients: 2,
+      llmclientsDeployed: 1,
+      cost: 0.75,
+      requests: 8,
+      prompts: 3,
+      manifestsApplied: 2,
+      rejected: 2,
+      platformErrors: 1,
+    },
+    periods: [
+      {
+        start: "2026-12-09",
+        activeStudents: 1,
+        requests: 5,
+        prompts: 2,
+        manifestsApplied: 1,
+        rejected: 2,
+        platformErrors: 0,
+      },
+      {
+        start: "2026-12-10",
+        activeStudents: 1,
+        requests: 3,
+        prompts: 1,
+        manifestsApplied: 1,
+        rejected: 0,
+        platformErrors: 1,
+      },
+      { start: "2026-12-11", activeStudents: 0, ...none },
+    ],
+    students: [makeStudent(), activeStudent],
+    ...overrides,
+  };
+}
+
+/** A student's own view of their class: only themselves. */
+export const ownClassProgress: ClassProgressReport = makeClassProgress({
+  scope: "own",
+  childAccounts: 0,
+  students: [activeStudent],
+  totals: { ...makeClassProgress().totals, students: 1, notStarted: 0 },
+});
+
+/** The progress of the student who works: a deployment whose date isn't known, and two kinds of failure. */
+export function makeStudentProgress(overrides: Partial<StudentProgressReport> = {}): StudentProgressReport {
+  return {
+    scope: "account",
+    student: activeStudent,
+    granularity: "day",
+    start: "2026-12-09",
+    end: "2026-12-11",
+    earliest: "2025-12-12",
+    journalEnabled: true,
+    inactiveAfterDays: 7,
+    milestones: [
+      { milestone: "joined", reached: true, reachedAt: "2026-11-30T10:00:00Z" },
+      { milestone: "first_request", reached: true, reachedAt: "2026-12-09T14:00:00Z" },
+      { milestone: "first_manifest", reached: true, reachedAt: "2026-12-09T14:30:00Z" },
+      { milestone: "first_prompt", reached: true, reachedAt: "2026-12-09T15:00:00Z" },
+      { milestone: "first_llmclient", reached: true, reachedAt: "2026-12-09T14:30:00Z" },
+      { milestone: "first_deployment", reached: true, reachedAt: null },
+    ],
+    periods: makeClassProgress().periods.map((period) => ({
+      start: period.start,
+      requests: period.requests,
+      prompts: period.prompts,
+      manifestsApplied: period.manifestsApplied,
+      rejected: period.rejected,
+      platformErrors: period.platformErrors,
+    })),
+    failures: [
+      { thing: "LLMClient", command: "apply", statusCode: 400, requests: 2 },
+      { thing: "Proxy", command: "passthrough", statusCode: 429, requests: 1 },
+    ],
+    resources: makeUserDetail().resources,
     ...overrides,
   };
 }

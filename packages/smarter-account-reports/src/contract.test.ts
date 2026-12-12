@@ -16,9 +16,12 @@ import { describe, expect, it } from "vitest";
 import {
   accountChoices,
   makeAccountSummary,
+  makeClassProgress,
+  makeStudentProgress,
   makeUserDetail,
   makeUsersReport,
   ownAccountSummary,
+  ownClassProgress,
   ownUsersReport,
 } from "@/mocks/fixtures";
 
@@ -58,6 +61,12 @@ describe("the test fixtures match the contract", () => {
   it("account summaries", () => {
     expect(errors("AccountSummaryReport", makeAccountSummary())).toEqual([]);
     expect(errors("AccountSummaryReport", ownAccountSummary)).toEqual([]);
+  });
+
+  it("class and student progress", () => {
+    expect(errors("ClassProgressReport", makeClassProgress())).toEqual([]);
+    expect(errors("ClassProgressReport", ownClassProgress)).toEqual([]);
+    expect(errors("StudentProgressReport", makeStudentProgress())).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {

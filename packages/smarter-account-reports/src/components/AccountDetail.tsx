@@ -20,12 +20,16 @@
  */
 import { formatCount, gettext, interpolate, useSmarterQueryClient, type SessionContext } from "@smarter/common";
 import {
+  BackButton,
   formatWhen,
-  NO_PRINT_CLASS,
   PeriodTrend,
   PrintableReport,
+  RangeControls,
+  ReportStatus,
   ReportTables,
+  ReportTerms,
   StatSummary,
+  type ReportTerm,
 } from "@smarter/common/reports";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -41,18 +45,16 @@ import {
   usageCells,
 } from "../lib/reports";
 
-import { RangeControls } from "./RangeControls";
-
 export interface AccountDetailProps {
   sessionContext: SessionContext;
   accountId: number;
   onBack?: () => void;
 }
 
-/** The account's attributes: a list of terms and their values. */
+/** The account's attributes: a ReportTerms. */
 function Attributes({ report }: { report: AccountDetailReport }) {
   const never = gettext("Never");
-  const terms: { term: string; value: string }[] = [
+  const terms: ReportTerm[] = [
     { term: gettext("Account number"), value: report.accountNumber || "—" },
     { term: gettext("Status"), value: report.isActive ? gettext("Active") : gettext("Inactive") },
     { term: gettext("Default account"), value: report.isDefaultAccount ? gettext("Yes") : gettext("No") },
@@ -67,16 +69,7 @@ function Attributes({ report }: { report: AccountDetailReport }) {
     { term: gettext("Timezone"), value: report.timezone || "—" },
     { term: gettext("Currency"), value: report.currency || "—" },
   ];
-  return (
-    <dl className="row fs-7 mb-6">
-      {terms.map(({ term, value }) => (
-        <div key={term} className="col-sm-6 col-lg-4 d-flex gap-2 mb-2">
-          <dt className="text-muted fw-semibold">{term}</dt>
-          <dd className="mb-0">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <ReportTerms terms={terms} />;
 }
 
 /** The account's figures, as the dashboard shows a user's: its users, resources, pending deployments and usage. */
@@ -112,18 +105,8 @@ export function AccountDetail({ sessionContext, accountId, onBack }: AccountDeta
   const report = query.data;
   return (
     <div id="account-detail">
-      {onBack && (
-        <button type="button" className={`btn btn-sm btn-light mb-5 ${NO_PRINT_CLASS}`} onClick={onBack}>
-          <i className="ki-outline ki-arrow-left fs-5" aria-hidden="true" />
-          {gettext("Back to the accounts")}
-        </button>
-      )}
-      {query.isPending && <p className="text-muted">{gettext("Loading…")}</p>}
-      {query.isError && (
-        <div className="alert alert-danger" role="alert">
-          {query.error.message}
-        </div>
-      )}
+      {onBack && <BackButton label={gettext("Back to the accounts")} onBack={onBack} />}
+      <ReportStatus isPending={query.isPending} error={query.error} />
       {report && (
         <PrintableReport
           heading={report.companyName || report.accountNumber}
@@ -135,7 +118,7 @@ export function AccountDetail({ sessionContext, accountId, onBack }: AccountDeta
           <h4 className="mt-6 mb-4">
             {interpolate(gettext("Usage by month, %(start)s to %(end)s"), { start: report.start, end: report.end })}
           </h4>
-          <RangeControls range={range} onChange={setRange} />
+          <RangeControls query={range} onChange={setRange} />
           <PeriodTrend periods={report.months} granularity="month" metrics={CHART_METRICS} />
           <ReportTables
             tables={[monthsTable(report), resourceCountsTable(report), activityTable(report)]}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   csvField,
+  datedPeriods,
   formatInteger,
   formatMetric,
   formatMetricInFull,
@@ -12,6 +13,12 @@ import {
 } from "./format";
 
 describe("reports format", () => {
+  it("ends a day on itself, and a week on its Sunday, across a year's end", () => {
+    const periods = [{ start: "2026-12-28", requests: 2 }];
+    expect(datedPeriods(periods, "day")).toEqual([{ start: "2026-12-28", end: "2026-12-28", requests: 2 }]);
+    expect(datedPeriods(periods, "week")[0].end).toBe("2027-01-03");
+  });
+
   it("names a period by its granularity, in UTC", () => {
     expect(periodLabel("2026-12-08", "day")).toBe("Dec 8");
     expect(periodLabel("2026-12-07", "week")).toBe("Dec 7");

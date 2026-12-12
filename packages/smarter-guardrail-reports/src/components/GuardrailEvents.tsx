@@ -15,6 +15,7 @@
  * <GuardrailEvents sessionContext={sessionContext} initialGuardrail={null} isAwaiting onChoose={setChoice} />
  */
 import { gettext, useSmarterQueryClient, type SessionContext } from "@smarter/common";
+import { BackButton } from "@smarter/common/reports";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
@@ -22,7 +23,6 @@ import { fetchGuardrailSummary, GUARDRAIL_REPORTS_QUERY_KEY } from "../lib/api";
 import { deletedName, guardrailChoice } from "../lib/choices";
 import { type EventSource } from "../lib/reports";
 
-import { BackButton } from "./BackButton";
 import { EventsList } from "./EventsList";
 
 export interface GuardrailEventsProps {
@@ -79,7 +79,7 @@ export function GuardrailEvents({ sessionContext, initialGuardrail, isAwaiting, 
   const [source, setSource] = useState<EventSource | null>(null);
   return (
     <div id="guardrail-events-report">
-      <BackButton onBack={() => onChoose(null)} />
+      <BackButton label={gettext("Back to the guardrails")} onBack={() => onChoose(null)} />
       <section className="smarter-reports" aria-label={gettext("Guardrail events")}>
         <h3 className="smarter-report-title">{gettext("Guardrail events")}</h3>
         <EventsList

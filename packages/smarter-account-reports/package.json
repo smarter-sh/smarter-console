@@ -1,7 +1,7 @@
 {
   "name": "@smarter/account-reports",
   "private": true,
-  "description": "The Smarter web console's Users reports: the user list, banded by account, with each user's last sign-in, status and lifetime usage, and a user's detail, with their usage by month and the resources that they own.",
+  "description": "The Smarter web console's Users reports: the user list, banded by account, with each user's last sign-in, status and lifetime usage, and a user's detail, with their usage by month and the resources that they own; the Accounts reports; and the Class progress reports, an account as a class, with one row per student.",
   "version": "0.1.0",
   "type": "module",
   "main": "./src/index.ts",

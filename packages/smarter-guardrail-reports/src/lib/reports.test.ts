@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { emptySummary, makeDetail, makeSummary } from "@/mocks/fixtures";
 
-import { breakdownTables, chartMetrics, datedPeriods, periodsTable, summaryTable } from "./reports";
+import { breakdownTables, chartMetrics, periodsTable, summaryTable } from "./reports";
 
 describe("the summary's table", () => {
   it("foots, and opens each guardrail by its choice", () => {
@@ -32,13 +32,6 @@ describe("a detail's tables", () => {
       const report = makeDetail({ granularity });
       expect(footingProblems([periodsTable(report), ...breakdownTables(report)])).toEqual([]);
     }
-  });
-
-  it("end a day on itself, and a week on its Sunday, across a year's end", () => {
-    const [period] = makeDetail().periods;
-    const periods = [{ ...period, start: "2026-12-28" }];
-    expect(datedPeriods(makeDetail({ periods }))[0].end).toBe("2026-12-28");
-    expect(datedPeriods(makeDetail({ periods, granularity: "week" }))[0].end).toBe("2027-01-03");
   });
 
   it("filter by a source, but not a deleted one", () => {

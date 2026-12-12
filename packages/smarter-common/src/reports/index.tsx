@@ -23,8 +23,11 @@ export {
   TrendChart,
 } from "./charts";
 export type { ChartRow, TrendChartProps } from "./charts";
+export { BackButton, RangeControls, ReportStatus, ReportTerms } from "./controls";
+export type { BackButtonProps, RangeControlsProps, RangeQuery, ReportStatusProps, ReportTerm } from "./controls";
 export {
   csvField,
+  datedPeriods,
   formatInteger,
   formatMetric,
   formatMetricInFull,

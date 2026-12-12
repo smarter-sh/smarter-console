@@ -112,3 +112,10 @@ export function scopeNote(scope: Scope): string {
   if (scope === "account") return gettext("Only the events of your account's LLMClients, Proxies and requests.");
   return "";
 }
+
+/** Why a guardrail report's range starts no earlier than a day: the backend deletes older events. */
+export function earliestNote(earliest: string): string {
+  return interpolate(gettext("Older events are deleted, so a range starts no earlier than %(earliest)s."), {
+    earliest,
+  });
+}

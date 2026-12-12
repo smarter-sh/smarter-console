@@ -55,6 +55,25 @@ export function periodName(period: { start: string; end: string }, granularity: 
   });
 }
 
+/** The last day of a day or week that starts on a day, YYYY-MM-DD: the day itself, or the week's Sunday. */
+function periodEnd(start: string, granularity: "day" | "week"): string {
+  if (granularity === "day") return start;
+  const end = new Date(`${start}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 6);
+  return end.toISOString().slice(0, 10);
+}
+
+/**
+ * Periods that an api returns with their first days only, each with its last day too, which periodName, the charts
+ * and periodRows need.
+ */
+export function datedPeriods<P extends { start: string }>(
+  periods: P[],
+  granularity: "day" | "week",
+): (P & { end: string })[] {
+  return periods.map((period) => ({ ...period, end: periodEnd(period.start, granularity) }));
+}
+
 /** When something happened, in the browser's time zone, e.g. "Dec 8, 2026, 2:15:07 PM": a history's requests. */
 export function formatWhen(when: string): string {
   return new Date(when).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });

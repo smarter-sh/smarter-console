@@ -1,6 +1,7 @@
 /**
- * The Users and Accounts reports, as components: the console's Reports page renders AccountReports for its Users
- * subject, and AccountsReports (the account summary, and an account's detail) for its Accounts subject.
+ * The Users, Accounts and Class progress reports, as components: the console's Reports page renders AccountReports for
+ * its Users subject, AccountsReports (the account summary, and an account's detail) for its Accounts subject, and
+ * ClassProgressReports (an account as a class, and a student's progress) for its Class progress subject.
  * main.tsx is the package's development page only.
  *
  * The package's source uses relative imports, so that the console's build can import it.
@@ -17,3 +18,5 @@ export { AccountDetail } from "./components/AccountDetail";
 export type { AccountDetailProps } from "./components/AccountDetail";
 export { AccountsReports } from "./AccountsReports";
 export type { AccountsReportsProps } from "./AccountsReports";
+export { ClassProgressReports } from "./ClassProgressReports";
+export type { ClassProgressReportsProps } from "./ClassProgressReports";

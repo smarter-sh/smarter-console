@@ -54,6 +54,11 @@ export function usageCells(usage: UserUsageTotals): ReportCell[] {
   return [integerCell(usage.requests), integerCell(usage.totalTokens), costCell(usage.cost)];
 }
 
+/** A cost, in USD, as the figures write it. */
+export function usageCostText(cost: number): string {
+  return costCell(cost).text;
+}
+
 /** A blank cell: no figure, and no total. */
 export function blankCell(): ReportCell {
   return { text: "", csv: "" };
@@ -203,7 +208,7 @@ export function monthsTable(report: { months: UserUsageMonth[]; totals: UserUsag
  * The resources that a user owns, by kind and name, with each one's lifetime usage. Their usage isn't added up: a
  * resource's usage is every call that used it, whoever made it.
  */
-export function resourcesTable(report: UserDetailReport): ReportTable {
+export function resourcesTable(report: Pick<UserDetailReport, "resources">): ReportTable {
   const count = report.resources.length;
   const countText = interpolate(ngettext("%(count)s resource", "%(count)s resources", count), { count });
   return {

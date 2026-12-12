@@ -19,6 +19,8 @@ import { formatCount, gettext, interpolate, useSmarterQueryClient, type SessionC
 import {
   NO_PRINT_CLASS,
   PrintableReport,
+  RangeControls,
+  ReportStatus,
   ReportTableView,
   StatSummary,
   tableCsvFileName,
@@ -29,11 +31,8 @@ import { useState } from "react";
 import type { GuardrailSummaryQuery } from "../contract.gen";
 import { fetchGuardrailSummary, GUARDRAIL_REPORTS_QUERY_KEY } from "../lib/api";
 import { AWAITING_CHOICE, EVENTS_CHOICE } from "../lib/choices";
-import { scopeNote } from "../lib/labels";
+import { earliestNote, scopeNote } from "../lib/labels";
 import { summaryTable } from "../lib/reports";
-
-import { ReportControls } from "./ReportControls";
-import { ReportStatus } from "./ReportStatus";
 
 export interface GuardrailSummaryProps {
   sessionContext: SessionContext;
@@ -56,7 +55,12 @@ export function GuardrailSummary({ sessionContext, onChoose }: GuardrailSummaryP
   const table = report && summaryTable(report, onChoose);
   return (
     <div id="guardrail-summary-report" className="smarter-reports">
-      <ReportControls query={range} onChange={setRange} earliest={report?.earliest} />
+      <RangeControls
+        query={range}
+        onChange={setRange}
+        earliest={report?.earliest}
+        note={report && earliestNote(report.earliest)}
+      />
       <div className={`d-flex flex-wrap gap-3 ${NO_PRINT_CLASS}`}>
         <button type="button" className="btn btn-sm btn-light-primary" onClick={() => onChoose(AWAITING_CHOICE)}>
           {gettext("Events awaiting review")}

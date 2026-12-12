@@ -4,10 +4,25 @@
  */
 import { http, HttpResponse } from "msw";
 
-import type { AccountDetailReport, AccountSummaryReport, AccountUsersReport, UserDetailReport } from "../contract.gen";
+import type {
+  AccountDetailReport,
+  AccountSummaryReport,
+  AccountUsersReport,
+  ClassProgressReport,
+  StudentProgressReport,
+  UserDetailReport,
+} from "../contract.gen";
 import { ACCOUNT_REPORTS_URL } from "../lib/api";
 
-import { accountChoices, makeAccountDetail, makeAccountSummary, makeUserDetail, makeUsersReport } from "./fixtures";
+import {
+  accountChoices,
+  makeAccountDetail,
+  makeAccountSummary,
+  makeClassProgress,
+  makeStudentProgress,
+  makeUserDetail,
+  makeUsersReport,
+} from "./fixtures";
 
 /** The url of the user list. */
 export const USERS_URL = `${ACCOUNT_REPORTS_URL}users/`;
@@ -23,6 +38,12 @@ export const ACCOUNT_DETAIL_URL = `${ACCOUNT_REPORTS_URL}account/:accountId/`;
 
 /** The url of the account summary. */
 export const SUMMARY_URL = `${ACCOUNT_REPORTS_URL}account-summary/`;
+
+/** The url of a class's progress. */
+export const CLASS_PROGRESS_URL = `${ACCOUNT_REPORTS_URL}class-progress/`;
+
+/** The url pattern of a student's progress. */
+export const STUDENT_PROGRESS_URL = `${ACCOUNT_REPORTS_URL}student-progress/:userProfileId/`;
 
 /** Only the bands whose company name contains a filter, ignoring case, as the backend does. */
 function filtered(report: AccountUsersReport, account: string | null): AccountUsersReport {
@@ -79,6 +100,27 @@ export function accountDetailHandlers(report: AccountDetailReport = makeAccountD
   return [http.get(ACCOUNT_DETAIL_URL, () => HttpResponse.json(report))];
 }
 
+/** The class progress api: the report, of the account and with the choices asked for. */
+export function classProgressHandlers(report: ClassProgressReport = makeClassProgress()) {
+  return [
+    http.get(CLASS_PROGRESS_URL, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const choice = accountChoices.accounts.find((account) => String(account.accountId) === params.get("account"));
+      return HttpResponse.json({
+        ...report,
+        ...choice,
+        includeChildren: params.get("includeChildren") === "true",
+        includeAdministrators: params.get("includeAdministrators") === "true",
+      });
+    }),
+  ];
+}
+
+/** A student's progress api: the report, whatever the student and range. */
+export function studentProgressHandlers(report: StudentProgressReport = makeStudentProgress()) {
+  return [http.get(STUDENT_PROGRESS_URL, () => HttpResponse.json(report))];
+}
+
 /** Every api refuses or fails. */
 export const errorHandlers = [
   http.get(USERS_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
@@ -86,9 +128,18 @@ export const errorHandlers = [
   http.get(DETAIL_URL, () => HttpResponse.json({ error: "User 7 not found." }, { status: 404 })),
   http.get(SUMMARY_URL, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
   http.get(ACCOUNT_DETAIL_URL, () => HttpResponse.json({ error: "Account 1 not found." }, { status: 404 })),
+  http.get(CLASS_PROGRESS_URL, () => HttpResponse.json({ error: "Account 9 not found." }, { status: 404 })),
+  http.get(STUDENT_PROGRESS_URL, () => HttpResponse.json({ error: "User 7 not found." }, { status: 404 })),
 ];
 
 /** Every api, answered. */
 export function handlers() {
-  return [...usersHandlers(), ...detailHandlers(), ...summaryHandlers(), ...accountDetailHandlers()];
+  return [
+    ...usersHandlers(),
+    ...detailHandlers(),
+    ...summaryHandlers(),
+    ...accountDetailHandlers(),
+    ...classProgressHandlers(),
+    ...studentProgressHandlers(),
+  ];
 }

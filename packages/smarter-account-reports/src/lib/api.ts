@@ -12,6 +12,11 @@
  *   this month by default) and account.
  * - GET /api/web/account/reports/account/<account id>/: an account's detail, with start and end (YYYY-MM-DD), the
  *   last 12 months by default.
+ * - GET /api/web/account/reports/class-progress/: an account as a class, one row per student, with account (its id, the
+ *   user's own by default), includeChildren, includeAdministrators, granularity (day or week), start and end. By
+ *   default, it covers the last 30 days, or 12 weeks.
+ * - GET /api/web/account/reports/student-progress/<user profile id>/: one student's progress, with granularity, start
+ *   and end.
  *
  * Whom a user sees is the backend's decision: a superuser everyone, an account's administrator their account's
  * users, anyone else only themselves, and no account in the account summary or an account's detail.
@@ -26,6 +31,10 @@ import type {
   AccountSummaryQuery,
   AccountSummaryReport,
   AccountUsersReport,
+  ClassProgressQuery,
+  ClassProgressReport,
+  StudentProgressQuery,
+  StudentProgressReport,
   UserDetailQuery,
   UserDetailReport,
 } from "../contract.gen";
@@ -47,6 +56,20 @@ export const ACCOUNT_DETAIL_QUERY_KEY = "smarter-account-detail";
 
 /** The first key of every user detail query. */
 export const USER_DETAIL_QUERY_KEY = "smarter-user-detail";
+
+/** The first key of every class progress query. */
+export const CLASS_PROGRESS_QUERY_KEY = "smarter-class-progress";
+
+/** The first key of every student progress query. */
+export const STUDENT_PROGRESS_QUERY_KEY = "smarter-student-progress";
+
+/** What a class's and a student's progress share: the range, its periods, and whether administrators are listed. */
+export interface ProgressQuery {
+  granularity: "day" | "week";
+  start: string | null;
+  end: string | null;
+  includeAdministrators: boolean;
+}
 
 /** How long the Account filter waits after a keystroke before it asks for suggestions and filters, in ms. */
 export const FILTER_DELAY_MS = 300;
@@ -90,6 +113,29 @@ export function summaryUrl(query: AccountSummaryQuery): string {
   const account = query.account?.trim();
   if (account) params.set("account", account);
   return withQuery(`${ACCOUNT_REPORTS_URL}account-summary/`, params);
+}
+
+/** The parameters that a class's and a student's progress share. The defaults are left out. */
+function progressParams(query: StudentProgressQuery): URLSearchParams {
+  const params = new URLSearchParams();
+  if (query.granularity === "week") params.set("granularity", "week");
+  if (query.start) params.set("start", query.start);
+  if (query.end) params.set("end", query.end);
+  return params;
+}
+
+/** The url of a class's progress. */
+export function classProgressUrl(query: ClassProgressQuery): string {
+  const params = progressParams(query);
+  if (query.account) params.set("account", String(query.account));
+  if (query.includeChildren) params.set("includeChildren", "true");
+  if (query.includeAdministrators) params.set("includeAdministrators", "true");
+  return withQuery(`${ACCOUNT_REPORTS_URL}class-progress/`, params);
+}
+
+/** The url of a student's progress. */
+export function studentProgressUrl(userProfileId: number, query: StudentProgressQuery): string {
+  return withQuery(`${ACCOUNT_REPORTS_URL}student-progress/${userProfileId}/`, progressParams(query));
 }
 
 /** Fetches the user list. See fetchReport. */
@@ -137,4 +183,23 @@ export function fetchAccountDetail(
   signal?: AbortSignal,
 ): Promise<AccountDetailReport> {
   return fetchReport(sessionContext, accountDetailUrl(accountId, query), signal);
+}
+
+/** Fetches a class's progress. See fetchReport. */
+export function fetchClassProgress(
+  sessionContext: SessionContext,
+  query: ClassProgressQuery,
+  signal?: AbortSignal,
+): Promise<ClassProgressReport> {
+  return fetchReport(sessionContext, classProgressUrl(query), signal);
+}
+
+/** Fetches a student's progress. See fetchReport. */
+export function fetchStudentProgress(
+  sessionContext: SessionContext,
+  userProfileId: number,
+  query: StudentProgressQuery,
+  signal?: AbortSignal,
+): Promise<StudentProgressReport> {
+  return fetchReport(sessionContext, studentProgressUrl(userProfileId, query), signal);
 }

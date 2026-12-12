@@ -77,6 +77,7 @@ describe("the Reports page", () => {
       "Smarter CLI",
       "Accounts",
       "Users",
+      "Class progress",
     ]);
   });
 
@@ -213,6 +214,23 @@ describe("the Reports page", () => {
     expect(await screen.findByRole("heading", { name: "ada" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Back to the users/ }));
     expect(router.state.location.search).toBe("?kind=users");
+  });
+
+  it("shows a class's progress and a student's in its query string, and keeps the range between them", async () => {
+    server.use(userSessionHandler, ...accountReportHandlers());
+    const user = userEvent.setup();
+    const router = mountAt("/dashboard/reports");
+    await user.selectOptions(await subjectMenu(), "progress");
+    expect(router.state.location.search).toBe("?kind=progress");
+    expect(screen.queryByRole("combobox", { name: "Resource" })).not.toBeInTheDocument();
+    await user.selectOptions(await screen.findByLabelText("Period"), "week");
+    await user.click(await screen.findByRole("button", { name: "ada *" }));
+    expect(router.state.location.search).toBe("?kind=progress&id=class-1-student-7");
+    expect(await screen.findByRole("heading", { name: "Milestones" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Period")).toHaveValue("week");
+    await user.click(screen.getByRole("button", { name: /Back to the class/ }));
+    expect(router.state.location.search).toBe("?kind=progress&id=class-1");
+    expect(screen.getByLabelText("Period")).toHaveValue("week");
   });
 
   it("ignores a kind that it doesn't offer", async () => {

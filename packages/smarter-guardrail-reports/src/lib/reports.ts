@@ -12,6 +12,7 @@
 import { gettext } from "@smarter/common";
 import {
   breakdownTable,
+  datedPeriods,
   formatWhen,
   integerCell,
   nameCell,
@@ -26,7 +27,6 @@ import {
 } from "@smarter/common/reports";
 
 import type {
-  GuardrailDetailPeriod,
   GuardrailDetailReport,
   GuardrailEventCounts,
   GuardrailSourceRow,
@@ -122,22 +122,6 @@ export function summaryTable(report: GuardrailSummaryReport, onSelect?: (choice:
   };
 }
 
-/** A period of a detail, with its last day, which the shared charts and tables need. */
-export type DatedPeriod = GuardrailDetailPeriod & { end: string };
-
-/** The last day of a period that starts on a day, YYYY-MM-DD: the day itself, or a week's Sunday. */
-function periodEnd(start: string, granularity: GuardrailDetailReport["granularity"]): string {
-  if (granularity === "day") return start;
-  const end = new Date(`${start}T00:00:00Z`);
-  end.setUTCDate(end.getUTCDate() + 6);
-  return end.toISOString().slice(0, 10);
-}
-
-/** A detail's periods, oldest first, each with its last day. */
-export function datedPeriods(report: GuardrailDetailReport): DatedPeriod[] {
-  return report.periods.map((period) => ({ ...period, end: periodEnd(period.start, report.granularity) }));
-}
-
 /** A guardrail's events by day or week, with the range's totals. */
 export function periodsTable(report: GuardrailDetailReport): ReportTable {
   const isWeekly = report.granularity === "week";
@@ -148,7 +132,7 @@ export function periodsTable(report: GuardrailDetailReport): ReportTable {
       { header: isWeekly ? gettext("Week") : gettext("Day"), csvHeader: report.granularity },
       ...countColumns(),
     ],
-    rows: periodRows(datedPeriods(report), report.granularity, countCells),
+    rows: periodRows(datedPeriods(report.periods, report.granularity), report.granularity, countCells),
     totals: totalsRow(countCells(report.totals)),
     empty: gettext("No days in this range."),
   };

@@ -6,7 +6,8 @@
  * summary, which names every resource of the kind that the user may read. Providers and Proxies have no summary:
  * their list api names them. The cli, the guardrails, the accounts and the users have no resources to choose: each is
  * one subject, whose reports are a package's own (@smarter/cli-reports, @smarter/guardrail-reports and
- * @smarter/account-reports), and lead to a guardrail's, an account's or a user's detail.
+ * @smarter/account-reports), and lead to a guardrail's, an account's or a user's detail. So is the class progress,
+ * @smarter/account-reports' too, which leads to a student's.
  */
 import { getDjangoUrl, gettext, interpolate, type SessionContext } from "@smarter/common";
 import { fetchSummary, type ResourceReportKind } from "@smarter/common/reports";
@@ -17,11 +18,14 @@ import type { ConsoleSession } from "@/contract.gen";
 export type SubjectKind = ResourceReportKind | "provider" | "proxy" | WholeSubjectKind;
 
 /** The subjects that have no resources to choose. */
-export type WholeSubjectKind = "cli" | "guardrails" | "accounts" | "users";
+export type WholeSubjectKind = "cli" | "guardrails" | "accounts" | "users" | "progress";
 
-/** Whether a subject has no resources to choose: the cli, the guardrails, the accounts and the users. */
+/** The whole subjects' kinds. */
+const WHOLE_SUBJECTS: readonly SubjectKind[] = ["cli", "guardrails", "accounts", "users", "progress"];
+
+/** Whether a subject has no resources to choose: the cli, the guardrails, the accounts, the users and the classes. */
 export function isWholeSubject(kind: SubjectKind): kind is WholeSubjectKind {
-  return kind === "cli" || kind === "guardrails" || kind === "accounts" || kind === "users";
+  return WHOLE_SUBJECTS.includes(kind);
 }
 
 /** A kind of subject that the page offers. */
@@ -48,6 +52,7 @@ export function subjects(): Subject[] {
     { kind: "cli", label: gettext("Smarter CLI") },
     { kind: "accounts", label: gettext("Accounts") },
     { kind: "users", label: gettext("Users") },
+    { kind: "progress", label: gettext("Class progress") },
   ];
 }
 

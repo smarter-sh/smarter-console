@@ -16,19 +16,36 @@
  * <GuardrailDetail sessionContext={sessionContext} guardrailId={12} />
  */
 import { formatCount, gettext, interpolate, useSmarterQueryClient, type SessionContext } from "@smarter/common";
-import { formatWhen, PeriodTrend, PrintableReport, ReportTables, StatSummary } from "@smarter/common/reports";
+import {
+  BackButton,
+  datedPeriods,
+  formatWhen,
+  PeriodTrend,
+  PrintableReport,
+  RangeControls,
+  ReportStatus,
+  ReportTables,
+  ReportTerms,
+  StatSummary,
+  type ReportTerm,
+} from "@smarter/common/reports";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { GuardrailDetailQuery, GuardrailDetailReport } from "../contract.gen";
 import { fetchGuardrailDetail, GUARDRAIL_REPORTS_QUERY_KEY } from "../lib/api";
-import { actionNames, categoryNames, scopeNote, stageNames, statusName, strategyNames } from "../lib/labels";
-import { breakdownTables, chartMetrics, datedPeriods, periodsTable, type EventSource } from "../lib/reports";
+import {
+  actionNames,
+  categoryNames,
+  earliestNote,
+  scopeNote,
+  stageNames,
+  statusName,
+  strategyNames,
+} from "../lib/labels";
+import { breakdownTables, chartMetrics, periodsTable, type EventSource } from "../lib/reports";
 
-import { BackButton } from "./BackButton";
 import { EventsList } from "./EventsList";
-import { ReportControls } from "./ReportControls";
-import { ReportStatus } from "./ReportStatus";
 
 export interface GuardrailDetailProps {
   sessionContext: SessionContext;
@@ -36,9 +53,9 @@ export interface GuardrailDetailProps {
   onBack?: () => void;
 }
 
-/** What the guardrail is: a list of terms and their values. */
+/** What the guardrail is. */
 function Attributes({ report }: { report: GuardrailDetailReport }) {
-  const terms: { term: string; value: string }[] = [
+  const terms: ReportTerm[] = [
     { term: gettext("Status"), value: statusName(report) },
     { term: gettext("Category"), value: categoryNames()[report.category] },
     { term: gettext("Strategy"), value: strategyNames()[report.strategy] },
@@ -50,16 +67,7 @@ function Attributes({ report }: { report: GuardrailDetailReport }) {
       value: report.lastEventAt ? formatWhen(report.lastEventAt) : gettext("Never"),
     },
   ];
-  return (
-    <dl className="row fs-7 mb-0">
-      {terms.map(({ term, value }) => (
-        <div key={term} className="col-sm-6 col-lg-4 d-flex gap-2 mb-2">
-          <dt className="text-muted fw-semibold">{term}</dt>
-          <dd className="mb-0">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <ReportTerms terms={terms} />;
 }
 
 export function GuardrailDetail({ sessionContext, guardrailId, onBack }: GuardrailDetailProps) {
@@ -78,10 +86,16 @@ export function GuardrailDetail({ sessionContext, guardrailId, onBack }: Guardra
   const report = query.data;
   return (
     <div id="guardrail-detail-report">
-      {onBack && <BackButton onBack={onBack} />}
+      {onBack && <BackButton label={gettext("Back to the guardrails")} onBack={onBack} />}
       <ReportStatus isPending={query.isPending} error={query.error} />
       {(report || start || end) && (
-        <ReportControls query={detailQuery} onChange={setDetailQuery} earliest={report?.earliest} hasGranularity />
+        <RangeControls
+          query={detailQuery}
+          onChange={setDetailQuery}
+          earliest={report?.earliest}
+          note={report && earliestNote(report.earliest)}
+          hasGranularity
+        />
       )}
       {report && (
         <div className="smarter-reports mt-5">
@@ -107,7 +121,11 @@ export function GuardrailDetail({ sessionContext, guardrailId, onBack }: Guardra
                 { value: formatCount(report.awaitingReview), label: gettext("Awaiting review") },
               ]}
             />
-            <PeriodTrend periods={datedPeriods(report)} granularity={report.granularity} metrics={chartMetrics()} />
+            <PeriodTrend
+              periods={datedPeriods(report.periods, report.granularity)}
+              granularity={report.granularity}
+              metrics={chartMetrics()}
+            />
             {/* on a row of its own: beside its many rows, a short breakdown would be a tall, empty card. */}
             <ReportTables tables={[periodsTable(report)]} resourceName={`guardrail-${report.name}`} report={report} />
             <ReportTables
