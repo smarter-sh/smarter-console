@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.7.4](https://github.com/smarter-sh/smarter-console/compare/v1.7.3...v1.7.4) (2026-12-12)
+
+### Bug Fixes
+
+* **reports:** show the provider's bill, and make reports easy to find ([4cd349c](https://github.com/smarter-sh/smarter-console/commit/4cd349caed70fb22ed6d0b255110e4452908a29d))
+
 ## [1.7.3](https://github.com/smarter-sh/smarter-console/compare/v1.7.2...v1.7.3) (2026-12-12)
 
 ### Bug Fixes
