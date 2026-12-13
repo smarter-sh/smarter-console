@@ -2,8 +2,8 @@
  * Instructors dashboard widget.
  *
  * This component renders a promotional card for teaching with Smarter: the
- * Smarter Instructor Guide and the Free Course Designs, 21 ready-to-teach
- * course designs (19 micro courses and 2 master classes) that are free and
+ * Smarter Instructor Guide and the Free Course Designs, 23 ready-to-teach
+ * course designs (20 micro courses and 3 master classes) that are free and
  * open source. It shows the catalog's headline numbers, two scrolling
  * ribbons of every course, each linked to its course design, the three
  * formats of a micro course, and links to the catalog and the guide.
@@ -30,9 +30,9 @@ interface Course {
 }
 
 const STATS = [
-  { value: "21", label: gettext("course designs") },
-  { value: "19", label: gettext("micro courses") },
-  { value: "2", label: gettext("master classes") },
+  { value: "23", label: gettext("course designs") },
+  { value: "20", label: gettext("micro courses") },
+  { value: "3", label: gettext("master classes") },
   { value: "$0", label: gettext("license fees") },
 ];
 
@@ -49,11 +49,13 @@ const COURSES: Course[] = [
   { name: "Docker", path: "micro-courses/docker" },
   { name: gettext("AI Application Development Master Class"), path: "master-classes/ai-application-development" },
   { name: gettext("Extension Development"), path: "micro-courses/extension-development" },
+  { name: gettext("AI Features in Software"), path: "micro-courses/ai-features" },
   { name: gettext("Front End Development"), path: "micro-courses/frontend-development" },
   { name: gettext("Full Stack Development"), path: "micro-courses/full-stack-development" },
   { name: gettext("Infrastructure as Code"), path: "micro-courses/infrastructure-as-code" },
   { name: gettext("Open Source Participation"), path: "micro-courses/open-source" },
   { name: gettext("Secure Software"), path: "micro-courses/secure-software" },
+  { name: gettext("Python Programming with Agentic AI Master Class"), path: "master-classes/python-agentic-ai" },
   { name: gettext("Self-Hosting Open Models"), path: "micro-courses/self-hosted-models" },
   { name: gettext("Software Architecture"), path: "micro-courses/software-architecture" },
   { name: gettext("Software Quality"), path: "micro-courses/software-quality" },
@@ -141,7 +143,7 @@ function Instructors({ className = "col-xl-6" }: InstructorsProps) {
             {/* end::Stats */}
             {/* begin::Courses */}
             <nav className="instructors-ribbons z-index-2" aria-label={gettext("Free courses")}>
-              {[COURSES.slice(0, 11), COURSES.slice(11)].map((courses, row) => (
+              {[COURSES.slice(0, 12), COURSES.slice(12)].map((courses, row) => (
                 <div key={row} className="instructors-ribbon">
                   <div className={`instructors-ribbon-track${row ? " instructors-ribbon-reverse" : ""}`}>
                     <CourseChips courses={courses} />

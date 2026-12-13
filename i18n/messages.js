@@ -5699,6 +5699,8 @@ gettext("AI Application Development Master Class");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Extension Development");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
+gettext("AI Features in Software");
+// Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Front End Development");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Full Stack Development");
@@ -5708,6 +5710,8 @@ gettext("Infrastructure as Code");
 gettext("Open Source Participation");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Secure Software");
+// Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
+gettext("Python Programming with Agentic AI Master Class");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Self-Hosting Open Models");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx

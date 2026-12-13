@@ -22,15 +22,15 @@ describe("Instructors", () => {
       within(instructors)
         .getAllByRole("definition")
         .map((stat) => stat.textContent),
-    ).toEqual(["21", "19", "2", "$0"]);
+    ).toEqual(["23", "20", "3", "$0"]);
   });
 
-  it("links each of the 21 courses once, ignoring the ribbon's hidden copy", () => {
+  it("links each of the 23 courses once, ignoring the ribbon's hidden copy", () => {
     render(<Instructors />);
     const courses = within(screen.getByRole("navigation", { name: "Free courses" })).getAllByRole("link");
 
-    expect(courses).toHaveLength(21);
-    expect(new Set(courses.map((course) => course.getAttribute("href"))).size).toBe(21);
+    expect(courses).toHaveLength(23);
+    expect(new Set(courses.map((course) => course.getAttribute("href"))).size).toBe(23);
     expect(within(screen.getByRole("navigation")).getByRole("link", { name: "Kubernetes" })).toHaveAttribute(
       "href",
       `${CATALOG}/micro-courses/kubernetes.html`,
