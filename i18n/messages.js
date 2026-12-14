@@ -18,11 +18,11 @@ gettext("Locked");
 gettext("With periods over the limit");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/BudgetDetail.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCostDetail.tsx
 gettext("Never");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/reports.ts
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-console/src/components/AccountForm.tsx
 gettext("Account number");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/BudgetDetail.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/lib/reports.ts, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
 gettext("Status");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/ClassProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/lib/status.ts, packages/smarter-llmhost-list/src/LLMHostReports.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/ClassProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/lib/status.ts, packages/smarter-llmhost-list/src/LLMHostReports.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx
 gettext("Active");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-llmhost-list/src/lib/status.ts, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx
 gettext("Inactive");
@@ -34,7 +34,7 @@ gettext("Yes");
 gettext("No");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Parent");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx
 gettext("Created");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Last changed");
@@ -46,13 +46,13 @@ gettext("Last activity");
 gettext("Phone");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Address");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-dashboard-user-menu/src/components/LanguageMenu/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-dashboard-user-menu/src/components/LanguageMenu/Component.tsx
 gettext("Language");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Timezone");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-console/src/components/AccountForm.tsx
 gettext("Currency");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-console/src/lib/reports.ts
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-console/src/lib/reports.ts, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/UsersPage.tsx
 gettext("Users");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-extension-console/src/components/ExtensionPage.tsx
 gettext("Resources");
@@ -68,7 +68,7 @@ gettext("Lifetime cost");
 gettext("Back to the accounts");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx
 gettext("Usage by month, %(start)s to %(end)s");
-// Translators: used in packages/smarter-account-reports/src/components/AccountFilter.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx, packages/smarter-llmhost-list/src/lib/reports.ts, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/ModelCosts/tables.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
+// Translators: used in packages/smarter-account-reports/src/components/AccountFilter.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/AccountPage.tsx, packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx, packages/smarter-llmhost-list/src/lib/reports.ts, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/ModelCosts/tables.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("Account");
 // Translators: used in packages/smarter-account-reports/src/components/AccountFilter.tsx
 gettext("Every account");
@@ -126,7 +126,7 @@ gettext("Spending by billing period");
 gettext("Show");
 // Translators: used in packages/smarter-account-reports/src/components/ClassPicker.tsx, packages/smarter-llmtool-list/src/components/DetailView/Component.tsx
 gettext("Class");
-// Translators: used in packages/smarter-account-reports/src/components/ClassPicker.tsx
+// Translators: used in packages/smarter-account-reports/src/components/ClassPicker.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
 gettext("An account's name");
 // Translators: used in packages/smarter-account-reports/src/components/ClassProgress.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/ErrorReports.tsx, packages/smarter-account-reports/src/LatencyReports.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-llmhost-list/src/LLMHostReports.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCostDetail.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCosts.tsx
 gettext("%(start)s to %(end)s");
@@ -162,7 +162,7 @@ gettext("Load more");
 gettext("The journal is off, so requests aren't being recorded. Nothing new is counted here, and a student of whom nothing is known is shown as Unknown, not as Not started.");
 // Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/DetailView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
 gettext("Name");
-// Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/InactivePage.tsx, packages/smarter-console/src/routes/PasswordResetRequestPage.tsx, packages/smarter-console/src/routes/RegisterPage.tsx
+// Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/InactivePage.tsx, packages/smarter-console/src/routes/PasswordResetRequestPage.tsx, packages/smarter-console/src/routes/RegisterPage.tsx
 gettext("Email");
 // Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/lib/progress.ts
 gettext("Last active");
@@ -188,7 +188,7 @@ gettext("Deployed");
 gettext("Administrator");
 // Translators: used in packages/smarter-account-reports/src/components/UserDetail.tsx
 gettext("Member");
-// Translators: used in packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx
 gettext("Role");
 // Translators: used in packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts
 gettext("Joined");
@@ -278,7 +278,7 @@ gettext("OK");
 gettext("LLM tool");
 // Translators: used in packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-common/src/reports/UsageReports.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("API key");
-// Translators: used in packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-common/src/reports/UsageReports.tsx, packages/smarter-dashboard/src/components/RecentActivity/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-provider-list/src/components/ModelCosts/tables.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts
+// Translators: used in packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-common/src/reports/resource/reports.ts, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-common/src/reports/UsageReports.tsx, packages/smarter-console/src/components/userFields.tsx, packages/smarter-dashboard/src/components/RecentActivity/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-provider-list/src/components/ModelCosts/tables.ts, packages/smarter-provider-list/src/components/Reports/reports.ts, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts
 gettext("User");
 // Translators: used in packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("(deleted)");
@@ -1017,7 +1017,7 @@ gettext("Copied");
 gettext("Copy");
 // Translators: used in packages/smarter-common/src/components/Loading/Component.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-vectorstore-list/src/lib/format.tsx
 gettext("Loading");
-// Translators: used in packages/smarter-common/src/components/Loading/Component.tsx, packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-console/src/App.tsx, packages/smarter-console/src/routes/PasswordResetPage.tsx, packages/smarter-console/src/routes/RouteError.tsx
+// Translators: used in packages/smarter-common/src/components/Loading/Component.tsx, packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-console/src/App.tsx, packages/smarter-console/src/routes/AccountPage.tsx, packages/smarter-console/src/routes/AddAccountsPage.tsx, packages/smarter-console/src/routes/AddUsersPage.tsx, packages/smarter-console/src/routes/PasswordResetPage.tsx, packages/smarter-console/src/routes/RouteError.tsx, packages/smarter-console/src/routes/UsersPage.tsx
 gettext("Loading...");
 // Translators: used in packages/smarter-common/src/components/MetadataChips/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx
 gettext("No value");
@@ -1466,6 +1466,96 @@ gettext("Failed to delete connection (%(status)s): %(error)s");
 gettext("Successfully deleted connection");
 // Translators: used in packages/smarter-console/src/App.tsx
 gettext("The console couldn't reach the server.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Account %(number)s");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Remove account %(number)s");
+// Translators: a field of one of several accounts, e.g. "Country, account 3".
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("%(field)s, account %(number)s");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Ready to create");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Can't be created");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("None: a top-level, billable account");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("The account above this one, e.g. the company that a department belongs to. This account's users can use whatever the accounts above it share with the accounts under them. It doesn't work the other way: the parent can't see this account's resources. Type part of its name, or its number. Leave it empty for a top-level account, whose owner is billed for its usage.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("The account above this one, e.g. the company that a department belongs to. This account's users can use whatever the accounts above it share with the accounts under them. Only a superuser can change it.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Required. The account above this one, e.g. the company that a department belongs to. This account's users can use whatever the accounts above it share with the accounts under them. It doesn't work the other way: the parent can't see this account's resources. Type part of its name, or its number.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("While an account is inactive, the Providers that it owns answer no prompts. Its users can still sign in.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Only a superuser can change it.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Company name");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Required. An account can be any group of people: a company, a department, a class or a team.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Automatic");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Identifies the account, and can't be changed.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Identifies the account, e.g. 1234-5678-9012, and can't be changed later. Leave it empty to get a new one.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Organization and sharing");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("These decide which accounts can use each other's resources.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Parent account");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Share resources with");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Who else can use everything that this account owns, e.g. its LLM Clients, Plugins and Connections. They can use it, but not change it. For example, an IT department shares with every account under its company. Choose Nobody else to keep it private.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Can use resources shared by other accounts");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Whether this account, and every account under it, can use what other accounts share with them. When it is off, they can still use their own resources, what they share with one another, and those of the Smarter account. Only staff of an account above this one, or a superuser, can change it later.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Regional settings");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("For your records: they appear in the account's reports and manifest. They don't change the language of the console or of emails, the times in reports, or the currency that costs are in.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Country");
+// Translators: standard is the name of a standard, e.g. ISO 3166.
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Where the account is, as an %(standard)s country code.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("It starts as your browser's.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("The account's main language, as an IETF %(standard)s language tag, e.g. fr for French. Each user's own language is chosen when you add them.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Time zone");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("The account's time zone, as the %(standard)s names it: the region and its nearest listed city, e.g. America/Vancouver. Type part of it, and choose one of the suggestions.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("It starts as the time zone of Smarter's servers.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("The account's currency, as an %(standard)s currency code, e.g. CAD for the Canadian dollar. Type part of its code or name, and choose one of the suggestions.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("It starts as the currency of your browser's country.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Contact details");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("All optional.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Phone number");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Address line 1");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Address line 2");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("City");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("State or region");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Type part of its name or code, e.g. BC, and choose one of the suggestions, which are the %(standard)s regions of the country that you chose above. You can also enter another.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Postal code");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/routes/AccountPage.tsx
+gettext("Add its users");
 // Translators: used in packages/smarter-console/src/components/AuthCard.tsx, packages/smarter-doodle/src/App.tsx
 gettext("Learn more");
 // Translators: used in packages/smarter-console/src/components/AuthCard.tsx
@@ -1474,8 +1564,125 @@ gettext("Legal");
 gettext("Plans");
 // Translators: used in packages/smarter-console/src/components/AuthCard.tsx
 gettext("Contact Us");
+// Translators: used in packages/smarter-console/src/components/Batch.tsx
+gettext("CSV template");
+// Translators: used in packages/smarter-console/src/components/Batch.tsx
+gettext("Open a CSV file");
+// Translators: used in packages/smarter-console/src/components/Batch.tsx
+gettext("CSV file");
+// Translators: used in packages/smarter-console/src/components/Batch.tsx
+gettext("Clear");
+// Translators: used in packages/smarter-console/src/components/Batch.tsx, packages/smarter-console/src/components/EditorParts.tsx
+gettext("Working...");
+// Translators: used in packages/smarter-console/src/components/Batch.tsx
+gettext("Check");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Find an account");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Find an account by its name or number");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("There is no other account that you can open.");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Your account");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-console/src/routes/AddAccountsPage.tsx
+gettext("Add New Account");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Find a user");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Find a user by name, username or email address");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Your user");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-console/src/routes/AddUsersPage.tsx
+gettext("Add New User");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Discard changes");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx
+gettext("Your changes aren't saved yet.");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
+gettext("Saved.");
+// Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
+gettext("Save");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Person");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Required. The address that they sign in with.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("First name");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Required.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Last name");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Username");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
+gettext("Identifies the user on the platform, e.g. as the owner of their resources. It can't be changed.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/routes/PasswordResetPage.tsx
+gettext("New password");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
+gettext("Leave it empty to keep the one that they have. Nobody is emailed the new one, so tell them what it is.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
+gettext("Unchanged");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Permissions");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("What the user may do, beyond using their own resources.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
+gettext("Whether the user can sign in. Turn it off, rather than deleting them, to keep their resources.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
+gettext("These are the user's settings in this account. They have their own in each account that they're in.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
+gettext("The user is in several accounts. Choose one to see and change their settings there.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Language of the emails");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("The language of the emails that a user receives, beginning with their welcome email.");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Account admin");
+// Translators: used in packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Test user");
 // Translators: used in packages/smarter-console/src/components/Header.tsx
 gettext("Show the sidebar");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Ready to add");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Existing user, will join the account");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Already in the account");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Added to the account");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Can't be added");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("User %(number)s");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Remove user %(number)s");
+// Translators: a field of one of several users, e.g. "Email, user 3".
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("%(field)s, user %(number)s");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("The account that the user joins. Type part of its name, or its number, and choose one of the suggestions, which are the accounts that you may add users to.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("The account that the user joins. It's the only one that you can add users to.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Choose one of the suggestions.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Someone who already has a user with this username and email address joins the account, and keeps their name, password and role.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Identifies the user on the platform, e.g. as the owner of their resources. Leave it empty to make one from their name, e.g. alovelace for Ada Lovelace.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/RegisterPage.tsx
+gettext("Password");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Leave it empty to create a random one. A new user can change it with Forgot Password on the sign-in page.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Optional");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Email the password");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Sends a new user their password, entered or random, in a plain-text email of its own. If it's off, tell them the password that you entered, or have them choose their own with Forgot Password. It starts as the platform's enable_new_user_password_email switch is set, and what you choose here is for this user only.");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Testing");
+// Translators: used in packages/smarter-console/src/components/NewUserForm.tsx
+gettext("Only for developers of the platform itself.");
 // Translators: used in packages/smarter-console/src/components/ReportGallery.tsx
 gettext("Find a report");
 // Translators: used in packages/smarter-console/src/components/ReportGallery.tsx
@@ -1488,6 +1695,24 @@ gettext("Show every report");
 gettext("Every report");
 // Translators: used in packages/smarter-console/src/components/ReportHeader.tsx
 gettext("Reports: %(section)s");
+// Translators: kind is a kind of resource, e.g. Guardrail.
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("A %(kind)s that you can't see");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+ngettext("%(count)s resource that you can't see", "%(count)s resources that you can't see", 1);
+// Translators: e.g. "Guardrail pii, used by LLMClient helper, LLMClient tutor".
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("%(resource)s, used by %(users)s");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("After you save, this account and those under it can't use anything that other accounts share, except the Smarter account.");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("Looking for the shared resources that they use now...");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("They don't use any now.");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("These stop working at once:");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("These keep working, because they are already set up. They can't be added to anything else:");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
 gettext("Updates available");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
@@ -1502,8 +1727,6 @@ gettext("Sign in with Google");
 gettext("Sign in with GitHub");
 // Translators: used in packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/ActivatePage.tsx, packages/smarter-console/src/routes/InactivePage.tsx
 gettext("Send a new activation link");
-// Translators: used in packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/RegisterPage.tsx
-gettext("Password");
 // Translators: used in packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/PasswordResetRequestPage.tsx
 gettext("Forgot Password ?");
 // Translators: used in packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-console/src/routes/DoodlePage.tsx, packages/smarter-console/src/routes/LoginPage.tsx, packages/smarter-console/src/routes/RegisterPage.tsx, packages/smarter-dashboard-user-menu/src/components/UserMenu/Component.tsx
@@ -1520,10 +1743,42 @@ gettext("Dark");
 gettext("System");
 // Translators: used in packages/smarter-console/src/components/ThemeModeMenu.tsx
 gettext("Theme");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx
+gettext("works with their own resources, and those shared with them.");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx, packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx
+gettext("Staff");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx
+gettext("also administer every account that they belong to, and can open the Django admin site.");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx, packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx
+gettext("Superuser");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx
+gettext("can read and change everything, in every account.");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx
+gettext("Manages every resource in this account, e.g. a teaching assistant or a department's manager. It gives no rights in other accounts, nor access to the Django admin site. Staff and superusers always have it.");
+// Translators: used in packages/smarter-console/src/components/userFields.tsx
+gettext("Never for real people. Test users get no emails, are left out of progress reports, and are deleted, with everything they own in this account, whenever the platform's unit tests run.");
 // Translators: used in packages/smarter-console/src/lib/account.ts
 gettext("Your session has expired. Reload the page, and try again.");
 // Translators: used in packages/smarter-console/src/lib/account.ts
 gettext("An unknown error occurred. Please try again later.");
+// Translators: used in packages/smarter-console/src/lib/editor.ts
+gettext("Your changes aren't saved. Leave without saving them?");
+// Translators: used in packages/smarter-console/src/lib/newAccounts.ts
+gettext("Its columns weren't recognized. Add a first row that names them, as the template has it.");
+// Translators: used in packages/smarter-console/src/lib/newAccounts.ts
+gettext("There are no accounts in it.");
+// Translators: used in packages/smarter-console/src/lib/newAccounts.ts
+gettext("Every account under %(name)s");
+// Translators: used in packages/smarter-console/src/lib/newAccounts.ts
+gettext("Nobody else");
+// Translators: used in packages/smarter-console/src/lib/newAccounts.ts
+gettext("The accounts under this one");
+// Translators: used in packages/smarter-console/src/lib/newAccounts.ts
+gettext("Every account on the platform");
+// Translators: used in packages/smarter-console/src/lib/newUsers.ts
+gettext("There are no users in it.");
+// Translators: used in packages/smarter-console/src/lib/newUsers.ts
+gettext("Its columns weren't recognized. Add a first row that names them: email, username, first name, last name.");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
 gettext("Costs");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
@@ -1698,12 +1953,46 @@ gettext("Settings");
 gettext("Infrastructure Resources");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Django Admin");
+// Translators: used in packages/smarter-console/src/routes/AccountPage.tsx
+gettext("An account is a group of people who work together, such as a company, a department, a class or a team. It owns its users' resources, and can share them with other accounts. The page opens your own account. Find another one here, or add a new one. Staff can change the accounts under their own, but not their own.");
 // Translators: used in packages/smarter-console/src/routes/ActivatePage.tsx
 gettext("Activate your account");
 // Translators: used in packages/smarter-console/src/routes/ActivatePage.tsx
 gettext("Activating your account...");
 // Translators: used in packages/smarter-console/src/routes/ActivatePage.tsx, packages/smarter-console/src/routes/AlreadyAssociatedPage.tsx, packages/smarter-console/src/routes/InactivePage.tsx, packages/smarter-console/src/routes/PasswordResetPage.tsx, packages/smarter-console/src/routes/PasswordResetRequestPage.tsx
 gettext("Back to sign in");
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+ngettext("Create %(count)s account", "Create %(count)s accounts", 1);
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+ngettext("%(count)s account was created.", "%(count)s accounts were created.", 1);
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+ngettext("%(count)s account needs a change.", "%(count)s accounts need a change.", 1);
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+gettext("Another account here has the same company name or account number.");
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+gettext("%(count)s new accounts");
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+gettext("New account");
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+gettext("An account is a group of people who work together, such as a company, a department, a class or a team. It owns its users' resources, and can share them with other accounts. Fill in the form to create one account, or open a CSV file to create several at once. Check shows whether each can be created, without saving anything.");
+// Translators: used in packages/smarter-console/src/routes/AddAccountsPage.tsx
+gettext("You become an administrator of each account that you create, so that you can add its users.");
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+ngettext("Add %(count)s user", "Add %(count)s users", 1);
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+ngettext("%(count)s user is in the account.", "%(count)s users are in the account.", 1);
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+ngettext("%(count)s user needs a change.", "%(count)s users need a change.", 1);
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+gettext("Another user here has the same username or email address.");
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+gettext("%(count)s users");
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+gettext("New user");
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+gettext("You don't belong to an account that you can add users to.");
+// Translators: used in packages/smarter-console/src/routes/AddUsersPage.tsx
+gettext("Add people to an account, so that they can sign in and use its resources. Fill in the form to add one person, or open a CSV file to add a whole class at once. Check shows what adding each of them would do, without saving anything.");
 // Translators: used in packages/smarter-console/src/routes/AlreadyAssociatedPage.tsx
 gettext("Social Account Already Associated");
 // Translators: used in packages/smarter-console/src/routes/AlreadyAssociatedPage.tsx
@@ -1805,8 +2094,6 @@ gettext("The OpenAPI reference couldn't be loaded. Download openapi.json to read
 // Translators: used in packages/smarter-console/src/routes/PasswordResetPage.tsx
 gettext("Send a new link");
 // Translators: used in packages/smarter-console/src/routes/PasswordResetPage.tsx
-gettext("New password");
-// Translators: used in packages/smarter-console/src/routes/PasswordResetPage.tsx
 gettext("Confirm the new password");
 // Translators: used in packages/smarter-console/src/routes/PasswordResetPage.tsx
 gettext("Set the new password");
@@ -1838,6 +2125,12 @@ gettext("View documentation ↗");
 gettext("Something went wrong.");
 // Translators: used in packages/smarter-console/src/routes/RouteError.tsx, packages/smarter-llmclient-architecture/src/App.tsx
 gettext("Reload");
+// Translators: used in packages/smarter-console/src/routes/UsersPage.tsx
+gettext("You");
+// Translators: used in packages/smarter-console/src/routes/UsersPage.tsx
+gettext("You can see this user, but not change them. Staff can change themselves, and ordinary users who are only in accounts that they belong to themselves. A superuser can change anyone.");
+// Translators: used in packages/smarter-console/src/routes/UsersPage.tsx
+gettext("The people who can sign in, and what each of them may do. The page opens your own user. Change it here, find someone else in the accounts that you administer, or add a new user.");
 // Translators: used in packages/smarter-console/src/routes/WorkbenchPage.tsx
 gettext("The LLMClient could not be loaded.");
 // Translators: used in packages/smarter-console/src/routes/WorkbenchPage.tsx
@@ -2231,10 +2524,6 @@ gettext("In this platform's private storage, which deletes it after a day.");
 gettext("Email you a link");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/DataExport/steps.ts
 gettext("A download link that expires, sent to your email address.");
-// Translators: used in packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx
-gettext("Superuser");
-// Translators: used in packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx
-gettext("Staff");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx
 gettext("Account Admin");
 // Translators: used in packages/smarter-dashboard-user-menu/src/components/MenuHeader/Component.tsx
@@ -4099,8 +4388,6 @@ ngettext("Save: Fix this manifest's problem first", "Save: Fix this manifest's %
 gettext("Apply: Create the resource that this manifest describes, or update it if it exists");
 // Translators: used in packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx
 gettext("Save: Apply your changes to this manifest");
-// Translators: used in packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
-gettext("Save");
 // Translators: used in packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-prompt-passthrough/src/components/Toolbar/Component.tsx
 gettext("Undo");
 // Translators: used in packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-prompt-passthrough/src/components/Toolbar/Component.tsx
@@ -4736,8 +5023,6 @@ gettext("This Proxy isn't yours: clone it to give it a custom domain.");
 gettext("Add a custom domain");
 // Translators: used in packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
 gettext("Serve this Proxy on a domain of your own, e.g. openai.llm.example.com.");
-// Translators: used in packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
-gettext("Saved.");
 // Translators: used in packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
 gettext("Saving…");
 // Translators: used in packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
@@ -5699,6 +5984,8 @@ gettext("AI Application Development Master Class");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Extension Development");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
+gettext("AI Features in Software");
+// Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Front End Development");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Full Stack Development");
@@ -5708,6 +5995,8 @@ gettext("Infrastructure as Code");
 gettext("Open Source Participation");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Secure Software");
+// Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
+gettext("Python Programming with Agentic AI Master Class");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx
 gettext("Self-Hosting Open Models");
 // Translators: used in packages/smarter.sh-widgets/src/components/Instructors/Component.tsx

@@ -12,7 +12,21 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 
-import { userSession, visitorSession } from "@/mocks/fixtures";
+import {
+  accountBelowDetail,
+  accountDetail,
+  countryRegions,
+  memberDetail,
+  newAccountsOptions,
+  newUsersOptions,
+  ownAccountDetail,
+  readOnlyDetail,
+  sharedResourcesInUse,
+  staffSession,
+  userDetail,
+  userSession,
+  visitorSession,
+} from "@/mocks/fixtures";
 
 const root = path.resolve(import.meta.dirname, "..");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "contract", "console-session.schema.json"), "utf-8"));
@@ -40,6 +54,24 @@ describe("the test fixtures match the contract", () => {
   it("sessions", () => {
     expect(errors("ConsoleSession", visitorSession)).toEqual([]);
     expect(errors("ConsoleSession", userSession)).toEqual([]);
+    expect(errors("ConsoleSession", staffSession)).toEqual([]);
+  });
+
+  it("the Add New Account page's options", () => {
+    expect(errors("NewAccountsOptions", newAccountsOptions)).toEqual([]);
+    expect(errors("Regions", countryRegions.CA)).toEqual([]);
+  });
+
+  it("the Add New User page's options", () => {
+    expect(errors("NewUsersOptions", newUsersOptions)).toEqual([]);
+  });
+
+  it("the Account and Users pages' account and users", () => {
+    expect(errors("AccountDetail", accountDetail)).toEqual([]);
+    expect(errors("AccountDetail", ownAccountDetail)).toEqual([]);
+    expect(errors("AccountDetail", accountBelowDetail)).toEqual([]);
+    expect(errors("SharedResourcesInUse", sharedResourcesInUse)).toEqual([]);
+    for (const detail of [userDetail, memberDetail, readOnlyDetail]) expect(errors("UserDetail", detail)).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {

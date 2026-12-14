@@ -32,6 +32,7 @@ export {
   useSmarterQueryClient,
 } from "./query";
 export { currentLanguage, gettext, interpolate, interpolateNodes, ngettext, npgettext, pgettext };
+export { FILTER_DELAY_MS, useDebounced } from "./debounced";
 export type { CopyToClipboard } from "./clipboard";
 export type { DjangoCatalog } from "./i18n";
 export * from "./Types";

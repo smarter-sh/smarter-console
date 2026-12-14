@@ -10,6 +10,104 @@ export interface SmarterWebConsoleSessionContract {
   [k: string]: unknown;
 }
 /**
+ * The response of ``GET`` and ``POST /api/web/account/account-editor/``: an account, as the Account page shows it.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "AccountDetail".
+ */
+export interface AccountDetail {
+  account: NewAccount;
+  /**
+   * Whether the user administers the account's users.
+   */
+  canAddUsers: boolean;
+  /**
+   * The fields that the user may not change, by their camelCase names.
+   */
+  lockedFields: string[];
+  /**
+   * Why the user may change little or nothing of the account, in the session's language, or empty.
+   */
+  note: string;
+  /**
+   * What to show for a parent that the user may not know of, whose number is empty, or empty.
+   */
+  parentLabel: string;
+  /**
+   * What to call the choice 'unchanged', in the session's language, or empty.
+   */
+  shareScopeLabel: string;
+}
+/**
+ * The account's values. Its shareScope is 'unchanged' for a choice that the user couldn't make themselves.
+ */
+export interface NewAccount {
+  /**
+   * The account number, e.g. 1234-5678-9012, or empty for a random one.
+   */
+  accountNumber: string;
+  /**
+   * The address's first line, or empty.
+   */
+  address1: string;
+  /**
+   * The address's second line, or empty.
+   */
+  address2: string;
+  /**
+   * The city, or empty.
+   */
+  city: string;
+  /**
+   * The account's company name, e.g. a class's or a department's.
+   */
+  companyName: string;
+  /**
+   * The ISO 3166 country code, e.g. US, or empty.
+   */
+  country: string;
+  /**
+   * The ISO 4217 currency code, e.g. USD, or empty.
+   */
+  currency: string;
+  /**
+   * Whether the account is active. An inactive one's Providers answer no prompts.
+   */
+  isActive: boolean;
+  /**
+   * The BCP 47 language tag, e.g. en-US, or empty.
+   */
+  language: string;
+  /**
+   * The number of the account above it in its organization. Only a superuser may leave it empty, for a top-level account, directly under the Smarter account.
+   */
+  parent: string;
+  /**
+   * The phone number, or empty.
+   */
+  phoneNumber: string;
+  /**
+   * The postal code, or empty.
+   */
+  postalCode: string;
+  /**
+   * Whose whole subtree may read its resources: self, the number of one of its ancestors, or empty to share nothing.
+   */
+  shareScope: string;
+  /**
+   * The state or region, or empty.
+   */
+  state: string;
+  /**
+   * The IANA time zone, e.g. America/New_York, or empty.
+   */
+  timezone: string;
+  /**
+   * Whether it, and every account under it, may use what accounts outside its own subtree share. The Smarter account's resources are always shared.
+   */
+  useSharedResources: boolean;
+}
+/**
  * A request that was refused, with why.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -50,6 +148,54 @@ export interface ActivationResendRequest {
    * The email address to send a new activation link to.
    */
   email: string;
+}
+/**
+ * An account that the user may add users to, and put a new account under.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "AdministeredAccount".
+ */
+export interface AdministeredAccount {
+  /**
+   * The account's number, e.g. 1234-5678-9012.
+   */
+  accountNumber: string;
+  /**
+   * The accounts above it that the user may know of, nearest first, without the Smarter account. An account under it may share with any of them.
+   */
+  ancestors: NewUserAccount[];
+  /**
+   * The account's company name.
+   */
+  name: string;
+}
+/**
+ * An account that the user may add users to.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewUserAccount".
+ */
+export interface NewUserAccount {
+  /**
+   * The account's number, e.g. 1234-5678-9012.
+   */
+  accountNumber: string;
+  /**
+   * The account's company name.
+   */
+  name: string;
+}
+/**
+ * The response of ``GET /api/web/account/administered-accounts/``: the accounts that match what the user typed.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "AdministeredAccounts".
+ */
+export interface AdministeredAccounts {
+  /**
+   * The accounts, by name, at most 20.
+   */
+  accounts: AdministeredAccount[];
 }
 /**
  * The account that the console acts for: that of the user's selected profile.
@@ -382,6 +528,10 @@ export interface ConsoleSession {
  */
 export interface ConsoleSidebar {
   /**
+   * The Account page, for a staff user or a superuser.
+   */
+  account: string | null;
+  /**
    * The Django admin, for a staff user.
    */
   admin: string | null;
@@ -482,6 +632,10 @@ export interface ConsoleSidebar {
    */
   terminal: string | null;
   /**
+   * The Users page, for a staff user or a superuser.
+   */
+  users: string | null;
+  /**
    * The Vectorsearches list, while vectorsearches are enabled.
    */
   vectorsearches: string | null;
@@ -565,6 +719,299 @@ export interface ConsoleWelcome {
   showAtStartup: boolean;
 }
 /**
+ * A user's values, as the Users page's form has them.
+ *
+ * The last three are about the user's place in one account.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "ExistingUser".
+ */
+export interface ExistingUser {
+  /**
+   * The email address.
+   */
+  email: string;
+  /**
+   * The first name.
+   */
+  firstName: string;
+  /**
+   * Whether the user administers the account, and only this one.
+   */
+  isAccountAdmin: boolean;
+  /**
+   * Whether the user can sign in.
+   */
+  isActive: boolean;
+  /**
+   * Whether the user is for tests: they get no emails, and the platform's unit tests delete them.
+   */
+  isTest: boolean;
+  /**
+   * The language of the emails that the account sends them, e.g. en.
+   */
+  language: string;
+  /**
+   * The last name.
+   */
+  lastName: string;
+  /**
+   * A new password, or empty to keep the user's own. Always empty in a response.
+   */
+  password: string;
+  /**
+   * What the user may do.
+   */
+  role: "user" | "staff" | "superuser";
+  /**
+   * The username, which never changes.
+   */
+  username: string;
+}
+/**
+ * The body of ``POST /api/web/account/find-users/``.
+ *
+ * A POST, so that names and addresses stay out of urls.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "FindUsersRequest".
+ */
+export interface FindUsersRequest {
+  /**
+   * Part of a name, a username or an email address, or several, e.g. ada love.
+   */
+  text: string;
+}
+/**
+ * A user that the Users page suggests.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "FoundUser".
+ */
+export interface FoundUser {
+  /**
+   * The email address, or empty.
+   */
+  email: string;
+  /**
+   * The user's id.
+   */
+  id: number;
+  /**
+   * The first and last name, or empty.
+   */
+  name: string;
+  /**
+   * The username.
+   */
+  username: string;
+}
+/**
+ * The response of ``POST /api/web/account/find-users/``: the users that match what the user typed.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "FoundUsers".
+ */
+export interface FoundUsers {
+  /**
+   * The users, by name, at most 20.
+   */
+  users: FoundUser[];
+}
+/**
+ * An account to create, as a row of the Add New Account page has it.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewAccount".
+ */
+export interface NewAccount1 {
+  /**
+   * The account number, e.g. 1234-5678-9012, or empty for a random one.
+   */
+  accountNumber: string;
+  /**
+   * The address's first line, or empty.
+   */
+  address1: string;
+  /**
+   * The address's second line, or empty.
+   */
+  address2: string;
+  /**
+   * The city, or empty.
+   */
+  city: string;
+  /**
+   * The account's company name, e.g. a class's or a department's.
+   */
+  companyName: string;
+  /**
+   * The ISO 3166 country code, e.g. US, or empty.
+   */
+  country: string;
+  /**
+   * The ISO 4217 currency code, e.g. USD, or empty.
+   */
+  currency: string;
+  /**
+   * Whether the account is active. An inactive one's Providers answer no prompts.
+   */
+  isActive: boolean;
+  /**
+   * The BCP 47 language tag, e.g. en-US, or empty.
+   */
+  language: string;
+  /**
+   * The number of the account above it in its organization. Only a superuser may leave it empty, for a top-level account, directly under the Smarter account.
+   */
+  parent: string;
+  /**
+   * The phone number, or empty.
+   */
+  phoneNumber: string;
+  /**
+   * The postal code, or empty.
+   */
+  postalCode: string;
+  /**
+   * Whose whole subtree may read its resources: self, the number of one of its ancestors, or empty to share nothing.
+   */
+  shareScope: string;
+  /**
+   * The state or region, or empty.
+   */
+  state: string;
+  /**
+   * The IANA time zone, e.g. America/New_York, or empty.
+   */
+  timezone: string;
+  /**
+   * Whether it, and every account under it, may use what accounts outside its own subtree share. The Smarter account's resources are always shared.
+   */
+  useSharedResources: boolean;
+}
+/**
+ * What a new account has until the user chooses otherwise: the platform's regional settings.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewAccountDefaults".
+ */
+export interface NewAccountDefaults {
+  /**
+   * The ISO 3166 country code.
+   */
+  country: string;
+  /**
+   * The ISO 4217 currency code.
+   */
+  currency: string;
+  /**
+   * The BCP 47 language tag.
+   */
+  language: string;
+  /**
+   * The IANA time zone.
+   */
+  timezone: string;
+}
+/**
+ * What creating an account did, or would do.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewAccountResult".
+ */
+export interface NewAccountResult {
+  /**
+   * The account's number, or empty until a random one is chosen.
+   */
+  accountNumber: string;
+  /**
+   * Why the account was refused, in the session's language, or empty.
+   */
+  message: string;
+  /**
+   * Of a check: new, for an account that can be created. Of a creation: created. Or refused.
+   */
+  status: "new" | "created" | "refused";
+}
+/**
+ * The response of ``GET /api/web/account/new-accounts/``: the choices on the Add New Account page.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewAccountsOptions".
+ */
+export interface NewAccountsOptions {
+  /**
+   * The ISO 3166 two-letter country codes.
+   */
+  countries: string[];
+  /**
+   * The ISO 4217 currency codes.
+   */
+  currencies: string[];
+  defaults: NewAccountDefaults1;
+  /**
+   * The Smarter account, for a superuser, who may share an account with the whole platform, or null.
+   */
+  everyone: NewUserAccount | null;
+  /**
+   * The IANA time zones.
+   */
+  timezones: string[];
+}
+/**
+ * The regional settings to start with.
+ */
+export interface NewAccountDefaults1 {
+  /**
+   * The ISO 3166 country code.
+   */
+  country: string;
+  /**
+   * The ISO 4217 currency code.
+   */
+  currency: string;
+  /**
+   * The BCP 47 language tag.
+   */
+  language: string;
+  /**
+   * The IANA time zone.
+   */
+  timezone: string;
+}
+/**
+ * The body of ``POST /api/web/account/new-accounts/``.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewAccountsRequest".
+ */
+export interface NewAccountsRequest {
+  /**
+   * The accounts to create.
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  accounts: [NewAccount1, ...NewAccount1[]];
+  /**
+   * Whether to only check the accounts, and save nothing.
+   */
+  dryRun: boolean;
+}
+/**
+ * The response of ``POST /api/web/account/new-accounts/``.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewAccountsResponse".
+ */
+export interface NewAccountsResponse {
+  /**
+   * Each account's result, in the request's order.
+   */
+  results: NewAccountResult[];
+}
+/**
  * The body of ``POST /api/web/account/password-reset/<uidb64>/<token>/``.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -581,6 +1028,133 @@ export interface NewPasswordRequest {
   passwordConfirm: string;
 }
 /**
+ * A user to add to an account, as a row of the Add New User page has them.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewUser".
+ */
+export interface NewUser {
+  /**
+   * The email address.
+   */
+  email: string;
+  /**
+   * The first name.
+   */
+  firstName: string;
+  /**
+   * Whether the user administers this account, and only this one. Staff and superusers always do.
+   */
+  isAccountAdmin: boolean;
+  /**
+   * Whether the user is for tests: they get no emails, and the platform's unit tests delete them.
+   */
+  isTest: boolean;
+  /**
+   * The last name.
+   */
+  lastName: string;
+  /**
+   * The password, or empty: the user then chooses one with Forgot Password.
+   */
+  password: string;
+  /**
+   * What the user may do. Only a superuser may add a superuser.
+   */
+  role: "user" | "staff" | "superuser";
+  /**
+   * Whether to email the user their password, entered or random, if they are new.
+   */
+  sendPasswordEmail: boolean;
+  /**
+   * The username.
+   */
+  username: string;
+}
+/**
+ * What adding a user did, or would do.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewUserResult".
+ */
+export interface NewUserResult {
+  /**
+   * Why the user was refused, in the session's language, or empty.
+   */
+  message: string;
+  /**
+   * Of a check: new, for a user who will be created, or existing, for one who exists and will join the account. Of an addition: created or added. Of either: member, for one who is in the account already, or refused.
+   */
+  status: "new" | "existing" | "member" | "created" | "added" | "refused";
+}
+/**
+ * The response of ``GET /api/web/account/new-users/``: what the user may do on the Add New User page.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewUsersOptions".
+ */
+export interface NewUsersOptions {
+  /**
+   * The account that the page starts with, or null if they may add users to none.
+   */
+  account: NewUserAccount | null;
+  /**
+   * Whether they may add superusers, as well as staff.
+   */
+  canAddSuperusers: boolean;
+  /**
+   * Whether there is another account that they may add users to, so that they have a choice.
+   */
+  canChooseAccount: boolean;
+  /**
+   * The most users that one request may have.
+   */
+  maxUsers: number;
+  /**
+   * Whether new users are emailed their passwords, unless the user chooses otherwise.
+   */
+  sendsPasswordEmail: boolean;
+}
+/**
+ * The body of ``POST /api/web/account/new-users/``.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewUsersRequest".
+ */
+export interface NewUsersRequest {
+  /**
+   * The number of the account that the users join.
+   */
+  accountNumber: string;
+  /**
+   * Whether to only check the users, and save nothing.
+   */
+  dryRun: boolean;
+  /**
+   * The language of the new users' emails, e.g. en.
+   */
+  language: string;
+  /**
+   * The users to add.
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  users: [NewUser, ...NewUser[]];
+}
+/**
+ * The response of ``POST /api/web/account/new-users/``.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "NewUsersResponse".
+ */
+export interface NewUsersResponse {
+  /**
+   * Each user's result, in the request's order.
+   */
+  results: NewUserResult[];
+}
+/**
  * The body of ``POST /api/web/account/password-reset-request/``.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -591,6 +1165,136 @@ export interface PasswordResetRequest {
    * The email address to send the link to.
    */
   email: string;
+}
+/**
+ * A state, province or other region of a country, as ISO 3166-2 has it.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "Region".
+ */
+export interface Region {
+  /**
+   * The region's code in its country, e.g. BC.
+   */
+  code: string;
+  /**
+   * The region's name, e.g. British Columbia.
+   */
+  name: string;
+}
+/**
+ * The response of ``GET /api/web/account/regions/``: the regions of a country.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "Regions".
+ */
+export interface Regions {
+  /**
+   * The regions, by name. Some countries have none.
+   */
+  regions: Region[];
+}
+/**
+ * The body of ``POST /api/web/account/user-editor/``.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SaveUserRequest".
+ */
+export interface SaveUserRequest {
+  /**
+   * The number of the account that the last three values are about, or empty for none.
+   */
+  accountNumber: string;
+  /**
+   * The user's id.
+   */
+  id: number;
+  user: ExistingUser1;
+}
+/**
+ * The user's values. Those that didn't change are left alone.
+ */
+export interface ExistingUser1 {
+  /**
+   * The email address.
+   */
+  email: string;
+  /**
+   * The first name.
+   */
+  firstName: string;
+  /**
+   * Whether the user administers the account, and only this one.
+   */
+  isAccountAdmin: boolean;
+  /**
+   * Whether the user can sign in.
+   */
+  isActive: boolean;
+  /**
+   * Whether the user is for tests: they get no emails, and the platform's unit tests delete them.
+   */
+  isTest: boolean;
+  /**
+   * The language of the emails that the account sends them, e.g. en.
+   */
+  language: string;
+  /**
+   * The last name.
+   */
+  lastName: string;
+  /**
+   * A new password, or empty to keep the user's own. Always empty in a response.
+   */
+  password: string;
+  /**
+   * What the user may do.
+   */
+  role: "user" | "staff" | "superuser";
+  /**
+   * The username, which never changes.
+   */
+  username: string;
+}
+/**
+ * A resource that another account shares, and what uses it in an account and those under it.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharedResourceInUse".
+ */
+export interface SharedResourceInUse {
+  /**
+   * Its SAM kind, e.g. Guardrail.
+   */
+  kind: string;
+  /**
+   * Its name, or empty if the user may not read it.
+   */
+  name: string;
+  /**
+   * How many others use it.
+   */
+  otherUses: number;
+  /**
+   * Whether they stop working with it when it is no longer shared. The others keep it.
+   */
+  stops: boolean;
+  /**
+   * The kind and name of each resource that uses it, e.g. LLMClient hr_helper, that the user may know of.
+   */
+  usedBy: string[];
+}
+/**
+ * The response of ``GET /api/web/account/shared-in-use/``: what turning useSharedResources off would unshare.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharedResourcesInUse".
+ */
+export interface SharedResourcesInUse {
+  /**
+   * The shared resources in use, those that stop first.
+   */
+  resources: SharedResourceInUse[];
 }
 /**
  * The body of ``POST /api/web/account/login/``.
@@ -623,4 +1327,82 @@ export interface SignUpRequest {
    * The password, which Django's password validators must accept.
    */
   password: string;
+}
+/**
+ * The response of ``GET`` and ``POST /api/web/account/user-editor/``: a user, as the Users page shows them.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "UserDetail".
+ */
+export interface UserDetail {
+  /**
+   * The account that the last three values are about, or null for a user who has none.
+   */
+  account: NewUserAccount | null;
+  /**
+   * The accounts that the user belongs to, of those that the signed-in user administers, by name.
+   */
+  accounts: NewUserAccount[];
+  /**
+   * Whether the signed-in user may make the user a superuser.
+   */
+  canMakeSuperuser: boolean;
+  /**
+   * The user's id.
+   */
+  id: number;
+  /**
+   * Whether it is the signed-in user.
+   */
+  isSelf: boolean;
+  /**
+   * The fields that the signed-in user may not change, by their camelCase names.
+   */
+  lockedFields: string[];
+  user: ExistingUser2;
+}
+/**
+ * The user's values.
+ */
+export interface ExistingUser2 {
+  /**
+   * The email address.
+   */
+  email: string;
+  /**
+   * The first name.
+   */
+  firstName: string;
+  /**
+   * Whether the user administers the account, and only this one.
+   */
+  isAccountAdmin: boolean;
+  /**
+   * Whether the user can sign in.
+   */
+  isActive: boolean;
+  /**
+   * Whether the user is for tests: they get no emails, and the platform's unit tests delete them.
+   */
+  isTest: boolean;
+  /**
+   * The language of the emails that the account sends them, e.g. en.
+   */
+  language: string;
+  /**
+   * The last name.
+   */
+  lastName: string;
+  /**
+   * A new password, or empty to keep the user's own. Always empty in a response.
+   */
+  password: string;
+  /**
+   * What the user may do.
+   */
+  role: "user" | "staff" | "superuser";
+  /**
+   * The username, which never changes.
+   */
+  username: string;
 }

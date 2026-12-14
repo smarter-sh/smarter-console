@@ -110,9 +110,6 @@ export interface ProgressQuery {
   includeAdministrators: boolean;
 }
 
-/** How long the Account filter waits after a keystroke before it asks for suggestions and filters, in ms. */
-export const FILTER_DELAY_MS = 300;
-
 /** The url of the user list, with its Account filter. */
 export function usersUrl(account: string): string {
   const params = new URLSearchParams();

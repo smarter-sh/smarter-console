@@ -3,7 +3,18 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createMemoryRouter } from "react-router";
 
 import App from "@/App";
-import { doodleByDayHandler, sessionErrorHandler, userSessionHandler, visitorSessionHandler } from "@/mocks/handlers";
+import { accountBelowDetail, ownAccountDetail, staffSession } from "@/mocks/fixtures";
+import {
+  accountEditorHandlers,
+  doodleByDayHandler,
+  newAccountsHandlers,
+  newUsersHandlers,
+  sessionErrorHandler,
+  sessionHandler,
+  userEditorHandlers,
+  userSessionHandler,
+  visitorSessionHandler,
+} from "@/mocks/handlers";
 import { routes } from "@/router";
 
 function ConsoleAt({ path }: { path: string }) {
@@ -45,4 +56,40 @@ export const Doodle: Story = {
 export const DoodleNotAvailable: Story = {
   args: { path: "/doodles/2026-11-20/mx/" },
   parameters: { msw: { handlers: [visitorSessionHandler, doodleByDayHandler] } },
+};
+
+/** The Account page, for a staff user of the account and of the one above it. */
+export const Account: Story = {
+  args: { path: "/account/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...accountEditorHandlers()] } },
+};
+
+/** The Account page, for a staff user's own account, which they can't change. */
+export const OwnAccount: Story = {
+  args: { path: "/account/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...accountEditorHandlers(ownAccountDetail)] } },
+};
+
+/** The Account page, for an account under the staff user's own, to which they don't belong. */
+export const AccountBelow: Story = {
+  args: { path: "/account/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...accountEditorHandlers(accountBelowDetail)] } },
+};
+
+/** The Users page, for a staff user. */
+export const Users: Story = {
+  args: { path: "/account/users/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...userEditorHandlers()] } },
+};
+
+/** The Add New User page, for a staff user. */
+export const AddUsers: Story = {
+  args: { path: "/account/users/add/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...newUsersHandlers()] } },
+};
+
+/** The Add New Account page, for a staff user. */
+export const AddAccounts: Story = {
+  args: { path: "/account/add/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...newAccountsHandlers(), ...newUsersHandlers()] } },
 };
