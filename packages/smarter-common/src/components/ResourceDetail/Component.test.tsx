@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { server } from "@test/server";
 
 import type { DetailViewBaseProps, SessionContext } from "../../lib/Types";
+import { changeReach, diagramHandlers } from "../../mocks/diagrams";
 import { exampleDetailUrl, ownedExamples, sessionContext } from "../../mocks/example";
 import { detailHandler, exampleDetail } from "../../mocks/handlers";
 import ResourceDetail, { type ResourceDetailProps } from "./Component";
@@ -66,6 +67,22 @@ describe("ResourceDetail", () => {
     expect(back).toHaveAttribute("title", "Back to ");
     await user.click(back);
     expect(await screen.findByRole("dialog", { name: "first_example" })).toBeInTheDocument();
+  });
+
+  it("opens the detail of a resource that a change reaches, from the Dependencies tab's diagram", async () => {
+    server.use(
+      detailHandler(),
+      llmclientDetailHandler(),
+      ...diagramHandlers({
+        reach: { ...changeReach, levels: [changeReach.levels[1]] },
+      }),
+    );
+    const user = userEvent.setup();
+    renderDetail();
+    await user.click(screen.getByRole("tab", { name: /Dependencies/ }));
+    await user.click(await screen.findByRole("button", { name: "stackademy" }));
+    expect(await screen.findByRole("dialog", { name: "stackademy" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back to first_example" })).toBeInTheDocument();
   });
 
   it("closes on Escape, unless another dialog has the key, and ignores other keys", async () => {

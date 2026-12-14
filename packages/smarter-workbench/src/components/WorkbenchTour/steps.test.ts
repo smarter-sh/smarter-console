@@ -24,6 +24,8 @@ describe("workbenchTourSteps", () => {
     for (const tab of [
       "manifest",
       "architecture",
+      "guardrails",
+      "budgets",
       "server_logs",
       "chat_tool_call_history",
       "chat_config",

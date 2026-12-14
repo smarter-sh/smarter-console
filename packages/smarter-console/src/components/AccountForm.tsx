@@ -11,6 +11,7 @@ import { Link } from "react-router";
 import { AccountPicker } from "@/components/AccountPicker";
 import { ResultBadge } from "@/components/Batch";
 import { EntryForm, Switch, type ControlProps, type EntryFormTexts } from "@/components/EntryForm";
+import { SharingMap } from "@/components/SharingMap";
 import { SuggestionBox } from "@/components/SuggestionBox";
 import type {
   AccountDetail,
@@ -55,6 +56,8 @@ interface Section {
   heading: string;
   help?: string;
   fields: (Field | SwitchField)[];
+  /** Whether the section ends with the diagram of what its fields result in. */
+  hasSharingMap?: boolean;
 }
 
 const TEXTS: EntryFormTexts = {
@@ -168,6 +171,7 @@ function sections(
     {
       heading: gettext("Organization and sharing"),
       help: gettext("These decide which accounts can use each other's resources."),
+      hasSharingMap: true,
       fields: [
         {
           name: "parent",
@@ -483,6 +487,9 @@ export function AccountForm(props: AccountFormProps) {
       ...field,
       control: (row: NewAccountRow, controlProps: ControlProps) => control(field, row, controlProps),
     })),
+    footer: section.hasSharingMap
+      ? (row: NewAccountRow) => <SharingMap account={row} saved={editing?.account} />
+      : undefined,
   }));
 
   return (

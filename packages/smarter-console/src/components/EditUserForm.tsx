@@ -1,10 +1,10 @@
 /** The Users page's form: an existing user's fields, with what each means. See EntryForm, and NewUserForm for new ones. */
-import { gettext } from "@smarter/common";
+import { gettext, interpolate } from "@smarter/common";
 
-import { EntryForm, Switch, type ControlProps, type EntryField, type EntrySection } from "@/components/EntryForm";
-import { AccountAdminHelp, ReadOnlyAccount, RoleChoice, RoleHelp, TestUserHelp } from "@/components/userFields";
-import type { ConsoleLanguageOption, ExistingUser, UserDetail } from "@/contract.gen";
-import { accountLabel } from "@/lib/administeredAccounts";
+import { EntryForm, Switch, type EntryField, type EntrySection } from "@/components/EntryForm";
+import { UserAccounts } from "@/components/UserAccounts";
+import { AccountAdminHelp, RoleChoice, RoleHelp, TestUserHelp } from "@/components/userFields";
+import type { ConsoleCookies, ConsoleLanguageOption, ExistingUser, UserDetail } from "@/contract.gen";
 
 type Row = ExistingUser & { id: string };
 
@@ -12,6 +12,7 @@ type Row = ExistingUser & { id: string };
 const TEXTS = { column: String, remove: String, field: (label: string) => label };
 
 interface EditUserFormProps {
+  cookies: ConsoleCookies;
   detail: UserDetail;
   /** The values in the form. */
   values: ExistingUser;
@@ -19,12 +20,32 @@ interface EditUserFormProps {
   languages: ConsoleLanguageOption[];
   /** Whether the user is being saved, so that nothing may change. */
   busy: boolean;
+  /** Whether some values aren't saved yet. */
+  hasChanges: boolean;
   onChange: (values: Partial<ExistingUser>) => void;
   /** Shows the user's place in another of their accounts. */
   onAccountChange: (accountNumber: string) => void;
+  /** Called with the user once they were added to an account, or removed from one. */
+  onAccountsChanged: (detail: UserDetail) => void;
 }
 
-export function EditUserForm({ detail, values, languages, busy, onChange, onAccountChange }: EditUserFormProps) {
+/** What the signed-in user may do with the user's accounts. */
+function accountsHelp({ canAddAccounts, canRemoveAccounts }: UserDetail): string | undefined {
+  if (canRemoveAccounts) {
+    return gettext(
+      "Adding or removing an account is saved at once. A user who is added is sent the account's welcome email, and the console opens in that account the next time that they sign in. Removing one deletes what the user owns there.",
+    );
+  }
+  if (canAddAccounts) {
+    return gettext(
+      "Adding an account is saved at once. The user is sent the account's welcome email, and the console opens in that account the next time that they sign in. They can't be removed from their only account.",
+    );
+  }
+  return undefined;
+}
+
+export function EditUserForm(props: EditUserFormProps) {
+  const { cookies, detail, values, languages, busy, hasChanges, onChange, onAccountChange, onAccountsChanged } = props;
   const isDisabled = (name: keyof ExistingUser) => busy || detail.lockedFields.includes(name);
 
   function textField(
@@ -51,25 +72,6 @@ export function EditUserForm({ detail, values, languages, busy, onChange, onAcco
         />
       ),
     };
-  }
-
-  function accountControl(controlProps: ControlProps) {
-    if (detail.accounts.length < 2) return <ReadOnlyAccount {...controlProps} account={detail.account} />;
-    return (
-      <select
-        {...controlProps}
-        className="form-select form-select-sm"
-        value={detail.account?.accountNumber}
-        disabled={busy}
-        onChange={(event) => onAccountChange(event.target.value)}
-      >
-        {detail.accounts.map((account) => (
-          <option key={account.accountNumber} value={account.accountNumber}>
-            {accountLabel(account)}
-          </option>
-        ))}
-      </select>
-    );
   }
 
   const sections: EntrySection<Row>[] = [
@@ -132,20 +134,32 @@ export function EditUserForm({ detail, values, languages, busy, onChange, onAcco
       ],
     },
     {
-      heading: gettext("Account"),
-      help: gettext(
-        "These are the user's settings in this account. They have their own in each account that they're in.",
-      ),
+      heading: gettext("Accounts"),
+      help: gettext("The accounts that the user belongs to. In each, they have resources and settings of their own."),
       fields: [
         {
-          name: "account",
-          label: gettext("Account"),
-          help:
-            detail.accounts.length > 1
-              ? gettext("The user is in several accounts. Choose one to see and change their settings there.")
-              : undefined,
-          sharedControl: accountControl,
+          name: "accounts",
+          label: gettext("Accounts"),
+          help: accountsHelp(detail),
+          sharedControl: () => (
+            <UserAccounts
+              cookies={cookies}
+              detail={detail}
+              busy={busy}
+              hasChanges={hasChanges}
+              onShow={onAccountChange}
+              onChanged={onAccountsChanged}
+            />
+          ),
         },
+      ],
+    },
+  ];
+  if (detail.account) {
+    sections.push({
+      heading: interpolate(gettext("Settings in %(account)s"), { account: detail.account.name }),
+      help: gettext("These are the user's in this account only."),
+      fields: [
         {
           name: "language",
           label: gettext("Language of the emails"),
@@ -173,9 +187,8 @@ export function EditUserForm({ detail, values, languages, busy, onChange, onAcco
           control: (row, controlProps) => (
             <Switch
               {...controlProps}
-              // staff and superusers always administer the account.
-              checked={row.isAccountAdmin || row.role !== "user"}
-              disabled={isDisabled("isAccountAdmin") || row.role !== "user"}
+              checked={row.isAccountAdmin}
+              disabled={isDisabled("isAccountAdmin")}
               onChange={(isAccountAdmin) => onChange({ isAccountAdmin })}
             />
           ),
@@ -194,8 +207,8 @@ export function EditUserForm({ detail, values, languages, busy, onChange, onAcco
           ),
         },
       ],
-    },
-  ];
+    });
+  }
 
   return <EntryForm rows={[{ ...values, id: String(detail.id) }]} sections={sections} busy={busy} texts={TEXTS} />;
 }

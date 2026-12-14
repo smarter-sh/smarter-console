@@ -1,0 +1,169 @@
+/* The panel, its colors and its tones are those of every diagram: see Diagrams/styles.css in @smarter/common. */
+/* headings, then the accounts on each side of the one that the settings are of, with the lines between them. */
+.smarter-sharing-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 0.9fr) 72px minmax(0, 1fr);
+  align-items: center;
+  transition: opacity 0.2s;
+}
+
+.smarter-sharing-map-grid[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.smarter-sharing-map-uses {
+  grid-column: 1;
+}
+
+.smarter-sharing-map-uses-lines {
+  grid-column: 2;
+}
+
+.smarter-sharing-map-center {
+  grid-column: 3;
+}
+
+.smarter-sharing-map-used-by-lines {
+  grid-column: 4;
+}
+
+.smarter-sharing-map-used-by {
+  grid-column: 5;
+}
+
+.smarter-sharing-map-heading {
+  align-self: end;
+  grid-row: 1;
+  padding-bottom: 0.75rem;
+}
+
+.smarter-sharing-map-body {
+  grid-row: 2;
+}
+
+/* each card is as high as CARD_HEIGHT in SharingMap.tsx, and CARD_GAP from the next, so that the lines meet them. */
+.smarter-sharing-map-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-sharing-map-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 64px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--diagram-border);
+  border-left: 4px solid var(--diagram-accent);
+  border-radius: 0.75rem;
+  background: var(--diagram-card);
+}
+
+.smarter-sharing-map-card > i {
+  color: var(--diagram-accent);
+}
+
+.smarter-sharing-map-status {
+  color: var(--diagram-accent);
+}
+
+.smarter-sharing-map [data-state="shared"] {
+  --diagram-accent: var(--diagram-good);
+}
+
+.smarter-sharing-map [data-state="refused"] {
+  --diagram-accent: var(--diagram-bad);
+}
+
+.smarter-sharing-map [data-state="unshared"] {
+  --diagram-accent: var(--diagram-off);
+}
+
+.smarter-sharing-map-account {
+  padding: 1.25rem;
+  border: 2px solid var(--diagram-warn);
+  border-radius: 1rem;
+  background: var(--diagram-card);
+  box-shadow: 0 0 32px rgb(245 158 11 / 18%);
+}
+
+.smarter-sharing-map-account > i {
+  color: var(--diagram-warn);
+}
+
+.smarter-sharing-map-lines {
+  display: block;
+  width: 72px;
+}
+
+.smarter-sharing-map-lines path {
+  fill: none;
+  stroke: var(--diagram-accent);
+  stroke-width: 2;
+}
+
+.smarter-sharing-map-lines [data-state="shared"] path {
+  stroke-dasharray: 7 5;
+  animation: smarter-sharing-map-flow 1s linear infinite;
+}
+
+.smarter-sharing-map-lines [data-state="refused"] path {
+  stroke-dasharray: 3 5;
+}
+
+.smarter-sharing-map-lines circle {
+  fill: #1a1c24;
+  stroke: var(--diagram-accent);
+  stroke-width: 2;
+}
+
+.smarter-sharing-map-lines polygon {
+  fill: var(--diagram-accent);
+}
+
+/* resources flow from left to right, on both sides. */
+@keyframes smarter-sharing-map-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smarter-sharing-map-lines [data-state="shared"] path {
+    animation: none;
+  }
+}
+
+/* on a phone, the form scrolls sideways. The diagram is as wide as the screen, and stays in view. */
+@media (max-width: 767px) {
+  .smarter-sharing-map {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 8rem);
+  }
+}
+
+/* without room for three columns, the account comes between the two lists, without the lines. */
+@container (max-width: 720px) {
+  .smarter-sharing-map-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .smarter-sharing-map-heading {
+    align-self: stretch;
+  }
+
+  .smarter-sharing-map-lines {
+    display: none;
+  }
+
+  .smarter-sharing-map-center {
+    margin: 1.25rem 0;
+  }
+}

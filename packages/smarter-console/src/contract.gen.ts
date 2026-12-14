@@ -198,6 +198,34 @@ export interface AdministeredAccounts {
   accounts: AdministeredAccount[];
 }
 /**
+ * The body of ``POST /api/web/account/user-accounts/``, which answers with a UserDetail.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "ChangeUserAccountRequest".
+ */
+export interface ChangeUserAccountRequest {
+  /**
+   * The number of the account to add them to, or remove them from.
+   */
+  accountNumber: string;
+  /**
+   * Whether to add or remove them.
+   */
+  action: "add" | "remove";
+  /**
+   * Whether to delete what the user owns in the account. Without it, removing one who owns something is refused.
+   */
+  deleteOwned: boolean;
+  /**
+   * The user's id.
+   */
+  id: number;
+  /**
+   * The number of the account whose settings the page shows, for the response, or empty.
+   */
+  shownAccountNumber: string;
+}
+/**
  * The account that the console acts for: that of the user's selected profile.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -819,6 +847,38 @@ export interface FoundUsers {
   users: FoundUser[];
 }
 /**
+ * The response of ``GET /api/web/account/user-accounts/``: what removing a user from an account would do.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "LeavingAccount".
+ */
+export interface LeavingAccount {
+  /**
+   * What the user owns in the account, which is deleted with their place in it.
+   */
+  owned: OwnedResourceCount[];
+  /**
+   * Why the user can't be removed from the account, in the session's language, or empty.
+   */
+  refusal: string;
+}
+/**
+ * How many resources of one kind a user owns in an account.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "OwnedResourceCount".
+ */
+export interface OwnedResourceCount {
+  /**
+   * How many.
+   */
+  count: number;
+  /**
+   * The kind's plural name, e.g. Secrets.
+   */
+  name: string;
+}
+/**
  * An account to create, as a row of the Add New Account page has it.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -1297,6 +1357,142 @@ export interface SharedResourcesInUse {
   resources: SharedResourceInUse[];
 }
 /**
+ * An account in the diagram of what another one's sharing settings result in.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharingAccount".
+ */
+export interface SharingAccount {
+  /**
+   * The account's number, e.g. 1234-5678-9012.
+   */
+  accountNumber: string;
+  /**
+   * Whether it is above the account that the diagram is about.
+   */
+  isAbove: boolean;
+  /**
+   * Whether it is the Smarter account, which shares with every account.
+   */
+  isPlatform: boolean;
+  /**
+   * The account's company name.
+   */
+  name: string;
+  /**
+   * Of a refused account: the name of the one whose useSharedResources is off, which may be itself. Empty if the user may not know of it.
+   */
+  refusedBy: string;
+}
+/**
+ * Accounts between which and another one sharing does the same.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharingGroup".
+ */
+export interface SharingGroup {
+  /**
+   * The first of those that the user may know of, at most 5.
+   */
+  accounts: SharingAccount[];
+  /**
+   * Whether there are others, that the user may not know of.
+   */
+  hasHidden: boolean;
+  /**
+   * How many more there are that the user may know of.
+   */
+  more: number;
+}
+/**
+ * The response of ``GET /api/web/account/sharing-map/``: what an account's sharing settings result in.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharingMap".
+ */
+export interface SharingMap {
+  usedBy: SharingSide;
+  uses: SharingSide1;
+}
+/**
+ * Which accounts can use the account's resources.
+ */
+export interface SharingSide {
+  refused: SharingGroup1;
+  shared: SharingGroup2;
+  unshared: SharingGroup3;
+}
+/**
+ * Those where resources are shared, but a useSharedResources that is off refuses them.
+ */
+export interface SharingGroup1 {
+  /**
+   * The first of those that the user may know of, at most 5.
+   */
+  accounts: SharingAccount[];
+  /**
+   * Whether there are others, that the user may not know of.
+   */
+  hasHidden: boolean;
+  /**
+   * How many more there are that the user may know of.
+   */
+  more: number;
+}
+/**
+ * Those that share, and whose resources can be used.
+ */
+export interface SharingGroup2 {
+  /**
+   * The first of those that the user may know of, at most 5.
+   */
+  accounts: SharingAccount[];
+  /**
+   * Whether there are others, that the user may not know of.
+   */
+  hasHidden: boolean;
+  /**
+   * How many more there are that the user may know of.
+   */
+  more: number;
+}
+/**
+ * The others in the same organization, that the user may know of: nothing is shared.
+ */
+export interface SharingGroup3 {
+  /**
+   * The first of those that the user may know of, at most 5.
+   */
+  accounts: SharingAccount[];
+  /**
+   * Whether there are others, that the user may not know of.
+   */
+  hasHidden: boolean;
+  /**
+   * How many more there are that the user may know of.
+   */
+  more: number;
+}
+/**
+ * Whose resources the account can use, besides its own.
+ */
+export interface SharingSide1 {
+  refused: SharingGroup1;
+  shared: SharingGroup2;
+  unshared: SharingGroup3;
+}
+/**
+ * One side of the diagram: whose resources an account can use, or who can use its own.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharingSide".
+ */
+export interface SharingSide2 {
+  refused: SharingGroup1;
+  shared: SharingGroup2;
+  unshared: SharingGroup3;
+}
+/**
  * The body of ``POST /api/web/account/login/``.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -1329,6 +1525,26 @@ export interface SignUpRequest {
   password: string;
 }
 /**
+ * An account that a user belongs to, as the Users page lists it.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "UserAccount".
+ */
+export interface UserAccount {
+  /**
+   * The account number, e.g. 1234-5678-9012.
+   */
+  accountNumber: string;
+  /**
+   * Whether the account is active. An inactive one's Providers answer no prompts.
+   */
+  isActive: boolean;
+  /**
+   * The company name.
+   */
+  name: string;
+}
+/**
  * The response of ``GET`` and ``POST /api/web/account/user-editor/``: a user, as the Users page shows them.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -1342,11 +1558,19 @@ export interface UserDetail {
   /**
    * The accounts that the user belongs to, of those that the signed-in user administers, by name.
    */
-  accounts: NewUserAccount[];
+  accounts: UserAccount[];
+  /**
+   * Whether there is another account that the signed-in user may add the user to.
+   */
+  canAddAccounts: boolean;
   /**
    * Whether the signed-in user may make the user a superuser.
    */
   canMakeSuperuser: boolean;
+  /**
+   * Whether the signed-in user may remove the user from an account. Never from their only one.
+   */
+  canRemoveAccounts: boolean;
   /**
    * The user's id.
    */

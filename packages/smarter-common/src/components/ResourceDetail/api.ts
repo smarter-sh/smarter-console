@@ -2,7 +2,7 @@
  * A resource's detail, from the url of a list row's detailUrl: its manifest, the resources that it uses, and those
  * that use it. It is the JSON of the backend's smarter.apps.dashboard.resource_detail.ResourceDetail.
  */
-import fetchDjangoUrl from "../../lib/django";
+import fetchDjangoUrl, { jsonAnswer } from "../../lib/django";
 import type { SessionContext } from "../../lib/Types";
 import type { ResourceTreeNode } from "../ResourceTree/types";
 
@@ -27,9 +27,5 @@ export interface ResourceDetailData {
 /** Fetch a resource's detail, or throw an Error with the server's message. */
 export async function fetchResourceDetail(sessionContext: SessionContext, url: string): Promise<ResourceDetailData> {
   const response = await fetchDjangoUrl(sessionContext, url, JSON.stringify({}));
-  const body = (await response.json().catch(() => null)) as (ResourceDetailData & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
+  return jsonAnswer<ResourceDetailData>(response);
 }

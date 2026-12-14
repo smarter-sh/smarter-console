@@ -12,6 +12,7 @@ import ListView from "./components/ListView";
 import DetailView from "./components/DetailView";
 import ApiKeys from "./components/ApiKeys";
 import Usage from "./components/Usage";
+import { BudgetsTab, GuardrailsTab } from "./components/Diagrams";
 import Example from "./components/Example";
 import History from "./components/History";
 
@@ -38,6 +39,8 @@ const proxyTabbedListViewContext: ProxyTabbedViewContext = {
   DetailView: DetailView,
   detailTabs: [
     { key: "reports", label: gettext("Reports"), icon: "graph-up", View: Usage },
+    { key: "guardrails", label: gettext("Guardrails"), icon: "shield-tick", View: GuardrailsTab },
+    { key: "budgets", label: gettext("Budgets"), icon: "wallet", View: BudgetsTab },
     { key: "apikeys", label: gettext("API Keys"), icon: "key", View: ApiKeys },
     { key: "history", label: gettext("History"), icon: "time", View: History },
     { key: "example", label: gettext("Example"), icon: "code", View: Example },

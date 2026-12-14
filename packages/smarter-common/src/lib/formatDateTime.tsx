@@ -93,3 +93,12 @@ export const formatDateTime = (
   // received an unsupported formatType
   throw new Error(`Unsupported format type: ${formatType}`);
 };
+
+/**
+ * How far a time is from now, in the language of the page, e.g. "in 3 days" or "2 hours ago".
+ *
+ * @param value - The time, as an ISO 8601 string.
+ * @returns The words.
+ */
+export const formatFromNow = (value: string): string =>
+  formatDistanceToNow(new Date(value), { addSuffix: true, locale: dateFnsLocale(currentLanguage()) });

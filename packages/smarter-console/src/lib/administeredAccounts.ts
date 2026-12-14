@@ -22,7 +22,8 @@ export type AccountPurpose = "addUsers" | "parent" | "open";
 /** The api's parameter for each purpose, if it has one. */
 const PURPOSE_PARAMETERS: Partial<Record<AccountPurpose, string>> = { parent: "asParent", open: "toOpen" };
 
-const ACCOUNT_NUMBER = /^\d{4}-\d{4}-\d{4}$/;
+/** What an account number looks like. */
+export const ACCOUNT_NUMBER = /^\d{4}-\d{4}-\d{4}$/;
 
 /** An account, as the boxes show it: its name and its number. */
 export function accountLabel(account: NewUserAccount): string {

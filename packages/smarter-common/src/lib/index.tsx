@@ -1,9 +1,9 @@
 import { actionUrl } from "./actionUrl";
 import { COPIED_MILLISECONDS, useCopyToClipboard } from "./clipboard";
 import { getCookie, setCookie } from "./cookie";
-import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, patchDjangoUrl, sendDjangoForm } from "./django";
+import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, jsonAnswer, patchDjangoUrl, sendDjangoForm } from "./django";
 import { useDropdown } from "./dropdown";
-import { formatDateTime } from "./formatDateTime";
+import { formatDateTime, formatFromNow } from "./formatDateTime";
 import { currentLanguage, gettext, interpolate, interpolateNodes, ngettext, npgettext, pgettext } from "./i18n";
 import { Modal } from "./modalDialogue";
 
@@ -14,10 +14,12 @@ export {
   setCookie,
   fetchDjangoUrl,
   getDjangoUrl,
+  jsonAnswer,
   sendDjangoForm,
   deleteDjangoUrl,
   patchDjangoUrl,
   formatDateTime,
+  formatFromNow,
   Modal,
   useCopyToClipboard,
   useDropdown,

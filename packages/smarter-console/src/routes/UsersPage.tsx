@@ -36,6 +36,30 @@ function UserEditor({ session, detail, queryKey }: UserEditorProps) {
   // every field is locked, even the ones that anybody may change of themselves.
   const isReadOnly = detail.lockedFields.includes("email");
 
+  /** Whether a superuser is about to lose access, which only another superuser could give back. */
+  const losesAccess =
+    detail.isSelf &&
+    detail.user.role === "superuser" &&
+    (values.role !== "superuser" || (detail.user.isActive && !values.isActive));
+
+  function confirmAndSave() {
+    const question = gettext("You won't be able to undo this yourself: you are changing your own access. Save it?");
+    if (losesAccess && !window.confirm(question)) return;
+    void save(saveValues);
+  }
+
+  /** Shows the user after they were added to an account, or removed from one. */
+  function showChanged(changed: UserDetail) {
+    const accountNumber = changed.account?.accountNumber ?? "";
+    const id = String(changed.id);
+    queryClient.setQueryData(userDetailQuery(id, accountNumber).queryKey, changed);
+    // the account is named, because the api's own choice, the newest, may be another one now.
+    setSearchParams({ [USER_PARAMETER]: id, [ACCOUNT_PARAMETER]: accountNumber }, { replace: true });
+    void queryClient.invalidateQueries({ queryKey: [USER_EDITOR_API_URL] });
+    // the page's header names the signed-in user's account.
+    if (changed.isSelf) void refresh();
+  }
+
   async function saveValues() {
     const accountNumber = detail.account?.accountNumber ?? "";
     const saved = await saveUser(session.cookies, { id: detail.id, accountNumber, user: values });
@@ -64,14 +88,17 @@ function UserEditor({ session, detail, queryKey }: UserEditorProps) {
           </div>
         )}
         <EditUserForm
+          cookies={session.cookies}
           detail={detail}
           values={values}
           languages={session.language.languages}
           busy={busy}
+          hasChanges={hasChanges}
           onChange={change}
           onAccountChange={(accountNumber) =>
             setSearchParams({ [USER_PARAMETER]: String(detail.id), [ACCOUNT_PARAMETER]: accountNumber })
           }
+          onAccountsChanged={showChanged}
         />
         <FormError message={error} />
       </div>
@@ -81,7 +108,7 @@ function UserEditor({ session, detail, queryKey }: UserEditorProps) {
           hasChanges={hasChanges}
           isSaved={isSaved}
           onDiscard={discard}
-          onSave={() => void save(saveValues)}
+          onSave={confirmAndSave}
         />
       )}
     </div>

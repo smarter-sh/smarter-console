@@ -8,7 +8,7 @@
  * - Manifest: the resource's manifest, as YAML, with Copy, Download and Edit manifest.
  * - Architecture: the tree of the resources that it uses, recursively, as in the Prompt Engineer's Workbench's
  *   Architecture tab.
- * - Dependencies: the resources that use it, which keep it from being deleted.
+ * - Dependencies: what a change to it reaches, and the resources that use it, which keep it from being deleted.
  * - The list's own tabs, extraTabs, after Details, e.g. a Proxy's API Keys (see DetailTab).
  *
  * The last three are fetched once, from the object's detailUrl, when the object is shown. An object without a
@@ -460,7 +460,15 @@ export default function ResourceDetail({
           {tab === "manifest" && remote((loaded) => <ManifestTab key={loaded.recordLocator} detail={loaded} />)}
           {tab === "hierarchy" &&
             remote((loaded) => <HierarchyTab key={loaded.recordLocator} detail={loaded} onOpen={openResource} />)}
-          {tab === "dependencies" && remote((loaded) => <DependenciesTab detail={loaded} onOpen={openResource} />)}
+          {tab === "dependencies" &&
+            remote((loaded) => (
+              <DependenciesTab
+                key={loaded.recordLocator}
+                sessionContext={sessionContext}
+                detail={loaded}
+                onOpen={openResource}
+              />
+            ))}
         </div>
       </div>
     </div>

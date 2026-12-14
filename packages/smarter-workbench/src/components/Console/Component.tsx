@@ -1,11 +1,12 @@
 /**
  * The Console: a simulated terminal beside the chat, which displays the LLMClient's configuration and the chat
  * session's tool calls, as JSON, and, when the page passes their urls, the chat session's server logs, as they
- * stream in, the LLMClient's manifest, in the manifest editor, its architecture, and its deployment page.
+ * stream in, the LLMClient's manifest, in the manifest editor, its architecture, the diagrams of its guardrails and its
+ * budgets, and its deployment page.
  */
 import { useEffect, useRef, useState } from "react";
 import ReactJsonView from "@microlink/react-json-view";
-import { gettext } from "@smarter/common";
+import { BudgetChecksDiagram, gettext, PromptPathDiagram } from "@smarter/common";
 import { ServerLogs, logStreamUrlForChat, useLogStream } from "@smarter/serverlogs";
 
 import ArchitectureTab from "./ArchitectureTab";
@@ -46,8 +47,8 @@ interface Tab {
 
 /**
  * The Console's tabs, from left to right, translated, in the order of a prompt engineer's work: the manifest,
- * which each change starts with, and the architecture, the tree of resources that the manifest builds on, the
- * server logs and the tool calls, which tell what a prompt did, the configuration, for reference, and the
+ * which each change starts with, the architecture, the tree of resources that the manifest builds on, and the
+ * guardrails and the budgets, which decide what becomes of a prompt, the server logs and the tool calls, which tell what a prompt did, the configuration, for reference, and the
  * deployment, for when the work is done. Each of the manifest, the architecture, the server logs and the
  * deployment is there only when the page passes its url. The server logs, when they are there, are selected when
  * the Console opens: see initialMenuItem().
@@ -56,12 +57,17 @@ function tabs(
   withServerLogs: boolean,
   withManifest: boolean,
   withArchitecture: boolean,
+  withDiagrams: boolean,
   withDeployment: boolean,
 ): Tab[] {
   // Translators: the tab of the Console that edits the LLMClient's YAML manifest.
   const manifest: Tab = { id: MenuItems.MANIFEST, label: gettext("Manifest"), empty: "" };
   // Translators: the tab of the Console that draws the tree of resources that the LLMClient is built from.
   const architecture: Tab = { id: MenuItems.ARCHITECTURE, label: gettext("Architecture"), empty: "" };
+  // Translators: the tab of the Console that shows what the LLMClient's guardrails do to a prompt.
+  const guardrails: Tab = { id: MenuItems.GUARDRAILS, label: gettext("Guardrails"), empty: "" };
+  // Translators: the tab of the Console that shows which budget stops a prompt first.
+  const budgets: Tab = { id: MenuItems.BUDGETS, label: gettext("Budgets"), empty: "" };
   // Translators: the tab of the Console about the LLMClient's deployment: its url, and how to use it.
   const deployment: Tab = { id: MenuItems.DEPLOYMENT, label: gettext("Deployment"), empty: "" };
   const serverLogs: Tab = { id: MenuItems.SERVER_LOGS, label: gettext("Server Logs"), empty: "" };
@@ -81,6 +87,7 @@ function tabs(
   return [
     ...(withManifest ? [manifest] : []),
     ...(withArchitecture ? [architecture] : []),
+    ...(withDiagrams ? [guardrails, budgets] : []),
     ...(withServerLogs ? [serverLogs] : []),
     ...menu,
     ...(withDeployment ? [deployment] : []),
@@ -94,7 +101,7 @@ function toolCallName(item: object): string {
 }
 
 function Console({ workbench, config, logLevel = null, resetKey, onManifestSaved, onSelect }: ConsoleProps) {
-  const { logStreamUrl, manifestUrl, architectureUrl, deploymentUrl } = workbench;
+  const { logStreamUrl, manifestUrl, architectureUrl, recordLocator, deploymentUrl, session } = workbench;
   // the server logs, when there are any, are first, and selected. Their stream stays connected,
   // so that the logs keep arriving while another tab is selected.
   const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem>(() => initialMenuItem(logStreamUrl));
@@ -118,10 +125,15 @@ function Console({ workbench, config, logLevel = null, resetKey, onManifestSaved
   // others their scroll position, and which resources are collapsed.
   const [editorOpened, setEditorOpened] = useState(false);
   const [architectureOpened, setArchitectureOpened] = useState(false);
+  // the diagrams stay too, with a text that is being tried, and ask again for what changed when their tab is shown.
+  const [guardrailsOpened, setGuardrailsOpened] = useState(false);
+  const [budgetsOpened, setBudgetsOpened] = useState(false);
   const [deploymentOpened, setDeploymentOpened] = useState(false);
-  const menu = tabs(!!logStreamUrl, !!manifestUrl, !!architectureUrl, !!deploymentUrl);
+  const menu = tabs(!!logStreamUrl, !!manifestUrl, !!architectureUrl, !!recordLocator, !!deploymentUrl);
   const showEditor = selectedMenuItem === MenuItems.MANIFEST && !!manifestUrl;
   const showArchitecture = selectedMenuItem === MenuItems.ARCHITECTURE && !!architectureUrl;
+  const showGuardrails = selectedMenuItem === MenuItems.GUARDRAILS && !!recordLocator;
+  const showBudgets = selectedMenuItem === MenuItems.BUDGETS && !!recordLocator;
   const showDeployment = selectedMenuItem === MenuItems.DEPLOYMENT && !!deploymentUrl;
   const showLogs = selectedMenuItem === MenuItems.SERVER_LOGS && !!logStreamUrl;
   const emptyText = menu.find(({ id }) => id === selectedMenuItem)?.empty ?? "";
@@ -164,6 +176,8 @@ function Console({ workbench, config, logLevel = null, resetKey, onManifestSaved
                           setSelectedMenuItem(id);
                           if (id === MenuItems.MANIFEST) setEditorOpened(true);
                           if (id === MenuItems.ARCHITECTURE) setArchitectureOpened(true);
+                          if (id === MenuItems.GUARDRAILS) setGuardrailsOpened(true);
+                          if (id === MenuItems.BUDGETS) setBudgetsOpened(true);
                           if (id === MenuItems.DEPLOYMENT) setDeploymentOpened(true);
                         }}
                       >
@@ -183,6 +197,16 @@ function Console({ workbench, config, logLevel = null, resetKey, onManifestSaved
                   <ArchitectureTab workbench={workbench} />
                 </div>
               )}
+              {recordLocator && guardrailsOpened && (
+                <div className="console-diagram" hidden={!showGuardrails}>
+                  <PromptPathDiagram sessionContext={session} recordLocator={recordLocator} isShown={showGuardrails} />
+                </div>
+              )}
+              {recordLocator && budgetsOpened && (
+                <div className="console-diagram" hidden={!showBudgets}>
+                  <BudgetChecksDiagram sessionContext={session} recordLocator={recordLocator} isShown={showBudgets} />
+                </div>
+              )}
               {deploymentUrl && deploymentOpened && (
                 <div className="console-deployment" hidden={!showDeployment}>
                   <DeploymentTab workbench={workbench} />
@@ -192,7 +216,7 @@ function Console({ workbench, config, logLevel = null, resetKey, onManifestSaved
                 className={`console-output rounded ${showLogs ? "console-output-logs" : ""}`}
                 role="log"
                 aria-label={gettext("Console output")}
-                hidden={showEditor || showArchitecture || showDeployment}
+                hidden={showEditor || showArchitecture || showGuardrails || showBudgets || showDeployment}
               >
                 <div className="console-output-content">
                   {/* a terminal's own messages, which are in English. */}

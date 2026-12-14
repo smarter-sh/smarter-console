@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { sessionContext } from "../../mocks/example";
 import { exampleDetail } from "../../mocks/handlers";
 import { leafTree } from "../../mocks/resourceTree";
 import type { ResourceDetailData } from "./api";
@@ -79,14 +80,14 @@ describe("HierarchyTab", () => {
 
 describe("DependenciesTab", () => {
   it("says that nothing uses a resource, by its kind when it has no name", () => {
-    render(<DependenciesTab detail={detail({ name: null, dependents: [] })} />);
+    render(<DependenciesTab sessionContext={sessionContext} detail={detail({ name: null, dependents: [] })} />);
     expect(screen.getByText("No other resource uses Guardrail.")).toBeInTheDocument();
     expect(screen.getByText("Nothing depends on it, so deleting it breaks nothing.")).toBeInTheDocument();
   });
 
   it("lists a resource that uses it, even without a record locator", () => {
     const dependent = { ...leafTree, recordLocator: null } as unknown as ResourceDetailData["tree"];
-    render(<DependenciesTab detail={detail({ dependents: [dependent] })} />);
+    render(<DependenciesTab sessionContext={sessionContext} detail={detail({ dependents: [dependent] })} />);
     expect(screen.getByText(/1 resource uses first_example/)).toBeInTheDocument();
     const list = screen.getByRole("list", { name: "What uses first_example" });
     expect(within(list).getByText("hello_world")).toBeInTheDocument();

@@ -18,6 +18,7 @@ import { ACCOUNT_PARAMETER, ADD_USERS_PATH } from "@/lib/const";
 import { ACCOUNT_EDITOR_API_URL, accountDetailQuery, saveAccount, useEdits } from "@/lib/editor";
 import { fetchNewAccountsOptions, NEW_ACCOUNTS_API_URL } from "@/lib/newAccounts";
 import { NEW_USERS_API_URL } from "@/lib/newUsers";
+import { SHARING_MAP_API_URL } from "@/lib/sharingMap";
 import { NotFoundPage } from "@/routes/NotFoundPage";
 import { useConsoleSession } from "@/session/context";
 
@@ -46,6 +47,7 @@ function AccountEditor({ session, detail, options, linked }: AccountEditorProps)
     // the account may be open under its number as well as as the user's own, and other pages name it.
     void queryClient.invalidateQueries({ queryKey: [ACCOUNT_EDITOR_API_URL] });
     void queryClient.invalidateQueries({ queryKey: [ADMINISTERED_ACCOUNTS_API_URL] });
+    void queryClient.invalidateQueries({ queryKey: [SHARING_MAP_API_URL] });
     queryClient.removeQueries({ queryKey: [NEW_USERS_API_URL] });
     void refresh();
   }

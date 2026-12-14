@@ -16,6 +16,8 @@
 # - the Reports and History tabs of LLMClients, API keys,
 #   Custom Domains, LLM tools, Extensions, MCPClients,
 #   Vectorsearches and Vectorstores                             -> packages/smarter-common
+# - the diagrams of a resource: what happens to a prompt, which
+#   budget stops it first, and what a change reaches            -> packages/smarter-common
 # - a Proxy's Reports and History tabs                          -> packages/smarter-proxy-list
 # - a Provider's Reports tab, and the Reports page's Model
 #   costs reports                                               -> packages/smarter-provider-list
@@ -48,6 +50,7 @@ CONTRACTS=(
   "smarter/smarter/apps/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
   "smarter/smarter/lib/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
   "smarter/smarter/lib/reports/engine/resource-usage.schema.json smarter-common resource-usage.schema.json"
+  "smarter/smarter/apps/dashboard/diagrams/resource-diagrams.schema.json smarter-common resource-diagrams.schema.json"
   "smarter/smarter/apps/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
   "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
   "smarter/smarter/apps/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"

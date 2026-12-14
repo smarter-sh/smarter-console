@@ -27,6 +27,11 @@ export interface WorkbenchConfig {
   manifestUrl: string | null;
   /** The LLMClient's architecture, the tree of the SAM resources that it is built from. Without it, the Console has no Architecture tab. */
   architectureUrl: string | null;
+  /**
+   * The LLMClient's record locator, e.g. llmclient-rMTAwMDAyMgx, with which the Console asks for the diagrams of its
+   * guardrails and its budgets. Without it, the Console has no Guardrails and Budgets tabs.
+   */
+  recordLocator: string | null;
   /** The LLMClient's deployment page's data. Without it, the Console has no Deployment tab. */
   deploymentUrl: string | null;
   /** The LLM Clients list, where the workbench goes after its LLMClient is deleted. */

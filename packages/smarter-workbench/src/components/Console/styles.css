@@ -54,10 +54,11 @@ div.app-container {
   color: #75715e;
 }
 
-/* the manifest editor, and the LLMClient's deployment page, as tall as the Console's output. Each scrolls on its
+/* the manifest editor, the diagrams, and the LLMClient's deployment page, as tall as the Console's output. Each scrolls on its
    own, and its text is aligned as on its own page, rather than centered, as the terminal's is. */
 .console-manifest-editor,
 .console-architecture-page,
+.console-diagram,
 .console-deployment-page {
   display: block;
   width: 100%;
@@ -70,6 +71,7 @@ div.app-container {
 .console-output[hidden],
 .console-manifest[hidden],
 .console-architecture[hidden],
+.console-diagram[hidden],
 .console-deployment[hidden] {
   display: none;
 }

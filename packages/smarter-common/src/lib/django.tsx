@@ -188,3 +188,18 @@ export async function getDjangoUrl(sessionContext: SessionContext, url: string, 
   console.debug(`${loggerPrefix} getDjangoUrl() GET ${url} answered ${res.status}`);
   return res;
 }
+
+/**
+ * The JSON of a response, or an Error with the server's message, which Smarter's apis send as {"error": message}.
+ *
+ * @param response - The response of one of the functions above.
+ * @returns The body.
+ * @throws Error if the request failed, or its answer isn't JSON.
+ */
+export async function jsonAnswer<T>(response: Response): Promise<T> {
+  const body = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
+  if (!response.ok || !body) {
+    throw new Error(body?.error || `${response.status} ${response.statusText}`);
+  }
+  return body;
+}

@@ -22,7 +22,9 @@ import {
   ownAccountDetail,
   readOnlyDetail,
   sharedResourcesInUse,
+  sharingMap,
   staffSession,
+  superuserDetail,
   userDetail,
   userSession,
   visitorSession,
@@ -71,7 +73,11 @@ describe("the test fixtures match the contract", () => {
     expect(errors("AccountDetail", ownAccountDetail)).toEqual([]);
     expect(errors("AccountDetail", accountBelowDetail)).toEqual([]);
     expect(errors("SharedResourcesInUse", sharedResourcesInUse)).toEqual([]);
-    for (const detail of [userDetail, memberDetail, readOnlyDetail]) expect(errors("UserDetail", detail)).toEqual([]);
+    expect(errors("SharingMap", sharingMap("", true))).toEqual([]);
+    expect(errors("SharingMap", sharingMap("3141-5926-5359", false))).toEqual([]);
+    for (const detail of [userDetail, memberDetail, readOnlyDetail, superuserDetail]) {
+      expect(errors("UserDetail", detail)).toEqual([]);
+    }
   });
 
   it("rejects what the backend never sends", () => {

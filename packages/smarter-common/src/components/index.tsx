@@ -7,6 +7,14 @@ import ApiKeyManager, {
   UsageSparkline,
 } from "./ApiKeyManager";
 import { CopyButton } from "./CopyButton";
+import {
+  BudgetChecksDiagram,
+  ChangeReachDiagram,
+  Diagram,
+  DiagramBanner,
+  DiagramData,
+  PromptPathDiagram,
+} from "./Diagrams";
 import { Loading, LoadingText } from "./Loading";
 import { AnnotationChips, AnnotationsRow, annotationRequirement, TagChips, TagsRow } from "./MetadataChips";
 import ResourceDetail from "./ResourceDetail";
@@ -55,6 +63,8 @@ export {
   AnnotationsRow,
   annotationRequirement,
   branchIds,
+  BudgetChecksDiagram,
+  ChangeReachDiagram,
   childId,
   CodeBlock,
   CopyButton,
@@ -64,6 +74,9 @@ export {
   DetailOverview,
   DetailSection,
   DetailValue,
+  Diagram,
+  DiagramBanner,
+  DiagramData,
   DOCS,
   fetchResourceDetail,
   formatCost,
@@ -78,6 +91,7 @@ export {
   plainLines,
   PLUGIN_KINDS,
   prettyJson,
+  PromptPathDiagram,
   ResourceCard,
   ResourceDetail,
   ResourceMetadataSection,
@@ -115,6 +129,14 @@ export type {
 } from "./ResourceDetail";
 export type { ApiKeyFilter, ApiKeyManagerProps, CreateApiKeyButtonProps } from "./ApiKeyManager";
 export type { CopyButtonProps } from "./CopyButton";
+export type {
+  BudgetChecksDiagramProps,
+  ChangeReachDiagramProps,
+  DiagramDataProps,
+  DiagramProps,
+  DiagramTone,
+  PromptPathDiagramProps,
+} from "./Diagrams";
 export type { KindInfo, NodeId, ResourceTreeNode, ResourceTreeProps, Tone } from "./ResourceTree";
 export type { ToolbarMessages, ToolbarResource } from "./ResourceToolbar";
 export type { SkeletonColumn, SkeletonProps } from "./Skeleton";

@@ -16,6 +16,7 @@ export const PROMPT_URL = `http://localhost:9357/api/v1/llm-clients/${HASHED_ID}
 export const LOG_STREAM_URL = "http://localhost:9357/api/web/dashboard/logs/stream/";
 export const MANIFEST_URL = `/api/web/prompt/llm-clients/${HASHED_ID}/manifest/`;
 export const ARCHITECTURE_URL = `/api/web/prompt/llm-clients/${HASHED_ID}/architecture/`;
+export const RECORD_LOCATOR = `llmclient-${HASHED_ID}`;
 export const DEPLOYMENT_URL = `/api/web/prompt/llm-clients/${HASHED_ID}/deployment/`;
 export const LLMCLIENT_LIST_URL = "/workbench/";
 export const SESSION_KEY = "e019a5c1cb2c1cb87992d2d03bccaf44c9d98406b46de5516a4fa03650038ac8";
@@ -44,6 +45,7 @@ export const workbench: WorkbenchConfig = {
   logStreamUrl: LOG_STREAM_URL,
   manifestUrl: MANIFEST_URL,
   architectureUrl: ARCHITECTURE_URL,
+  recordLocator: RECORD_LOCATOR,
   deploymentUrl: DEPLOYMENT_URL,
   llmclientListUrl: LLMCLIENT_LIST_URL,
   applyApiUrl: "/api/v1/cli/apply/",
@@ -53,12 +55,13 @@ export const workbench: WorkbenchConfig = {
   session,
 };
 
-/** The workbench's configuration without the optional tabs: no server logs, manifest, architecture or deployment. */
+/** The workbench's configuration without the optional tabs: no server logs, manifest, architecture, diagrams or deployment. */
 export const plainWorkbench: WorkbenchConfig = {
   ...workbench,
   logStreamUrl: null,
   manifestUrl: null,
   architectureUrl: null,
+  recordLocator: null,
   deploymentUrl: null,
 };
 

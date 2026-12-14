@@ -1,10 +1,12 @@
 /**
- * The Console's menu items: the manifest, the architecture, the deployment, the configuration, the chat
- * session's tool calls, and the server logs.
+ * The Console's menu items: the manifest, the architecture, the guardrails, the budgets, the deployment, the
+ * configuration, the chat session's tool calls, and the server logs.
  */
 export const MenuItems = {
   MANIFEST: "manifest",
   ARCHITECTURE: "architecture",
+  GUARDRAILS: "guardrails",
+  BUDGETS: "budgets",
   DEPLOYMENT: "deployment",
   CHAT_CONFIG: "chat_config",
   CHAT_TOOL_CALL_HISTORY: "chat_tool_call_history",
