@@ -1,9 +1,38 @@
 /** MSW handlers of the console's backend calls, for the stories and tests. */
 import { http, HttpResponse } from "msw";
 
-import type { ConsoleSession } from "@/contract.gen";
+import type {
+  AccountDetail,
+  ConsoleSession,
+  FindUsersRequest,
+  NewAccount,
+  NewAccountResult,
+  NewAccountsOptions,
+  NewAccountsRequest,
+  NewUserResult,
+  NewUsersOptions,
+  NewUsersRequest,
+  SaveUserRequest,
+  UserDetail,
+} from "@/contract.gen";
 import { DOODLE_API_URL, SESSION_API_URL } from "@/lib/const";
-import { userSession, visitorSession } from "@/mocks/fixtures";
+import { ADMINISTERED_ACCOUNTS_API_URL } from "@/lib/administeredAccounts";
+import { ACCOUNT_EDITOR_API_URL, FIND_USERS_API_URL, USER_EDITOR_API_URL } from "@/lib/editor";
+import { NEW_ACCOUNTS_API_URL } from "@/lib/newAccounts";
+import { NEW_USERS_API_URL } from "@/lib/newUsers";
+import { REGIONS_API_URL } from "@/lib/regions";
+import {
+  accountDetail,
+  administeredAccounts,
+  countryRegions,
+  memberDetail,
+  newAccountsOptions,
+  newUsersOptions,
+  readOnlyDetail,
+  userDetail,
+  userSession,
+  visitorSession,
+} from "@/mocks/fixtures";
 
 /** GET /api/web/session/ answers with this session. */
 export function sessionHandler(session: ConsoleSession) {
@@ -75,3 +104,161 @@ export const doodleByDayHandler = http.get("/api/v1/doodles/:date/:region/", ({ 
     ? HttpResponse.json(drawnDoodle)
     : HttpResponse.json({ detail: "Not found." }, { status: 404 }),
 );
+
+/** The accounts that the pages below suggest: those whose name contains the text, or whose number starts with it. */
+export const administeredAccountsHandler = http.get(ADMINISTERED_ACCOUNTS_API_URL, ({ request }) => {
+  const text = (new URL(request.url).searchParams.get("q") ?? "").toLowerCase();
+  const accounts = administeredAccounts.filter(
+    ({ name, accountNumber }) => name.toLowerCase().includes(text) || accountNumber.startsWith(text),
+  );
+  return HttpResponse.json({ accounts });
+});
+
+/**
+ * The Add New User page's api. An email address that starts with "taken" is another user's, and one that starts with
+ * "existing" is a user's who will join the account.
+ *
+ * @param options - What the user may do.
+ * @param requests - Collects the requests' bodies, for a test.
+ */
+export function newUsersHandlers(options: NewUsersOptions = newUsersOptions, requests: NewUsersRequest[] = []) {
+  return [
+    administeredAccountsHandler,
+    http.get(NEW_USERS_API_URL, () => HttpResponse.json(options)),
+    http.post(NEW_USERS_API_URL, async ({ request }) => {
+      const body = (await request.json()) as NewUsersRequest;
+      requests.push(body);
+      const results = body.users.map((user): NewUserResult => {
+        if (user.email.startsWith("taken")) {
+          return { status: "refused", message: "This username belongs to a user with another email address." };
+        }
+        const exists = user.email.startsWith("existing");
+        if (body.dryRun) return { status: exists ? "existing" : "new", message: "" };
+        return { status: exists ? "added" : "created", message: "" };
+      });
+      return HttpResponse.json({ results });
+    }),
+  ];
+}
+
+/**
+ * The Add New Account page's api. A company name that starts with "Taken" is another account's. An account without a
+ * number gets 1111-0000-0000, or 1111-0000-0001 for the request's second, and so on.
+ *
+ * @param options - The page's choices.
+ * @param requests - Collects the requests' bodies, for a test.
+ */
+export function newAccountsHandlers(
+  options: NewAccountsOptions = newAccountsOptions,
+  requests: NewAccountsRequest[] = [],
+) {
+  return [
+    administeredAccountsHandler,
+    http.get(REGIONS_API_URL, ({ request }) => {
+      const country = new URL(request.url).searchParams.get("country") ?? "";
+      return HttpResponse.json(countryRegions[country] ?? { regions: [] });
+    }),
+    http.get(NEW_ACCOUNTS_API_URL, () => HttpResponse.json(options)),
+    http.post(NEW_ACCOUNTS_API_URL, async ({ request }) => {
+      const body = (await request.json()) as NewAccountsRequest;
+      requests.push(body);
+      const results = body.accounts.map(({ companyName, accountNumber }, index): NewAccountResult => {
+        if (companyName.startsWith("Taken")) {
+          return { status: "refused", message: "Another account has this company name.", accountNumber };
+        }
+        if (body.dryRun) return { status: "new", message: "", accountNumber };
+        const number = accountNumber || `1111-0000-${String(index).padStart(4, "0")}`;
+        return { status: "created", message: "", accountNumber: number };
+      });
+      return HttpResponse.json({ results });
+    }),
+  ];
+}
+
+/**
+ * The Account page's api. Every account has the given one's values, with its own name and number, and 0000-0000-0000
+ * doesn't exist. A company name that starts with "Taken" is refused.
+ *
+ * @param detail - The user's own account.
+ * @param requests - Collects the accounts that are saved, for a test.
+ */
+export function accountEditorHandlers(detail: AccountDetail = accountDetail, requests: NewAccount[] = []) {
+  let saved = detail;
+  return [
+    ...newAccountsHandlers(),
+    http.get(ACCOUNT_EDITOR_API_URL, ({ request }) => {
+      const number = new URL(request.url).searchParams.get("account");
+      if (number === "0000-0000-0000") {
+        const message = "This account doesn't exist, or you don't administer it.";
+        return HttpResponse.json({ detail: message, fieldErrors: {} }, { status: 404 });
+      }
+      const other = administeredAccounts.find(({ accountNumber }) => accountNumber === number);
+      if (!other || number === saved.account.accountNumber) return HttpResponse.json(saved);
+      const account = { ...saved.account, companyName: other.name, accountNumber: other.accountNumber, parent: "" };
+      return HttpResponse.json({ ...saved, account: { ...account, shareScope: "" } });
+    }),
+    http.post(ACCOUNT_EDITOR_API_URL, async ({ request }) => {
+      const account = (await request.json()) as NewAccount;
+      requests.push(account);
+      if (account.companyName.startsWith("Taken")) {
+        const message = "Another account has this company name.";
+        return HttpResponse.json({ detail: message, fieldErrors: {} }, { status: 400 });
+      }
+      saved = { ...saved, account };
+      return HttpResponse.json(saved);
+    }),
+  ];
+}
+
+/**
+ * The Users page's api, with the signed-in user, one whom they may change, and one whom they may not. An email address
+ * that starts with "taken" is refused.
+ *
+ * @param requests - Collects the users that are saved, for a test.
+ */
+export function userEditorHandlers(requests: SaveUserRequest[] = []) {
+  const details = new Map<number, UserDetail>();
+  for (const detail of [userDetail, memberDetail, readOnlyDetail]) details.set(detail.id, detail);
+  return [
+    http.post(FIND_USERS_API_URL, async ({ request }) => {
+      const { text } = (await request.json()) as FindUsersRequest;
+      const users = [...details.values()].map(({ id, user }) => ({
+        id,
+        username: user.username,
+        email: user.email,
+        name: `${user.firstName} ${user.lastName}`.trim(),
+      }));
+      const words = text.toLowerCase().split(/\s+/);
+      return HttpResponse.json({
+        users: users.filter((user) => {
+          const all = `${user.name} ${user.username} ${user.email}`.toLowerCase();
+          return words.every((word) => all.includes(word));
+        }),
+      });
+    }),
+    http.get(USER_EDITOR_API_URL, ({ request }) => {
+      const { searchParams } = new URL(request.url);
+      const detail = details.get(Number(searchParams.get("user") ?? userDetail.id));
+      if (!detail) {
+        const message = "This user doesn't exist, or isn't in an account that you administer.";
+        return HttpResponse.json({ detail: message, fieldErrors: {} }, { status: 404 });
+      }
+      const number = searchParams.get("account");
+      const account = detail.accounts.find(({ accountNumber }) => accountNumber === number) ?? detail.account;
+      return HttpResponse.json({ ...detail, account });
+    }),
+    http.post(USER_EDITOR_API_URL, async ({ request }) => {
+      const body = (await request.json()) as SaveUserRequest;
+      requests.push(body);
+      if (body.user.email.startsWith("taken")) {
+        const message = "This email address belongs to another user.";
+        return HttpResponse.json({ detail: message, fieldErrors: {} }, { status: 400 });
+      }
+      const detail = details.get(body.id)!;
+      const account = detail.accounts.find(({ accountNumber }) => accountNumber === body.accountNumber) ?? null;
+      const saved = { ...detail, account, user: { ...body.user, password: "" } };
+      details.set(body.id, saved);
+      return HttpResponse.json(saved);
+    }),
+  ];
+}

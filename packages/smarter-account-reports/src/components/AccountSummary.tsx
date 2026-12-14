@@ -16,7 +16,14 @@
  * Usage:
  * <AccountSummary sessionContext={sessionContext} />
  */
-import { formatCount, gettext, interpolate, useSmarterQueryClient, type SessionContext } from "@smarter/common";
+import {
+  formatCount,
+  gettext,
+  interpolate,
+  useSmarterQueryClient,
+  type SessionContext,
+  useDebounced,
+} from "@smarter/common";
 import {
   NO_PRINT_CLASS,
   periodName,
@@ -31,7 +38,6 @@ import { useId, useState } from "react";
 import type { AccountSummaryReport } from "../contract.gen";
 import { ACCOUNT_SUMMARY_QUERY_KEY, fetchAccountSummary } from "../lib/api";
 import { summaryTable, usageCells } from "../lib/reports";
-import { useDebounced } from "../lib/useDebounced";
 
 import { AccountFilter } from "./AccountFilter";
 

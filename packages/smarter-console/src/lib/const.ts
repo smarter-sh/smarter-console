@@ -27,6 +27,24 @@ export const CLI_REPORTS_API_URL = "/api/web/cli/reports/";
 /** The Reports page: every usage report in one place. See smarter.apps.dashboard.views.reports and lib/reports. */
 export const REPORTS_PATH = "/dashboard/reports";
 
+/** The Account page, for staff and superusers. See smarter.apps.account.views.edit_account and lib/editor. */
+export const ACCOUNT_PATH = "/account";
+
+/** The Users page, for staff and superusers. See smarter.apps.account.views.edit_users and lib/editor. */
+export const USERS_PATH = "/account/users";
+
+/** The Users page's query parameter that has the id of the user to open, rather than the signed-in one. */
+export const USER_PARAMETER = "user";
+
+/** The Add New User page, for staff and superusers. See smarter.apps.account.views.add_users and lib/newUsers. */
+export const ADD_USERS_PATH = "/account/users/add";
+
+/** The pages' query parameter that has the number of the account to open, or to start with. */
+export const ACCOUNT_PARAMETER = "account";
+
+/** The Add New Account page, for staff and superusers. See smarter.apps.account.views.add_accounts and lib/newAccounts. */
+export const ADD_ACCOUNTS_PATH = "/account/add";
+
 /** The Extensions console, and its api. See smarter.apps.llmtool.extension. */
 export const EXTENSIONS_PATH = "/extensions";
 export const EXTENSIONS_API_URL = "/api/web/llmtool/extensions/";

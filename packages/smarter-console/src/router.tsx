@@ -19,6 +19,9 @@ import { RegisterPage } from "@/routes/RegisterPage";
 import { RequireAuth } from "@/routes/RequireAuth";
 import { RouteError } from "@/routes/RouteError";
 import {
+  ACCOUNT_PATH,
+  ADD_ACCOUNTS_PATH,
+  ADD_USERS_PATH,
   CLI_ACTIVITY_PATH,
   DASHBOARD_PATH,
   DOODLES_PATH,
@@ -26,6 +29,7 @@ import {
   INACTIVE_PATH,
   LOGIN_PATH,
   REPORTS_PATH,
+  USERS_PATH,
 } from "@/lib/const";
 import { DOCS_PATH, MANIFESTS_PATH } from "@/lib/docs";
 import { LIST_PAGES, type ListPage as ListPageConfig } from "@/lib/lists";
@@ -131,6 +135,24 @@ const consoleRoutes: RouteObject[] = [
       {
         path: REPORTS_PATH,
         lazy: async () => ({ Component: (await import("@/routes/ReportsPage")).ReportsPage }),
+      },
+      // the Account and Users pages, and those that add accounts and users, for staff and superusers, each in a chunk
+      // of its own.
+      {
+        path: ACCOUNT_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/AccountPage")).AccountPage }),
+      },
+      {
+        path: USERS_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/UsersPage")).UsersPage }),
+      },
+      {
+        path: ADD_ACCOUNTS_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/AddAccountsPage")).AddAccountsPage }),
+      },
+      {
+        path: ADD_USERS_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/AddUsersPage")).AddUsersPage }),
       },
       ...LIST_PAGES.map(listRoute),
       ...MANIFEST_PAGES.map(manifestRoute),

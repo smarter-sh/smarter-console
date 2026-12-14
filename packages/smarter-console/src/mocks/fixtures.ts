@@ -2,7 +2,16 @@
  * Sessions, as GET /api/web/session/ returns them, for the stories and tests. src/contract.test.ts checks
  * them against the backend's schema, so that no test passes against data that the backend never sends.
  */
-import type { ConsoleSession, ConsoleSidebar } from "@/contract.gen";
+import type {
+  AccountDetail,
+  AdministeredAccount,
+  ConsoleSession,
+  ConsoleSidebar,
+  NewAccountsOptions,
+  NewUsersOptions,
+  Regions,
+  UserDetail,
+} from "@/contract.gen";
 
 const branding: ConsoleSession["branding"] = {
   productName: "The Smarter Project",
@@ -57,6 +66,8 @@ export const userSidebar: ConsoleSidebar = {
   openapi: "/docs/openapi/",
   jsonSchemas: "/docs/json-schemas/",
   infrastructureResources: null,
+  account: null,
+  users: null,
   admin: null,
 };
 
@@ -125,4 +136,124 @@ export const userSession: ConsoleSession = {
   welcome: { showAtStartup: true, show: false },
   badges: { extensionUpdates: 0 },
   sidebar: userSidebar,
+};
+
+/** What a staff user gets: a user's session, with the items for staff. */
+export const staffSession: ConsoleSession = {
+  ...userSession,
+  user: { ...userSession.user!, isStaff: true, administersAccount: true },
+  sidebar: { ...userSidebar, account: "/account/", users: "/account/users/", admin: "/admin/" },
+};
+
+/** What a staff user of two accounts may do on the Add New User page, as GET /api/web/account/new-users/ returns it. */
+export const newUsersOptions: NewUsersOptions = {
+  account: { accountNumber: "3141-5926-5359", name: "Analytical Engines" },
+  canChooseAccount: true,
+  canAddSuperusers: false,
+  sendsPasswordEmail: false,
+  maxUsers: 50,
+};
+
+/** A staff user's choices on the Add New Account page, as GET /api/web/account/new-accounts/ returns them. */
+export const newAccountsOptions: NewAccountsOptions = {
+  everyone: null,
+  defaults: { country: "US", language: "en", timezone: "UTC", currency: "USD" },
+  countries: ["CA", "GB", "US"],
+  timezones: ["America/New_York", "America/Vancouver", "UTC"],
+  currencies: ["CAD", "GBP", "USD"],
+};
+
+/** Some countries' regions, as GET /api/web/account/regions/ returns them. */
+export const countryRegions: Record<string, Regions> = {
+  CA: {
+    regions: [
+      { code: "AB", name: "Alberta" },
+      { code: "BC", name: "British Columbia" },
+    ],
+  },
+  US: { regions: [{ code: "WA", name: "Washington" }] },
+};
+
+/** The accounts of a staff user of two, as GET /api/web/account/administered-accounts/ suggests them. */
+export const administeredAccounts: AdministeredAccount[] = [
+  { accountNumber: "3141-5926-5359", name: "Analytical Engines", ancestors: [] },
+  {
+    accountNumber: "1414-2135-6237",
+    name: "Engines IT",
+    ancestors: [{ accountNumber: "3141-5926-5359", name: "Analytical Engines" }],
+  },
+];
+
+/** A staff user's own account, as GET /api/web/account/account-editor/ returns it. */
+export const accountDetail: AccountDetail = {
+  account: {
+    companyName: "Engines IT",
+    accountNumber: "1414-2135-6237",
+    parent: "3141-5926-5359",
+    shareScope: "3141-5926-5359",
+    isActive: true,
+    country: "US",
+    language: "en",
+    timezone: "UTC",
+    currency: "USD",
+    phoneNumber: "",
+    address1: "",
+    address2: "",
+    city: "Seattle",
+    state: "Washington",
+    postalCode: "",
+  },
+  lockedFields: ["accountNumber", "isActive", "parent"],
+  parentLabel: "",
+  shareScopeLabel: "",
+};
+
+/** A staff user of two accounts, as GET /api/web/account/user-editor/ returns their own user. */
+export const userDetail: UserDetail = {
+  id: 7,
+  user: {
+    username: "ann",
+    email: "ann@example.com",
+    firstName: "Ann",
+    lastName: "Babbage",
+    password: "",
+    role: "staff",
+    isActive: true,
+    language: "en",
+    isAccountAdmin: false,
+    isTest: false,
+  },
+  account: { accountNumber: "3141-5926-5359", name: "Analytical Engines" },
+  accounts: [
+    { accountNumber: "3141-5926-5359", name: "Analytical Engines" },
+    { accountNumber: "1414-2135-6237", name: "Engines IT" },
+  ],
+  lockedFields: ["isAccountAdmin", "isActive", "isTest", "role", "username"],
+  isSelf: true,
+  canMakeSuperuser: false,
+};
+
+/** An ordinary user of one account, whom the staff user may change. */
+export const memberDetail: UserDetail = {
+  ...userDetail,
+  id: 8,
+  user: {
+    ...userDetail.user,
+    username: "ada",
+    email: "ada@example.com",
+    firstName: "Ada",
+    lastName: "Lovelace",
+    role: "user",
+  },
+  accounts: [{ accountNumber: "3141-5926-5359", name: "Analytical Engines" }],
+  lockedFields: ["username"],
+  isSelf: false,
+};
+
+/** Another staff user, who is read-only to them. */
+export const readOnlyDetail: UserDetail = {
+  ...memberDetail,
+  id: 9,
+  user: { ...memberDetail.user, username: "grace", email: "", firstName: "", lastName: "", role: "staff" },
+  lockedFields: Object.keys(memberDetail.user),
 };

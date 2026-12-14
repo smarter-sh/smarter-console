@@ -24,6 +24,7 @@ import {
   ngettext,
   useSmarterQueryClient,
   type SessionContext,
+  useDebounced,
 } from "@smarter/common";
 import {
   blankCell,
@@ -40,7 +41,6 @@ import { useState } from "react";
 import type { AccountUsersBand, AccountUsersReport } from "../contract.gen";
 import { ACCOUNT_USERS_QUERY_KEY, fetchUsers } from "../lib/api";
 import { bandColumns, bandName, bandTable, usageCells, usersCsvTable, usersFootingProblems } from "../lib/reports";
-import { useDebounced } from "../lib/useDebounced";
 
 import { AccountFilter } from "./AccountFilter";
 

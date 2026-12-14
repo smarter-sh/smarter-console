@@ -1,0 +1,25 @@
+/* With several columns, the labels, and the controls that the columns share, stay in view while the form scrolls sideways. Not on phones, which have no room. */
+@media (min-width: 768px) {
+  .smarter-entry-form .smarter-entry-form-label {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--bs-body-bg);
+  }
+
+  /* beside the labels, which are 300px wide when there are several columns. */
+  .smarter-entry-form .smarter-entry-form-shared {
+    position: sticky;
+    left: 320px;
+  }
+}
+
+.smarter-entry-form .smarter-entry-form-heading {
+  position: sticky;
+  left: 1.25rem;
+  width: fit-content;
+}
+
+.smarter-entry-form .smarter-entry-form-shared {
+  max-width: 600px;
+}

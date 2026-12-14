@@ -6,7 +6,14 @@
 import { gettext, interpolate } from "@smarter/common";
 
 import type { ConsoleBranding, ConsoleSidebar } from "@/contract.gen";
-import { CLI_ACTIVITY_PATH, DASHBOARD_PATH, EXTENSIONS_PATH, REPORTS_PATH } from "@/lib/const";
+import {
+  ACCOUNT_PATH,
+  CLI_ACTIVITY_PATH,
+  DASHBOARD_PATH,
+  EXTENSIONS_PATH,
+  REPORTS_PATH,
+  USERS_PATH,
+} from "@/lib/const";
 import { JSON_SCHEMAS_PATH, MANIFESTS_PATH, OPENAPI_PATH } from "@/lib/docs";
 import { DROPZONE_PATH, PASSTHROUGH_PATH, TERMINAL_PATH } from "@/lib/tools";
 import { LIST_PAGES } from "@/lib/lists";
@@ -19,6 +26,8 @@ export const CONSOLE_PAGE_PATHS = [
   DASHBOARD_PATH,
   CLI_ACTIVITY_PATH,
   REPORTS_PATH,
+  ACCOUNT_PATH,
+  USERS_PATH,
   EXTENSIONS_PATH,
   DROPZONE_PATH,
   PASSTHROUGH_PATH,
@@ -143,6 +152,8 @@ export function sidebarSections(branding: ConsoleBranding, version: string): Sid
       heading: gettext("Settings"),
       items: [
         { key: "infrastructureResources", label: gettext("Infrastructure Resources"), icon: "ki-cloud" },
+        { key: "account", label: gettext("Account"), icon: "ki-bank" },
+        { key: "users", label: gettext("Users"), icon: "ki-user-tick" },
         { key: "admin", label: gettext("Django Admin"), icon: "ki-setting-2" },
       ],
     },

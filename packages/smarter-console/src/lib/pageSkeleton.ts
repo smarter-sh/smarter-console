@@ -10,7 +10,16 @@
 import { useEffect, useState } from "react";
 import { matchPath, useNavigation } from "react-router";
 
-import { CLI_ACTIVITY_PATH, DASHBOARD_PATH, EXTENSIONS_PATH, REPORTS_PATH } from "@/lib/const";
+import {
+  ACCOUNT_PATH,
+  ADD_ACCOUNTS_PATH,
+  ADD_USERS_PATH,
+  CLI_ACTIVITY_PATH,
+  DASHBOARD_PATH,
+  EXTENSIONS_PATH,
+  REPORTS_PATH,
+  USERS_PATH,
+} from "@/lib/const";
 import { DOCS_PATH } from "@/lib/docs";
 import { LIST_PAGES } from "@/lib/lists";
 import { MANIFEST_PAGES } from "@/lib/manifestPages";
@@ -28,6 +37,10 @@ const PAGES: { path: string; kind: PageSkeletonKind }[] = [
   { path: DASHBOARD_PATH, kind: "dashboard" },
   { path: CLI_ACTIVITY_PATH, kind: "page" },
   { path: REPORTS_PATH, kind: "page" },
+  { path: ACCOUNT_PATH, kind: "page" },
+  { path: USERS_PATH, kind: "page" },
+  { path: ADD_ACCOUNTS_PATH, kind: "page" },
+  { path: ADD_USERS_PATH, kind: "page" },
   { path: DROPZONE_PATH, kind: "page" },
   { path: PASSTHROUGH_PATH, kind: "page" },
   { path: TERMINAL_PATH, kind: "page" },
