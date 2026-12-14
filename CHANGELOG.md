@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.9.0](https://github.com/smarter-sh/smarter-console/compare/v1.8.0...v1.9.0) (2026-12-14)
+
+### Features
+
+* **console:** add diagrams of guardrails, budgets and changes ([244fd0c](https://github.com/smarter-sh/smarter-console/commit/244fd0cc911466923d95e531a38b957665a74d82))
+
 ## [1.8.0](https://github.com/smarter-sh/smarter-console/compare/v1.7.4...v1.8.0) (2026-12-14)
 
 ### Features
