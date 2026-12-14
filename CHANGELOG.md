@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.8.0](https://github.com/smarter-sh/smarter-console/compare/v1.7.4...v1.8.0) (2026-12-14)
+
+### Features
+
+* **console:** add the Account and Users pages ([3841e4f](https://github.com/smarter-sh/smarter-console/commit/3841e4f9a843c24803363808cba823edb8a9431e))
+
+### Bug Fixes
+
+* **console:** add the sharing switch, and lock staff's own account ([9a1221b](https://github.com/smarter-sh/smarter-console/commit/9a1221b00b6636c04de8d5e209587c7f67b7798d))
+* **widgets:** add the two missing courses to the instructors card ([d95948d](https://github.com/smarter-sh/smarter-console/commit/d95948d1c6ab1deb8e1eb3f06ff723a9745ca321))
+
 ## [1.7.4](https://github.com/smarter-sh/smarter-console/compare/v1.7.3...v1.7.4) (2026-12-12)
 
 ### Bug Fixes
