@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createMemoryRouter } from "react-router";
 
 import App from "@/App";
-import { staffSession } from "@/mocks/fixtures";
+import { accountBelowDetail, ownAccountDetail, staffSession } from "@/mocks/fixtures";
 import {
   accountEditorHandlers,
   doodleByDayHandler,
@@ -58,10 +58,22 @@ export const DoodleNotAvailable: Story = {
   parameters: { msw: { handlers: [visitorSessionHandler, doodleByDayHandler] } },
 };
 
-/** The Account page, for a staff user. */
+/** The Account page, for a staff user of the account and of the one above it. */
 export const Account: Story = {
   args: { path: "/account/" },
   parameters: { msw: { handlers: [sessionHandler(staffSession), ...accountEditorHandlers()] } },
+};
+
+/** The Account page, for a staff user's own account, which they can't change. */
+export const OwnAccount: Story = {
+  args: { path: "/account/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...accountEditorHandlers(ownAccountDetail)] } },
+};
+
+/** The Account page, for an account under the staff user's own, to which they don't belong. */
+export const AccountBelow: Story = {
+  args: { path: "/account/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...accountEditorHandlers(accountBelowDetail)] } },
 };
 
 /** The Users page, for a staff user. */

@@ -46,8 +46,8 @@ function AddNewLink({ to, label }: { to: string; label: string }) {
 export function AccountBar({ adding = false }: { adding?: boolean }) {
   const navigate = useNavigate();
   const [text, setText] = useState("");
-  // the first of the accounts that the user administers, which are enough to know whether there is another to find.
-  const { data } = useQuery(administeredAccountsQuery("", false));
+  // the first of the accounts that the user may open, which are enough to know whether there is another to find.
+  const { data } = useQuery(administeredAccountsQuery("", "open"));
   const isOnlyAccount = data !== undefined && data.accounts.length < 2;
   return (
     <TopBar
@@ -56,10 +56,10 @@ export function AccountBar({ adding = false }: { adding?: boolean }) {
           className={BOX_CLASS}
           aria-label={gettext("Find an account")}
           placeholder={gettext("Find an account by its name or number")}
-          title={isOnlyAccount ? gettext("There is no other account that you administer.") : undefined}
+          title={isOnlyAccount ? gettext("There is no other account that you can open.") : undefined}
           disabled={isOnlyAccount}
           shown={text}
-          asParent={false}
+          purpose="open"
           onChange={(typed, account) => {
             setText(account ? "" : typed);
             if (account) void navigate(`${ACCOUNT_PATH}?${ACCOUNT_PARAMETER}=${account.accountNumber}`);

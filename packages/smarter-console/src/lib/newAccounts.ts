@@ -28,8 +28,17 @@ export const ACCOUNT_CHUNK_SIZE = 25;
 /** A row of the page: an account, with what the api said about it, if it was asked since the row last changed. */
 export type NewAccountRow = NewAccount & BatchRow<NewAccountResult>;
 
+/** The fields of a row that are on or off. */
+const SWITCH_FIELDS = ["isActive", "useSharedResources"] as const;
+
+export type AccountSwitchField = (typeof SWITCH_FIELDS)[number];
+
 /** The fields of a row that are text. */
-export type AccountTextField = Exclude<keyof NewAccount, "isActive">;
+export type AccountTextField = Exclude<keyof NewAccount, AccountSwitchField>;
+
+export function isSwitchField(field: keyof NewAccount): field is AccountSwitchField {
+  return (SWITCH_FIELDS as readonly string[]).includes(field);
+}
 
 /** What shareScope has for an account that shares with the accounts under it. */
 export const SHARE_WITH_SELF = "self";
@@ -57,6 +66,7 @@ export function makeAccountRow(defaults: NewAccountDefaults, values: Partial<New
     accountNumber: "",
     parent: "",
     shareScope: "",
+    useSharedResources: true,
     isActive: true,
     ...defaults,
     phoneNumber: "",
@@ -81,6 +91,7 @@ const COLUMNS: Record<keyof NewAccount, string> = {
   accountNumber: "account_number",
   parent: "parent",
   shareScope: "share_scope",
+  useSharedResources: "use_shared_resources",
   isActive: "is_active",
   country: "country",
   language: "language",
@@ -103,6 +114,7 @@ const COLUMN_NAMES: Record<keyof NewAccount, readonly string[]> = {
   accountNumber: ["accountnumber", "number"],
   parent: ["parent", "parentaccount", "parentaccountnumber"],
   shareScope: ["sharescope", "sharewith", "sharedwith"],
+  useSharedResources: ["usesharedresources", "useshared"],
   isActive: ["isactive", "active"],
   country: ["country", "countrycode"],
   language: ["language"],
@@ -149,7 +161,7 @@ export function parseNewAccounts(text: string, defaults: NewAccountDefaults, sep
     columns.forEach((field, index) => {
       const value = values[index];
       if (!field || !value) return;
-      if (field === "isActive") row.isActive = !isNo(value);
+      if (isSwitchField(field)) row[field] = !isNo(value);
       else row[field] = value;
     });
     if (row.shareScope.toLowerCase() === SHARE_WITH_SELF) row.shareScope = SHARE_WITH_SELF;

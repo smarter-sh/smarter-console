@@ -17,7 +17,7 @@ import type {
 } from "@/contract.gen";
 import { DOODLE_API_URL, SESSION_API_URL } from "@/lib/const";
 import { ADMINISTERED_ACCOUNTS_API_URL } from "@/lib/administeredAccounts";
-import { ACCOUNT_EDITOR_API_URL, FIND_USERS_API_URL, USER_EDITOR_API_URL } from "@/lib/editor";
+import { ACCOUNT_EDITOR_API_URL, FIND_USERS_API_URL, SHARED_IN_USE_API_URL, USER_EDITOR_API_URL } from "@/lib/editor";
 import { NEW_ACCOUNTS_API_URL } from "@/lib/newAccounts";
 import { NEW_USERS_API_URL } from "@/lib/newUsers";
 import { REGIONS_API_URL } from "@/lib/regions";
@@ -29,6 +29,7 @@ import {
   newAccountsOptions,
   newUsersOptions,
   readOnlyDetail,
+  sharedResourcesInUse,
   userDetail,
   userSession,
   visitorSession,
@@ -186,6 +187,7 @@ export function accountEditorHandlers(detail: AccountDetail = accountDetail, req
   let saved = detail;
   return [
     ...newAccountsHandlers(),
+    http.get(SHARED_IN_USE_API_URL, () => HttpResponse.json(sharedResourcesInUse)),
     http.get(ACCOUNT_EDITOR_API_URL, ({ request }) => {
       const number = new URL(request.url).searchParams.get("account");
       if (number === "0000-0000-0000") {

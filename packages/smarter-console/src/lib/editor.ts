@@ -15,12 +15,14 @@ import type {
   FoundUsers,
   NewAccount,
   SaveUserRequest,
+  SharedResourcesInUse,
   UserDetail,
 } from "@/contract.gen";
 import { ACCOUNT_API, accountErrors } from "@/lib/account";
 import { getJson, postJson } from "@/lib/api";
 
 export const ACCOUNT_EDITOR_API_URL = `${ACCOUNT_API}/account-editor/`;
+export const SHARED_IN_USE_API_URL = `${ACCOUNT_API}/shared-in-use/`;
 export const USER_EDITOR_API_URL = `${ACCOUNT_API}/user-editor/`;
 export const FIND_USERS_API_URL = `${ACCOUNT_API}/find-users/`;
 
@@ -36,6 +38,15 @@ export function accountDetailQuery(accountNumber: string) {
     queryKey: [ACCOUNT_EDITOR_API_URL, accountNumber],
     queryFn: ({ signal }: { signal: AbortSignal }) =>
       getJson<AccountDetail>(withParameters(ACCOUNT_EDITOR_API_URL, { account: accountNumber }), signal),
+  };
+}
+
+/** The query of the shared resources that an account, and those under it, use now. */
+export function sharedInUseQuery(accountNumber: string) {
+  return {
+    queryKey: [SHARED_IN_USE_API_URL, accountNumber],
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getJson<SharedResourcesInUse>(withParameters(SHARED_IN_USE_API_URL, { account: accountNumber }), signal),
   };
 }
 

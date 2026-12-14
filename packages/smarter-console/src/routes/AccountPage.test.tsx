@@ -10,7 +10,15 @@ import { server } from "@test/server";
 import App from "@/App";
 import type { AccountDetail, ConsoleSession, NewAccount } from "@/contract.gen";
 import { ADMINISTERED_ACCOUNTS_API_URL } from "@/lib/administeredAccounts";
-import { accountDetail, administeredAccounts, staffSession, userSession } from "@/mocks/fixtures";
+import { SHARED_IN_USE_API_URL } from "@/lib/editor";
+import {
+  accountBelowDetail,
+  accountDetail,
+  administeredAccounts,
+  ownAccountDetail,
+  staffSession,
+  userSession,
+} from "@/mocks/fixtures";
 import { accountEditorHandlers, sessionHandler } from "@/mocks/handlers";
 import { routes } from "@/router";
 
@@ -24,6 +32,8 @@ afterEach(() => {
 });
 
 const superuserSession = { ...staffSession, user: { ...staffSession.user!, isSuperuser: true } };
+
+const SWITCH = "Can use resources shared by other accounts";
 
 /** Opens the page, and returns its router and the accounts that it saves. */
 function mount({
@@ -54,7 +64,64 @@ describe("the Account page", () => {
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 
-  it("opens the user's own account, with what only a superuser may change locked", async () => {
+  it("shows staff their own account without letting them change it", async () => {
+    mount({ detail: ownAccountDetail });
+    expect(await screen.findByText(/You can see your own account, but not change it/)).toBeInTheDocument();
+    for (const name of ["Company name", "City", "Share resources with", SWITCH]) {
+      expect(screen.getByLabelText(name)).toBeDisabled();
+    }
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add its users" })).toBeInTheDocument();
+  });
+
+  it("lets staff above an account change only whether it uses shared resources", async () => {
+    const { requests } = mount({ detail: accountBelowDetail });
+    expect(await screen.findByText(/you don't belong to it/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Company name")).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "Add its users" })).not.toBeInTheDocument();
+    const toggle = screen.getByLabelText(SWITCH);
+    expect(toggle).toBeChecked();
+    await userEvent.click(toggle);
+    await press("Save");
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(requests).toEqual([{ ...accountDetail.account, useSharedResources: false }]);
+    // what it lost is only shown before saving.
+    expect(screen.queryByText(/After you save/)).not.toBeInTheDocument();
+  });
+
+  it("lists the shared resources in use before they are refused", async () => {
+    mount();
+    const toggle = await screen.findByLabelText(SWITCH);
+    expect(screen.queryByText(/After you save/)).not.toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(await screen.findByText("These stop working at once:")).toBeInTheDocument();
+    const listed = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(listed).toEqual(
+      expect.arrayContaining([
+        "LLMClient it_help_desk, used by Orchestrator onboarding",
+        "Guardrail pii_redaction, used by LLMClient tutor, 2 resources that you can't see",
+        "A Plugin that you can't see, used by 1 resource that you can't see",
+      ]),
+    );
+    await userEvent.click(toggle);
+    expect(screen.queryByText(/After you save/)).not.toBeInTheDocument();
+  });
+
+  it("says when no shared resources are in use, or they can't be listed", async () => {
+    mount();
+    server.use(http.get(SHARED_IN_USE_API_URL, () => HttpResponse.json({ resources: [] })));
+    const toggle = await screen.findByLabelText(SWITCH);
+    await userEvent.click(toggle);
+    expect(await screen.findByText("They don't use any now.")).toBeInTheDocument();
+    expect(screen.queryByText("These stop working at once:")).not.toBeInTheDocument();
+    await userEvent.click(toggle);
+    const refusal = { detail: "This account doesn't exist.", fieldErrors: {} };
+    server.use(http.get(SHARED_IN_USE_API_URL, () => HttpResponse.json(refusal, { status: 404 })));
+    await userEvent.click(toggle);
+    expect(await screen.findByRole("alert")).toHaveTextContent("This account doesn't exist.");
+  });
+
+  it("opens an account with what only a superuser may change locked", async () => {
     mount();
     expect(await screen.findByLabelText("Company name")).toHaveValue("Engines IT");
     expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute("aria-current", "page");
@@ -137,12 +204,18 @@ describe("the Account page", () => {
     expect(screen.getByLabelText("Find an account")).toHaveValue("");
   });
 
-  it("has no account to find for a user of only one", async () => {
+  it("has no account to find for a user of only one, with none under it", async () => {
+    const searches: (string | null)[] = [];
     mount();
     server.use(
-      http.get(ADMINISTERED_ACCOUNTS_API_URL, () => HttpResponse.json({ accounts: administeredAccounts.slice(0, 1) })),
+      http.get(ADMINISTERED_ACCOUNTS_API_URL, ({ request }) => {
+        const { searchParams } = new URL(request.url);
+        if (searchParams.get("q") === "") searches.push(searchParams.get("toOpen"));
+        return HttpResponse.json({ accounts: administeredAccounts.slice(0, 1) });
+      }),
     );
     await waitFor(() => expect(screen.getByLabelText("Find an account")).toBeDisabled());
+    expect(searches[0]).toBe("true");
     expect(screen.getByRole("link", { name: "Add New Account" })).toBeInTheDocument();
   });
 

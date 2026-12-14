@@ -12,6 +12,16 @@ import { getJson } from "@/lib/api";
 
 export const ADMINISTERED_ACCOUNTS_API_URL = `${ACCOUNT_API}/administered-accounts/`;
 
+/**
+ * What an account is chosen for, which decides the ones that are suggested: those whose users the user administers, those
+ * that may be a new account's parent, which the Smarter account never is, or those that the Account page opens, with the
+ * ones under the user's own.
+ */
+export type AccountPurpose = "addUsers" | "parent" | "open";
+
+/** The api's parameter for each purpose, if it has one. */
+const PURPOSE_PARAMETERS: Partial<Record<AccountPurpose, string>> = { parent: "asParent", open: "toOpen" };
+
 const ACCOUNT_NUMBER = /^\d{4}-\d{4}-\d{4}$/;
 
 /** An account, as the boxes show it: its name and its number. */
@@ -25,11 +35,12 @@ function searchText(text: string): string {
 }
 
 /** The query of the accounts that match some text: part of a name, or the start of a number. */
-export function administeredAccountsQuery(text: string, asParent: boolean) {
+export function administeredAccountsQuery(text: string, purpose: AccountPurpose) {
   const params = new URLSearchParams({ q: text });
-  if (asParent) params.set("asParent", "true");
+  const parameter = PURPOSE_PARAMETERS[purpose];
+  if (parameter) params.set(parameter, "true");
   return {
-    queryKey: [ADMINISTERED_ACCOUNTS_API_URL, asParent, text],
+    queryKey: [ADMINISTERED_ACCOUNTS_API_URL, purpose, text],
     queryFn: ({ signal }: { signal: AbortSignal }) =>
       getJson<AdministeredAccounts>(`${ADMINISTERED_ACCOUNTS_API_URL}?${params}`, signal),
   };
@@ -39,16 +50,16 @@ export function administeredAccountsQuery(text: string, asParent: boolean) {
  * The accounts to suggest for what is in a box, once the user pauses.
  *
  * @param text - The text in the box.
- * @param asParent - Whether it is for a new account's parent, which is never the Smarter account.
+ * @param purpose - What the account is chosen for.
  */
-export function useAccountSuggestions(text: string, asParent: boolean) {
+export function useAccountSuggestions(text: string, purpose: AccountPurpose) {
   const search = useDebounced(searchText(text));
-  return useQuery({ ...administeredAccountsQuery(search, asParent), placeholderData: keepPreviousData });
+  return useQuery({ ...administeredAccountsQuery(search, purpose), placeholderData: keepPreviousData });
 }
 
 /** The account that may be a new one's parent and has this number, or null until it is known, or if there is none. */
 export function useParentAccount(accountNumber: string): AdministeredAccount | null {
   const number = accountNumber.trim();
-  const { data } = useQuery({ ...administeredAccountsQuery(number, true), enabled: ACCOUNT_NUMBER.test(number) });
+  const { data } = useQuery({ ...administeredAccountsQuery(number, "parent"), enabled: ACCOUNT_NUMBER.test(number) });
   return data?.accounts.find((account) => account.accountNumber === number) ?? null;
 }

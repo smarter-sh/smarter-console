@@ -1502,13 +1502,17 @@ gettext("Identifies the account, e.g. 1234-5678-9012, and can't be changed later
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
 gettext("Organization and sharing");
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
-gettext("These two decide which accounts can use each other's resources.");
+gettext("These decide which accounts can use each other's resources.");
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
 gettext("Parent account");
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
 gettext("Share resources with");
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
 gettext("Who else can use everything that this account owns, e.g. its LLM Clients, Plugins and Connections. They can use it, but not change it. For example, an IT department shares with every account under its company. Choose Nobody else to keep it private.");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Can use resources shared by other accounts");
+// Translators: used in packages/smarter-console/src/components/AccountForm.tsx
+gettext("Whether this account, and every account under it, can use what other accounts share with them. When it is off, they can still use their own resources, what they share with one another, and those of the Smarter account. Only staff of an account above this one, or a superuser, can change it later.");
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
 gettext("Regional settings");
 // Translators: used in packages/smarter-console/src/components/AccountForm.tsx
@@ -1577,7 +1581,7 @@ gettext("Find an account");
 // Translators: used in packages/smarter-console/src/components/EditorParts.tsx
 gettext("Find an account by its name or number");
 // Translators: used in packages/smarter-console/src/components/EditorParts.tsx
-gettext("There is no other account that you administer.");
+gettext("There is no other account that you can open.");
 // Translators: used in packages/smarter-console/src/components/EditorParts.tsx
 gettext("Your account");
 // Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-console/src/routes/AddAccountsPage.tsx
@@ -1691,6 +1695,24 @@ gettext("Show every report");
 gettext("Every report");
 // Translators: used in packages/smarter-console/src/components/ReportHeader.tsx
 gettext("Reports: %(section)s");
+// Translators: kind is a kind of resource, e.g. Guardrail.
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("A %(kind)s that you can't see");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+ngettext("%(count)s resource that you can't see", "%(count)s resources that you can't see", 1);
+// Translators: e.g. "Guardrail pii, used by LLMClient helper, LLMClient tutor".
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("%(resource)s, used by %(users)s");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("After you save, this account and those under it can't use anything that other accounts share, except the Smarter account.");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("Looking for the shared resources that they use now...");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("They don't use any now.");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("These stop working at once:");
+// Translators: used in packages/smarter-console/src/components/SharedInUse.tsx
+gettext("These keep working, because they are already set up. They can't be added to anything else:");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
 gettext("Updates available");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
@@ -1932,7 +1954,7 @@ gettext("Infrastructure Resources");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Django Admin");
 // Translators: used in packages/smarter-console/src/routes/AccountPage.tsx
-gettext("An account is a group of people who work together, such as a company, a department, a class or a team. It owns its users' resources, and can share them with other accounts. The page opens your own account. Change it here, find another one that you administer, or add a new one.");
+gettext("An account is a group of people who work together, such as a company, a department, a class or a team. It owns its users' resources, and can share them with other accounts. The page opens your own account. Find another one here, or add a new one. Staff can change the accounts under their own, but not their own.");
 // Translators: used in packages/smarter-console/src/routes/ActivatePage.tsx
 gettext("Activate your account");
 // Translators: used in packages/smarter-console/src/routes/ActivatePage.tsx

@@ -13,12 +13,15 @@ import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 
 import {
+  accountBelowDetail,
   accountDetail,
   countryRegions,
   memberDetail,
   newAccountsOptions,
   newUsersOptions,
+  ownAccountDetail,
   readOnlyDetail,
+  sharedResourcesInUse,
   staffSession,
   userDetail,
   userSession,
@@ -65,6 +68,9 @@ describe("the test fixtures match the contract", () => {
 
   it("the Account and Users pages' account and users", () => {
     expect(errors("AccountDetail", accountDetail)).toEqual([]);
+    expect(errors("AccountDetail", ownAccountDetail)).toEqual([]);
+    expect(errors("AccountDetail", accountBelowDetail)).toEqual([]);
+    expect(errors("SharedResourcesInUse", sharedResourcesInUse)).toEqual([]);
     for (const detail of [userDetail, memberDetail, readOnlyDetail]) expect(errors("UserDetail", detail)).toEqual([]);
   });
 

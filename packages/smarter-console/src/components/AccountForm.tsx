@@ -24,8 +24,10 @@ import type {
 import { accountLabel, useParentAccount } from "@/lib/administeredAccounts";
 import { ACCOUNT_PARAMETER, ADD_USERS_PATH } from "@/lib/const";
 import {
+  isSwitchField,
   SHARE_UNCHANGED,
   shareAudiences,
+  type AccountSwitchField,
   type AccountTextField,
   type Audience,
   type NewAccountRow,
@@ -42,10 +44,17 @@ interface Field {
   choices?: Audience[];
 }
 
+/** A field that is on or off. */
+interface SwitchField {
+  name: AccountSwitchField;
+  label: string;
+  help: string;
+}
+
 interface Section {
   heading: string;
   help?: string;
-  fields: (Field | { name: "isActive"; label: string; help: string })[];
+  fields: (Field | SwitchField)[];
 }
 
 const TEXTS: EntryFormTexts = {
@@ -158,7 +167,7 @@ function sections(
     },
     {
       heading: gettext("Organization and sharing"),
-      help: gettext("These two decide which accounts can use each other's resources."),
+      help: gettext("These decide which accounts can use each other's resources."),
       fields: [
         {
           name: "parent",
@@ -171,6 +180,13 @@ function sections(
           label: gettext("Share resources with"),
           help: gettext(
             "Who else can use everything that this account owns, e.g. its LLM Clients, Plugins and Connections. They can use it, but not change it. For example, an IT department shares with every account under its company. Choose Nobody else to keep it private.",
+          ),
+        },
+        {
+          name: "useSharedResources",
+          label: gettext("Can use resources shared by other accounts"),
+          help: gettext(
+            "Whether this account, and every account under it, can use what other accounts share with them. When it is off, they can still use their own resources, what they share with one another, and those of the Smarter account. Only staff of an account above this one, or a superuser, can change it later.",
           ),
         },
       ],
@@ -279,14 +295,14 @@ function Choice({ value, choices, onChange, ...selectProps }: ChoiceProps) {
   );
 }
 
-interface ParentBoxProps extends Omit<ComponentProps<typeof AccountPicker>, "shown" | "asParent"> {
+interface ParentBoxProps extends Omit<ComponentProps<typeof AccountPicker>, "shown" | "purpose"> {
   /** The row's parent: an account's number, or what is typed so far, which the api refuses. */
   value: string;
 }
 
 function ParentBox({ value, ...pickerProps }: ParentBoxProps) {
   const parent = useParentAccount(value);
-  return <AccountPicker {...pickerProps} shown={parent ? accountLabel(parent) : value} asParent />;
+  return <AccountPicker {...pickerProps} shown={parent ? accountLabel(parent) : value} purpose="parent" />;
 }
 
 interface ShareChoiceProps extends Omit<ChoiceProps, "choices"> {
@@ -379,10 +395,12 @@ export function AccountForm(props: AccountFormProps) {
       ...controlProps,
       disabled: busy || created || Boolean(editing?.lockedFields.includes(field.name)),
     };
-    if (field.name === "isActive") {
-      return <Switch {...common} checked={row.isActive} onChange={(isActive) => onChange(row.id, { isActive })} />;
-    }
     const name = field.name;
+    if (isSwitchField(name)) {
+      return <Switch {...common} checked={row[name]} onChange={(checked) => onChange(row.id, { [name]: checked })} />;
+    }
+    // what is left is text, which the type of the field's other properties doesn't say.
+    const { placeholder, choices } = field as Field;
     const value = name === "accountNumber" && created ? (row.result?.accountNumber ?? "") : row[name];
     const changeValue = (changed: string) => onChange(row.id, { [name]: changed });
     if (name === "parent") {
@@ -390,7 +408,7 @@ export function AccountForm(props: AccountFormProps) {
         <ParentBox
           {...common}
           className="form-control form-control-sm"
-          placeholder={field.placeholder}
+          placeholder={placeholder}
           value={value}
           onChange={(text, account) => changeParent(row, text, account)}
         />
@@ -428,21 +446,21 @@ export function AccountForm(props: AccountFormProps) {
         />
       );
     }
-    if (!field.choices) {
+    if (!choices) {
       return (
         <input
           {...common}
           className="form-control form-control-sm"
           type="text"
           autoComplete="off"
-          placeholder={field.placeholder}
+          placeholder={placeholder}
           value={value}
           onChange={(event) => changeValue(event.target.value)}
         />
       );
     }
     const change = name === "country" ? (country: string) => changeCountry(row, country) : changeValue;
-    return <Choice {...common} value={value} choices={field.choices} onChange={change} />;
+    return <Choice {...common} value={value} choices={choices} onChange={change} />;
   }
 
   function result({ result }: NewAccountRow): ReactNode {

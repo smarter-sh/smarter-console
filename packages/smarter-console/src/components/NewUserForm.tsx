@@ -113,7 +113,7 @@ export function NewUserForm(props: NewUserFormProps) {
                   {...controlProps}
                   className="form-control form-control-sm"
                   shown={props.accountText}
-                  asParent={false}
+                  purpose="addUsers"
                   placeholder={gettext("An account's name")}
                   disabled={busy}
                   onChange={props.onAccountChange}

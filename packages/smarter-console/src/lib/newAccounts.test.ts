@@ -20,14 +20,16 @@ describe("parseNewAccounts", () => {
   });
 
   it("reads every field, and leaves the default of an empty cell", () => {
-    const header = "company_name,parent,share_scope,is_active,country,language,timezone,currency,phone_number,zip";
+    const header =
+      "company_name,parent,share_scope,use_shared_resources,is_active,country,language,timezone,currency,phone_number,zip";
     const [first, second] = parseNewAccounts(
-      `${header}\nPhysics,3141-5926-5359,SELF,No,CA,fr-CA,America/Vancouver,CAD,604-555-0100,V6T 1Z4\nChemistry`,
+      `${header}\nPhysics,3141-5926-5359,SELF,no,No,CA,fr-CA,America/Vancouver,CAD,604-555-0100,V6T 1Z4\nChemistry`,
       defaults,
     );
     expect(first).toMatchObject({
       parent: "3141-5926-5359",
       shareScope: "self",
+      useSharedResources: false,
       isActive: false,
       country: "CA",
       language: "fr-CA",
@@ -36,7 +38,8 @@ describe("parseNewAccounts", () => {
       phoneNumber: "604-555-0100",
       postalCode: "V6T 1Z4",
     });
-    expect(second).toMatchObject({ companyName: "Chemistry", parent: "", shareScope: "", isActive: true, ...defaults });
+    const switches = { useSharedResources: true, isActive: true };
+    expect(second).toMatchObject({ companyName: "Chemistry", parent: "", shareScope: "", ...switches, ...defaults });
   });
 
   it("reads rows without a header: the company name, and maybe the account number", () => {

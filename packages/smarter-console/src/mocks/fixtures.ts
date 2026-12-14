@@ -10,6 +10,7 @@ import type {
   NewAccountsOptions,
   NewUsersOptions,
   Regions,
+  SharedResourcesInUse,
   UserDetail,
 } from "@/contract.gen";
 
@@ -191,6 +192,7 @@ export const accountDetail: AccountDetail = {
     accountNumber: "1414-2135-6237",
     parent: "3141-5926-5359",
     shareScope: "3141-5926-5359",
+    useSharedResources: true,
     isActive: true,
     country: "US",
     language: "en",
@@ -206,6 +208,34 @@ export const accountDetail: AccountDetail = {
   lockedFields: ["accountNumber", "isActive", "parent"],
   parentLabel: "",
   shareScopeLabel: "",
+  note: "",
+  canAddUsers: true,
+};
+
+const accountFields = Object.keys(accountDetail.account);
+
+/** A staff user's own account, which they can't change. */
+export const ownAccountDetail: AccountDetail = {
+  ...accountDetail,
+  lockedFields: accountFields,
+  note: "You can see your own account, but not change it. A superuser can, and so can staff who belong to an account above it.",
+};
+
+/** An account under a staff user's own, to which they don't belong. */
+export const accountBelowDetail: AccountDetail = {
+  ...accountDetail,
+  lockedFields: accountFields.filter((field) => field !== "useSharedResources"),
+  note: "This account is under yours, but you don't belong to it. You can only change whether it uses shared resources.",
+  canAddUsers: false,
+};
+
+/** What an account uses that others share, as GET /api/web/account/shared-in-use/ returns it. */
+export const sharedResourcesInUse: SharedResourcesInUse = {
+  resources: [
+    { kind: "LLMClient", name: "it_help_desk", usedBy: ["Orchestrator onboarding"], otherUses: 0, stops: true },
+    { kind: "Guardrail", name: "pii_redaction", usedBy: ["LLMClient tutor"], otherUses: 2, stops: false },
+    { kind: "Plugin", name: "", usedBy: [], otherUses: 1, stops: false },
+  ],
 };
 
 /** A staff user of two accounts, as GET /api/web/account/user-editor/ returns their own user. */

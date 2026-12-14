@@ -18,9 +18,17 @@ export interface SmarterWebConsoleSessionContract {
 export interface AccountDetail {
   account: NewAccount;
   /**
+   * Whether the user administers the account's users.
+   */
+  canAddUsers: boolean;
+  /**
    * The fields that the user may not change, by their camelCase names.
    */
   lockedFields: string[];
+  /**
+   * Why the user may change little or nothing of the account, in the session's language, or empty.
+   */
+  note: string;
   /**
    * What to show for a parent that the user may not know of, whose number is empty, or empty.
    */
@@ -94,6 +102,10 @@ export interface NewAccount {
    * The IANA time zone, e.g. America/New_York, or empty.
    */
   timezone: string;
+  /**
+   * Whether it, and every account under it, may use what accounts outside its own subtree share. The Smarter account's resources are always shared.
+   */
+  useSharedResources: boolean;
 }
 /**
  * A request that was refused, with why.
@@ -873,6 +885,10 @@ export interface NewAccount1 {
    * The IANA time zone, e.g. America/New_York, or empty.
    */
   timezone: string;
+  /**
+   * Whether it, and every account under it, may use what accounts outside its own subtree share. The Smarter account's resources are always shared.
+   */
+  useSharedResources: boolean;
 }
 /**
  * What a new account has until the user chooses otherwise: the platform's regional settings.
@@ -1239,6 +1255,46 @@ export interface ExistingUser1 {
    * The username, which never changes.
    */
   username: string;
+}
+/**
+ * A resource that another account shares, and what uses it in an account and those under it.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharedResourceInUse".
+ */
+export interface SharedResourceInUse {
+  /**
+   * Its SAM kind, e.g. Guardrail.
+   */
+  kind: string;
+  /**
+   * Its name, or empty if the user may not read it.
+   */
+  name: string;
+  /**
+   * How many others use it.
+   */
+  otherUses: number;
+  /**
+   * Whether they stop working with it when it is no longer shared. The others keep it.
+   */
+  stops: boolean;
+  /**
+   * The kind and name of each resource that uses it, e.g. LLMClient hr_helper, that the user may know of.
+   */
+  usedBy: string[];
+}
+/**
+ * The response of ``GET /api/web/account/shared-in-use/``: what turning useSharedResources off would unshare.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "SharedResourcesInUse".
+ */
+export interface SharedResourcesInUse {
+  /**
+   * The shared resources in use, those that stop first.
+   */
+  resources: SharedResourceInUse[];
 }
 /**
  * The body of ``POST /api/web/account/login/``.
