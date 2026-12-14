@@ -1,0 +1,609 @@
+/* The diagrams that explain what a resource's settings result in. Their colors are those of the diagrams in Smarter's
+   documentation, which are the same in the light and the dark theme. */
+.smarter-diagram {
+  --diagram-text: #fff;
+  --diagram-muted: #c9cad3;
+  --diagram-card: rgb(35 37 46 / 82%);
+  --diagram-border: rgb(255 255 255 / 9%);
+  --diagram-good: #3dd68c;
+  --diagram-bad: #f87171;
+  --diagram-off: #9a9cae;
+  --diagram-warn: #f59e0b;
+  --diagram-model: #6cb2ff;
+  --diagram-accent: var(--diagram-off);
+
+  container-type: inline-size;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  color: var(--diagram-text);
+  text-align: start;
+  background:
+    radial-gradient(circle at 4% 112%, rgb(234 88 12 / 26%), transparent 55%),
+    radial-gradient(circle at 98% -6%, rgb(114 57 234 / 28%), transparent 50%),
+    linear-gradient(135deg, #1a1c24, #24203a);
+}
+
+.smarter-diagram [data-tone="good"] {
+  --diagram-accent: var(--diagram-good);
+}
+
+.smarter-diagram [data-tone="bad"] {
+  --diagram-accent: var(--diagram-bad);
+}
+
+.smarter-diagram [data-tone="off"] {
+  --diagram-accent: var(--diagram-off);
+}
+
+.smarter-diagram [data-tone="warn"] {
+  --diagram-accent: var(--diagram-warn);
+}
+
+.smarter-diagram [data-tone="model"] {
+  --diagram-accent: var(--diagram-model);
+}
+
+.smarter-diagram ol,
+.smarter-diagram ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-diagram-muted {
+  color: var(--diagram-muted);
+}
+
+.smarter-diagram-effect,
+.smarter-diagram-card > i {
+  color: var(--diagram-accent);
+}
+
+.smarter-diagram-badge {
+  padding: 0.2rem 0.75rem;
+  border-radius: 1rem;
+  color: #1a1c24;
+  background: var(--diagram-warn);
+}
+
+.smarter-diagram-card {
+  position: relative;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--diagram-border);
+  border-left: 4px solid var(--diagram-accent);
+  border-radius: 0.75rem;
+  background: var(--diagram-card);
+}
+
+.smarter-diagram-card[data-tone="warn"] {
+  border-style: dashed dashed dashed solid;
+  border-top-color: rgb(245 158 11 / 55%);
+  border-right-color: rgb(245 158 11 / 55%);
+  border-bottom-color: rgb(245 158 11 / 55%);
+}
+
+.smarter-diagram-link {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 30%);
+  text-underline-offset: 0.2em;
+}
+
+.smarter-diagram-link:hover,
+.smarter-diagram-link:focus-visible {
+  color: var(--diagram-model);
+  text-decoration-color: currentcolor;
+}
+
+.smarter-diagram-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--diagram-accent);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 22%);
+}
+
+.smarter-diagram-banner > i {
+  color: var(--diagram-accent);
+}
+
+.smarter-diagram-notes:empty {
+  display: none;
+}
+
+.smarter-diagram-notes > li::before {
+  content: "· ";
+}
+
+.smarter-diagram-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.smarter-diagram-chips > li {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--diagram-border);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 6%);
+  overflow-wrap: anywhere;
+}
+
+.smarter-diagram-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* a choice between two pictures, or two kinds of text. */
+.smarter-diagram-choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 0.2rem;
+  border: 1px solid var(--diagram-border);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 22%);
+}
+
+.smarter-diagram-choice label {
+  position: relative;
+  padding: 0.3rem 0.85rem;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+
+.smarter-diagram-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.smarter-diagram-choice label:has(input:checked) {
+  color: #1a1c24;
+  background: #fff;
+  font-weight: 600;
+}
+
+.smarter-diagram-choice label:has(input:focus-visible) {
+  outline: 2px solid var(--diagram-model);
+  outline-offset: 1px;
+}
+
+/* ---- what happens to a prompt ---------------------------------------------------------------------------------- */
+
+/* without room for a row of cards, the steps are below one another, from the message to the reply. Each arrow is in the
+   gap between two steps: it comes after each step of the message, and before each step of the reply. */
+.smarter-prompt-path {
+  --arrow: 2.25rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--arrow);
+}
+
+.smarter-prompt-path-message,
+.smarter-prompt-path-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arrow);
+}
+
+.smarter-prompt-path-step {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.smarter-prompt-path-step > .smarter-diagram-card {
+  height: 100%;
+}
+
+.smarter-prompt-path-step::before,
+.smarter-prompt-path-step::after {
+  position: absolute;
+  content: "";
+}
+
+/* the arrow's line, which flows towards its head. */
+.smarter-prompt-path-step::before {
+  top: calc(100% + 3px);
+  left: calc(50% - 1px);
+  width: 2px;
+  height: calc(var(--arrow) - 12px);
+  background: repeating-linear-gradient(180deg, var(--diagram-good) 0 7px, transparent 7px 12px);
+  background-size: 100% 12px;
+  animation: smarter-prompt-path-down 1s linear infinite;
+}
+
+.smarter-prompt-path-step::after {
+  top: calc(100% + var(--arrow) - 10px);
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top: 8px solid var(--diagram-good);
+  border-bottom: 0;
+}
+
+.smarter-prompt-path-reply > .smarter-prompt-path-step::before {
+  top: calc(3px - var(--arrow));
+}
+
+.smarter-prompt-path-reply > .smarter-prompt-path-step::after {
+  top: -10px;
+}
+
+/* what a text that was tried didn't get to. */
+.smarter-prompt-path [data-reached="false"] {
+  opacity: 0.4;
+}
+
+.smarter-prompt-path-model {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--diagram-model);
+  border-radius: 1rem;
+  box-shadow: 0 0 32px rgb(108 178 255 / 18%);
+  text-align: center;
+}
+
+.smarter-diagram-outcome {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 1rem;
+  color: #1a1c24;
+  background: var(--diagram-accent);
+}
+
+@keyframes smarter-prompt-path-down {
+  to {
+    background-position: 0 12px;
+  }
+}
+
+@keyframes smarter-prompt-path-right {
+  to {
+    background-position: 12px 0;
+  }
+}
+
+@keyframes smarter-prompt-path-left {
+  to {
+    background-position: -12px 0;
+  }
+}
+
+/* with room for a row of cards, the message goes right to the model, and the reply comes back left, below it. A path
+   with more guardrails than fit in a row stays a column. Every arrow is then in the gap on the right of a step. */
+@container (min-width: 780px) {
+  .smarter-prompt-path:is([data-checks="0"], [data-checks="1"], [data-checks="2"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 0.28fr);
+    gap: 1.5rem var(--arrow);
+
+    .smarter-prompt-path-message,
+    .smarter-prompt-path-reply {
+      grid-column: 1;
+    }
+
+    .smarter-prompt-path-message {
+      flex-direction: row;
+    }
+
+    .smarter-prompt-path-reply {
+      flex-direction: row-reverse;
+    }
+
+    .smarter-prompt-path-model {
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+
+    .smarter-prompt-path-step::before {
+      top: calc(50% - 1px);
+      left: calc(100% + 3px);
+      width: calc(var(--arrow) - 12px);
+      height: 2px;
+      background: repeating-linear-gradient(90deg, var(--diagram-good) 0 7px, transparent 7px 12px);
+      background-size: 12px 100%;
+      animation-name: smarter-prompt-path-right;
+    }
+
+    .smarter-prompt-path-step::after {
+      top: calc(50% - 6px);
+      left: calc(100% + var(--arrow) - 10px);
+      border: 6px solid transparent;
+      border-right: 0;
+      border-left: 8px solid var(--diagram-good);
+    }
+
+    .smarter-prompt-path-reply > .smarter-prompt-path-step::before {
+      left: calc(100% + 9px);
+      animation-name: smarter-prompt-path-left;
+    }
+
+    .smarter-prompt-path-reply > .smarter-prompt-path-step::after {
+      left: calc(100% + 2px);
+      border: 6px solid transparent;
+      border-right: 8px solid var(--diagram-good);
+      border-left: 0;
+    }
+  }
+}
+
+.smarter-diagram-try {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--diagram-border);
+}
+
+.smarter-diagram-textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 0.75rem;
+  color: var(--diagram-text);
+  background: rgb(0 0 0 / 28%);
+  resize: vertical;
+}
+
+.smarter-diagram-textarea::placeholder {
+  color: var(--diagram-off);
+}
+
+.smarter-diagram-textarea:focus {
+  border-color: var(--diagram-model);
+  outline: 1px solid var(--diagram-model);
+}
+
+.smarter-diagram-result {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--diagram-accent);
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 28%);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.smarter-diagram-error {
+  color: var(--diagram-bad);
+}
+
+/* ---- which budget stops a prompt first ------------------------------------------------------------------------- */
+
+.smarter-budget-checks {
+  --branch: 1.25rem;
+
+  display: grid;
+  grid-template-columns: minmax(130px, 170px) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(2 * var(--branch));
+}
+
+.smarter-budget-prompt {
+  border: 2px solid var(--diagram-model);
+  border-radius: 1rem;
+  text-align: center;
+}
+
+/* the lines from the prompt to each budget: one out of the prompt, one down, and one into each. */
+.smarter-budget-prompt::after,
+.smarter-budget-checks > ol > li::before,
+.smarter-budget-checks > ol > li::after {
+  position: absolute;
+  background: var(--diagram-off);
+  content: "";
+}
+
+.smarter-budget-prompt::after {
+  top: 50%;
+  left: calc(100% + 2px);
+  width: var(--branch);
+  height: 2px;
+}
+
+.smarter-budget-checks > ol > li {
+  position: relative;
+  padding: 5px 0;
+}
+
+.smarter-budget-checks > ol > li::before {
+  top: 50%;
+  left: calc(-1 * var(--branch));
+  width: var(--branch);
+  height: 2px;
+}
+
+.smarter-budget-checks > ol > li::after {
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--branch));
+  width: 2px;
+}
+
+.smarter-budget-checks > ol > li:first-child::after {
+  top: 50%;
+}
+
+.smarter-budget-checks > ol > li:last-child::after {
+  bottom: 50%;
+}
+
+.smarter-budget-check {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.smarter-budget-gauges {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.smarter-budget-bar {
+  position: relative;
+  height: 10px;
+  margin: 0.35rem 0;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.smarter-budget-used {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--diagram-accent);
+}
+
+.smarter-budget-warning {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: #fff;
+}
+
+.smarter-budget-gauge[data-first="true"] .smarter-budget-bar {
+  box-shadow:
+    0 0 0 2px #1a1c24,
+    0 0 0 3px var(--diagram-accent);
+}
+
+/* ---- what a change reaches ------------------------------------------------------------------------------------- */
+
+.smarter-reach {
+  display: flex;
+  overflow-x: auto;
+}
+
+.smarter-reach-step {
+  flex: 1 0 auto;
+  width: 190px;
+  max-width: 300px;
+}
+
+.smarter-reach-step:not(:first-child) {
+  width: 246px;
+  max-width: 356px;
+}
+
+.smarter-reach-heading {
+  padding-bottom: 0.75rem;
+}
+
+/* over the cards, not over the lines before them. */
+.smarter-reach-heading-used {
+  padding-left: 56px;
+}
+
+.smarter-reach-body {
+  display: flex;
+  align-items: center;
+  height: var(--reach-height);
+}
+
+/* each card is as high as CARD_HEIGHT in ChangeReach.tsx, and CARD_GAP from the next, so that the lines meet them. */
+.smarter-reach-cards {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.smarter-reach-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 76px;
+  padding: 0 0.85rem;
+}
+
+.smarter-reach-more {
+  border-style: dashed;
+  color: var(--diagram-muted);
+}
+
+.smarter-reach-lines {
+  flex: none;
+  display: block;
+}
+
+.smarter-reach-lines path {
+  fill: none;
+  stroke: var(--diagram-accent);
+  stroke-width: 2;
+}
+
+.smarter-reach-lines polygon {
+  fill: var(--diagram-accent);
+}
+
+/* ---- narrow, and without motion -------------------------------------------------------------------------------- */
+
+@container (max-width: 720px) {
+  .smarter-budget-checks {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .smarter-budget-prompt::after,
+  .smarter-budget-checks > ol > li::before,
+  .smarter-budget-checks > ol > li::after {
+    display: none;
+  }
+
+  /* the steps are below one another, without the lines. */
+  .smarter-reach {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .smarter-reach-step,
+  .smarter-reach-step:not(:first-child) {
+    width: auto;
+    max-width: none;
+  }
+
+  .smarter-reach-heading-used {
+    padding-left: 0;
+  }
+
+  .smarter-reach-body {
+    height: auto;
+  }
+
+  .smarter-reach-lines {
+    display: none;
+  }
+}
+
+@container (max-width: 480px) {
+  .smarter-budget-check {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smarter-prompt-path-step::before {
+    animation: none;
+  }
+}

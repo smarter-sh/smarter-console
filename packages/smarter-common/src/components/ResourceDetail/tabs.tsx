@@ -4,8 +4,10 @@
  */
 import { useMemo, useState } from "react";
 
+import type { SessionContext } from "../../lib/Types";
 import { gettext, interpolate, ngettext } from "../../lib/i18n";
 import CopyButton from "../CopyButton/Component";
+import { ChangeReachDiagram } from "../Diagrams/ChangeReach";
 import ResourceTree from "../ResourceTree/Component";
 import ResourceCard from "../ResourceTree/ResourceCard";
 import { branchIds, countResources, depth, type NodeId } from "../ResourceTree/tree";
@@ -151,9 +153,15 @@ export function HierarchyTab({ detail, onOpen }: { detail: ResourceDetailData; o
   );
 }
 
-/** The Dependencies tab: the resources that use this one, and that keep it from being deleted. Their cards show their
- * detail. */
-export function DependenciesTab({ detail, onOpen }: { detail: ResourceDetailData; onOpen?: OnOpen }) {
+export interface DependenciesTabProps {
+  sessionContext: SessionContext;
+  detail: ResourceDetailData;
+  onOpen?: OnOpen;
+}
+
+/** The Dependencies tab: what a change to this resource reaches, however far, and the resources that use it directly,
+ * which keep it from being deleted. Their cards show their detail. */
+export function DependenciesTab({ sessionContext, detail, onOpen }: DependenciesTabProps) {
   const name = detail.name ?? detail.kind;
   if (detail.dependents.length === 0) {
     return (
@@ -164,6 +172,7 @@ export function DependenciesTab({ detail, onOpen }: { detail: ResourceDetailData
   }
   return (
     <div className="smarter-detail-dependencies">
+      <ChangeReachDiagram sessionContext={sessionContext} recordLocator={detail.recordLocator} onOpen={onOpen} />
       <div className="smarter-detail-tab-toolbar">
         <p className="text-gray-600 mb-0">
           {interpolate(

@@ -11,6 +11,9 @@ import type {
   NewUsersOptions,
   Regions,
   SharedResourcesInUse,
+  SharingAccount,
+  SharingGroup,
+  SharingMap,
   UserDetail,
 } from "@/contract.gen";
 
@@ -238,6 +241,54 @@ export const sharedResourcesInUse: SharedResourcesInUse = {
   ],
 };
 
+const sharingAccount: SharingAccount = {
+  accountNumber: "",
+  name: "",
+  isPlatform: false,
+  isAbove: false,
+  refusedBy: "",
+};
+const platformAccount = { ...sharingAccount, accountNumber: "0000-0000-0001", name: "Smarter", isPlatform: true };
+const companyAccount = {
+  ...sharingAccount,
+  accountNumber: "3141-5926-5359",
+  name: "Analytical Engines",
+  isAbove: true,
+};
+const securityAccount = { ...sharingAccount, accountNumber: "2236-0679-7749", name: "Engines Security" };
+const accountingAccount = { ...sharingAccount, accountNumber: "1732-0508-0756", name: "Engines Accounting" };
+const hrAccount = { ...sharingAccount, accountNumber: "2645-7513-1106", name: "Engines HR", refusedBy: "Engines HR" };
+const recruitingAccount = { ...hrAccount, accountNumber: "3316-6247-9035", name: "Engines Recruiting" };
+
+/** A group of the sharing diagram. */
+export function sharingGroup(accounts: SharingAccount[] = [], more = 0, hasHidden = false): SharingGroup {
+  return { accounts, more, hasHidden };
+}
+
+/**
+ * What an account's sharing settings result in, as GET /api/web/account/sharing-map/ returns it: Engines Security shares
+ * with the whole company, and Engines HR refuses what is shared.
+ *
+ * @param shareScope - Who the account shares with: nobody, the accounts under it, of which there are none, or all the
+ * company.
+ * @param useSharedResources - Whether it can use what other accounts share.
+ */
+export function sharingMap(shareScope: string, useSharedResources: boolean): SharingMap {
+  const refusing = sharingGroup(useSharedResources ? [] : [{ ...securityAccount, refusedBy: "Engines IT" }]);
+  const uses = {
+    shared: sharingGroup(useSharedResources ? [platformAccount, securityAccount] : [platformAccount]),
+    refused: refusing,
+    unshared: sharingGroup([companyAccount, accountingAccount]),
+  };
+  const company = [companyAccount, accountingAccount, securityAccount];
+  if (shareScope === "" || shareScope === "self") {
+    const unshared = sharingGroup([...company, hrAccount, recruitingAccount]);
+    return { uses, usedBy: { shared: sharingGroup(), refused: sharingGroup(), unshared } };
+  }
+  const refused = sharingGroup([hrAccount, recruitingAccount]);
+  return { uses, usedBy: { shared: sharingGroup(company, 4, true), refused, unshared: sharingGroup() } };
+}
+
 /** A staff user of two accounts, as GET /api/web/account/user-editor/ returns their own user. */
 export const userDetail: UserDetail = {
   id: 7,
@@ -255,9 +306,11 @@ export const userDetail: UserDetail = {
   },
   account: { accountNumber: "3141-5926-5359", name: "Analytical Engines" },
   accounts: [
-    { accountNumber: "3141-5926-5359", name: "Analytical Engines" },
-    { accountNumber: "1414-2135-6237", name: "Engines IT" },
+    { accountNumber: "3141-5926-5359", name: "Analytical Engines", isActive: true },
+    { accountNumber: "1414-2135-6237", name: "Engines IT", isActive: false },
   ],
+  canAddAccounts: false,
+  canRemoveAccounts: false,
   lockedFields: ["isAccountAdmin", "isActive", "isTest", "role", "username"],
   isSelf: true,
   canMakeSuperuser: false,
@@ -275,15 +328,28 @@ export const memberDetail: UserDetail = {
     lastName: "Lovelace",
     role: "user",
   },
-  accounts: [{ accountNumber: "3141-5926-5359", name: "Analytical Engines" }],
+  accounts: [{ accountNumber: "3141-5926-5359", name: "Analytical Engines", isActive: true }],
+  canAddAccounts: true,
   lockedFields: ["username"],
   isSelf: false,
+};
+
+/** A superuser of two accounts, as they see themselves: only their username is locked. */
+export const superuserDetail: UserDetail = {
+  ...userDetail,
+  id: 10,
+  user: { ...userDetail.user, username: "barbara", email: "barbara@example.com", role: "superuser" },
+  canAddAccounts: true,
+  canRemoveAccounts: true,
+  lockedFields: ["username"],
+  canMakeSuperuser: true,
 };
 
 /** Another staff user, who is read-only to them. */
 export const readOnlyDetail: UserDetail = {
   ...memberDetail,
   id: 9,
+  canAddAccounts: false,
   user: { ...memberDetail.user, username: "grace", email: "", firstName: "", lastName: "", role: "staff" },
   lockedFields: Object.keys(memberDetail.user),
 };

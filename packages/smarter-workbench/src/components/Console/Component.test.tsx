@@ -16,6 +16,7 @@ import {
   workbench,
 } from "@/mocks/fixtures";
 import { tabHandlers } from "@/mocks/handlers";
+import { diagramHandlers } from "@test/diagrams";
 import { server } from "@test/server";
 
 import Console from "@/components/Console/Component";
@@ -109,6 +110,8 @@ describe("Console", () => {
     expect(tabs.map((button) => button.textContent)).toEqual([
       "Manifest",
       "Architecture",
+      "Guardrails",
+      "Budgets",
       "Server Logs",
       "Tool Calls",
       "Config",
@@ -176,6 +179,26 @@ describe("Console", () => {
     await user.click(screen.getByRole("button", { name: "Architecture" }));
     expect(screen.getByRole("heading", { name: "How this LLMClient is built" })).toBe(heading);
     expect(screen.getByRole("button", { name: "Show what stackademy_sql uses" })).toBeInTheDocument();
+  });
+
+  it("loads the diagrams when their tabs are selected, and keeps a text that is being tried", async () => {
+    server.use(...diagramHandlers());
+    const user = userEvent.setup();
+    render(<Console workbench={{ ...plainWorkbench, recordLocator: workbench.recordLocator }} config={config} />);
+    expect(screen.queryByRole("group", { name: "What happens to a prompt" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Guardrails" }));
+    const text = await screen.findByRole("textbox", { name: "Try it with your own text" });
+    await user.type(text, "hello");
+    expect(screen.queryByRole("log", { name: "Console output" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Budgets" }));
+    expect(await screen.findByText("chat_daily")).toBeVisible();
+    expect(text).not.toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Guardrails" }));
+    expect(screen.getByRole("textbox", { name: "Try it with your own text" })).toBe(text);
+    expect(text).toHaveValue("hello");
+    expect(screen.getByText("chat_daily")).not.toBeVisible();
   });
 
   it("loads the deployment page when its tab is selected, and keeps it while another tab is", async () => {

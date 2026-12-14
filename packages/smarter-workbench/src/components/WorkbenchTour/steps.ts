@@ -76,6 +76,24 @@ export function workbenchTourSteps(): TourStep[] {
     },
     {
       activate: true,
+      target: consoleTab(MenuItems.GUARDRAILS),
+      icon: "ki-shield-tick",
+      title: gettext("Guardrails"),
+      text: gettext(
+        "A picture of what happens to a message on its way to the LLM, and to the reply on its way back: which guardrails check it, and what each one does. Type a text to see whether it gets through.",
+      ),
+    },
+    {
+      activate: true,
+      target: consoleTab(MenuItems.BUDGETS),
+      icon: "ki-wallet",
+      title: gettext("Budgets"),
+      text: gettext(
+        "Each prompt costs a little. This picture shows the budgets that a prompt must fit in, how much of each is used, and which one runs out first.",
+      ),
+    },
+    {
+      activate: true,
       target: consoleTab(MenuItems.SERVER_LOGS),
       icon: "ki-notepad",
       title: gettext("Server logs"),

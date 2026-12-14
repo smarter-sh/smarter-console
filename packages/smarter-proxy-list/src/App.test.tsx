@@ -6,6 +6,7 @@ import { ownedObjects, sessionContext, sharedObjects } from "@/mocks/fixtures";
 import { customDomainHandlers, listErrorHandlers, listHandlers, usageHandlers } from "@/mocks/handlers";
 import { apiKeyHandlers } from "@test/apiKeys";
 import { resourceDetailHandler } from "@test/resourceDetail";
+import { diagramHandlers, proxyPath } from "@test/diagrams";
 import { server } from "@test/server";
 
 import App from "@/App";
@@ -45,6 +46,24 @@ describe("App", () => {
     await user.click(detail.getByRole("tab", { name: /API Keys/ }));
     expect(await detail.findByRole("heading", { name: "production_backend" })).toBeInTheDocument();
     expect(detail.getByRole("button", { name: "Create key" })).toBeInTheDocument();
+  });
+
+  it("shows what a proxy's guardrails and budgets do to a request", async () => {
+    server.use(
+      ...listHandlers(),
+      resourceDetailHandler(),
+      ...customDomainHandlers(),
+      ...diagramHandlers({ path: proxyPath }),
+    );
+    const user = userEvent.setup();
+    render(<App sessionContext={sessionContext} />);
+
+    await user.click(await screen.findByRole("row", { name: new RegExp(ownedObjects[0].name) }));
+    const detail = within(await screen.findByRole("dialog", { name: ownedObjects[0].name }));
+    await user.click(detail.getByRole("tab", { name: "Guardrails" }));
+    expect(await detail.findByText("An app sends a request")).toBeInTheDocument();
+    await user.click(detail.getByRole("tab", { name: "Budgets" }));
+    expect(await detail.findByText("chat_daily")).toBeInTheDocument();
   });
 
   it("shows a proxy's usage in its Reports tab", async () => {

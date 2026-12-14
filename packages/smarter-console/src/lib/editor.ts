@@ -9,10 +9,12 @@ import { useBlocker } from "react-router";
 
 import type {
   AccountDetail,
+  ChangeUserAccountRequest,
   ConsoleCookies,
   FindUsersRequest,
   FoundUser,
   FoundUsers,
+  LeavingAccount,
   NewAccount,
   SaveUserRequest,
   SharedResourcesInUse,
@@ -24,6 +26,7 @@ import { getJson, postJson } from "@/lib/api";
 export const ACCOUNT_EDITOR_API_URL = `${ACCOUNT_API}/account-editor/`;
 export const SHARED_IN_USE_API_URL = `${ACCOUNT_API}/shared-in-use/`;
 export const USER_EDITOR_API_URL = `${ACCOUNT_API}/user-editor/`;
+export const USER_ACCOUNTS_API_URL = `${ACCOUNT_API}/user-accounts/`;
 export const FIND_USERS_API_URL = `${ACCOUNT_API}/find-users/`;
 
 /** A url with those of its parameters that have a value. */
@@ -70,6 +73,25 @@ export function userDetailQuery(id: string, accountNumber: string) {
 
 export function saveUser(cookies: ConsoleCookies, body: SaveUserRequest): Promise<UserDetail> {
   return postJson<UserDetail>(USER_EDITOR_API_URL, body, cookies);
+}
+
+/** The query of what removing a user from an account would delete, or why they can't be removed. */
+export function leavingAccountQuery(id: number, accountNumber: string) {
+  return {
+    queryKey: [USER_ACCOUNTS_API_URL, id, accountNumber],
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      getJson<LeavingAccount>(
+        withParameters(USER_ACCOUNTS_API_URL, { user: String(id), account: accountNumber }),
+        signal,
+      ),
+    // read again each time that the dialog opens.
+    staleTime: 0,
+  };
+}
+
+/** Adds a user to an account, or removes them from one. */
+export function changeUserAccount(cookies: ConsoleCookies, body: ChangeUserAccountRequest): Promise<UserDetail> {
+  return postJson<UserDetail>(USER_ACCOUNTS_API_URL, body, cookies);
 }
 
 /** A user, as the search box shows them, e.g. "Ada Lovelace (ada@example.com)". */

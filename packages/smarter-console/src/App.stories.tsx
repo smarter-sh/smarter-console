@@ -11,6 +11,7 @@ import {
   newUsersHandlers,
   sessionErrorHandler,
   sessionHandler,
+  userAccountsHandlers,
   userEditorHandlers,
   userSessionHandler,
   visitorSessionHandler,
@@ -80,6 +81,12 @@ export const AccountBelow: Story = {
 export const Users: Story = {
   args: { path: "/account/users/" },
   parameters: { msw: { handlers: [sessionHandler(staffSession), ...userEditorHandlers()] } },
+};
+
+/** The Users page, for a superuser of two accounts, whom they can add to and remove from accounts. */
+export const UsersSuperuser: Story = {
+  args: { path: "/account/users/" },
+  parameters: { msw: { handlers: [sessionHandler(staffSession), ...userAccountsHandlers()] } },
 };
 
 /** The Add New User page, for a staff user. */

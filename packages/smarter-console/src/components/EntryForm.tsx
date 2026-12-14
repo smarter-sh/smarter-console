@@ -8,7 +8,7 @@
  * Props:
  * - rows (Row[]): What to add or change, each of which is a column.
  * - sections (EntrySection<Row>[]): The fields, in groups. A field that has sharedControl has one control for every
- *   column; any other has one in each column, from its control().
+ *   column; any other has one in each column, from its control(). A section's footer is under its fields.
  * - busy (boolean): Whether the rows are being checked or added, so that none may change.
  * - texts (EntryFormTexts): The words for a column, translated.
  * - result ((row: Row) => ReactNode): What the api said about a row, if anything.
@@ -45,6 +45,8 @@ export interface EntrySection<Row> {
   heading: string;
   help?: string;
   fields: EntryField<Row>[];
+  /** What the fields result in, under them, across the form. Only with one row: several have no room for it. */
+  footer?: (row: Row) => ReactNode;
 }
 
 export interface EntryFormTexts {
@@ -158,6 +160,13 @@ export function EntryForm<Row extends { id: string }>(props: EntryFormProps<Row>
                 </tr>
               );
             })}
+            {section.footer && !several && (
+              <tr>
+                <td colSpan={2} className="px-0 pt-5">
+                  {section.footer(rows[0])}
+                </td>
+              </tr>
+            )}
           </tbody>
         ))}
       </table>

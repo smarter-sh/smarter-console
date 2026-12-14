@@ -84,6 +84,7 @@ describe("the workbench", () => {
       logStreamUrl: "/api/web/dashboard/logs/stream/",
       manifestUrl: "/api/web/prompt/llm-clients/rMTAwx/manifest/",
       architectureUrl: "/api/web/prompt/llm-clients/rMTAwx/architecture/",
+      recordLocator: "llmclient-rMTAwx",
       deploymentUrl: "/api/web/prompt/llm-clients/rMTAwx/deployment/",
       llmclientListUrl: "/workbench",
       applyApiUrl: "/api/v1/cli/apply/",

@@ -8,7 +8,7 @@
  * - PATCH keys/<key id>/: revoke a key, or activate it again. DELETE keys/<key id>/: delete it.
  * - POST and DELETE keys/<key id>/budgets/<budget id>/: attach a budget to a key, or detach it.
  */
-import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, patchDjangoUrl } from "../../lib/django";
+import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, jsonAnswer, patchDjangoUrl } from "../../lib/django";
 import type { SessionContext } from "../../lib/Types";
 import type { ApiKeyCreateRequest, ApiKeyCreated, ApiKeyList } from "../../contract.gen";
 
@@ -42,15 +42,6 @@ export function keyBudgetUrl(keyId: string, budgetId: number): string {
   return `${API_KEYS_URL}${keyId}/budgets/${budgetId}/`;
 }
 
-/** The body of a response, or an Error with the server's message. */
-async function answer<T>(response: Response): Promise<T> {
-  const body = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
-  if (!response.ok || !body) {
-    throw new Error(body?.error || `${response.status} ${response.statusText}`);
-  }
-  return body;
-}
-
 /** The keys of a filter. */
 export async function fetchApiKeys(
   sessionContext: SessionContext,
@@ -58,7 +49,7 @@ export async function fetchApiKeys(
   signal?: AbortSignal,
 ): Promise<ApiKeyList> {
   const response = await getDjangoUrl(sessionContext, keysUrl(filter), signal);
-  return answer<ApiKeyList>(response);
+  return jsonAnswer<ApiKeyList>(response);
 }
 
 /** Issue a key. */
@@ -67,29 +58,29 @@ export async function createApiKey(
   request: ApiKeyCreateRequest,
 ): Promise<ApiKeyCreated> {
   const response = await fetchDjangoUrl(sessionContext, API_KEYS_URL, JSON.stringify(request));
-  return answer<ApiKeyCreated>(response);
+  return jsonAnswer<ApiKeyCreated>(response);
 }
 
 /** Revoke a key, or activate it again. */
 export async function setApiKeyActive(sessionContext: SessionContext, keyId: string, isActive: boolean): Promise<void> {
   const response = await patchDjangoUrl(sessionContext, keyUrl(keyId), JSON.stringify({ isActive }));
-  await answer<object>(response);
+  await jsonAnswer<object>(response);
 }
 
 /** Delete a key. */
 export async function deleteApiKey(sessionContext: SessionContext, keyId: string): Promise<void> {
   const response = await deleteDjangoUrl(sessionContext, keyUrl(keyId));
-  await answer<object>(response);
+  await jsonAnswer<object>(response);
 }
 
 /** Attach a budget to a key. */
 export async function attachBudget(sessionContext: SessionContext, keyId: string, budgetId: number): Promise<void> {
   const response = await fetchDjangoUrl(sessionContext, keyBudgetUrl(keyId, budgetId), JSON.stringify({}));
-  await answer<object>(response);
+  await jsonAnswer<object>(response);
 }
 
 /** Detach a budget from a key. */
 export async function detachBudget(sessionContext: SessionContext, keyId: string, budgetId: number): Promise<void> {
   const response = await deleteDjangoUrl(sessionContext, keyBudgetUrl(keyId, budgetId));
-  await answer<object>(response);
+  await jsonAnswer<object>(response);
 }

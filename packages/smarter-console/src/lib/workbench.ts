@@ -37,7 +37,10 @@ export function chatSessionCookieName(hashedId: string): string {
   return `${CHAT_SESSION_COOKIE_NAME}_${hashedId}`;
 }
 
-/** The LLMClient's record locator, for the resource api, which decides whether the user may open its workbench. */
+/**
+ * The LLMClient's record locator, for the resource api, which decides whether the user may open its workbench, and for
+ * the diagrams of its guardrails and budgets.
+ */
 export function llmclientLocator(hashedId: string): string {
   return `llmclient-${hashedId}`;
 }
@@ -70,6 +73,7 @@ export function workbenchConfig(
     logStreamUrl: session.flags.serverLogs ? toolUrls.logStream : null,
     manifestUrl: `${webApi}manifest/`,
     architectureUrl: `${webApi}architecture/`,
+    recordLocator: llmclientLocator(hashedId),
     deploymentUrl: `${webApi}deployment/`,
     llmclientListUrl: LLMCLIENT_LIST_PATH,
     navigate,

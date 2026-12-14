@@ -3,8 +3,10 @@ import { http, HttpResponse } from "msw";
 
 import type {
   AccountDetail,
+  ChangeUserAccountRequest,
   ConsoleSession,
   FindUsersRequest,
+  LeavingAccount,
   NewAccount,
   NewAccountResult,
   NewAccountsOptions,
@@ -17,8 +19,15 @@ import type {
 } from "@/contract.gen";
 import { DOODLE_API_URL, SESSION_API_URL } from "@/lib/const";
 import { ADMINISTERED_ACCOUNTS_API_URL } from "@/lib/administeredAccounts";
-import { ACCOUNT_EDITOR_API_URL, FIND_USERS_API_URL, SHARED_IN_USE_API_URL, USER_EDITOR_API_URL } from "@/lib/editor";
+import {
+  ACCOUNT_EDITOR_API_URL,
+  FIND_USERS_API_URL,
+  SHARED_IN_USE_API_URL,
+  USER_ACCOUNTS_API_URL,
+  USER_EDITOR_API_URL,
+} from "@/lib/editor";
 import { NEW_ACCOUNTS_API_URL } from "@/lib/newAccounts";
+import { SHARING_MAP_API_URL } from "@/lib/sharingMap";
 import { NEW_USERS_API_URL } from "@/lib/newUsers";
 import { REGIONS_API_URL } from "@/lib/regions";
 import {
@@ -30,6 +39,8 @@ import {
   newUsersOptions,
   readOnlyDetail,
   sharedResourcesInUse,
+  sharingMap,
+  superuserDetail,
   userDetail,
   userSession,
   visitorSession,
@@ -115,6 +126,16 @@ export const administeredAccountsHandler = http.get(ADMINISTERED_ACCOUNTS_API_UR
   return HttpResponse.json({ accounts });
 });
 
+/** What the settings in the form result in. A new account needs a parent, as for a staff user. */
+export const sharingMapHandler = http.get(SHARING_MAP_API_URL, ({ request }) => {
+  const { searchParams } = new URL(request.url);
+  if (!searchParams.get("account") && !searchParams.get("parent")) {
+    return HttpResponse.json({ detail: "Choose a parent account.", fieldErrors: {} }, { status: 400 });
+  }
+  const useSharedResources = searchParams.get("useSharedResources") === "true";
+  return HttpResponse.json(sharingMap(searchParams.get("shareScope") ?? "", useSharedResources));
+});
+
 /**
  * The Add New User page's api. An email address that starts with "taken" is another user's, and one that starts with
  * "existing" is a user's who will join the account.
@@ -159,6 +180,7 @@ export function newAccountsHandlers(
       const country = new URL(request.url).searchParams.get("country") ?? "";
       return HttpResponse.json(countryRegions[country] ?? { regions: [] });
     }),
+    sharingMapHandler,
     http.get(NEW_ACCOUNTS_API_URL, () => HttpResponse.json(options)),
     http.post(NEW_ACCOUNTS_API_URL, async ({ request }) => {
       const body = (await request.json()) as NewAccountsRequest;
@@ -220,7 +242,7 @@ export function accountEditorHandlers(detail: AccountDetail = accountDetail, req
  */
 export function userEditorHandlers(requests: SaveUserRequest[] = []) {
   const details = new Map<number, UserDetail>();
-  for (const detail of [userDetail, memberDetail, readOnlyDetail]) details.set(detail.id, detail);
+  for (const detail of [userDetail, memberDetail, readOnlyDetail, superuserDetail]) details.set(detail.id, detail);
   return [
     http.post(FIND_USERS_API_URL, async ({ request }) => {
       const { text } = (await request.json()) as FindUsersRequest;
@@ -261,6 +283,50 @@ export function userEditorHandlers(requests: SaveUserRequest[] = []) {
       const saved = { ...detail, account, user: { ...body.user, password: "" } };
       details.set(body.id, saved);
       return HttpResponse.json(saved);
+    }),
+  ];
+}
+
+/**
+ * The api of the user's accounts on the Users page, for the superuser of the fixtures. Engines IT can be left, which
+ * deletes two Secrets. Analytical Engines can't.
+ *
+ * @param requests - Collects the requests' bodies, for a test.
+ */
+export function userAccountsHandlers(requests: ChangeUserAccountRequest[] = []) {
+  let accounts = superuserDetail.accounts;
+  const find = (number: string | null) => accounts.find(({ accountNumber }) => accountNumber === number);
+  function detail(shownNumber: string | null): UserDetail {
+    const { accountNumber, name } = find(shownNumber) ?? accounts[0];
+    const canRemoveAccounts = accounts.length > 1;
+    return { ...superuserDetail, accounts, account: { accountNumber, name }, canRemoveAccounts };
+  }
+  return [
+    administeredAccountsHandler,
+    http.get(USER_EDITOR_API_URL, ({ request }) =>
+      HttpResponse.json(detail(new URL(request.url).searchParams.get("account"))),
+    ),
+    http.get(USER_ACCOUNTS_API_URL, ({ request }) => {
+      const isEngines = new URL(request.url).searchParams.get("account") === "3141-5926-5359";
+      const leaving: LeavingAccount = isEngines
+        ? { refusal: "The user owns resources in this account: LLMHost llama. Delete them first.", owned: [] }
+        : { refusal: "", owned: [{ name: "Secrets", count: 2 }] };
+      return HttpResponse.json(leaving);
+    }),
+    http.post(USER_ACCOUNTS_API_URL, async ({ request }) => {
+      const body = (await request.json()) as ChangeUserAccountRequest;
+      requests.push(body);
+      if (body.action === "add" && find(body.accountNumber)) {
+        const message = "The user is already in this account.";
+        return HttpResponse.json({ detail: message, fieldErrors: {} }, { status: 400 });
+      }
+      if (body.action === "add") {
+        const { accountNumber, name } = administeredAccounts.find((one) => one.accountNumber === body.accountNumber)!;
+        accounts = [...accounts, { accountNumber, name, isActive: true }];
+      } else {
+        accounts = accounts.filter(({ accountNumber }) => accountNumber !== body.accountNumber);
+      }
+      return HttpResponse.json(detail(body.shownAccountNumber));
     }),
   ];
 }
