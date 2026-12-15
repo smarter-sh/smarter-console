@@ -8,13 +8,15 @@ describe("SelfHost", () => {
     render(<SelfHost />);
     const selfHost = screen.getByRole("region", { name: "Self Host" });
 
+    const quickStart = "https://docs.smarter.sh/smarter-platform/installation/quick-start.html";
     for (const [name, href] of [
-      ["Docker", "https://github.com/smarter-sh/smarter-deploy"],
-      ["Kubernetes", "https://artifacthub.io/packages/helm/project-smarter/smarter"],
-      ["Terraform", "https://github.com/smarter-sh/smarter-infrastructure"],
+      ["Your laptop", quickStart],
+      ["Your Linux server", quickStart],
+      ["Your Kubernetes", "https://artifacthub.io/packages/helm/project-smarter/smarter"],
     ]) {
       expect(within(selfHost).getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", href);
     }
+    expect(within(selfHost).queryByText("Terraform")).not.toBeInTheDocument();
     expect(within(selfHost).getByRole("link", { name: "Installation Guide" })).toHaveAttribute(
       "href",
       "https://docs.smarter.sh/smarter-platform/installation.html",

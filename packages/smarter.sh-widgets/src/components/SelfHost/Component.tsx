@@ -2,9 +2,9 @@
  * SelfHost dashboard widget.
  *
  * This component renders a promotional card for self-hosting Smarter, as a
- * three-step path from a laptop to production: the Docker Compose Quick Start
- * (smarter-deploy), the official Helm chart for Kubernetes, and the official
- * Terraform modules for AWS (smarter-infrastructure). Each step links to its
+ * three-step path from a laptop to production: Docker on your laptop and Docker
+ * on your Linux server, both with the Docker Compose Quick Start, and the
+ * official Helm chart on your Kubernetes cluster. Each step links to its
  * resource, followed by a link to the installation guide.
  *
  * :returns: A JSX fragment containing the self-host call-to-action widget.
@@ -18,7 +18,8 @@ import "./styles.css";
 import { gettext, interpolateNodes } from "@smarter/common";
 import dockerLogo from "../../assets/docker.svg";
 import kubernetesLogo from "../../assets/kubernetes.svg";
-import terraformLogo from "../../assets/terraform.svg";
+
+const QUICK_START_URL = "https://docs.smarter.sh/smarter-platform/installation/quick-start.html";
 
 const STEPS = [
   {
@@ -26,21 +27,21 @@ const STEPS = [
     where: gettext("Your laptop"),
     description: gettext("Quick Start with Docker Compose"),
     logo: dockerLogo,
-    href: "https://github.com/smarter-sh/smarter-deploy",
+    href: QUICK_START_URL,
+  },
+  {
+    name: "Docker",
+    where: gettext("Your Linux server"),
+    description: gettext("Docker Compose on a virtual server"),
+    logo: dockerLogo,
+    href: QUICK_START_URL,
   },
   {
     name: "Kubernetes",
-    where: gettext("Your cluster"),
+    where: gettext("Your Kubernetes"),
     description: gettext("The official Helm chart"),
     logo: kubernetesLogo,
     href: "https://artifacthub.io/packages/helm/project-smarter/smarter",
-  },
-  {
-    name: "Terraform",
-    where: gettext("Your AWS cloud"),
-    description: gettext("The official Terraform modules"),
-    logo: terraformLogo,
-    href: "https://github.com/smarter-sh/smarter-infrastructure",
   },
 ];
 
@@ -80,7 +81,7 @@ function SelfHost() {
           {/* begin::Steps */}
           <ol className="selfhost-steps">
             {STEPS.map((step, index) => (
-              <li key={step.name} className="selfhost-step">
+              <li key={step.where} className="selfhost-step">
                 <a href={step.href} target="_blank" className="selfhost-step-link hover-elevate-up">
                   <span className="selfhost-logo">
                     <img src={step.logo} alt="" />
