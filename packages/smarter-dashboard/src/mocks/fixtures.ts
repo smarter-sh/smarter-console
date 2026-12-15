@@ -8,7 +8,9 @@ import type { BudgetSeries, BudgetStatus, ChartedBudget } from "../components/Bu
 import type { GlobalSearchResponse } from "../components/GlobalSearch/Component";
 import type { ActivityData } from "../components/RecentActivity/Component";
 import type { JournalEntry } from "../components/RecentActivity/EntryDetail";
+import type { BlogPostsResponse } from "../components/BlogPosts/Component";
 import type { DrawnDoodlesResponse } from "../components/NewestDoodles/Component";
+import type { SlackActivityResponse } from "../components/SlackActivity/Component";
 import type { TokenUsageSeries } from "../components/TokenUsage/types";
 import type { AppContextInterface } from "../Types";
 
@@ -31,6 +33,9 @@ export const appContext: AppContextInterface = {
   budgetsApiUrl: "/api/web/dashboard/budgets/",
   activityApiUrl: "/api/web/dashboard/activity/",
   newestDoodlesApiUrl: "/api/web/dashboard/doodles/",
+  blogPostsApiUrl: "/api/web/dashboard/blog-posts/",
+  blogAnnouncementsApiUrl: "/api/web/dashboard/announcements/",
+  slackActivityApiUrl: "/api/web/dashboard/slack-activity/",
   gettingStartedApiUrl: "/api/web/dashboard/getting-started/",
   quickActionsApiUrl: "/api/web/dashboard/quick-actions/",
   globalSearchApiUrl: "/api/web/dashboard/search/",
@@ -305,3 +310,59 @@ export const budgetSeries: BudgetSeries[] = budgets.map((status) => ({
     total_cost: 0,
   })),
 }));
+
+/** The blog's newest posts that aren't announcements, as the backend returns them from blog.smarter.sh. */
+export const blogPosts: BlogPostsResponse = {
+  blogUrl: "https://blog.smarter.sh",
+  posts: [
+    {
+      title: "What To Expect From A Smarter Hosting Partner",
+      url: "https://blog.smarter.sh/2026/12/15/what-to-expect-from-a-smarter-hosting-partner/",
+      publishedAt: "2026-12-15T16:58:10Z",
+      excerpt: "A hosting partner runs a Smarter installation for an organization, and keeps it up to date.",
+    },
+    {
+      title: "Self-onboarding to Smarter",
+      url: "https://blog.smarter.sh/2026/12/14/self-onboarding-to-smarter/",
+      publishedAt: "2026-12-14T23:33:39Z",
+      excerpt: "How a new user goes from signing up to a deployed LLMClient, on their own.",
+    },
+    {
+      title: "Smarter Hosting Options",
+      url: "https://blog.smarter.sh/2026/12/12/smarter-hosting-options/",
+      publishedAt: "2026-12-12T16:54:18Z",
+      excerpt: "",
+    },
+  ],
+};
+
+/** The blog's newest announcements. */
+export const blogAnnouncements: BlogPostsResponse = {
+  blogUrl: "https://blog.smarter.sh",
+  posts: [
+    {
+      title: "Smarter v0.50: Proxy Reports",
+      url: "https://blog.smarter.sh/2026/12/10/release-smarter-v0-50/",
+      publishedAt: "2026-12-10T15:00:00Z",
+      excerpt: "Reports of every request through the Smarter Proxy, by API key and account.",
+    },
+  ],
+};
+
+/** The newest messages of #smarter, as the worker cached them. */
+export const slackActivity: SlackActivityResponse = {
+  channel: "smarter",
+  slackUrl: "https://join.slack.com/t/example/shared_invite/zt-example",
+  messages: [
+    {
+      text: "✅ Deployed v0.50.0 to prod",
+      postedAt: "2026-12-15T18:04:00Z",
+      url: "https://example.slack.com/archives/C0000000000/p1765821840000100",
+    },
+    {
+      text: "❌ Tests failed: python shard 3 of 8",
+      postedAt: "2026-12-15T16:30:00Z",
+      url: "https://example.slack.com/archives/C0000000000/p1765816200000100",
+    },
+  ],
+};

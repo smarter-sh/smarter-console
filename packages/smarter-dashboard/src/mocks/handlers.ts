@@ -7,6 +7,8 @@ import { http, HttpResponse } from "msw";
 import {
   activity,
   appContext,
+  blogAnnouncements,
+  blogPosts,
   budgetSeries,
   budgets,
   chartedBudgets,
@@ -18,6 +20,7 @@ import {
   newestDoodles,
   quickActions,
   serviceHealth,
+  slackActivity,
   tokenUsage,
 } from "./fixtures";
 
@@ -32,6 +35,11 @@ export const journalEntryHandler = http.post(`${appContext.activityApiUrl}:key/`
   HttpResponse.json(journalEntry),
 );
 export const newestDoodlesHandler = http.post(appContext.newestDoodlesApiUrl, () => HttpResponse.json(newestDoodles));
+export const blogPostsHandler = http.post(appContext.blogPostsApiUrl, () => HttpResponse.json(blogPosts));
+export const blogAnnouncementsHandler = http.post(appContext.blogAnnouncementsApiUrl, () =>
+  HttpResponse.json(blogAnnouncements),
+);
+export const slackActivityHandler = http.post(appContext.slackActivityApiUrl, () => HttpResponse.json(slackActivity));
 /** Any doodle's artwork, in Storybook: a plain placeholder picture. */
 export const doodleArtworkHandler = http.get(
   "/api/v1/doodles/artwork/:file",
@@ -66,6 +74,9 @@ export const dashboardHandlers = [
   journalEntryHandler,
   newestDoodlesHandler,
   doodleArtworkHandler,
+  blogPostsHandler,
+  blogAnnouncementsHandler,
+  slackActivityHandler,
   chargesHandler,
   ...budgetsHandlers,
 ];

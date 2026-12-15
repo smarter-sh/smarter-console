@@ -12,6 +12,9 @@ export interface AppContextInterface {
   budgetsApiUrl: string;
   activityApiUrl: string;
   newestDoodlesApiUrl: string;
+  blogPostsApiUrl: string;
+  blogAnnouncementsApiUrl: string;
+  slackActivityApiUrl: string;
   gettingStartedApiUrl: string;
   quickActionsApiUrl: string;
   globalSearchApiUrl: string;

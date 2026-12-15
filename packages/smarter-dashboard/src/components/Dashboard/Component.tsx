@@ -3,7 +3,7 @@
  *
  * This component composes the main dashboard view by arranging budget alerts, the
  * global search, resource, service health, quick action, extensions, onboarding, activity,
- * usage and budget widgets, then the newest doodles, into responsive Bootstrap grid sections, followed
+ * usage and budget widgets, then the newest doodles, the Smarter ecosystem's latest blog posts, announcements and Slack activity, into responsive Bootstrap grid sections, followed
  * by the static informational widgets: new features, instructor resources,
  * SDKs, integrations, the CLI, the VS Code extension, the MCP server, hosting
  * and contribution.
@@ -45,6 +45,7 @@ import GlobalSearch from "../GlobalSearch/Component";
 import GettingStarted from "../GettingStarted/Component";
 import RecentActivity from "../RecentActivity/Component";
 import NewestDoodles from "../NewestDoodles/Component";
+import CommunityNews from "../CommunityNews/Component";
 import BudgetAlerts from "../BudgetAlerts/Component";
 import UserCharges from "../TokenUsage";
 import BudgetVsActual from "../BudgetVsActual";
@@ -116,6 +117,14 @@ function Dashboard({ appContext }: { appContext: AppContextInterface }) {
 
           {/* below the usage and budget charts, a row of its own, or nothing on a platform without the artist. */}
           <NewestDoodles sessionContext={appContext.sessionContext} apiUrl={appContext.newestDoodlesApiUrl} />
+
+          {/* the news of The Smarter Project, in a section of its own, or nothing when no widget has news. */}
+          <CommunityNews
+            sessionContext={appContext.sessionContext}
+            blogPostsApiUrl={appContext.blogPostsApiUrl}
+            blogAnnouncementsApiUrl={appContext.blogAnnouncementsApiUrl}
+            slackActivityApiUrl={appContext.slackActivityApiUrl}
+          />
 
           {/* static widgets */}
           <div className="row g-5 g-xl-10">

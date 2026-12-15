@@ -1,0 +1,107 @@
+/* the frame of the dashboard's news of The Smarter Project, on the promotional cards' dark gradient. */
+.community-news {
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem 2.25rem 2.25rem;
+  border-radius: var(--bs-card-border-radius, 0.75rem);
+  background:
+    radial-gradient(circle at 10% 0%, rgba(36, 150, 237, 0.35) 0%, rgba(36, 150, 237, 0) 45%),
+    radial-gradient(circle at 90% 100%, rgba(132, 79, 186, 0.4) 0%, rgba(132, 79, 186, 0) 50%),
+    linear-gradient(135deg, #0b1d3a 0%, #1c325e 100%);
+}
+
+/* no widget has news, e.g. a platform without a blog or a Slack channel: no empty frame. */
+.community-news-row:not(:has(.community-card)) {
+  display: none;
+}
+
+.community-news-header {
+  margin-bottom: 2rem;
+}
+
+.community-news-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background-color: rgba(36, 150, 237, 0.2);
+  color: #7cc4ff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* a live dot, which pulses. */
+.community-news-pulse {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: #50cd89;
+}
+
+.community-news-pulse::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: #50cd89;
+  animation: community-news-pulse 1.8s ease-out infinite;
+  content: "";
+}
+
+@keyframes community-news-pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-news-pulse::after {
+    animation: none;
+  }
+}
+
+.community-news-title {
+  margin: 1rem 0 0.5rem;
+  color: #fff;
+  font-size: calc(1.5rem + 1vw);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+@media (min-width: 1200px) {
+  .community-news-title {
+    font-size: 2.5rem;
+  }
+}
+
+.community-news-highlight {
+  background: linear-gradient(90deg, #7cc4ff 0%, #b794f4 60%, #f687b3 100%);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+}
+
+.community-news-lede {
+  max-width: 44rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.1rem;
+}
+
+/* the cards, on the dark gradient: no border of their own, and a deeper shadow. */
+.community-news .community-card {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.25);
+}
