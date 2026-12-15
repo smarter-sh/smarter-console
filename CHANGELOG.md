@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.10.0](https://github.com/smarter-sh/smarter-console/compare/v1.9.0...v1.10.0) (2026-12-15)
+
+### Features
+
+* **dashboard:** add the Activity in the Smarter Ecosystem widgets ([619ae22](https://github.com/smarter-sh/smarter-console/commit/619ae229816c79afc5104fa5d118d4dde6787647))
+
+### Bug Fixes
+
+* **widgets:** list where Smarter runs correctly in Self-Host ([e0698b7](https://github.com/smarter-sh/smarter-console/commit/e0698b7cce9265bb250b8364401d17362fada3f7))
+
 ## [1.9.0](https://github.com/smarter-sh/smarter-console/compare/v1.8.0...v1.9.0) (2026-12-14)
 
 ### Features
