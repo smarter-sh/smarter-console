@@ -1,0 +1,153 @@
+/* the dashboard's news of The Smarter Project: Latest Blog Posts, Latest Announcements and Latest Activity. */
+.community-card {
+  overflow: hidden;
+  border: 1px solid var(--bs-gray-200);
+  border-top: 4px solid var(--community-accent);
+  box-shadow: var(--bs-box-shadow-sm);
+}
+
+.community-card-primary {
+  --community-accent: var(--bs-primary);
+}
+
+.community-card-success {
+  --community-accent: var(--bs-success);
+}
+
+.community-card-info {
+  --community-accent: var(--bs-info);
+}
+
+/* the header: a tinted band of the card's color, below its accent, and a rule under it. */
+.community-card-header {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--bs-gray-200);
+  background-color: color-mix(in srgb, var(--community-accent) 7%, var(--bs-card-bg, #fff));
+}
+
+.community-card-icon {
+  box-shadow: 0 0.35rem 1rem color-mix(in srgb, var(--community-accent) 35%, transparent);
+}
+
+.community-card-title {
+  color: var(--bs-gray-900);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.community-card-subtitle {
+  margin-top: 0.3rem;
+  color: var(--bs-gray-600);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.community-list > li + li {
+  margin-top: 0.25rem;
+}
+
+.community-item {
+  gap: 1rem;
+  margin: 0 -0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--bs-border-radius-lg);
+  color: inherit;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.community-item:hover,
+.community-item:focus-visible {
+  background-color: var(--bs-gray-100);
+  transform: translateX(2px);
+}
+
+.community-item:hover .community-item-title,
+.community-item:focus-visible .community-item-title {
+  color: var(--community-accent);
+}
+
+/* a calendar page: the month above the day. */
+.community-date {
+  display: flex;
+  flex: 0 0 3.25rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 3.25rem;
+  border-radius: var(--bs-border-radius-lg);
+  line-height: 1;
+}
+
+.community-date-month {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.community-date-day {
+  margin-top: 0.2rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.community-item-body {
+  display: block;
+  min-width: 0;
+}
+
+.community-item-title {
+  display: block;
+  color: var(--bs-gray-800);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: color 0.15s ease;
+}
+
+.community-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+  color: var(--bs-gray-500);
+  font-size: 0.85rem;
+}
+
+/* the beginning of a post: two lines at most. */
+.community-item-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.35rem;
+  color: var(--bs-gray-600);
+  font-size: 0.9rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* a workflow's result in Slack: a dot of its outcome. */
+.community-status {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--bs-gray-400);
+}
+
+.community-status-passed {
+  background-color: var(--bs-success);
+}
+
+.community-status-failed {
+  background-color: var(--bs-danger);
+}
+
+.community-status-warning {
+  background-color: var(--bs-warning);
+}
