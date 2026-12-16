@@ -1127,7 +1127,7 @@ ngettext("%(count)s more", "%(count)s more", 1);
 gettext("What a change reaches");
 // Translators: used in packages/smarter-common/src/components/Diagrams/ChangeReach.tsx
 gettext("Everything that uses this resource, then everything that uses those, until nothing does.");
-// Translators: used in packages/smarter-common/src/components/Diagrams/Diagram.tsx, packages/smarter-common/src/components/Loading/Component.tsx, packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-console/src/App.tsx, packages/smarter-console/src/components/SharingMap.tsx, packages/smarter-console/src/components/UserAccounts.tsx, packages/smarter-console/src/routes/AccountPage.tsx, packages/smarter-console/src/routes/AddAccountsPage.tsx, packages/smarter-console/src/routes/AddUsersPage.tsx, packages/smarter-console/src/routes/PasswordResetPage.tsx, packages/smarter-console/src/routes/RouteError.tsx, packages/smarter-console/src/routes/UsersPage.tsx
+// Translators: used in packages/smarter-common/src/components/Diagrams/Diagram.tsx, packages/smarter-common/src/components/Loading/Component.tsx, packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-console/src/App.tsx, packages/smarter-console/src/components/SharingMap.tsx, packages/smarter-console/src/components/UserAccounts.tsx, packages/smarter-console/src/components/UserPermissionMap.tsx, packages/smarter-console/src/routes/AccountPage.tsx, packages/smarter-console/src/routes/AddAccountsPage.tsx, packages/smarter-console/src/routes/AddUsersPage.tsx, packages/smarter-console/src/routes/PasswordResetPage.tsx, packages/smarter-console/src/routes/RouteError.tsx, packages/smarter-console/src/routes/UsersPage.tsx
 gettext("Loading...");
 // Translators: used in packages/smarter-common/src/components/Diagrams/PromptPath.tsx
 gettext("Stops the message");
@@ -1981,7 +1981,7 @@ gettext("Blocked: a switch above it is off");
 gettext("Is above it, but can't use them");
 // Translators: used in packages/smarter-console/src/components/SharingMap.tsx
 gettext("Can't use its resources");
-// Translators: used in packages/smarter-console/src/components/SharingMap.tsx
+// Translators: used in packages/smarter-console/src/components/SharingMap.tsx, packages/smarter-console/src/components/UserPermissionMap.tsx
 ngettext("%(count)s more account", "%(count)s more accounts", 1);
 // Translators: used in packages/smarter-console/src/components/SharingMap.tsx
 gettext("Accounts that you can't see");
@@ -2013,7 +2013,7 @@ gettext("Whose resources it can use");
 gettext("Who can use its resources");
 // Translators: used in packages/smarter-console/src/components/SharingMap.tsx
 gettext("What these settings do");
-// Translators: used in packages/smarter-console/src/components/SharingMap.tsx
+// Translators: used in packages/smarter-console/src/components/SharingMap.tsx, packages/smarter-console/src/components/UserPermissionMap.tsx
 gettext("Preview: not saved yet");
 // Translators: used in packages/smarter-console/src/components/SharingMap.tsx
 gettext("Resources flow from left to right. Whoever can use a resource still can't change it: only its own account can.");
@@ -2087,6 +2087,88 @@ gettext("can read and change everything, in every account.");
 gettext("Manages every resource in this account, e.g. a teaching assistant or a department's manager. It gives no rights in other accounts, nor access to the Django admin site. Staff and superusers always have it.");
 // Translators: used in packages/smarter-console/src/components/userFields.tsx
 gettext("Never for real people. Test users get no emails, are left out of progress reports, and are deleted, with everything they own in this account, whenever the platform's unit tests run.");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Use their own resources");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Use resources shared with them");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Manage everyone's resources");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Add and change users");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Change the accounts under theirs");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Open the Django admin site");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Read and change everything");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("every account");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("accounts that you can't see");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("As a superuser");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("As staff");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("As a superuser, in every account");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("As staff, in %(accounts)s");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("As Account admin, in %(accounts)s");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("From %(accounts)s");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("In %(accounts)s");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Needs Account admin, or the Staff role");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Needs the Staff role");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Needs the Superuser role");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("No account is under theirs");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("No other account shares with theirs");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Blocked: they can't sign in");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Manages everything: superuser");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Manages every resource: staff");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Manages every resource: Account admin");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Member: manages their own resources");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Test user. %(status)s");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Inactive account. %(status)s");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+ngettext("%(count)s account that you can't see", "%(count)s accounts that you can't see", 1);
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("They belong to it too");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("No account");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("They belong to none");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Role: User");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Role: Staff");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Role: Superuser");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Can sign in");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Can't sign in: not active");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("Their accounts");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("What they can do");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("What these permissions do");
+// Translators: used in packages/smarter-console/src/components/UserPermissionMap.tsx
+gettext("The user's accounts, their role and their switches flow into what they can do. It follows the form, including the settings of the account below, before anything is saved.");
 // Translators: used in packages/smarter-console/src/lib/account.ts
 gettext("Your session has expired. Reload the page, and try again.");
 // Translators: used in packages/smarter-console/src/lib/account.ts

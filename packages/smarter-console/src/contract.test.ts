@@ -26,6 +26,7 @@ import {
   staffSession,
   superuserDetail,
   userDetail,
+  userPermissionMap,
   userSession,
   visitorSession,
 } from "@/mocks/fixtures";
@@ -75,6 +76,10 @@ describe("the test fixtures match the contract", () => {
     expect(errors("SharedResourcesInUse", sharedResourcesInUse)).toEqual([]);
     expect(errors("SharingMap", sharingMap("", true))).toEqual([]);
     expect(errors("SharingMap", sharingMap("3141-5926-5359", false))).toEqual([]);
+    for (const role of ["user", "staff", "superuser"] as const) {
+      const settings = { role, isActive: role !== "staff", isAccountAdmin: true, isTest: true };
+      expect(errors("UserPermissionMap", userPermissionMap(settings))).toEqual([]);
+    }
     for (const detail of [userDetail, memberDetail, readOnlyDetail, superuserDetail]) {
       expect(errors("UserDetail", detail)).toEqual([]);
     }

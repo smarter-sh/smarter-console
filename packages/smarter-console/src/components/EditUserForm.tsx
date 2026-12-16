@@ -1,8 +1,12 @@
-/** The Users page's form: an existing user's fields, with what each means. See EntryForm, and NewUserForm for new ones. */
+/**
+ * The Users page's form: an existing user's fields, with what each means. See EntryForm, and NewUserForm for new ones.
+ * The Permissions section ends with a diagram of what the user's permissions result in: see UserPermissionMap.
+ */
 import { gettext, interpolate } from "@smarter/common";
 
 import { EntryForm, Switch, type EntryField, type EntrySection } from "@/components/EntryForm";
 import { UserAccounts } from "@/components/UserAccounts";
+import { UserPermissionMap } from "@/components/UserPermissionMap";
 import { AccountAdminHelp, RoleChoice, RoleHelp, TestUserHelp } from "@/components/userFields";
 import type { ConsoleCookies, ConsoleLanguageOption, ExistingUser, UserDetail } from "@/contract.gen";
 
@@ -101,6 +105,7 @@ export function EditUserForm(props: EditUserFormProps) {
     {
       heading: gettext("Permissions"),
       help: gettext("What the user may do, beyond using their own resources."),
+      footer: (row) => <UserPermissionMap detail={detail} values={row} />,
       fields: [
         {
           name: "role",
