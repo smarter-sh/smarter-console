@@ -28,6 +28,7 @@ import {
 } from "@/lib/editor";
 import { NEW_ACCOUNTS_API_URL } from "@/lib/newAccounts";
 import { SHARING_MAP_API_URL } from "@/lib/sharingMap";
+import { USER_PERMISSION_MAP_API_URL } from "@/lib/userPermissionMap";
 import { NEW_USERS_API_URL } from "@/lib/newUsers";
 import { REGIONS_API_URL } from "@/lib/regions";
 import {
@@ -42,6 +43,7 @@ import {
   sharingMap,
   superuserDetail,
   userDetail,
+  userPermissionMap,
   userSession,
   visitorSession,
 } from "@/mocks/fixtures";
@@ -134,6 +136,22 @@ export const sharingMapHandler = http.get(SHARING_MAP_API_URL, ({ request }) => 
   }
   const useSharedResources = searchParams.get("useSharedResources") === "true";
   return HttpResponse.json(sharingMap(searchParams.get("shareScope") ?? "", useSharedResources));
+});
+
+/** The diagram of a user's permissions, from the form's settings. A role of "owner" is refused. */
+export const userPermissionMapHandler = http.get(USER_PERMISSION_MAP_API_URL, ({ request }) => {
+  const { searchParams } = new URL(request.url);
+  const role = (["user", "staff", "superuser"] as const).find((name) => name === searchParams.get("role"));
+  if (!role) {
+    return HttpResponse.json({ detail: "Invalid request.", fieldErrors: {} }, { status: 400 });
+  }
+  const settings = {
+    role,
+    isActive: searchParams.get("isActive") === "true",
+    isAccountAdmin: searchParams.get("isAccountAdmin") === "true",
+    isTest: searchParams.get("isTest") === "true",
+  };
+  return HttpResponse.json(userPermissionMap(settings));
 });
 
 /**
@@ -244,6 +262,7 @@ export function userEditorHandlers(requests: SaveUserRequest[] = []) {
   const details = new Map<number, UserDetail>();
   for (const detail of [userDetail, memberDetail, readOnlyDetail, superuserDetail]) details.set(detail.id, detail);
   return [
+    userPermissionMapHandler,
     http.post(FIND_USERS_API_URL, async ({ request }) => {
       const { text } = (await request.json()) as FindUsersRequest;
       const users = [...details.values()].map(({ id, user }) => ({
@@ -303,6 +322,7 @@ export function userAccountsHandlers(requests: ChangeUserAccountRequest[] = []) 
   }
   return [
     administeredAccountsHandler,
+    userPermissionMapHandler,
     http.get(USER_EDITOR_API_URL, ({ request }) =>
       HttpResponse.json(detail(new URL(request.url).searchParams.get("account"))),
     ),

@@ -1,0 +1,162 @@
+/* The panel, its colors and its tones (data-tone) are those of every diagram: see Diagrams/styles.css in @smarter/common. */
+/* headings, then the cards on each side of the middle one, with the lines between them. */
+.smarter-flow-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 0.9fr) 72px minmax(0, 1fr);
+  align-items: center;
+  transition: opacity 0.2s;
+}
+
+.smarter-flow-map-grid[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.smarter-flow-map-left {
+  grid-column: 1;
+}
+
+.smarter-flow-map-left-lines {
+  grid-column: 2;
+}
+
+.smarter-flow-map-center {
+  grid-column: 3;
+  padding: 1.25rem;
+  border: 2px solid var(--diagram-warn);
+  border-radius: 1rem;
+  background: var(--diagram-card);
+  box-shadow: 0 0 32px rgb(245 158 11 / 18%);
+}
+
+.smarter-flow-map-center > i {
+  color: var(--diagram-warn);
+}
+
+.smarter-flow-map-right-lines {
+  grid-column: 4;
+}
+
+.smarter-flow-map-right {
+  grid-column: 5;
+}
+
+.smarter-flow-map-heading {
+  align-self: end;
+  grid-row: 1;
+  padding-bottom: 0.75rem;
+}
+
+.smarter-flow-map-body {
+  grid-row: 2;
+}
+
+/* each card is as high as CARD_HEIGHT in FlowMap.tsx, and CARD_GAP from the next, so that the lines meet them. */
+.smarter-flow-map-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-flow-map-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 64px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--diagram-border);
+  border-left: 4px solid var(--diagram-accent);
+  border-radius: 0.75rem;
+  background: var(--diagram-card);
+}
+
+.smarter-flow-map-card[data-highlighted] {
+  border-color: var(--diagram-warn);
+  border-left-color: var(--diagram-accent);
+  box-shadow: 0 0 16px rgb(245 158 11 / 22%);
+}
+
+.smarter-flow-map-card > i {
+  color: var(--diagram-accent);
+}
+
+.smarter-flow-map-status {
+  color: var(--diagram-accent);
+}
+
+.smarter-flow-map-lines {
+  display: block;
+  width: 72px;
+}
+
+.smarter-flow-map-lines path {
+  fill: none;
+  stroke: var(--diagram-accent);
+  stroke-width: 2;
+}
+
+.smarter-flow-map-lines [data-tone="good"] path,
+.smarter-flow-map-lines [data-tone="warn"] path {
+  stroke-dasharray: 7 5;
+  animation: smarter-flow-map-flow 1s linear infinite;
+}
+
+.smarter-flow-map-lines [data-tone="bad"] path {
+  stroke-dasharray: 3 5;
+}
+
+.smarter-flow-map-lines circle {
+  fill: #1a1c24;
+  stroke: var(--diagram-accent);
+  stroke-width: 2;
+}
+
+.smarter-flow-map-lines polygon {
+  fill: var(--diagram-accent);
+}
+
+/* it flows from left to right, on both sides. */
+@keyframes smarter-flow-map-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smarter-flow-map-lines [data-tone="good"] path,
+  .smarter-flow-map-lines [data-tone="warn"] path {
+    animation: none;
+  }
+}
+
+/* on a phone, the form scrolls sideways. The diagram is as wide as the screen, and stays in view. */
+@media (max-width: 767px) {
+  .smarter-flow-map {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 8rem);
+  }
+}
+
+/* without room for three columns, the middle card comes between the two lists, without the lines. */
+@container (max-width: 720px) {
+  .smarter-flow-map-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .smarter-flow-map-heading {
+    align-self: stretch;
+  }
+
+  .smarter-flow-map-lines {
+    display: none;
+  }
+
+  .smarter-flow-map-center {
+    margin: 1.25rem 0;
+  }
+}

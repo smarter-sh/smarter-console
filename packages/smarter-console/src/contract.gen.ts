@@ -1227,6 +1227,62 @@ export interface PasswordResetRequest {
   email: string;
 }
 /**
+ * An account that a user belongs to, in the diagram of their permissions.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "PermissionAccount".
+ */
+export interface PermissionAccount {
+  /**
+   * The account number, e.g. 1234-5678-9012.
+   */
+  accountNumber: string;
+  /**
+   * Whether the user manages every resource in it, and why: their role, or Account admin.
+   */
+  administers: "superuser" | "staff" | "account_admin" | "no";
+  /**
+   * Whether the account is active.
+   */
+  isActive: boolean;
+  /**
+   * Whether it is the account whose settings the form has.
+   */
+  isShown: boolean;
+  /**
+   * Whether the user is a test user in it.
+   */
+  isTest: boolean;
+  /**
+   * The company name.
+   */
+  name: string;
+}
+/**
+ * The accounts in which a user has a permission.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "PermissionScope".
+ */
+export interface PermissionScope {
+  /**
+   * The first of the accounts that the signed-in user may know of, at most 5.
+   */
+  accounts: NewUserAccount[];
+  /**
+   * Whether there are others, that the signed-in user may not know of.
+   */
+  hasHidden: boolean;
+  /**
+   * Whether it is every account on the platform: a superuser's.
+   */
+  isEverywhere: boolean;
+  /**
+   * How many more there are that the signed-in user may know of.
+   */
+  more: number;
+}
+/**
  * A state, province or other region of a country, as ISO 3166-2 has it.
  *
  * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
@@ -1629,4 +1685,82 @@ export interface ExistingUser2 {
    * The username, which never changes.
    */
   username: string;
+}
+/**
+ * One thing that a user may, or may not, do, in the diagram of their permissions.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "UserPermission".
+ */
+export interface UserPermission {
+  /**
+   * What it is: use their own resources, use those that other accounts share with theirs, manage every resource of an account, add and change users, change the settings of the accounts under theirs, open the Django admin site, or read and change everything.
+   */
+  kind:
+    | "own_resources"
+    | "shared_resources"
+    | "manage_resources"
+    | "manage_users"
+    | "manage_accounts"
+    | "django_admin"
+    | "everything";
+  /**
+   * Why: what grants it (member, superuser, staff, account_admin), what blocks it (inactive), or what denies it: nothing to grant (none), or the setting that it needs (needs_admin, needs_staff, needs_superuser).
+   */
+  reason:
+    | "member"
+    | "superuser"
+    | "staff"
+    | "account_admin"
+    | "inactive"
+    | "none"
+    | "needs_admin"
+    | "needs_staff"
+    | "needs_superuser";
+  scope: PermissionScope1;
+  /**
+   * Granted; blocked, because the user may not sign in; or denied, by their role and switches.
+   */
+  state: "granted" | "blocked" | "denied";
+}
+/**
+ * The accounts where it is granted, or would be.
+ */
+export interface PermissionScope1 {
+  /**
+   * The first of the accounts that the signed-in user may know of, at most 5.
+   */
+  accounts: NewUserAccount[];
+  /**
+   * Whether there are others, that the signed-in user may not know of.
+   */
+  hasHidden: boolean;
+  /**
+   * Whether it is every account on the platform: a superuser's.
+   */
+  isEverywhere: boolean;
+  /**
+   * How many more there are that the signed-in user may know of.
+   */
+  more: number;
+}
+/**
+ * The response of ``GET /api/web/account/user-permission-map/``: what a user's permission settings result in.
+ *
+ * This interface was referenced by `SmarterWebConsoleSessionContract`'s JSON-Schema
+ * via the `definition` "UserPermissionMap".
+ */
+export interface UserPermissionMap {
+  /**
+   * The accounts that the user belongs to, of those that the signed-in user administers, by name.
+   */
+  accounts: PermissionAccount[];
+  /**
+   * How many other accounts the user belongs to.
+   */
+  hiddenAccounts: number;
+  /**
+   * What the user may and may not do, one of each kind.
+   */
+  permissions: UserPermission[];
 }

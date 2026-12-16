@@ -15,6 +15,8 @@ import type {
   SharingGroup,
   SharingMap,
   UserDetail,
+  UserPermission,
+  UserPermissionMap,
 } from "@/contract.gen";
 
 const branding: ConsoleSession["branding"] = {
@@ -287,6 +289,89 @@ export function sharingMap(shareScope: string, useSharedResources: boolean): Sha
   }
   const refused = sharingGroup([hrAccount, recruitingAccount]);
   return { uses, usedBy: { shared: sharingGroup(company, 4, true), refused, unshared: sharingGroup() } };
+}
+
+/**
+ * What a user's permission settings result in, as GET /api/web/account/user-permission-map/ returns it, for a user of
+ * Analytical Engines, where the form is, and the inactive Engines IT, who is in one more account that the signed-in
+ * user can't see. Engines Security shares with them, and Engines HR is under Analytical Engines.
+ *
+ * @param settings - The form's settings.
+ */
+export function userPermissionMap(
+  settings: Pick<UserDetail["user"], "role" | "isActive" | "isAccountAdmin" | "isTest">,
+): UserPermissionMap {
+  const { role, isActive, isAccountAdmin, isTest } = settings;
+  const engines = { accountNumber: "3141-5926-5359", name: "Analytical Engines" };
+  const it = { accountNumber: "1414-2135-6237", name: "Engines IT" };
+  const scope = (accounts: (typeof engines)[], more = 0, hasHidden = false) => ({
+    isEverywhere: false,
+    accounts,
+    more,
+    hasHidden,
+  });
+  const nowhere = scope([]);
+  const everywhere = { ...nowhere, isEverywhere: true };
+  const isStaff = role !== "user";
+  const isSuperuser = role === "superuser";
+  const administers = (isAdmin: boolean) => {
+    if (isSuperuser) return "superuser" as const;
+    if (isStaff) return "staff" as const;
+    return isAdmin ? ("account_admin" as const) : ("no" as const);
+  };
+  function byRole(kind: UserPermission["kind"], staffScope: UserPermission["scope"]): UserPermission {
+    if (isSuperuser)
+      return { kind, state: "granted", reason: "superuser", scope: kind === "django_admin" ? nowhere : everywhere };
+    if (isStaff) return { kind, state: "granted", reason: "staff", scope: staffScope };
+    return { kind, state: "denied", reason: "needs_staff", scope: nowhere };
+  }
+  let manageResources: UserPermission = {
+    kind: "manage_resources",
+    state: "denied",
+    reason: "needs_admin",
+    scope: nowhere,
+  };
+  if (isSuperuser) manageResources = { ...manageResources, state: "granted", reason: "superuser", scope: everywhere };
+  else if (isStaff)
+    manageResources = { ...manageResources, state: "granted", reason: "staff", scope: scope([engines, it], 0, true) };
+  else if (isAccountAdmin)
+    manageResources = { ...manageResources, state: "granted", reason: "account_admin", scope: scope([engines]) };
+  const permissions: UserPermission[] = [
+    { kind: "own_resources", state: "granted", reason: "member", scope: scope([engines, it], 0, true) },
+    isSuperuser
+      ? { kind: "shared_resources", state: "granted", reason: "superuser", scope: everywhere }
+      : {
+          kind: "shared_resources",
+          state: "granted",
+          reason: "member",
+          scope: scope(
+            [
+              { accountNumber: "0000-0000-0001", name: "Smarter" },
+              { accountNumber: "2236-0679-7749", name: "Engines Security" },
+            ],
+            2,
+          ),
+        },
+    manageResources,
+    byRole("manage_users", scope([engines, it])),
+    byRole("manage_accounts", scope([{ accountNumber: "2645-7513-1106", name: "Engines HR" }])),
+    byRole("django_admin", nowhere),
+    isSuperuser
+      ? { kind: "everything", state: "granted", reason: "superuser", scope: everywhere }
+      : { kind: "everything", state: "denied", reason: "needs_superuser", scope: nowhere },
+  ];
+  return {
+    accounts: [
+      { ...engines, isShown: true, isActive: true, administers: administers(isAccountAdmin), isTest },
+      { ...it, isShown: false, isActive: false, administers: administers(false), isTest: false },
+    ],
+    hiddenAccounts: 1,
+    permissions: isActive
+      ? permissions
+      : permissions.map((permission) =>
+          permission.state === "granted" ? { ...permission, state: "blocked", reason: "inactive" } : permission,
+        ),
+  };
 }
 
 /** A staff user of two accounts, as GET /api/web/account/user-editor/ returns their own user. */
