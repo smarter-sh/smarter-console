@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.10.1](https://github.com/smarter-sh/smarter-console/compare/v1.10.0...v1.10.1) (2026-12-16)
+
+### Bug Fixes
+
+* **console:** draw what a user's permissions add up to ([96fec12](https://github.com/smarter-sh/smarter-console/commit/96fec120169b5ffab0fa8ba4a3d982b4dbb74fe8))
+
 ## [1.10.0](https://github.com/smarter-sh/smarter-console/compare/v1.9.0...v1.10.0) (2026-12-15)
 
 ### Features
