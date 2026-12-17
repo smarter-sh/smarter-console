@@ -20,6 +20,7 @@ import {
   progressEvents,
   promptEventStream,
   promptMaxTokensResponse,
+  promptConfirmationResponse,
   apiErrorResponse,
   promptResponse,
   props,
@@ -132,6 +133,71 @@ describe("SmarterChat", () => {
     expect(body?.session_key).toBe(SESSION_KEY);
     expect(body?.messages.map((message) => message.role)).toEqual(["system", "assistant", "assistant", "user"]);
     expect(body?.messages.at(-1)?.content).toBe("Any courses on AI?");
+  });
+
+  it("asks the user to allow an MCP tool call that the prompt paused for, and continues it with the answer", async () => {
+    const bodies: { messages: unknown[]; confirmation?: { toolCallId: string; decision: string } }[] = [];
+    server.use(
+      http.post(CONFIG_URL, () => HttpResponse.json({ data: config })),
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json(bodies.length === 1 ? promptConfirmationResponse() : promptResponse());
+      }),
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    await screen.findByText(WELCOME);
+
+    await send(user, "File a bug about the login page.");
+
+    expect(await screen.findByText("Allow create_issue of the github MCP server to run?")).toBeInTheDocument();
+    expect(bodies[0].confirmation).toBeUndefined();
+    await user.click(screen.getByRole("button", { name: "Allow" }));
+
+    expect(await screen.findByText("We offer CS210 Artificial Intelligence, for $700.00.")).toBeInTheDocument();
+    expect(bodies[1].confirmation).toEqual({ toolCallId: "call_Xb3k9", decision: "allow" });
+    expect(screen.queryByRole("group", { name: "Tool call confirmation" })).not.toBeInTheDocument();
+  });
+
+  it("sends deny for a tool call that the user denies", async () => {
+    const bodies: { confirmation?: { decision: string } }[] = [];
+    server.use(
+      http.post(CONFIG_URL, () => HttpResponse.json({ data: config })),
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json(bodies.length === 1 ? promptConfirmationResponse() : promptResponse());
+      }),
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    await screen.findByText(WELCOME);
+    await send(user, "File a bug about the login page.");
+    await user.click(await screen.findByRole("button", { name: "Deny" }));
+    await screen.findByText("We offer CS210 Artificial Intelligence, for $700.00.");
+    expect(bodies[1].confirmation?.decision).toBe("deny");
+  });
+
+  it("declines a tool call that waits when the user sends a new message instead", async () => {
+    const bodies: { messages: { content: string }[]; confirmation?: unknown }[] = [];
+    server.use(
+      http.post(CONFIG_URL, () => HttpResponse.json({ data: config })),
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json(bodies.length === 1 ? promptConfirmationResponse() : promptResponse());
+      }),
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    await screen.findByText(WELCOME);
+    await send(user, "File a bug about the login page.");
+    await screen.findByRole("group", { name: "Tool call confirmation" });
+
+    await send(user, "Never mind.");
+
+    await screen.findByText("We offer CS210 Artificial Intelligence, for $700.00.");
+    expect(bodies[1].confirmation).toBeUndefined();
+    expect(bodies[1].messages.at(-1)?.content).toBe("Never mind.");
+    expect(screen.queryByRole("group", { name: "Tool call confirmation" })).not.toBeInTheDocument();
   });
 
   it("does not send an empty message", async () => {

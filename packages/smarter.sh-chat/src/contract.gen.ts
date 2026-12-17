@@ -502,8 +502,32 @@ export interface PromptChatApiLLMClientRequest {
  * via the `definition` "PromptChatApiPromptRequest".
  */
 export interface PromptChatApiPromptRequest {
+  /**
+   * The answer to the tool call that the session's last prompt paused for. A prompt with an answer continues that prompt, and its messages are ignored. A prompt without one declines every call that waits.
+   */
+  confirmation?: PromptChatApiToolDecision | null;
   messages: PromptChatApiMessage[];
   session_key?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * The user's answer to the tool call that a prompt paused for, sent with the session's next prompt.
+ *
+ * The call is :attr:`PromptChatApiPromptResult.confirmation`'s. Whoever can send the session's
+ * next prompt may answer it.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiToolDecision".
+ */
+export interface PromptChatApiToolDecision {
+  /**
+   * allow runs the call. deny tells the LLM that the user declined it.
+   */
+  decision: "allow" | "deny";
+  /**
+   * The id of the tool call that waits: the confirmation's toolCallId.
+   */
+  toolCallId: string;
   [k: string]: unknown;
 }
 /**
@@ -1185,6 +1209,10 @@ export interface PromptChatApiPromptResult {
    * The LLM's chat completion, in the format of the OpenAI api: its choices and usage.
    */
   completion?: PromptChatApiCompletion | null;
+  /**
+   * The tool call that the prompt paused for, until the user allows or denies it. The prompt's completion is then the LLM's request for tools, and the session's next prompt answers it.
+   */
+  confirmation?: PromptChatApiToolConfirmation | null;
   contract?: 2;
   /**
    * The messages that the prompt added to the chat thread, in order.
@@ -1202,6 +1230,36 @@ export interface PromptChatApiPromptResult {
    * The functions that the LLM could call.
    */
   tools?: string[];
+  [k: string]: unknown;
+}
+/**
+ * A tool call that waits for the user to allow or deny it, before it runs.
+ *
+ * An MCPClient's ``requireConfirmation`` and ``confirmDestructive`` say which of its tools wait.
+ * The client answers with :class:`PromptChatApiToolDecision`, in the session's next prompt.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiToolConfirmation".
+ */
+export interface PromptChatApiToolConfirmation {
+  /**
+   * The arguments that the LLM called it with.
+   */
+  arguments?: {
+    [k: string]: unknown;
+  };
+  /**
+   * The name of the MCPClient whose tool the LLM called.
+   */
+  server: string;
+  /**
+   * The tool's name, as the MCP server names it.
+   */
+  tool: string;
+  /**
+   * The id of the LLM's tool call.
+   */
+  toolCallId: string;
   [k: string]: unknown;
 }
 /**

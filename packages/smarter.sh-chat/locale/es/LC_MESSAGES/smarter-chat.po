@@ -122,6 +122,30 @@ msgstr "Iniciar un chat nuevo"
 msgid "Attach a file"
 msgstr "Adjuntar un archivo"
 
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Tool call confirmation"
+msgstr "Confirmación de la llamada a la herramienta"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Allow %(tool)s of the %(server)s MCP server to run?"
+msgstr "¿Permitir que se ejecute %(tool)s del servidor MCP %(server)s?"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Arguments"
+msgstr "Argumentos"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Allow"
+msgstr "Permitir"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Deny"
+msgstr "Denegar"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Or send a new message to decline it."
+msgstr "O envía un mensaje nuevo para rechazarla."
+
 #: src/embed/EmbedApp.tsx
 msgid "Close %(label)s"
 msgstr "Cerrar %(label)s"
