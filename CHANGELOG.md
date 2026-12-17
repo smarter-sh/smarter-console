@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.10.2](https://github.com/smarter-sh/smarter-console/compare/v1.10.1...v1.10.2) (2026-12-17)
+
+### Bug Fixes
+
+* **guardrail-reports:** name the definition stage ([a6dbf59](https://github.com/smarter-sh/smarter-console/commit/a6dbf596be5155770b05d1e57f688d8ec62bb26a))
+* **guardrail-reports:** name the tool result and all stages ([5d10202](https://github.com/smarter-sh/smarter-console/commit/5d102023da49f0edfdbb2d5d69148866b77f5b4e))
+* **mcpclient-list:** approve or reject pinned tool definitions ([885805c](https://github.com/smarter-sh/smarter-console/commit/885805c5e7ec8daf57882c489e1658f6454eed07)), closes [#1290](https://github.com/smarter-sh/smarter-console/issues/1290)
+
 ## [1.10.1](https://github.com/smarter-sh/smarter-console/compare/v1.10.0...v1.10.1) (2026-12-16)
 
 ### Bug Fixes
