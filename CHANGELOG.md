@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.10.3](https://github.com/smarter-sh/smarter-console/compare/v1.10.2...v1.10.3) (2026-12-17)
+
+### Bug Fixes
+
+* **mcpclient-list:** add an Authorize button for oauth2 MCPClients ([d7f89c0](https://github.com/smarter-sh/smarter-console/commit/d7f89c0822f1bc3a2a602fbe21a989920fd165c2)), closes [smarter-sh/smarter#1289](https://github.com/smarter-sh/smarter/issues/1289)
+* **mcpclient-list:** extract the Authorize button's messages ([d82ef6e](https://github.com/smarter-sh/smarter-console/commit/d82ef6e9345085fddfdf39975c5021d4ef7044c3))
+* **smarter-chat:** ask to allow or deny MCP tool calls ([dc511d5](https://github.com/smarter-sh/smarter-console/commit/dc511d5895be8593d3aec2ce1e0db0012b2b8df4))
+
 ## [1.10.2](https://github.com/smarter-sh/smarter-console/compare/v1.10.1...v1.10.2) (2026-12-17)
 
 ### Bug Fixes
