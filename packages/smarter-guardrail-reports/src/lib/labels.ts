@@ -60,7 +60,13 @@ export const DISPOSITION_BADGES: Record<Disposition, string> = {
 
 /** The stages' names: what the guardrail screened. */
 export function stageNames(): Record<Stage, string> {
-  return { input: gettext("Prompt"), output: gettext("Reply"), both: gettext("Prompt and reply") };
+  return {
+    input: gettext("Prompt"),
+    output: gettext("Reply"),
+    tool: gettext("Tool result"),
+    both: gettext("Prompt and reply"),
+    all: gettext("Prompt, tool results and reply"),
+  };
 }
 
 /** The strategies' names. */
