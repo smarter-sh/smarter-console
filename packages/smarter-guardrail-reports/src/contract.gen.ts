@@ -106,7 +106,7 @@ export interface GuardrailDetailReport {
   severities: GuardrailSeverityRow[];
   severity: number;
   sources: GuardrailSourceRow[];
-  stage: "input" | "output" | "both";
+  stage: "input" | "output" | "tool" | "both" | "all" | "definition";
   stages: GuardrailStageRow[];
   start: string;
   strategy: "regex" | "keyword" | "detector" | "semantic" | "moderation" | "llm_judge";
@@ -223,7 +223,7 @@ export interface GuardrailStageRow {
    */
   monitored: number;
   redacted: number;
-  stage: "input" | "output" | "both";
+  stage: "input" | "output" | "tool" | "both" | "all" | "definition";
 }
 /**
  * What a set of events adds up to: ``events`` is its ``findings`` and its ``errors``.
@@ -333,7 +333,7 @@ export interface GuardrailReportEvent {
    * The LLMClient's or Proxy's name, or empty.
    */
   sourceName: string;
-  stage: "input" | "output" | "both";
+  stage: "input" | "output" | "tool" | "both" | "all" | "definition";
   strategy: "regex" | "keyword" | "detector" | "semantic" | "moderation" | "llm_judge";
 }
 /**

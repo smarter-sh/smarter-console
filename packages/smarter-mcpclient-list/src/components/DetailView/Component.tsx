@@ -3,8 +3,8 @@
  *
  * The Details tab of an MCPClient's detail, which the list opens when one of its rows is chosen (see
  * TabbedListView and ResourceDetail in @smarter/common): the MCPClient's description, status and actions, then how
- * it connects to its MCP server, how it authenticates, what it offers the LLM, what the server reported at the last
- * connection, and the metadata that every resource has.
+ * it connects to its MCP server, how it authenticates, what it offers the LLM, the tool definitions it pinned (see
+ * PinsSection), what the server reported at the last connection, and the metadata that every resource has.
  *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context for the actions.
@@ -25,6 +25,7 @@ import {
 } from "@smarter/common";
 
 import type { MCPClientDetailViewProps, MCPConnectionStatus } from "../../lib/Types";
+import PinsSection from "../PinsSection";
 import { Toolbar } from "../Toolbar";
 
 /** The badge class and label of each connection status. */
@@ -123,6 +124,14 @@ function DetailView({ sessionContext, object: mcpclient, onRequery, filtering }:
           help={gettext("Whether the MCP server's instructions are added to the system prompt.")}
         />
         <DetailField
+          label={gettext("Pins tool definitions")}
+          value={mcpclient.pinTools}
+          type="bool"
+          help={gettext(
+            "Whether the LLM is offered only the tool definitions that were approved. A new or changed one waits for a decision.",
+          )}
+        />
+        <DetailField
           label={gettext("Allowed tools")}
           wide
           help={gettext(
@@ -147,6 +156,8 @@ function DetailView({ sessionContext, object: mcpclient, onRequery, filtering }:
           )}
         </DetailField>
       </DetailSection>
+
+      {mcpclient.pinTools && <PinsSection sessionContext={sessionContext} mcpclient={mcpclient} />}
 
       <DetailSection title={gettext("MCP server")} icon="data">
         <DetailField

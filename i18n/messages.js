@@ -83,7 +83,7 @@ gettext("Tokens");
 gettext("Cost");
 // Translators: used in packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-common/src/reports/format.ts, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx
 gettext("Month");
-// Translators: used in packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/components/FailedRequests.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-common/src/reports/controls.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-console/src/routes/ReportsPage.tsx, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-dashboard-user-menu/src/components/ChangeProfile/Component.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountSummary.tsx, packages/smarter-account-reports/src/components/FailedRequests.tsx, packages/smarter-account-reports/src/components/UsersReport.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/components/Skeleton/Component.tsx, packages/smarter-common/src/reports/controls.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-console/src/routes/ReportsPage.tsx, packages/smarter-dashboard/src/components/TokenUsage/Chart.tsx, packages/smarter-dashboard-user-menu/src/components/ChangeProfile/Component.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx, packages/smarter-guardrail-reports/src/components/EventsList.tsx, packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
 gettext("Loading…");
 // Translators: used in packages/smarter-account-reports/src/components/AccountSummary.tsx
 gettext("Account summary");
@@ -177,7 +177,7 @@ gettext("Days active");
 gettext("Prompts");
 // Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/lib/progress.ts
 gettext("Manifests applied");
-// Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/progress.ts
+// Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
 gettext("Rejected");
 // Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/lib/progress.ts
 gettext("Platform errors");
@@ -3543,7 +3543,13 @@ gettext("Prompt");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts, packages/smarter-prompt-passthrough/src/components/LLMProviderPassthroughResponse/ResponseSummary.tsx
 gettext("Reply");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Tool result");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("Prompt and reply");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Prompt, tool results and reply");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("MCP tool definitions");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("Regular expression");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
@@ -4925,6 +4931,10 @@ gettext("Includes instructions");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Whether the MCP server's instructions are added to the system prompt.");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Pins tool definitions");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Whether the LLM is offered only the tool definitions that were approved. A new or changed one waits for a decision.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Allowed tools");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Glob patterns of the tool names to offer the LLM. When empty, every tool that the server advertises is offered.");
@@ -4960,6 +4970,52 @@ gettext("Last error");
 gettext("The error of the last failed connection.");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Whether the MCPClient is ready to serve requests.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Approved");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Approved on first sight");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("%(user)s, %(when)s");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Approved definition");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("New definition");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("New, never approved before");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Approve %(name)s");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Approve");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Reject %(name)s");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Reject");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Decided definitions");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("The LLM is offered a tool's approved definitions, and never a rejected one.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Definition");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("State");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Decided by");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("None yet.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Tool definitions");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Pinned definitions");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Awaiting a decision");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("A tool definition that is new or changed after the first catalog is withheld from the LLM until it is approved.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+ngettext("%(count)s definition awaits a decision.", "%(count)s definitions await a decision.", 1);
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("No definition awaits a decision.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/PinsSection/Component.tsx
+gettext("Decision");
 // Translators: used in packages/smarter-mcpclient-list/src/components/StatusBar/Component.tsx
 gettext("Ready: MCPClient is ready to serve requests");
 // Translators: used in packages/smarter-mcpclient-list/src/components/StatusBar/Component.tsx
@@ -5010,6 +5066,8 @@ gettext("Successfully renamed mcpclient");
 gettext("Failed to delete mcpclient (%(status)s): %(error)s");
 // Translators: used in packages/smarter-mcpclient-list/src/components/Toolbar/Component.tsx
 gettext("Successfully deleted mcpclient");
+// Translators: used in packages/smarter-mcpclient-list/src/lib/pins.ts
+gettext("The server's instructions");
 // Translators: used in packages/smarter-onboarding/src/components/Spotlight/Component.tsx
 gettext("Got it");
 // Translators: used in packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx

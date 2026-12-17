@@ -211,7 +211,7 @@
           "type": "array"
         },
         "stage": {
-          "enum": ["input", "output", "both"],
+          "enum": ["input", "output", "tool", "both", "all", "definition"],
           "title": "Stage",
           "type": "string"
         },
@@ -715,7 +715,7 @@
           "type": "string"
         },
         "stage": {
-          "enum": ["input", "output", "both"],
+          "enum": ["input", "output", "tool", "both", "all", "definition"],
           "title": "Stage",
           "type": "string"
         },
@@ -948,7 +948,7 @@
           "type": "integer"
         },
         "stage": {
-          "enum": ["input", "output", "both"],
+          "enum": ["input", "output", "tool", "both", "all", "definition"],
           "title": "Stage",
           "type": "string"
         }

@@ -18,7 +18,7 @@ import type { SessionContext, Sorting, Annotations, Tags, UserProfile, Filtering
 // ----------------------------------------------------------------------------
 // Guardrail Definition
 // ----------------------------------------------------------------------------
-export type GuardrailStage = "input" | "output" | "both";
+export type GuardrailStage = "input" | "output" | "tool" | "both" | "all" | "definition";
 
 export type GuardrailCategory =
   | "pii"

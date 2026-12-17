@@ -4,9 +4,9 @@
  */
 import { http, HttpResponse } from "msw";
 
-import type { MCPClient } from "../lib/Types";
+import type { MCPClient, MCPToolPin } from "../lib/Types";
 
-import { ACTIONS_URL as BASE, API_URL, makeObject, ownedObjects, sharedObjects } from "./fixtures";
+import { ACTIONS_URL as BASE, API_URL, makeObject, makePins, ownedObjects, pins, sharedObjects } from "./fixtures";
 
 /** The list api: the owned and shared objects. */
 export function listHandlers(owned: MCPClient[] = ownedObjects, shared: MCPClient[] = sharedObjects) {
@@ -30,4 +30,30 @@ export const actionHandlers = [
 /** The list api fails. */
 export const listErrorHandlers = [
   http.post(`${API_URL}:tab/`, () => HttpResponse.json({ error: "Database unavailable" }, { status: 500 })),
+];
+
+/** The pins api of every MCPClient, whose decisions succeed. */
+export function pinsHandlers(list: MCPToolPin[] = pins) {
+  return [
+    http.get("/api/v1/mcpclients/:hashedId/pins/", () => HttpResponse.json(makePins(list))),
+    http.post("/api/v1/mcpclients/:hashedId/pins/:pinId/:decision/", ({ params }) => {
+      const pin = list.find((each) => each.id === Number(params.pinId));
+      const state = params.decision === "approve" ? "approved" : "rejected";
+      return HttpResponse.json({ data: { ...pin, state, decidedBy: "admin" }, message: "Decided." });
+    }),
+  ];
+}
+
+/** The pins api fails, and so does a decision. */
+export const pinsErrorHandlers = [
+  http.get("/api/v1/mcpclients/:hashedId/pins/", () =>
+    HttpResponse.json({ detail: "MCPClient not found." }, { status: 404 }),
+  ),
+];
+
+/** A decision fails: the user doesn't own the MCPClient. */
+export const decisionErrorHandlers = [
+  http.post("/api/v1/mcpclients/:hashedId/pins/:pinId/:decision/", () =>
+    HttpResponse.json({ detail: "Not found." }, { status: 404 }),
+  ),
 ];

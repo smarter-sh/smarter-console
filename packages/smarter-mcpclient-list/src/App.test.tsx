@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ownedObjects, sessionContext, sharedObjects } from "@/mocks/fixtures";
-import { listErrorHandlers, listHandlers } from "@/mocks/handlers";
+import { listErrorHandlers, listHandlers, pinsHandlers } from "@/mocks/handlers";
 import { resourceDetailHandler } from "@test/resourceDetail";
 import { recordRequestPaths, resourceReportHandlers } from "@test/resourceReports";
 import { server } from "@test/server";
@@ -29,7 +29,7 @@ describe("App", () => {
   });
 
   it("opens an MCPClient's detail when its row is chosen", async () => {
-    server.use(...listHandlers(), resourceDetailHandler());
+    server.use(...listHandlers(), resourceDetailHandler(), ...pinsHandlers());
     const user = userEvent.setup();
     render(<App sessionContext={sessionContext} />);
 
@@ -42,7 +42,7 @@ describe("App", () => {
 
   it("shows an MCPClient's usage reports and history, from its kind's reports api", async () => {
     const paths = recordRequestPaths();
-    server.use(...listHandlers(), resourceDetailHandler(), ...resourceReportHandlers("mcpclient"));
+    server.use(...listHandlers(), resourceDetailHandler(), ...resourceReportHandlers("mcpclient"), ...pinsHandlers());
     const user = userEvent.setup();
     render(<App sessionContext={sessionContext} />);
 
