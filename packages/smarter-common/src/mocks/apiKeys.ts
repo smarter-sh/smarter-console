@@ -59,6 +59,7 @@ export function makeApiKey(
     owner: "admin",
     tags: [],
     annotations: {},
+    allowedNetworks: [],
     createdAt: "2026-06-01T12:00:00Z",
     expiresAt: null,
     lastUsedAt: "2026-06-30T09:15:00Z",
@@ -122,6 +123,7 @@ export const apiKeys: ApiKeyItem[] = [
   makeApiKey("6b1f9a52-1d1c-4c58-9b0e-1c1f2a3b4c5d", {
     name: "production_backend",
     description: "The order service's calls to OpenAI.",
+    allowedNetworks: ["203.0.113.0/24", "2001:db8::/32"],
     budgets: [makeBudget(1, { name: "daily_five_dollars" })],
   }),
   makeApiKey(

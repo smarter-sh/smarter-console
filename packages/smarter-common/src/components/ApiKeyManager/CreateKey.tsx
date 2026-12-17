@@ -1,13 +1,14 @@
 /**
  * Issuing a Smarter API key: a button that opens the form, and the dialog that shows the new key's secret token once.
  *
- * The form has every field that a key's metadata has: its name, description, tags, annotations and expiry, which is
- * never, a number of days, or the last day on which the key works. A key that the form issues is scoped to
+ * The form has every field that a key's metadata has: its name, description, tags, annotations, the networks it may be
+ * used from, and its expiry, which is never, a number of days, or the last day on which the key works. A key that the form issues is scoped to
  * resourceScope, when it is given, and else may call the whole Smarter api.
  *
  * Exports:
  * - CreateApiKeyButton: the button, the form and the token dialog.
- * - parseTags, parseAnnotations: the form's tags and annotations, as the api takes them.
+ * - parseTags, parseAnnotations, parseNetworks: the form's tags, annotations and networks, as the api takes them.
+ * - NetworksField: the field of a key's networks, which the key's card uses too.
  *
  * Usage:
  * <CreateApiKeyButton sessionContext={sessionContext} resourceScope={proxy.recordLocator} onCreated={reload} />
@@ -74,6 +75,48 @@ export function parseAnnotations(text: string): { annotations: Record<string, st
   return { annotations, invalid };
 }
 
+/**
+ * The networks that a networks field holds: CIDR ranges, separated by commas, spaces or lines, without repeats. The
+ * api checks them, and answers which one isn't a network.
+ *
+ * :param text: The field's text, e.g. "203.0.113.0/24, 2001:db8::/32".
+ * :returns: The networks.
+ */
+export function parseNetworks(text: string): string[] {
+  const networks: string[] = [];
+  for (const part of text.split(/[\s,]+/)) {
+    if (part && !networks.includes(part)) networks.push(part);
+  }
+  return networks;
+}
+
+/** The field of a key's networks, with its label and hint. */
+export function NetworksField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const fieldId = useId();
+  const hintId = useId();
+  return (
+    <>
+      <label htmlFor={fieldId} className="form-label">
+        {gettext("Allowed networks")}
+      </label>
+      <textarea
+        id={fieldId}
+        className="form-control font-monospace"
+        rows={2}
+        value={value}
+        aria-describedby={hintId}
+        placeholder={gettext("e.g. 203.0.113.0/24, 2001:db8::/32")}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <div id={hintId} className="form-text">
+        {gettext(
+          "The CIDR ranges that the key may be used from, separated by commas or lines. Empty for anywhere. A request from any other address is refused.",
+        )}
+      </div>
+    </>
+  );
+}
+
 /** Tomorrow, as an ISO date: the earliest last day that the form offers. */
 function tomorrow(): string {
   const date = new Date();
@@ -103,6 +146,7 @@ function CreateKeyDialog({
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [annotations, setAnnotations] = useState("");
+  const [networks, setNetworks] = useState("");
   const [expiry, setExpiry] = useState<number | null | "date">(null);
   const [lastDay, setLastDay] = useState("");
   const [formError, setFormError] = useState("");
@@ -129,6 +173,7 @@ function CreateKeyDialog({
       description: description.trim(),
       tags: parseTags(tags),
       annotations: parsed.annotations,
+      allowedNetworks: parseNetworks(networks),
       expiresInDays: typeof expiry === "number" ? expiry : null,
       expiresOn: expiry === ON_A_DATE ? lastDay : null,
     });
@@ -182,6 +227,7 @@ function CreateKeyDialog({
           placeholder={gettext("One key=value per line, e.g. acme.com/cost-center=4410")}
           onChange={(event) => setAnnotations(event.target.value)}
         />
+        <NetworksField value={networks} onChange={setNetworks} />
         <label htmlFor={expiryId} className="form-label">
           {gettext("Expires")}
         </label>

@@ -8,8 +8,9 @@
  * - A card for each key: its name, status, prefix, owner, tags, annotations and dates, when it was last used, to
  *   the minute, a chart of its tokens per day, its usage, and
  *   the budgets attached to it, each with a bar of what the key has spent against it, red when the budget blocks
- *   the key. A user who may manage the key attaches and detaches budgets, revokes or activates it, and deletes it.
- * - Issuing a key: its name, description, tags, annotations and expiry, then the key's secret token, shown once,
+ *   the key, and the networks it may be used from. A user who may manage the key attaches and detaches budgets,
+ *   changes its networks, revokes or activates it, and deletes it.
+ * - Issuing a key: its name, description, tags, annotations, networks and expiry, then the key's secret token, shown once,
  *   with a button that copies it and, when the caller gives one, a snippet that uses it. See CreateKey.tsx.
  *
  * Props:
@@ -34,8 +35,16 @@ import type { SessionContext } from "../../lib/Types";
 import type { ApiKeyBudget, ApiKeyBudgetOption, ApiKeyItem, ApiKeyUsageDay } from "../../contract.gen";
 import { AnnotationChips, TagChips } from "../MetadataChips/Component";
 
-import { attachBudget, deleteApiKey, detachBudget, fetchApiKeys, setApiKeyActive, type ApiKeyFilter } from "./api";
-import { CreateApiKeyButton } from "./CreateKey";
+import {
+  attachBudget,
+  deleteApiKey,
+  detachBudget,
+  fetchApiKeys,
+  setApiKeyActive,
+  setApiKeyNetworks,
+  type ApiKeyFilter,
+} from "./api";
+import { CreateApiKeyButton, NetworksField, parseNetworks } from "./CreateKey";
 import { budgetPercent, budgetTone, formatBudgetAmount, formatCost, formatCount, formatPeriod, totals } from "./format";
 import "./styles.css";
 
@@ -205,12 +214,51 @@ function AttachBudget({
   );
 }
 
+/** The dialog that changes the networks a key may be used from. */
+function NetworksDialog({
+  apiKey,
+  error,
+  onSave,
+  onCancel,
+}: {
+  apiKey: ApiKeyItem;
+  error: string;
+  onSave: (allowedNetworks: string[]) => void;
+  onCancel: () => void;
+}) {
+  const [networks, setNetworks] = useState(apiKey.allowedNetworks.join("\n"));
+  return (
+    <Modal
+      show
+      title={interpolate(gettext("Allowed networks of %(name)s"), { name: apiKey.name })}
+      onOk={() => onSave(parseNetworks(networks))}
+      onCancel={onCancel}
+    >
+      <form
+        className="smarter-apikey-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave(parseNetworks(networks));
+        }}
+      >
+        <NetworksField value={networks} onChange={setNetworks} />
+        {error && (
+          <div className="alert alert-danger mt-4 mb-0" role="alert">
+            {error}
+          </div>
+        )}
+      </form>
+    </Modal>
+  );
+}
+
 /** A key's card. */
 function ApiKeyCard({
   apiKey,
   budgetOptions,
   busy,
   onActive,
+  onNetworks,
   onDelete,
   onAttach,
   onDetach,
@@ -219,6 +267,7 @@ function ApiKeyCard({
   budgetOptions: ApiKeyBudgetOption[];
   busy: boolean;
   onActive: (isActive: boolean) => void;
+  onNetworks: () => void;
   onDelete: () => void;
   onAttach: (budgetId: number) => void;
   onDetach: (budgetId: number) => void;
@@ -305,6 +354,27 @@ function ApiKeyCard({
             <AnnotationChips annotations={apiKey.annotations} />
           </dd>
         </div>
+        <div>
+          <dt>{gettext("Allowed networks")}</dt>
+          <dd className="smarter-apikey-networks">
+            {apiKey.allowedNetworks.length ? (
+              apiKey.allowedNetworks.map((network) => <code key={network}>{network}</code>)
+            ) : (
+              <span className="smarter-apikey-muted">{gettext("Anywhere")}</span>
+            )}
+            {apiKey.canManage && (
+              <button
+                type="button"
+                className="btn btn-sm btn-icon btn-light"
+                aria-label={interpolate(gettext("Change the allowed networks of %(name)s"), { name: apiKey.name })}
+                disabled={busy}
+                onClick={onNetworks}
+              >
+                <i className="ki-outline ki-pencil fs-6" aria-hidden="true" />
+              </button>
+            )}
+          </dd>
+        </div>
       </dl>
       <div className="smarter-apikey-usage">
         <UsageSparkline days={usage.days} />
@@ -373,6 +443,7 @@ export default function ApiKeyManager({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<ApiKeyItem | null>(null);
+  const [networksOf, setNetworksOf] = useState<ApiKeyItem | null>(null);
 
   /** Runs a change, then reloads the keys, or shows why the change failed. */
   const change = async (action: () => Promise<unknown>): Promise<boolean> => {
@@ -444,6 +515,10 @@ export default function ApiKeyManager({
             budgetOptions={list.budgets}
             busy={busy}
             onActive={(isActive) => void change(() => setApiKeyActive(sessionContext, apiKey.keyId, isActive))}
+            onNetworks={() => {
+              setError("");
+              setNetworksOf(apiKey);
+            }}
             onDelete={() => setDeleting(apiKey)}
             onAttach={(budgetId) => void change(() => attachBudget(sessionContext, apiKey.keyId, budgetId))}
             onDetach={(budgetId) => void change(() => detachBudget(sessionContext, apiKey.keyId, budgetId))}
@@ -457,6 +532,20 @@ export default function ApiKeyManager({
             {mayCreate && ` ${gettext("Create one to call it from your own code.")}`}
           </p>
         </div>
+      )}
+
+      {networksOf && (
+        <NetworksDialog
+          apiKey={networksOf}
+          error={error}
+          onSave={(allowedNetworks) => {
+            const keyId = networksOf.keyId;
+            void change(() => setApiKeyNetworks(sessionContext, keyId, allowedNetworks)).then((saved) => {
+              if (saved) setNetworksOf(null);
+            });
+          }}
+          onCancel={() => setNetworksOf(null)}
+        />
       )}
 
       {deleting && (

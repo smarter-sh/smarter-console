@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseAnnotations, parseTags } from "./CreateKey";
+import { parseAnnotations, parseNetworks, parseTags } from "./CreateKey";
 
 describe("parseTags", () => {
   it("splits on commas, and drops blanks and repeats", () => {
@@ -22,5 +22,16 @@ describe("parseAnnotations", () => {
       annotations: { ok: "1" },
       invalid: ["no equals", "=value"],
     });
+  });
+});
+
+describe("parseNetworks", () => {
+  it("splits on commas, spaces and lines, and drops blanks and repeats", () => {
+    expect(parseNetworks(" 203.0.113.0/24,2001:db8::/32\n\n10.8.0.0/16 203.0.113.0/24, ")).toEqual([
+      "203.0.113.0/24",
+      "2001:db8::/32",
+      "10.8.0.0/16",
+    ]);
+    expect(parseNetworks("")).toEqual([]);
   });
 });
