@@ -3551,6 +3551,8 @@ gettext("Prompt, tool results and reply");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("MCP tool definitions");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Tool call arguments");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("Regular expression");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("Keywords");
