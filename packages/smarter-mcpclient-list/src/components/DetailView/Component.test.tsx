@@ -66,6 +66,53 @@ describe("DetailView", () => {
     expect(screen.queryByRole("heading", { name: "Tool definitions" })).not.toBeInTheDocument();
   });
 
+  it("offers to authorize an oauth2 MCPClient that Smarter never authorized", () => {
+    render(
+      <DetailView
+        sessionContext={sessionContext}
+        object={makeObject(5, { authType: "oauth2", authorizeUrl: "/mcpclient/mcpclients/hashed5/authorize/" })}
+        onRequery={() => {}}
+      />,
+    );
+    expect(screen.getByText("Not authorized")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Authorize" })).toHaveAttribute(
+      "href",
+      "/mcpclient/mcpclients/hashed5/authorize/",
+    );
+  });
+
+  it("shows where an oauth2 MCPClient was authorized, and offers to authorize it again", () => {
+    const server = {
+      resource: "https://mcp.example.com/mcp",
+      issuer: "https://auth.example.com/",
+      authorizationEndpoint: "https://auth.example.com/authorize",
+      tokenEndpoint: "https://auth.example.com/token",
+      scope: "read",
+      clientId: "smarter",
+      clientSecret: null,
+      tokenEndpointAuthMethod: "none",
+      issParameterSupported: false,
+    };
+    render(
+      <DetailView
+        sessionContext={sessionContext}
+        object={makeObject(6, {
+          authType: "oauth2",
+          authorizeUrl: "/mcpclient/mcpclients/hashed6/authorize/",
+          oauth: { config: { scope: null, clientId: null, clientSecret: null }, server },
+        })}
+        onRequery={() => {}}
+      />,
+    );
+    expect(screen.getByText("Authorized at https://auth.example.com/")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Authorize again" })).toBeInTheDocument();
+  });
+
+  it("shows no OAuth field for another authType", () => {
+    render(<DetailView sessionContext={sessionContext} object={makeObject(7)} onRequery={() => {}} />);
+    expect(screen.queryByText("OAuth")).not.toBeInTheDocument();
+  });
+
   it.each([
     ["disconnected", "Disconnected"],
     ["unconfigured", "Not yet connected"],

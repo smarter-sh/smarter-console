@@ -24,6 +24,33 @@ export type MCPAuthType = "none" | "api_key" | "oauth2" | "bearer_token";
 
 export type MCPConnectionStatus = "unconfigured" | "connected" | "disconnected" | "error";
 
+/** An oauth2 MCPClient's OAuth settings, from its manifest's spec.config.oauth. */
+export type MCPClientOAuthConfig = {
+  scope: string | null;
+  clientId: string | null;
+  /** The name of the Secret that holds clientId's client secret. */
+  clientSecret: string | null;
+};
+
+/** What Smarter learned when it authorized an oauth2 MCPClient: its authorization server. Never a token. */
+export type MCPClientOAuthServer = {
+  resource: string;
+  issuer: string;
+  authorizationEndpoint: string;
+  tokenEndpoint: string;
+  scope: string | null;
+  clientId: string;
+  clientSecret: string | null;
+  tokenEndpointAuthMethod: string;
+  issParameterSupported: boolean;
+};
+
+/** An MCPClient's oauth field: server is null until Smarter authorizes it. */
+export type MCPClientOAuth = {
+  config: MCPClientOAuthConfig;
+  server: MCPClientOAuthServer | null;
+};
+
 export type MCPClient = {
   id: number;
   hashedId: string;
@@ -54,6 +81,9 @@ export type MCPClient = {
   authType: MCPAuthType;
   credentials: string; // Secret name/slug reference
   apiKeyHeader: string;
+  oauth: MCPClientOAuth;
+  /** For an oauth2 MCPClient, the page that authorizes it at its MCP server's authorization server. */
+  authorizeUrl: string | null;
 
   // --- capability scope ---
   allowedTools: string[];
