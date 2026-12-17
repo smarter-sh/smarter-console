@@ -34,6 +34,8 @@ import type {
   Contract,
   LLMClientConfig,
   ProviderRequest,
+  ToolConfirmation,
+  ToolDecision,
 } from "../types";
 import { getCookie, setCookie } from "./cookie";
 import { SenderRoleEnum } from "./enums";
@@ -60,6 +62,8 @@ export class SmarterApiError extends Error {
 export interface PromptResult {
   messages: ApiMessage[];
   error: string | null;
+  /** The MCP tool call that the prompt paused for, until the user allows or denies it. Version 2 only. */
+  confirmation?: ToolConfirmation | null;
 }
 
 /** A step of a prompt that is still running, e.g. a tool call. */
@@ -395,14 +399,34 @@ function failedPrompt(messages: ApiMessage[], error: string): PromptResult {
   };
 }
 
+/** Whether a value from the platform is a tool call that waits for the user: it has a toolCallId, a server and a tool. */
+function isToolConfirmation(value: unknown): value is ToolConfirmation {
+  if (!value || typeof value !== "object") return false;
+  const confirmation = value as Record<string, unknown>;
+  return (
+    typeof confirmation.toolCallId === "string" &&
+    typeof confirmation.server === "string" &&
+    typeof confirmation.tool === "string"
+  );
+}
+
 /** The result of a prompt, from a version 2 response. */
 function promptResultV2(json: Record<string, unknown>, response: ResponseStatus): PromptResult {
-  const data = json.data as { status?: number; messages?: ApiMessage[]; completion?: Record<string, unknown> | null };
+  const data = json.data as {
+    status?: number;
+    messages?: ApiMessage[];
+    completion?: Record<string, unknown> | null;
+    confirmation?: ToolConfirmation | null;
+  };
   const messages = Array.isArray(data.messages) ? data.messages : [];
   const ok = response.status >= 200 && response.status < 300 && !json.error;
   if (ok) {
     const truncated = maxTokensMessage(data.completion);
-    return { messages: truncated ? [...messages, truncated] : messages, error: null };
+    const result: PromptResult = { messages: truncated ? [...messages, truncated] : messages, error: null };
+    if (isToolConfirmation(data.confirmation)) {
+      result.confirmation = data.confirmation;
+    }
+    return result;
   }
   return failedPrompt(messages, errorMessage(json, response));
 }
@@ -436,6 +460,9 @@ function promptResult(json: Record<string, unknown>, response: ResponseStatus): 
  *
  * With onProgress, the prompt's progress is requested as Server-Sent Events, and each step is
  * passed to onProgress while the prompt runs.
+ *
+ * With a decision, the prompt answers the tool call that the session's last prompt paused for, and continues it. The
+ * platform then ignores the messages.
  */
 export async function fetchPrompt(
   config: ChatConfig,
@@ -443,6 +470,7 @@ export async function fetchPrompt(
   cookies: ChatCookies,
   context: ClientContext,
   onProgress?: (event: PromptProgressEvent) => void,
+  decision?: ToolDecision,
 ): Promise<PromptResult> {
   // the configuration's session, which the platform chose, rather than the cookie's: the page can read another
   // LLMClient's session key from a cookie of a shorter path, which would start a new session on every prompt.
@@ -451,7 +479,10 @@ export async function fetchPrompt(
   if (onProgress) {
     headers.Accept = `${textEventStream}, ${applicationJson}`;
   }
-  const init = requestInitFactory(headers, { session_key: sessionKey, messages });
+  const body = decision
+    ? { session_key: sessionKey, messages, confirmation: decision }
+    : { session_key: sessionKey, messages };
+  const init = requestInitFactory(headers, body);
   const response = await fetch(urlFactory(config.llmclient.url_llmclient, null, sessionKey), init);
 
   const contentType = response.headers.get("content-type") ?? "";

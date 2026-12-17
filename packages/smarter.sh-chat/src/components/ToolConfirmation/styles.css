@@ -1,0 +1,54 @@
+/* An MCP tool call that waits for the user to allow or deny it. */
+.smarter-chat-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  font-family: var(--smarter-chat-font-family, inherit);
+}
+
+.smarter-chat-confirmation-question,
+.smarter-chat-confirmation-hint {
+  margin: 0;
+}
+
+.smarter-chat-confirmation-hint {
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
+.smarter-chat-confirmation-arguments {
+  margin: 0;
+  padding: 0.5em;
+  max-height: 12em;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.85em;
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: rgb(0 0 0 / 5%);
+}
+
+.smarter-chat-confirmation-actions {
+  display: flex;
+  gap: 0.5em;
+}
+
+.smarter-chat-confirmation-actions button {
+  padding: 0.3em 1em;
+  border: 1px solid currentcolor;
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.smarter-chat-confirmation-actions .smarter-chat-confirmation-allow {
+  border-color: #198754;
+  background: #198754;
+  color: #fff;
+}
+
+.smarter-chat-confirmation-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

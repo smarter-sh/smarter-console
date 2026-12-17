@@ -212,6 +212,29 @@ export function promptResponse(
   };
 }
 
+/** An MCP tool call that waits for the user to allow or deny it. */
+export const toolConfirmation: Contract.PromptChatApiToolConfirmation = {
+  toolCallId: "call_Xb3k9",
+  server: "github",
+  tool: "create_issue",
+  arguments: { title: "Fix the login page", labels: ["bug"] },
+};
+
+const CONFIRMATION_MESSAGES: ApiMessage[] = [
+  {
+    role: "smarter",
+    content: "Waiting for you to allow create_issue of the github MCP server to run. Send a new message to decline it.",
+  },
+];
+
+/** The response of a prompt that paused for the user to allow or deny an MCP tool call. */
+export function promptConfirmationResponse(confirmation: Contract.PromptChatApiToolConfirmation = toolConfirmation) {
+  const response = promptResponse(CONFIRMATION_MESSAGES, 200, {
+    choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: null } }],
+  });
+  return { ...response, data: { ...response.data, confirmation } };
+}
+
 /**
  * The prompt api's response, version 1: an AWS Lambda style response, whose body is a JSON string,
  * with Smarter's messages in body.smarter.messages.

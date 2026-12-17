@@ -53,6 +53,8 @@ export function makeObject(id: number, overrides: Partial<MCPClient> = {}): MCPC
     authType: "api_key",
     credentials: "example_mcp_api_key",
     apiKeyHeader: "Authorization",
+    oauth: { config: { scope: null, clientId: null, clientSecret: null }, server: null },
+    authorizeUrl: null,
     allowedTools: [],
     allowedResources: [],
     includeInstructions: true,

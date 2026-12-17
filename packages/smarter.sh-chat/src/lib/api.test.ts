@@ -22,6 +22,8 @@ import {
   promptResponseV1,
   providerRequestResponse,
   responseMessages,
+  promptConfirmationResponse,
+  toolConfirmation,
 } from "@/mocks/fixtures";
 import type { ChatConfig, ChatCookies, ClientContext } from "@/types";
 import { server } from "@test/server";
@@ -303,6 +305,32 @@ describe("fetchPrompt", () => {
     expect(result).toEqual({ messages: responseMessages, error: null });
     expect(body).toEqual({ session_key: SESSION_KEY, messages });
     expect(url).toContain(`session_key=${SESSION_KEY}`);
+  });
+
+  it("returns the tool call that a prompt paused for, and sends the user's answer", async () => {
+    let body: unknown;
+    server.use(
+      http.post(PROMPT_URL, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(promptConfirmationResponse());
+      }),
+    );
+    const result = await fetchPrompt(config, [], cookies, context);
+    expect(result.confirmation).toEqual(toolConfirmation);
+    const decision = { toolCallId: "call_Xb3k9", decision: "allow" as const };
+    await fetchPrompt(config, [], cookies, context, undefined, decision);
+    expect(body).toEqual({ session_key: SESSION_KEY, messages: [], confirmation: decision });
+  });
+
+  it("ignores a confirmation that is not a tool call", async () => {
+    const invalid = { toolCallId: "call_1", server: 42, tool: "create_issue" };
+    server.use(
+      http.post(PROMPT_URL, () =>
+        HttpResponse.json(promptConfirmationResponse(invalid as unknown as typeof toolConfirmation)),
+      ),
+    );
+    const result = await fetchPrompt(config, [], cookies, context);
+    expect(result.confirmation).toBeUndefined();
   });
 
   it("sends the configuration's session key, not another session's from the cookie", async () => {

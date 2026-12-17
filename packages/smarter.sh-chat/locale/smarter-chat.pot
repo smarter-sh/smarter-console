@@ -122,6 +122,30 @@ msgstr ""
 msgid "Attach a file"
 msgstr ""
 
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Tool call confirmation"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Allow %(tool)s of the %(server)s MCP server to run?"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Arguments"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Allow"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Deny"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Or send a new message to decline it."
+msgstr ""
+
 #: src/embed/EmbedApp.tsx
 msgid "Close %(label)s"
 msgstr ""

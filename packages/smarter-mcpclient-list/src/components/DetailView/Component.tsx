@@ -3,7 +3,8 @@
  *
  * The Details tab of an MCPClient's detail, which the list opens when one of its rows is chosen (see
  * TabbedListView and ResourceDetail in @smarter/common): the MCPClient's description, status and actions, then how
- * it connects to its MCP server, how it authenticates, what it offers the LLM, the tool definitions it pinned (see
+ * it connects to its MCP server, how it authenticates (with an Authorize button for an oauth2 MCPClient, which
+ * runs the MCP authorization specification's OAuth flow), what it offers the LLM, the tool definitions it pinned (see
  * PinsSection), what the server reported at the last connection, and the metadata that every resource has.
  *
  * Props:
@@ -21,10 +22,11 @@ import {
   DetailSection,
   DetailValue,
   gettext,
+  interpolate,
   ResourceMetadataSection,
 } from "@smarter/common";
 
-import type { MCPClientDetailViewProps, MCPConnectionStatus } from "../../lib/Types";
+import type { MCPClient, MCPClientDetailViewProps, MCPConnectionStatus } from "../../lib/Types";
 import PinsSection from "../PinsSection";
 import { Toolbar } from "../Toolbar";
 
@@ -40,6 +42,39 @@ function connectionStatus(status: MCPConnectionStatus): { badge: string; label: 
     default:
       return { badge: "badge-light", label: gettext("Not yet connected") };
   }
+}
+
+/**
+ * An oauth2 MCPClient's authorization: whether Smarter authorized it, at which issuer, and a button that authorizes it
+ * (again). The button is a link: the browser leaves for the authorization server, and comes back to the MCPClient's
+ * manifest page.
+ */
+function OAuthField({ mcpclient }: { mcpclient: MCPClient }) {
+  const server = mcpclient.oauth?.server;
+  return (
+    <DetailField
+      label={gettext("OAuth")}
+      wide
+      help={gettext(
+        "Authorize asks the MCP server's authorization server for an access token, which Smarter keeps in the credentials Secret and refreshes. Until then, the Secret's value is sent as it is.",
+      )}
+    >
+      <div className="d-flex align-items-center gap-3 flex-wrap">
+        {server ? (
+          <span className="text-gray-800">
+            {interpolate(gettext("Authorized at %(issuer)s"), { issuer: server.issuer })}
+          </span>
+        ) : (
+          <span className="text-gray-600">{gettext("Not authorized")}</span>
+        )}
+        {mcpclient.authorizeUrl && (
+          <a className="btn btn-sm btn-light-primary" href={mcpclient.authorizeUrl}>
+            {server ? gettext("Authorize again") : gettext("Authorize")}
+          </a>
+        )}
+      </div>
+    </DetailField>
+  );
 }
 
 function DetailView({ sessionContext, object: mcpclient, onRequery, filtering }: MCPClientDetailViewProps) {
@@ -94,6 +129,7 @@ function DetailView({ sessionContext, object: mcpclient, onRequery, filtering }:
             help={gettext("The name of the Secret that holds the credential. Its value is never shown.")}
           />
         )}
+        {mcpclient.authType === "oauth2" && <OAuthField mcpclient={mcpclient} />}
         {mcpclient.authType === "api_key" && (
           <DetailField
             label={gettext("API key header")}

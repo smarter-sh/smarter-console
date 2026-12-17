@@ -89,8 +89,17 @@ import {
   sizeUnsizedImage,
   toggleMetadataMessages,
 } from "@/lib/messages";
-import type { ChatConfig, ChatCookies, ChatMessage, ClientContext, SmarterChatProps } from "@/types";
+import type {
+  ChatConfig,
+  ChatCookies,
+  ChatMessage,
+  ClientContext,
+  SmarterChatProps,
+  ToolConfirmation as ToolConfirmationType,
+  ToolDecision,
+} from "@/types";
 import AppTitle from "@/components/AppTitle";
+import ToolConfirmation from "@/components/ToolConfirmation";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import {
   BanterSparkleIcon,
@@ -146,6 +155,8 @@ function SmarterChat({
   // e.g. on a page that embeds the chat, the thread is the conversation, as the LLMClient's users see it.
   const [showMetadata, setShowMetadata] = useState(toggleMetadata);
   const [isTyping, setIsTyping] = useState(false);
+  // the MCP tool call that the last prompt paused for, until the user allows or denies it.
+  const [confirmation, setConfirmation] = useState<ToolConfirmationType | null>(null);
   // while the provider request downloads, its button is disabled.
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<PromptProgressEvent[]>([]);
@@ -259,6 +270,7 @@ function SmarterChat({
       setMessages(toggleMetadataMessages(thread, toggleMetadata, MetadataRolesEnum));
       setShowMetadata(toggleMetadata);
       setIsTyping(false);
+      setConfirmation(null);
       debug("chat started", newConfig);
     } catch (error) {
       console.error(`${loggerPrefix} Failed to fetch the configuration:`, error);
@@ -335,7 +347,7 @@ function SmarterChat({
   };
 
   // while a prompt runs, its first line of banter after BANTER_DELAY_MS, then a new one every BANTER_INTERVAL_MS,
-  // whatever its progress events. sendMessage() removes the bubble when the prompt finishes.
+  // whatever its progress events. runPrompt() removes the bubble when the prompt finishes.
   useEffect(() => {
     if (!isTyping) return undefined;
     let interval: ReturnType<typeof setInterval> | undefined;
@@ -375,11 +387,23 @@ function SmarterChat({
     }
   }
 
-  /** Sends the thread, with the user's new message, to the prompt api. */
+  /** Sends the thread, with the user's new message, to the prompt api. A tool call that waits is declined. */
   async function sendMessage(text: string) {
-    if (!config) return;
     const thread = [...messages, messageFactory(text, SenderRoleEnum.USER)];
+    await runPrompt(thread);
+  }
+
+  /** Answers the tool call that the last prompt paused for, which continues that prompt. */
+  async function answerConfirmation(decision: ToolDecision) {
+    debug("tool call confirmation", decision);
+    await runPrompt(messages, decision);
+  }
+
+  /** Sends a prompt, and adds its messages to the thread. */
+  async function runPrompt(thread: ChatMessage[], decision?: ToolDecision) {
+    if (!config) return;
     setMessages(thread);
+    setConfirmation(null);
     setIsTyping(true);
     setProgress([]);
     const onProgress = streamProgress
@@ -389,13 +413,15 @@ function SmarterChat({
         }
       : undefined;
     try {
-      const result = await fetchPrompt(config, chatMessages2RequestMessages(thread), cookies, context, onProgress);
+      const requestMessages = chatMessages2RequestMessages(thread);
+      const result = await fetchPrompt(config, requestMessages, cookies, context, onProgress, decision);
       const responseMessages = result.messages.map((message) => {
         const chatMessage = messageFactory(message.content, message.role, message);
         const hidden = isMetadataMessage(chatMessage, MetadataRolesEnum) && !showMetadata;
         return hidden ? { ...chatMessage, display: false } : chatMessage;
       });
       setMessages((previous) => [...previous, ...responseMessages]);
+      setConfirmation(result.confirmation ?? null);
       debug("prompt response", result);
       // the prompt changed the session's history: its tool calls, if the page asks for them, or else
       // when it next does.
@@ -607,6 +633,25 @@ function SmarterChat({
                           }}
                         />
                       ))}
+                    {confirmation && !isTyping && (
+                      <Message
+                        className="smarter-chat-confirmation-message"
+                        model={{
+                          type: "custom",
+                          sender: SenderRoleEnum.SMARTER,
+                          direction: "incoming",
+                          position: "single",
+                        }}
+                      >
+                        <Message.CustomContent>
+                          <ToolConfirmation
+                            confirmation={confirmation}
+                            onDecision={(answer) => void answerConfirmation(answer)}
+                            disabled={!isReady}
+                          />
+                        </Message.CustomContent>
+                      </Message>
+                    )}
                     {isTyping && banter && (
                       <Message
                         className="smarter-chat-banter-message"
