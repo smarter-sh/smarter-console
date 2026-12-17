@@ -4899,6 +4899,18 @@ gettext("Connection error");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Not yet connected");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("OAuth");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Authorize asks the MCP server's authorization server for an access token, which Smarter keeps in the credentials Secret and refreshes. Until then, the Secret's value is sent as it is.");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Authorized at %(issuer)s");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Not authorized");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Authorize again");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
+gettext("Authorize");
+// Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Transport");
 // Translators: used in packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx
 gettext("Timeout (seconds)");
