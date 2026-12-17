@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { makeObject, ownedObjects, sessionContext } from "@/mocks/fixtures";
-import { actionHandlers } from "@/mocks/handlers";
+import { actionHandlers, pinsHandlers } from "@/mocks/handlers";
 
 import DetailView from "@/components/DetailView/Component";
 
@@ -14,7 +14,7 @@ const meta = {
     object: ownedObjects[0],
     onRequery: () => {},
   },
-  parameters: { msw: { handlers: actionHandlers } },
+  parameters: { msw: { handlers: [...actionHandlers, ...pinsHandlers()] } },
 } satisfies Meta<typeof DetailView>;
 
 export default meta;
@@ -34,6 +34,12 @@ export const ConnectionError: Story = {
       allowedTools: ["search_*"],
       allowedResources: ["docs://*"],
       lastError: "Connection refused",
+      pinTools: false,
     }),
   },
+};
+
+/** An MCPClient whose definitions were all decided. */
+export const NothingPending: Story = {
+  parameters: { msw: { handlers: [...actionHandlers, ...pinsHandlers([])] } },
 };

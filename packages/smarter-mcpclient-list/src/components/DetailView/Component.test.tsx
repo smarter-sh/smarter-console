@@ -1,18 +1,29 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeObject, sessionContext } from "@/mocks/fixtures";
+import { pinsHandlers } from "@/mocks/handlers";
+import { server } from "@test/server";
 
 import DetailView from "@/components/DetailView/Component";
 
 describe("DetailView", () => {
+  beforeEach(() => server.use(...pinsHandlers()));
+
   it("shows the MCPClient's description, sections and metadata", () => {
     render(<DetailView sessionContext={sessionContext} object={makeObject(1)} onRequery={() => {}} />);
     expect(screen.getByText("An example, number 1.")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByText("Connected")).toBeInTheDocument();
-    for (const title of ["Connection", "Authentication", "Capabilities", "MCP server", "Metadata"]) {
+    for (const title of [
+      "Connection",
+      "Authentication",
+      "Capabilities",
+      "Tool definitions",
+      "MCP server",
+      "Metadata",
+    ]) {
       expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: /https:\/\/mcp\.example\.com\/mcp/ })).toBeInTheDocument();
@@ -38,6 +49,7 @@ describe("DetailView", () => {
           allowedTools: ["search_*"],
           allowedResources: ["docs://*"],
           lastError: "Connection refused",
+          pinTools: false,
         })}
         onRequery={() => {}}
       />,
@@ -51,6 +63,7 @@ describe("DetailView", () => {
     expect(screen.getByText("search_*")).toBeInTheDocument();
     expect(screen.getByText("docs://*")).toBeInTheDocument();
     expect(screen.getByText("Connection refused")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Tool definitions" })).not.toBeInTheDocument();
   });
 
   it.each([

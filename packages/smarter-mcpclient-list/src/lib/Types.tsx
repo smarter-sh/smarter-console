@@ -60,6 +60,10 @@ export type MCPClient = {
   allowedResources: string[];
   includeInstructions: boolean;
   cacheTtl: number; // seconds
+  /** Whether the LLM is offered only approved tool definitions. See MCPToolPin. */
+  pinTools: boolean;
+  /** Whether the next catalog that Smarter reads is approved without a decision, e.g. after a connection change. */
+  trustNextCatalog: boolean;
 
   // --- lifecycle ---
   isActive: boolean;
@@ -73,6 +77,44 @@ export type MCPClient = {
   lastConnectedAt: string | null;
   lastError: string | null;
 };
+
+// ----------------------------------------------------------------------------
+// Pinned tool definitions: smarter.apps.mcpclient.contract.models.MCPClientApiPin(s)
+// ----------------------------------------------------------------------------
+export type MCPToolPinKind = "tool" | "instructions";
+
+export type MCPToolPinState = "approved" | "pending" | "rejected";
+
+/** What an MCP server said about a tool, or its instructions, as the LLM would read it. */
+export type MCPToolDefinition = Record<string, unknown>;
+
+/** One definition of a tool, or of the server's instructions, and whether the LLM may be offered it. */
+export type MCPToolPin = {
+  id: number;
+  kind: MCPToolPinKind;
+  /** The tool's name. Empty for the instructions. */
+  name: string;
+  fingerprint: string;
+  definition: MCPToolDefinition;
+  /** The newest other approved definition of the same tool or instructions, to compare with. */
+  previousDefinition: MCPToolDefinition | null;
+  state: MCPToolPinState;
+  /** Who approved or rejected it, or null if it was approved on first sight. */
+  decidedBy: string | null;
+  decidedAt: string | null;
+  createdAt: string | null;
+};
+
+/** An MCPClient's pins, newest first. */
+export type MCPToolPins = {
+  name: string;
+  pinTools: boolean;
+  /** How many of the MCPClient's definitions await a decision. */
+  pending: number;
+  pins: MCPToolPin[];
+};
+
+export type MCPToolPinDecision = "approve" | "reject";
 
 // ----------------------------------------------------------------------------
 // Component Props Interfaces
