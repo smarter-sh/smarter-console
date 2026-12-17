@@ -66,6 +66,7 @@ export function stageNames(): Record<Stage, string> {
     tool: gettext("Tool result"),
     both: gettext("Prompt and reply"),
     all: gettext("Prompt, tool results and reply"),
+    definition: gettext("MCP tool definitions"),
   };
 }
 
