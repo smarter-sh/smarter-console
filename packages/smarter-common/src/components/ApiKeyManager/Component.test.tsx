@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -61,6 +61,8 @@ describe("ApiKeyManager", () => {
     const shared = await card("staff_notebook");
     expect(within(shared).queryByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
     expect(within(shared).queryByRole("combobox", { name: "Attach a budget" })).not.toBeInTheDocument();
+    expect(within(production).getByText("203.0.113.0/24")).toBeInTheDocument();
+    expect(within(revoked).getByText("Anywhere")).toBeInTheDocument();
     // three of the four keys are active.
     expect(screen.getByRole("group", { name: "Active keys" })).toHaveTextContent("3");
   });
@@ -95,6 +97,7 @@ describe("ApiKeyManager", () => {
       description: "For the demo.",
       tags: [],
       annotations: {},
+      allowedNetworks: [],
       expiresInDays: 30,
       expiresOn: null,
       resourceScope: API_KEY_SCOPE,
@@ -115,6 +118,7 @@ describe("ApiKeyManager", () => {
     await user.type(within(dialog).getByLabelText("Name"), "tagged_key");
     await user.type(within(dialog).getByLabelText("Tags"), "team-data, notebook, team-data");
     await user.type(within(dialog).getByLabelText("Annotations"), "acme.com/cost-center=4410");
+    await user.type(within(dialog).getByLabelText("Allowed networks"), "203.0.113.0/24,{enter}2001:db8::/32");
     await user.selectOptions(within(dialog).getByLabelText("Expires"), "On a date…");
     const lastDay = within(dialog).getByLabelText("Last day on which the key works (UTC)");
     await user.type(lastDay, "2030-01-31");
@@ -126,10 +130,45 @@ describe("ApiKeyManager", () => {
       description: "",
       tags: ["team-data", "notebook"],
       annotations: { "acme.com/cost-center": "4410" },
+      allowedNetworks: ["203.0.113.0/24", "2001:db8::/32"],
       expiresInDays: null,
       expiresOn: "2030-01-31",
       resourceScope: API_KEY_SCOPE,
     });
+  });
+
+  it("changes the networks that a key may be used from, and shows the api's refusal", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(...apiKeyHandlers());
+    renderManager();
+    const production = await card("production_backend");
+    await user.click(
+      within(production).getByRole("button", { name: "Change the allowed networks of production_backend" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Allowed networks of production_backend" });
+    const field = within(dialog).getByLabelText("Allowed networks");
+    expect(field).toHaveValue("203.0.113.0/24\n2001:db8::/32");
+    await user.clear(field);
+    await user.type(field, "10.8.0.0/16");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /Allowed networks of/ })).not.toBeInTheDocument());
+    const patched = requests.find((request) => request.method === "PATCH");
+    expect(patched?.url).toBe(`${API_KEYS_URL}${apiKeys[0].keyId}/`);
+    expect(patched?.body).toEqual({ allowedNetworks: ["10.8.0.0/16"] });
+
+    server.use(
+      http.patch(`${API_KEYS_URL}:keyId/`, () =>
+        HttpResponse.json({ error: "Not a network: the office." }, { status: 400 }),
+      ),
+    );
+    await user.click(
+      within(production).getByRole("button", { name: "Change the allowed networks of production_backend" }),
+    );
+    const again = screen.getByRole("dialog", { name: "Allowed networks of production_backend" });
+    await user.type(within(again).getByLabelText("Allowed networks"), " the office");
+    await user.click(within(again).getByRole("button", { name: "OK" }));
+    expect(await within(again).findByText(/Not a network/)).toBeInTheDocument();
   });
 
   it("asks again for an annotation that isn't key=value, or a missing last day, without sending the form", async () => {

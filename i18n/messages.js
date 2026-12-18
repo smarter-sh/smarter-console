@@ -941,6 +941,8 @@ gettext("Attach a budget");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
 gettext("Attach a budget…");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
+gettext("Allowed networks of %(name)s");
+// Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
 gettext("The first characters of the key");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
 gettext("Activate");
@@ -948,6 +950,12 @@ gettext("Activate");
 gettext("Revoke");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/components/MetadataChips/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx
 gettext("Annotations");
+// Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx
+gettext("Allowed networks");
+// Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
+gettext("Anywhere");
+// Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
+gettext("Change the allowed networks of %(name)s");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
 gettext("Spend");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/Component.tsx
@@ -976,6 +984,10 @@ gettext("Code that uses this key stops working at once, and its budgets are deta
 gettext("On a date…");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx
 ngettext("%(count)s day", "%(count)s days", 1);
+// Translators: used in packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx
+gettext("e.g. 203.0.113.0/24, 2001:db8::/32");
+// Translators: used in packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx
+gettext("The CIDR ranges that the key may be used from, separated by commas or lines. Empty for anywhere. A request from any other address is refused.");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx
 gettext("Write each annotation as key=value, one per line: %(lines)s");
 // Translators: used in packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx
@@ -3550,6 +3562,8 @@ gettext("Prompt and reply");
 gettext("Prompt, tool results and reply");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("MCP tool definitions");
+// Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
+gettext("Tool call arguments");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts
 gettext("Regular expression");
 // Translators: used in packages/smarter-guardrail-reports/src/lib/labels.ts

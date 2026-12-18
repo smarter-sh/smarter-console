@@ -241,3 +241,11 @@
   overflow-x: auto;
   font-size: 0.8rem;
 }
+
+/* A key's allowed networks, each a CIDR range, then the button that changes them. */
+.smarter-apikey-networks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}

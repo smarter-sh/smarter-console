@@ -79,6 +79,12 @@ export interface ApiKeyBudgetOption {
  */
 export interface ApiKeyCreateRequest {
   /**
+   * The networks, as CIDR ranges such as 203.0.113.0/24, that the key may be used from. Empty for anywhere.
+   *
+   * @maxItems 50
+   */
+  allowedNetworks?: string[];
+  /**
    * The key's annotations, e.g. {"acme.com/team": "data"}.
    */
   annotations?: {
@@ -125,6 +131,10 @@ export interface ApiKeyCreated {
  * via the `definition` "ApiKeyItem".
  */
 export interface ApiKeyItem {
+  /**
+   * The networks, as CIDR ranges, that the key may be used from, or empty for anywhere.
+   */
+  allowedNetworks: string[];
   /**
    * The key's annotations: string keys and values, as in a manifest's metadata.
    */
@@ -224,11 +234,18 @@ export interface ApiKeyList {
   usageDays: number;
 }
 /**
- * The request to revoke a key, or to activate it again.
+ * The request to revoke a key, or to activate it again, or to change the networks it may be used from.
  *
  * This interface was referenced by `SmarterAPIKeyManagerApiContract`'s JSON-Schema
  * via the `definition` "ApiKeyUpdateRequest".
  */
 export interface ApiKeyUpdateRequest {
-  isActive: boolean;
+  /**
+   * The networks, as CIDR ranges, that the key may be used from. Empty for anywhere.
+   */
+  allowedNetworks?: string[] | null;
+  /**
+   * False to revoke the key, true to activate it again.
+   */
+  isActive?: boolean | null;
 }

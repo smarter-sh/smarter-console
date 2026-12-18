@@ -5,7 +5,7 @@
  * - GET keys/, with ?scope=<record locator> or ?key=<key id>: the keys, their usage and budgets, and the budgets
  *   that the user may attach.
  * - POST keys/: issue a key. The answer holds its secret token, which is never shown again.
- * - PATCH keys/<key id>/: revoke a key, or activate it again. DELETE keys/<key id>/: delete it.
+ * - PATCH keys/<key id>/: revoke a key, or activate it again, or change the networks it may be used from. DELETE keys/<key id>/: delete it.
  * - POST and DELETE keys/<key id>/budgets/<budget id>/: attach a budget to a key, or detach it.
  */
 import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, jsonAnswer, patchDjangoUrl } from "../../lib/django";
@@ -64,6 +64,16 @@ export async function createApiKey(
 /** Revoke a key, or activate it again. */
 export async function setApiKeyActive(sessionContext: SessionContext, keyId: string, isActive: boolean): Promise<void> {
   const response = await patchDjangoUrl(sessionContext, keyUrl(keyId), JSON.stringify({ isActive }));
+  await jsonAnswer<object>(response);
+}
+
+/** Change the networks, as CIDR ranges, that a key may be used from: empty for anywhere. */
+export async function setApiKeyNetworks(
+  sessionContext: SessionContext,
+  keyId: string,
+  allowedNetworks: string[],
+): Promise<void> {
+  const response = await patchDjangoUrl(sessionContext, keyUrl(keyId), JSON.stringify({ allowedNetworks }));
   await jsonAnswer<object>(response);
 }
 
