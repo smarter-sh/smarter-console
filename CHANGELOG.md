@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.10.4](https://github.com/smarter-sh/smarter-console/compare/v1.10.3...v1.10.4) (2026-12-18)
+
+### Bug Fixes
+
+* **api-keys:** set the networks a key may be used from ([d44173b](https://github.com/smarter-sh/smarter-console/commit/d44173babcf2cf9bd68b2031176a6d3621d09647)), closes [smarter-sh/smarter#1303](https://github.com/smarter-sh/smarter/issues/1303)
+* **guardrail-reports:** name the arguments stage, sync the contract ([5d144c6](https://github.com/smarter-sh/smarter-console/commit/5d144c62edf89c645d13a3752365790a2c9cf510)), closes [smarter-sh/smarter#1302](https://github.com/smarter-sh/smarter/issues/1302)
+* **orchestrator-list:** add the semantic_router strategy ([e72cd08](https://github.com/smarter-sh/smarter-console/commit/e72cd085122f499a3769bf42055f1ef6e2d1f07a)), closes [smarter-sh/smarter#1180](https://github.com/smarter-sh/smarter/issues/1180)
+
 ## [1.10.3](https://github.com/smarter-sh/smarter-console/compare/v1.10.2...v1.10.3) (2026-12-17)
 
 ### Bug Fixes
