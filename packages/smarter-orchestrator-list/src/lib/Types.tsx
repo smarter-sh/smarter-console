@@ -19,7 +19,8 @@ import type { SessionContext, Sorting, Annotations, Tags, UserProfile, Filtering
 // Orchestrator Definition
 // ----------------------------------------------------------------------------
 
-export type OrchestrationStrategy = "sequential" | "parallel" | "supervisor" | "router" | "voting" | "debate";
+export type OrchestrationStrategy =
+  "sequential" | "parallel" | "supervisor" | "router" | "semantic_router" | "voting" | "debate";
 
 export type HarnessRole = "planner" | "executor" | "critic" | "router" | "summarizer" | "tool_caller";
 
