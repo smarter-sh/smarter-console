@@ -211,7 +211,7 @@ export const WithFeedback: Story = {
   parameters: { msw: { handlers: feedbackHandlers } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const likes = await canvas.findAllByRole("button", { name: "I like this answer" });
+    const likes = await canvas.findAllByRole("button", { name: "I like this" });
     await expect(likes).toHaveLength(2);
     await expect(likes[0]).toHaveAttribute("aria-pressed", "true");
     await expect(likes[1]).toHaveAttribute("aria-pressed", "false");

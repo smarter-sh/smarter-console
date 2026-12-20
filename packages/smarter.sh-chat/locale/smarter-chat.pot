@@ -108,11 +108,11 @@ msgid "Feedback"
 msgstr ""
 
 #: src/components/MessageFeedback/Component.tsx
-msgid "I like this answer"
+msgid "I like this"
 msgstr ""
 
 #: src/components/MessageFeedback/Component.tsx
-msgid "I don't like this answer"
+msgid "I don't like this"
 msgstr ""
 
 #: src/components/MessageFeedback/Component.tsx

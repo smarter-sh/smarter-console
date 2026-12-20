@@ -108,13 +108,13 @@ describe("SmarterChat", () => {
     const user = userEvent.setup();
     render(<SmarterChat {...props} />);
     // the welcome message has no id, so it takes no feedback.
-    const likes = await screen.findAllByRole("button", { name: "I like this answer" });
+    const likes = await screen.findAllByRole("button", { name: "I like this" });
     expect(likes).toHaveLength(2);
     expect(likes[0]).toHaveAttribute("aria-pressed", "true");
     await user.click(likes[0]);
     await waitFor(() => expect(likes[0]).toBeEnabled());
     expect(likes[0]).toHaveAttribute("aria-pressed", "false");
-    await user.click(screen.getAllByRole("button", { name: "I don't like this answer" })[1]);
+    await user.click(screen.getAllByRole("button", { name: "I don't like this" })[1]);
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies).toEqual([
       { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: LIKED_MESSAGE_ID, vote: null } },
@@ -129,7 +129,7 @@ describe("SmarterChat", () => {
     );
     const user = userEvent.setup();
     render(<SmarterChat {...props} />);
-    const likes = await screen.findAllByRole("button", { name: "I like this answer" });
+    const likes = await screen.findAllByRole("button", { name: "I like this" });
     await user.click(likes[1]);
     expect(await screen.findByRole("alert")).toHaveTextContent("Your feedback wasn't saved. Please try again.");
     expect(likes[1]).toHaveAttribute("aria-pressed", "false");
@@ -152,7 +152,7 @@ describe("SmarterChat", () => {
     );
     const user = userEvent.setup();
     render(<SmarterChat {...props} getUserToken={() => userTokenFor(signedIn)} />);
-    const likes = await screen.findAllByRole("button", { name: "I like this answer" });
+    const likes = await screen.findAllByRole("button", { name: "I like this" });
     signedIn = "bob";
     await user.click(likes[1]);
     // bob's own chat is loaded instead.
@@ -165,7 +165,7 @@ describe("SmarterChat", () => {
     server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: withoutFeedback })));
     render(<SmarterChat {...props} />);
     expect(await screen.findByText("Dr. Patel teaches it.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "I like this answer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I like this" })).not.toBeInTheDocument();
   });
 
   it("displays the assistant's tool calls in sandbox mode, and hides them in production mode", async () => {

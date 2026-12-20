@@ -108,12 +108,12 @@ msgid "Feedback"
 msgstr "Avis"
 
 #: src/components/MessageFeedback/Component.tsx
-msgid "I like this answer"
-msgstr "J'aime cette réponse"
+msgid "I like this"
+msgstr "J'aime ceci"
 
 #: src/components/MessageFeedback/Component.tsx
-msgid "I don't like this answer"
-msgstr "Je n'aime pas cette réponse"
+msgid "I don't like this"
+msgstr "Je n'aime pas ceci"
 
 #: src/components/MessageFeedback/Component.tsx
 msgid "Your feedback wasn't saved. Please try again."

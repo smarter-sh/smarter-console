@@ -60,8 +60,8 @@ function MessageFeedback({ settings, vote, onVote, disabled = false, failed = fa
     <div ref={ref} className="smarter-chat-feedback">
       {hasButtons && (
         <div role="group" aria-label={gettext("Feedback")} className="smarter-chat-feedback-buttons">
-          {button("like", gettext("I like this answer"), <LikeIcon filled={vote === "like"} />)}
-          {button("dislike", gettext("I don't like this answer"), <DislikeIcon filled={vote === "dislike"} />)}
+          {button("like", gettext("I like this"), <LikeIcon filled={vote === "like"} />)}
+          {button("dislike", gettext("I don't like this"), <DislikeIcon filled={vote === "dislike"} />)}
         </div>
       )}
       {failed && (

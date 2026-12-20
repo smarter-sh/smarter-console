@@ -26,13 +26,13 @@ describe("MessageFeedback", () => {
     const onVote = vi.fn();
     const user = userEvent.setup();
     const { rerender } = render(<MessageFeedback settings={settings} vote={null} onVote={onVote} />);
-    await user.click(screen.getByRole("button", { name: "I like this answer" }));
+    await user.click(screen.getByRole("button", { name: "I like this" }));
     expect(onVote).toHaveBeenLastCalledWith("like");
     rerender(<MessageFeedback settings={settings} vote="like" onVote={onVote} />);
-    expect(screen.getByRole("button", { name: "I like this answer" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(screen.getByRole("button", { name: "I don't like this answer" }));
+    expect(screen.getByRole("button", { name: "I like this" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "I don't like this" }));
     expect(onVote).toHaveBeenLastCalledWith("dislike");
-    await user.click(screen.getByRole("button", { name: "I like this answer" }));
+    await user.click(screen.getByRole("button", { name: "I like this" }));
     expect(onVote).toHaveBeenLastCalledWith(null);
   });
 
@@ -64,7 +64,7 @@ describe("MessageFeedback", () => {
 
   it("waits while a vote is saved, and says when it wasn't", () => {
     render(<MessageFeedback settings={settings} vote={null} onVote={() => {}} disabled failed />);
-    expect(screen.getByRole("button", { name: "I like this answer" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "I like this" })).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("Your feedback wasn't saved. Please try again.");
   });
 });

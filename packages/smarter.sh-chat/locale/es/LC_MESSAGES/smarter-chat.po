@@ -108,12 +108,12 @@ msgid "Feedback"
 msgstr "Valoración"
 
 #: src/components/MessageFeedback/Component.tsx
-msgid "I like this answer"
-msgstr "Me gusta esta respuesta"
+msgid "I like this"
+msgstr "Me gusta esto"
 
 #: src/components/MessageFeedback/Component.tsx
-msgid "I don't like this answer"
-msgstr "No me gusta esta respuesta"
+msgid "I don't like this"
+msgstr "No me gusta esto"
 
 #: src/components/MessageFeedback/Component.tsx
 msgid "Your feedback wasn't saved. Please try again."
