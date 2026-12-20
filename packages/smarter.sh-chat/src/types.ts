@@ -94,6 +94,13 @@ export interface ChatCookies {
   debugCookie: CookieMeta;
 }
 
+/**
+ * Returns the token of the page's signed-in user, a JSON Web Token that the page's backend or its identity provider
+ * issued, or null if nobody is signed in. The chat calls it before each request. refresh is true after the platform
+ * refused the last token, e.g. because it has expired: return a new one.
+ */
+export type UserTokenGetter = (options: { refresh: boolean }) => string | null | Promise<string | null>;
+
 /** Who is calling the api, sent as the X-Smarter-* request headers. */
 export interface ClientContext {
   smarterClient: string;
@@ -101,6 +108,8 @@ export interface ClientContext {
   smarterRequestId?: string;
   /** An optional Smarter api key, sent as "Authorization: Token <apiKey>". */
   apiKey?: string | null;
+  /** Returns the token of the page's signed-in user, sent as X-Smarter-User-Token. */
+  getUserToken?: UserTokenGetter | null;
 }
 
 export interface SmarterChatProps {
@@ -108,6 +117,13 @@ export interface SmarterChatProps {
   apiUrl: string;
   /** An optional Smarter api key, for LLMClients that require authentication. */
   apiKey?: string | null;
+  /**
+   * Returns the token of the page's signed-in user, or null if nobody is signed in, for an LLMClient whose manifest
+   * has spec.config.authentication. Each user then has chat sessions of their own, on every device. When another user
+   * signs in, or the user signs out, remount the chat, e.g. with key={user.id}, so that it shows the right session at
+   * once. Otherwise it does when it next sends a message.
+   */
+  getUserToken?: UserTokenGetter | null;
   /**
    * Show the Sandbox / Production mode switch, which shows and hides the thread's metadata messages (Smarter's
    * system, tool and meta data messages), and start in sandbox mode.

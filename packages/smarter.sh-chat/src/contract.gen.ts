@@ -785,7 +785,11 @@ export interface PromptChatApiPluginMeta {
  */
 export interface PromptChatApiConfigRequest {
   /**
-   * The chat session's key, or empty for a new session.
+   * Start a new session, rather than continue an authenticated user's latest one.
+   */
+  new_session?: boolean;
+  /**
+   * The chat session's key. Without one, an authenticated user's latest session continues, and anyone else starts a new one.
    */
   session_key?: string | null;
   [k: string]: unknown;

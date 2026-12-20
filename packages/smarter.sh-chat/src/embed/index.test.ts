@@ -40,12 +40,17 @@ describe("the embed script", () => {
     document.body.innerHTML = '<div id="inline"></div>';
     let inline: HTMLElement | null = null;
     await act(async () => {
-      inline = api.mount({ chatbot: API_URL, target: "#inline" });
+      inline = api.mount({ chatbot: API_URL, target: "#inline", getUserToken: () => null });
     });
+    expect((inline! as SmarterChatElement).getUserToken).not.toBeNull();
     expect(inline).toHaveAttribute("mode", "inline");
     // inline chats aren't launchers, and are left alone.
     const open = vi.spyOn(inline! as SmarterChatElement, "open");
     await act(async () => api.open());
     expect(open).not.toHaveBeenCalled();
+    // but every chat restarts when the page's user signs in or out.
+    const restart = vi.spyOn(inline! as SmarterChatElement, "restart");
+    await act(async () => api.restart());
+    expect(restart).toHaveBeenCalledTimes(1);
   });
 });

@@ -21,4 +21,5 @@ export type {
   Contract,
   LLMClientConfig,
   SmarterChatProps,
+  UserTokenGetter,
 } from "./types";

@@ -33,6 +33,8 @@ import {
   loadingHandlers,
   promptErrorHandlers,
 } from "@/mocks/handlers";
+import { unauthorizedResponse, userTokenFor } from "@/mocks/userToken";
+import { USER_TOKEN_HEADER, tokenUser } from "@/lib/userToken";
 import { server } from "@test/server";
 import { BANTER_DELAY_MS, BANTER_INTERVAL_MS } from "@/lib/banter";
 
@@ -420,19 +422,58 @@ describe("SmarterChat", () => {
   });
 
   it("starts a new chat session without the old session's key", async () => {
-    const sessionKeys: string[] = [];
+    const bodies: { session_key: string; new_session?: boolean }[] = [];
     server.use(
       http.post(CONFIG_URL, async ({ request }) => {
-        sessionKeys.push(((await request.json()) as { session_key: string }).session_key);
+        bodies.push((await request.json()) as { session_key: string });
         return HttpResponse.json({ data: config });
       }),
     );
     const user = userEvent.setup();
     render(<SmarterChat {...props} />);
     await screen.findByText(WELCOME);
+    expect(bodies[0].new_session).toBeUndefined();
     await user.click(screen.getByRole("button", { name: "Start a new chat" }));
-    await waitFor(() => expect(sessionKeys.length).toBeGreaterThanOrEqual(2));
-    expect(sessionKeys.at(-1)).toBe("");
+    await waitFor(() => expect(bodies.length).toBeGreaterThanOrEqual(2));
+    // a signed-in user's latest session would otherwise continue.
+    expect(bodies.at(-1)).toEqual({ session_key: "", new_session: true });
+  });
+
+  it("leaves the last user's chat when another user has signed in, and sends the message in their own", async () => {
+    const threads: string[] = [];
+    const session = (userId: string | null) => ({ ...config, session_key: `${userId}`.padEnd(64, "0") });
+    const userOf = (request: Request) => tokenUser(request.headers.get(USER_TOKEN_HEADER));
+    server.use(
+      http.post(CONFIG_URL, ({ request }) => HttpResponse.json({ data: session(userOf(request)) })),
+      http.post(PROMPT_URL, async ({ request }) => {
+        threads.push(`${userOf(request)} ${await request.text()}`);
+        return HttpResponse.json(promptResponse());
+      }),
+    );
+    let signedIn: string | null = "ada";
+    const getUserToken = () => (signedIn ? userTokenFor(signedIn) : null);
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} getUserToken={getUserToken} />);
+    await screen.findByText(WELCOME);
+    await send(user, "a secret of ada");
+    await waitFor(() => expect(threads).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText("Configuring workbench...")).not.toBeInTheDocument());
+
+    signedIn = "bob";
+    await send(user, "hello from bob");
+    await waitFor(() => expect(threads).toHaveLength(2));
+    expect(threads[1]).toMatch(/^bob /);
+    expect(threads[1]).toContain("hello from bob");
+    expect(threads[1]).toContain(session("bob").session_key);
+    expect(threads[1]).not.toContain("a secret of ada");
+    expect(screen.queryByText("a secret of ada")).not.toBeInTheDocument();
+    expect(await screen.findByText("hello from bob")).toBeInTheDocument();
+  });
+
+  it("asks the visitor to sign in when the LLMClient requires it", async () => {
+    server.use(http.post(CONFIG_URL, () => unauthorizedResponse()));
+    render(<SmarterChat {...props} getUserToken={() => null} />);
+    expect(await screen.findByText("Please sign in to chat.")).toBeInTheDocument();
   });
 
   it("explains why the chat is unavailable when its configuration fails", async () => {

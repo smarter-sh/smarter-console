@@ -77,6 +77,7 @@ import { pastePlainText } from "@/lib/paste";
 import { activateLanguage, gettext, interpolate, ngettext, pgettext } from "@/lib/i18n";
 import { renderMermaidDiagrams, toggleMermaidDiagram } from "@/lib/mermaid";
 import { cookieMetaFactory, setCookie } from "@/lib/cookie";
+import { UserChangedError } from "@/lib/userToken";
 import { MetadataRolesEnum, SenderRoleEnum } from "@/lib/enums";
 import { safeImageUrl, styleVariables, useGoogleFont } from "@/lib/styles";
 import {
@@ -126,6 +127,7 @@ function progressMessage(event: PromptProgressEvent) {
 function SmarterChat({
   apiUrl,
   apiKey = null,
+  getUserToken = null,
   toggleMetadata = false,
   csrfCookieName = "csrftoken",
   csrftoken = null,
@@ -171,8 +173,15 @@ function SmarterChat({
   const [configVerbose, setConfigVerbose] = useState(false);
   // the latest configuration request. An earlier one's response, which arrives later, is ignored.
   const configRequest = useRef(0);
-  // the session that the platform gave the chat, for its LLMClient's api url, which every later request sends.
-  const chatSession = useRef<{ apiUrl: string; sessionKey: string } | null>(null);
+  // the session that the platform gave the chat, for its LLMClient's api url, which every later request sends, and the
+  // page's signed-in user, whose session it is.
+  const chatSession = useRef<{ apiUrl: string; sessionKey: string; user: string | null } | null>(null);
+  // the page's latest getUserToken, which may be a new function each time the page renders.
+  const userTokenGetter = useRef(getUserToken);
+  useLayoutEffect(() => {
+    userTokenGetter.current = getUserToken;
+  }, [getUserToken]);
+  const hasUsers = !!getUserToken;
 
   // the path of the page that the chat opened on. In a single-page app, a configuration that arrives after the user
   // has left for another page must still save its cookie for the chat's page, not for the one in the address bar.
@@ -204,8 +213,14 @@ function SmarterChat({
     ],
   );
   const context: ClientContext = useMemo(
-    () => ({ smarterClient: projectName, smarterClientVersion: projectVersion, smarterRequestId, apiKey }),
-    [smarterRequestId, apiKey],
+    () => ({
+      smarterClient: projectName,
+      smarterClientVersion: projectVersion,
+      smarterRequestId,
+      apiKey,
+      getUserToken: hasUsers ? (options) => userTokenGetter.current?.(options) ?? null : null,
+    }),
+    [smarterRequestId, apiKey, hasUsers],
   );
   const debug = useCallback(
     (...args: unknown[]) => {
@@ -214,24 +229,30 @@ function SmarterChat({
     [debugMode, config?.debug_mode],
   );
 
-  /** (Re)loads the configuration, which includes the chat session's history, and, with verbose, its diagnostic parts. */
-  const refreshConfig = useCallback(async () => {
-    const request = ++configRequest.current;
-    // a refresh keeps the chat's session. Only the first configuration, and a new chat's, resume the cookie's.
-    const current = chatSession.current;
-    const sessionKey = current?.apiUrl === apiUrl ? current.sessionKey : null;
-    const newConfig = await fetchConfig(apiUrl, cookies, context, verbose, sessionKey);
-    if (request === configRequest.current) {
-      // only the configuration that the chat keeps names the session in the cookie. An earlier request's, which
-      // started a session of its own, e.g. React's second mount in development, would otherwise overwrite it when
-      // its response arrives last, and the chat would resume that empty session on the next visit.
-      saveConfigCookies(cookies, newConfig);
-      chatSession.current = { apiUrl, sessionKey: newConfig.session_key };
-      setConfig(newConfig);
-      setConfigVerbose(verbose);
-    }
-    return newConfig;
-  }, [apiUrl, cookies, context, verbose]);
+  /**
+   * (Re)loads the configuration, which includes the chat session's history, and, with verbose, its diagnostic parts.
+   * With newSession, it is a new session's, even if the signed-in user has another one.
+   */
+  const refreshConfig = useCallback(
+    async (newSession = false) => {
+      const request = ++configRequest.current;
+      // a refresh keeps the chat's session. Only the first configuration, and a new chat's, resume the cookie's.
+      const current = chatSession.current;
+      const sessionKey = current?.apiUrl === apiUrl ? current.sessionKey : null;
+      const { config: newConfig, user } = await fetchConfig(apiUrl, cookies, context, verbose, sessionKey, newSession);
+      if (request === configRequest.current) {
+        // only the configuration that the chat keeps names the session in the cookie. An earlier request's, which
+        // started a session of its own, e.g. React's second mount in development, would otherwise overwrite it when
+        // its response arrives last, and the chat would resume that empty session on the next visit.
+        saveConfigCookies(cookies, newConfig);
+        chatSession.current = { apiUrl, sessionKey: newConfig.session_key, user };
+        setConfig(newConfig);
+        setConfigVerbose(verbose);
+      }
+      return newConfig;
+    },
+    [apiUrl, cookies, context, verbose],
+  );
 
   useEffect(() => {
     // the page asks for the configuration's diagnostic parts: fetch them, unless they're current.
@@ -255,28 +276,33 @@ function SmarterChat({
     onModeChange?.(showMetadata);
   }, [showMetadata, onModeChange]);
 
-  /** Starts, or restores, the chat session. */
-  const startChat = useCallback(async () => {
-    try {
-      setConfigError(null);
-      const newConfig = await refreshConfig();
-      const llmclient = newConfig.llmclient;
-      const thread = chatInit(
-        llmclient.app_welcome_message ?? "",
-        llmclient.default_system_role ?? "",
-        llmclient.app_example_prompts,
-        newConfig.history?.chat_history,
-      );
-      setMessages(toggleMetadataMessages(thread, toggleMetadata, MetadataRolesEnum));
-      setShowMetadata(toggleMetadata);
-      setIsTyping(false);
-      setConfirmation(null);
-      debug("chat started", newConfig);
-    } catch (error) {
-      console.error(`${loggerPrefix} Failed to fetch the configuration:`, error);
-      setConfigError(error instanceof Error ? error.message : String(error));
-    }
-  }, [refreshConfig, debug, toggleMetadata]);
+  /** Starts, or restores, the chat session. Resolves to its configuration and thread, or null if it failed. */
+  const startChat = useCallback(
+    async (newSession = false) => {
+      try {
+        setConfigError(null);
+        const newConfig = await refreshConfig(newSession);
+        const llmclient = newConfig.llmclient;
+        const thread = chatInit(
+          llmclient.app_welcome_message ?? "",
+          llmclient.default_system_role ?? "",
+          llmclient.app_example_prompts,
+          newConfig.history?.chat_history,
+        );
+        setMessages(toggleMetadataMessages(thread, toggleMetadata, MetadataRolesEnum));
+        setShowMetadata(toggleMetadata);
+        setIsTyping(false);
+        setConfirmation(null);
+        debug("chat started", newConfig);
+        return { config: newConfig, thread };
+      } catch (error) {
+        console.error(`${loggerPrefix} Failed to fetch the configuration:`, error);
+        setConfigError(error instanceof Error ? error.message : String(error));
+        return null;
+      }
+    },
+    [refreshConfig, debug, toggleMetadata],
+  );
 
   useEffect(() => {
     // the first render. startChat() sets state only once the configuration arrives.
@@ -343,8 +369,21 @@ function SmarterChat({
     chatSession.current = null;
     setConfig(null);
     onNewChat?.();
-    void startChat();
+    void startChat(true);
   };
+
+  /**
+   * The page's user has changed: leaves the last user's chat, and starts, or restores, this one's. A message that the
+   * new user has typed is sent in it.
+   */
+  async function switchUser(text?: string) {
+    chatSession.current = null;
+    setConfig(null);
+    setMessages([]);
+    const chat = await startChat();
+    if (!chat || !text) return;
+    await runPrompt([...chat.thread, messageFactory(text, SenderRoleEnum.USER)], { chatConfig: chat.config });
+  }
 
   // while a prompt runs, its first line of banter after BANTER_DELAY_MS, then a new one every BANTER_INTERVAL_MS,
   // whatever its progress events. runPrompt() removes the bubble when the prompt finishes.
@@ -390,18 +429,28 @@ function SmarterChat({
   /** Sends the thread, with the user's new message, to the prompt api. A tool call that waits is declined. */
   async function sendMessage(text: string) {
     const thread = [...messages, messageFactory(text, SenderRoleEnum.USER)];
-    await runPrompt(thread);
+    await runPrompt(thread, { text });
   }
 
   /** Answers the tool call that the last prompt paused for, which continues that prompt. */
   async function answerConfirmation(decision: ToolDecision) {
     debug("tool call confirmation", decision);
-    await runPrompt(messages, decision);
+    await runPrompt(messages, { decision });
   }
 
-  /** Sends a prompt, and adds its messages to the thread. */
-  async function runPrompt(thread: ChatMessage[], decision?: ToolDecision) {
-    if (!config) return;
+  /**
+   * Sends a prompt, and adds its messages to the thread.
+   *
+   * @param thread The thread, with the user's new message.
+   * @param options.decision The user's answer to the tool call that the last prompt paused for.
+   * @param options.text The new message, which is sent again in their own chat if the page's user has changed.
+   * @param options.chatConfig The chat's configuration, if it has only just loaded.
+   */
+  async function runPrompt(
+    thread: ChatMessage[],
+    { decision, text, chatConfig = config }: { decision?: ToolDecision; text?: string; chatConfig?: ChatConfig | null },
+  ) {
+    if (!chatConfig) return;
     setMessages(thread);
     setConfirmation(null);
     setIsTyping(true);
@@ -414,7 +463,8 @@ function SmarterChat({
       : undefined;
     try {
       const requestMessages = chatMessages2RequestMessages(thread);
-      const result = await fetchPrompt(config, requestMessages, cookies, context, onProgress, decision);
+      const user = chatSession.current?.user ?? null;
+      const result = await fetchPrompt(chatConfig, requestMessages, cookies, context, onProgress, decision, user);
       const responseMessages = result.messages.map((message) => {
         const chatMessage = messageFactory(message.content, message.role, message);
         const hidden = isMetadataMessage(chatMessage, MetadataRolesEnum) && !showMetadata;
@@ -431,6 +481,11 @@ function SmarterChat({
         setConfigVerbose(false);
       }
     } catch (error) {
+      if (error instanceof UserChangedError) {
+        debug("the page's user has changed");
+        await switchUser(text);
+        return;
+      }
       console.error(`${loggerPrefix} Prompt failed:`, error);
       const errorText = error instanceof Error ? error.message : String(error);
       setMessages((previous) => [...previous, messageFactory(errorText, SenderRoleEnum.SMARTER_ERROR)]);

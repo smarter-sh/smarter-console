@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AUTO_ATTRIBUTE, autoMount, configurations, mountChat } from "./autoMount";
+import { ELEMENT_NAME, type SmarterChatElement } from "./element";
 
 const CHATBOT = "https://support.3141-5926-5359.api.example.com/";
 
@@ -79,6 +80,20 @@ describe("autoMount", () => {
   it("adds the chats now, if the body exists", () => {
     autoMount(script({ chatbot: CHATBOT }), { chatbot: "https://other.example.com/" });
     expect(document.querySelectorAll("smarter-chat")).toHaveLength(2);
+  });
+
+  it("passes a configuration object's getUserToken to its own chat", () => {
+    const getUserToken = () => "token";
+    const other = "https://other.example.com/";
+    autoMount(script({ chatbot: other }), [{ chatbot: CHATBOT, getUserToken }]);
+    const getters = [...document.querySelectorAll<SmarterChatElement>(ELEMENT_NAME)].map((chat) => [
+      chat.getAttribute("chatbot"),
+      chat.getUserToken,
+    ]);
+    expect(getters).toEqual([
+      [other, undefined],
+      [CHATBOT, getUserToken],
+    ]);
   });
 
   it("does nothing without a configuration", () => {

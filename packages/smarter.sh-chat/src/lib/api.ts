@@ -40,6 +40,7 @@ import type {
 import { getCookie, setCookie } from "./cookie";
 import { SenderRoleEnum } from "./enums";
 import { gettext, interpolate, ngettext } from "./i18n";
+import { UNAUTHORIZED_ERROR_CLASS, USER_TOKEN_HEADER, UserChangedError, tokenUser, userToken } from "./userToken";
 
 const applicationJson = "application/json";
 const textEventStream = "text/event-stream";
@@ -111,7 +112,46 @@ export function requestHeadersFactory(cookies: ChatCookies, context: ClientConte
   return headers;
 }
 
-function requestInitFactory(headers: Record<string, string>, body: unknown): RequestInit {
+/** Whether the platform refused the user's token, rather than, e.g., the LLM provider its api key, which is a 401 too. */
+async function isUserTokenRefused(response: Response): Promise<boolean> {
+  if (response.status !== 401) return false;
+  try {
+    const json = (await response.clone().json()) as { error?: { errorClass?: string } };
+    return json.error?.errorClass === UNAUTHORIZED_ERROR_CLASS;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sends a request as the page's signed-in user, if there is one, and once more, with a new token, if the platform
+ * refuses the first. Returns the response, and the user that it is for.
+ *
+ * With expectedUser, the user whose chat session it is (null for an anonymous one), nothing is sent for anybody else:
+ * it throws a UserChangedError.
+ */
+async function fetchAsUser(
+  url: string,
+  init: RequestInit & { headers: Record<string, string> },
+  context: ClientContext,
+  expectedUser?: string | null,
+): Promise<{ response: Response; user: string | null }> {
+  const send = async (refresh: boolean) => {
+    const token = await userToken(context.getUserToken, refresh);
+    const user = tokenUser(token);
+    if (expectedUser !== undefined && user !== expectedUser) throw new UserChangedError();
+    const headers = token ? { ...init.headers, [USER_TOKEN_HEADER]: token } : init.headers;
+    return { response: await fetch(url, { ...init, headers }), user };
+  };
+  const first = await send(false);
+  if (!context.getUserToken || !(await isUserTokenRefused(first.response))) return first;
+  return send(true);
+}
+
+function requestInitFactory(
+  headers: Record<string, string>,
+  body: unknown,
+): RequestInit & { headers: Record<string, string> } {
   return {
     method: "POST",
     credentials: "include",
@@ -216,7 +256,10 @@ export const VERBOSE_PARAMETER = "verbose";
  * costly to build, so the chat asks for them only while the Console displays them. A deployed
  * LLMClient's own host, and an older platform, ignore it.
  *
- * sessionKey is the session that the chat is in, which a refresh keeps. Without it, the cookie's session is resumed.
+ * sessionKey is the session that the chat is in, which a refresh keeps. Without it, the cookie's session is resumed,
+ * or else the signed-in user's latest one, unless newSession asks for a new one.
+ *
+ * Resolves to the configuration, and the user whose session it is.
  */
 export async function fetchConfig(
   apiUrl: string,
@@ -224,15 +267,17 @@ export async function fetchConfig(
   context: ClientContext,
   verbose = false,
   sessionKey: string | null = null,
-): Promise<ChatConfig> {
+  newSession = false,
+): Promise<{ config: ChatConfig; user: string | null }> {
   sessionKey = sessionKey || getCookie(cookies.sessionCookie, "");
   const headers = requestHeadersFactory(cookies, context);
-  const init = requestInitFactory(headers, { session_key: sessionKey });
+  const body = newSession ? { session_key: sessionKey, new_session: true } : { session_key: sessionKey };
+  const init = requestInitFactory(headers, body);
   const url = new URL(urlFactory(apiUrl, "config/", sessionKey));
   if (verbose) {
     url.searchParams.append(VERBOSE_PARAMETER, "true");
   }
-  const response = await fetch(url.toString(), init);
+  const { response, user } = await fetchAsUser(url.toString(), init, context);
   const json = await getJson(response);
   if (!response.ok) {
     throw new SmarterApiError(errorMessage(json, response), response.status);
@@ -241,7 +286,7 @@ export async function fetchConfig(
   if (!config) {
     throw new SmarterApiError(gettext("The Smarter api returned an incomplete configuration."), response.status);
   }
-  return config;
+  return { config, user };
 }
 
 /** Saves a configuration's session key and debug mode in their cookies, for the next page load. */
@@ -463,6 +508,9 @@ function promptResult(json: Record<string, unknown>, response: ResponseStatus): 
  *
  * With a decision, the prompt answers the tool call that the session's last prompt paused for, and continues it. The
  * platform then ignores the messages.
+ *
+ * user is the user whose chat session it is, as fetchConfig() resolved it. If the page's user is another one by now, it
+ * rejects with a UserChangedError, and sends nothing.
  */
 export async function fetchPrompt(
   config: ChatConfig,
@@ -471,6 +519,7 @@ export async function fetchPrompt(
   context: ClientContext,
   onProgress?: (event: PromptProgressEvent) => void,
   decision?: ToolDecision,
+  user: string | null = null,
 ): Promise<PromptResult> {
   // the configuration's session, which the platform chose, rather than the cookie's: the page can read another
   // LLMClient's session key from a cookie of a shorter path, which would start a new session on every prompt.
@@ -483,7 +532,8 @@ export async function fetchPrompt(
     ? { session_key: sessionKey, messages, confirmation: decision }
     : { session_key: sessionKey, messages };
   const init = requestInitFactory(headers, body);
-  const response = await fetch(urlFactory(config.llmclient.url_llmclient, null, sessionKey), init);
+  const url = urlFactory(config.llmclient.url_llmclient, null, sessionKey);
+  const { response } = await fetchAsUser(url, init, context, user);
 
   const contentType = response.headers.get("content-type") ?? "";
   if (onProgress && contentType.includes(textEventStream)) {
@@ -511,7 +561,7 @@ export async function fetchProviderRequest(
   const sessionKey = config?.session_key || getCookie(cookies.sessionCookie, "");
   const headers = requestHeadersFactory(cookies, context);
   const init = requestInitFactory(headers, { session_key: sessionKey });
-  const response = await fetch(urlFactory(apiUrl, "provider-request/", sessionKey), init);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "provider-request/", sessionKey), init, context);
   const json = await getJson(response);
   if (!response.ok) {
     throw new SmarterApiError(errorMessage(json, response), response.status);

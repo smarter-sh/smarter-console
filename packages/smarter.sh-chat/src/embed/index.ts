@@ -32,6 +32,8 @@ export interface SmarterChatEmbedApi {
   open: (chatbot?: string) => void;
   close: (chatbot?: string) => void;
   toggle: (chatbot?: string) => void;
+  /** Loads the chats again, e.g. after the page's user signed in or out. */
+  restart: (chatbot?: string) => void;
   /** Adds a chat to the page, as window.SmarterChatConfig does. */
   mount: (config: EmbedConfig) => HTMLElement | null;
 }
@@ -42,11 +44,14 @@ declare global {
   }
 }
 
-function launchers(chatbot?: string): SmarterChatElement[] {
+function chats(chatbot?: string): SmarterChatElement[] {
   return [...document.querySelectorAll<SmarterChatElement>(ELEMENT_NAME)].filter(
-    (element) =>
-      element.options.options?.mode === "launcher" && (!chatbot || element.options.options.chatbot.startsWith(chatbot)),
+    (element) => !chatbot || element.options.options?.chatbot.startsWith(chatbot),
   );
+}
+
+function launchers(chatbot?: string): SmarterChatElement[] {
+  return chats(chatbot).filter((element) => element.options.options?.mode === "launcher");
 }
 
 captureBaseUrl(document.currentScript);
@@ -57,7 +62,8 @@ window.SmarterChat = {
   open: (chatbot) => launchers(chatbot).forEach((element) => element.open()),
   close: (chatbot) => launchers(chatbot).forEach((element) => element.close()),
   toggle: (chatbot) => launchers(chatbot).forEach((element) => element.toggle()),
-  mount: (config) => mountChat(configAttributes(config)),
+  restart: (chatbot) => chats(chatbot).forEach((element) => element.restart()),
+  mount: (config) => mountChat(configAttributes(config), document, config.getUserToken),
 };
 
 autoMount(document.currentScript, window.SmarterChatConfig);
