@@ -175,3 +175,56 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   font-weight: 700;
   background: rgb(0 0 0 / 12%);
 }
+
+/* an order: a list of items, each with its price and a stepper of its quantity, then the total. */
+.smarter-chat-order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-chat-order-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.5em;
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: 6px;
+  margin-bottom: 0.4em;
+}
+
+.smarter-chat-order-item.smarter-chat-choice-picked {
+  border-color: #198754;
+}
+
+.smarter-chat-order-title {
+  flex: 1;
+}
+
+.smarter-chat-order-price {
+  white-space: nowrap;
+}
+
+.smarter-chat-order-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.smarter-chat-order-stepper button {
+  width: 1.8em;
+  height: 1.8em;
+  line-height: 1;
+}
+
+.smarter-chat-order-stepper output {
+  min-width: 1.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.smarter-chat-order-total {
+  margin: 0.4em 0;
+  font-weight: 700;
+  text-align: end;
+}

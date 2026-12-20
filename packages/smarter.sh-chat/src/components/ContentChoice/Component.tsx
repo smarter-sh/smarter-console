@@ -15,6 +15,8 @@
  * - A text: an answer in the person's own words, which they write in the chat's message box.
  * - A content: something to read, which asks nothing. The person continues when they have read it.
  *
+ * An order's items are a multiple choice question whose options have prices and quantities: see Order.
+ *
  * An Interview's message says the question itself, so the question isn't repeated beneath it: see hideQuestion.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -22,6 +24,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { SenderRoleEnum } from "@/lib/enums";
 import { gettext, interpolate } from "@/lib/i18n";
 import { messageFactory } from "@/lib/messages";
+import { isOrder } from "@/lib/orders";
 import { hasFinePointer, listenForSwipes } from "@/lib/swipe";
 import type {
   ContentChoice as ContentChoiceType,
@@ -30,6 +33,7 @@ import type {
   FeedbackSettings,
 } from "@/types";
 import { DislikeIcon, LikeIcon } from "@/components/SmarterChat/icons";
+import Order from "@/components/ContentChoice/Order";
 import "@/components/ContentChoice/styles.css";
 
 interface ContentChoiceProps {
@@ -309,6 +313,7 @@ function Question(props: QuestionProps & { feedback?: FeedbackSettings | null })
     case "content":
       return <Content {...props} />;
     default:
+      if (isOrder(props.choice)) return <Order {...props} />;
       return <MultipleChoice {...props} />;
   }
 }

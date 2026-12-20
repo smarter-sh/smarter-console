@@ -271,6 +271,25 @@ export const LOOP_MESSAGE_ID = "7a2c4e6f8b0d1f3a5c7e9b1d3f5a7c9e";
 export const RATING_MESSAGE_ID = "2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a0c";
 export const WELCOME_STEP_MESSAGE_ID = "9b1d3f5a7c9e0b2d4f6a8c0e2b4d6f8a";
 
+export const ORDER_MESSAGE_ID = "4c6e8a0b2d4f6a8c0e2b4d6f8a0c2e4b";
+
+/** A step of an Interview whose mode is order: items with prices, of which the person orders up to 5 of each. */
+export const orderStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: ORDER_MESSAGE_ID,
+  kind: "multiple_choice",
+  question: "Which pizzas would you like?",
+  options: [
+    { title: "Margherita", content: "", price: 12.5, currency: "EUR", max_quantity: 5 },
+    { title: "Pepperoni", content: "", price: 14, currency: "EUR", max_quantity: 5 },
+    { title: "Garlic bread", content: "", price: 4, currency: "EUR", max_quantity: null },
+  ],
+  min_picks: 0,
+  max_picks: 11,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+};
+
 /** A step of a quiz, a multiple choice question, which the person has answered. */
 export const listsStep: Contract.PromptChatApiContentChoice = {
   smarter_message_id: LISTS_MESSAGE_ID,

@@ -91,7 +91,7 @@ msgid "Your own answer"
 msgstr ""
 
 #. Translators: the button that sends the person's answer to a question.
-#: src/components/ContentChoice/Component.tsx
+#: src/components/ContentChoice/Component.tsx src/components/ContentChoice/Order.tsx
 msgid "Answer"
 msgstr ""
 
@@ -112,6 +112,25 @@ msgstr ""
 
 #: src/components/ContentChoice/Component.tsx
 msgid "You didn't answer this question."
+msgstr ""
+
+#. Translators: the button that removes one of an item from an order, e.g. "One less Margherita".
+#: src/components/ContentChoice/Order.tsx
+msgid "One less %(item)s"
+msgstr ""
+
+#. Translators: the button that adds one of an item to an order, e.g. "One more Margherita".
+#: src/components/ContentChoice/Order.tsx
+msgid "One more %(item)s"
+msgstr ""
+
+#: src/components/ContentChoice/Order.tsx
+msgid "How many %(item)s"
+msgstr ""
+
+#. Translators: the total price of an order, e.g. "Total: €29.00".
+#: src/components/ContentChoice/Order.tsx
+msgid "Total: %(total)s"
 msgstr ""
 
 #: src/components/ErrorBoundary/Component.tsx

@@ -3,12 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import ContentChoice from "@/components/ContentChoice/Component";
+import { formatPrice, isOrder } from "@/lib/orders";
 import {
+  ORDER_MESSAGE_ID,
   PAIR_MESSAGE_ID,
   RATING_MESSAGE_ID,
   TOPICS_MESSAGE_ID,
   WELCOME_STEP_MESSAGE_ID,
   loopStep,
+  orderStep,
   pairQuestion,
   ratingStep,
   topicsQuestion,
@@ -182,5 +185,60 @@ describe("the steps of an Interview", () => {
     render(<ContentChoice choice={ratingStep} onAnswer={vi.fn()} hideQuestion />);
     expect(screen.queryByText(ratingStep.question)).not.toBeInTheDocument();
     expect(screen.getByRole("group", { name: ratingStep.question })).toBeInTheDocument();
+  });
+});
+
+describe("an order", () => {
+  it("orders each item as often as its stepper says, and shows the total", async () => {
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={orderStep} hideQuestion onAnswer={onAnswer} />);
+    const total = (text: string) => expect(screen.getByText(/^Total:/)).toHaveTextContent(text);
+    total("0.00");
+    await userEvent.click(screen.getByRole("button", { name: "One more Margherita" }));
+    await userEvent.click(screen.getByRole("button", { name: "One more Margherita" }));
+    await userEvent.click(screen.getByRole("button", { name: "One more Garlic bread" }));
+    total("29.00");
+    expect(screen.getByRole("button", { name: "One more Garlic bread" })).toBeDisabled();
+    expect(screen.getByRole("status", { name: "How many Margherita" })).toHaveTextContent("2");
+    await userEvent.click(screen.getByRole("button", { name: "One less Garlic bread" }));
+    await userEvent.click(screen.getByRole("button", { name: "One more Pepperoni" }));
+    await userEvent.click(screen.getByRole("button", { name: "Answer" }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({
+      smarter_message_id: ORDER_MESSAGE_ID,
+      picks: [1, 1, 2],
+      other: "",
+    });
+  });
+
+  it("stops at the most items that the question takes", async () => {
+    const choice = { ...orderStep, max_picks: 1 };
+    render(<ContentChoice choice={choice} onAnswer={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "One more Pepperoni" }));
+    expect(screen.getByRole("button", { name: "One more Margherita" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "One less Margherita" })).toBeDisabled();
+  });
+
+  it("shows an answered order's quantities, without its steppers", () => {
+    const answer = { smarter_message_id: ORDER_MESSAGE_ID, picks: [2, 2, 3], other: "" };
+    render(<ContentChoice choice={{ ...orderStep, status: "answered", answer }} onAnswer={vi.fn()} />);
+    expect(screen.getByRole("status", { name: "How many Pepperoni" })).toHaveTextContent("2");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText(/^Total:/)).toHaveTextContent("32.00");
+  });
+
+  it("is an order when an option has a price or a quantity", () => {
+    expect(isOrder(orderStep)).toBe(true);
+    expect(isOrder(topicsQuestion)).toBe(false);
+    const quantities = [
+      { title: "A", content: "", max_quantity: 2 },
+      { title: "B", content: "" },
+    ];
+    expect(isOrder({ ...topicsQuestion, options: quantities })).toBe(true);
+  });
+
+  it("formats a price in its currency, or as a number", () => {
+    expect(formatPrice(12.5, "EUR")).toContain("12.50");
+    expect(formatPrice(12.5, null)).toBe("12.50");
+    expect(formatPrice(3, "NOTACURRENCY")).toBe("3.00 NOTACURRENCY");
   });
 });

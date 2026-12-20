@@ -591,6 +591,18 @@ export interface PromptChatApiContentChoiceOption {
    */
   content?: string;
   /**
+   * The ISO 4217 code of the price's currency, e.g. USD. Null without a price.
+   */
+  currency?: string | null;
+  /**
+   * How many of it the person may pick, by picking its number that many times: an order's item. Null for 1.
+   */
+  max_quantity?: number | null;
+  /**
+   * What one of it costs, in currency: an order's item. Null for anything else.
+   */
+  price?: number | null;
+  /**
    * The option's short name.
    */
   title: string;
@@ -648,7 +660,7 @@ export interface PromptChatApiInterviewProgress {
    * The points of the steps that a quiz asked.
    */
   max_score?: number | null;
-  mode: "survey" | "quiz";
+  mode: "survey" | "quiz" | "order" | "booking" | "application" | "triage" | "attestation" | "poll" | "checklist";
   /**
    * The Interview's name.
    */

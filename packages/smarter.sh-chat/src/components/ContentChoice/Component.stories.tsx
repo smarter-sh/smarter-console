@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import ContentChoice from "@/components/ContentChoice/Component";
-import { loopStep, pairQuestion, ratingStep, topicsQuestion, welcomeStep } from "@/mocks/fixtures";
+import { loopStep, orderStep, pairQuestion, ratingStep, topicsQuestion, welcomeStep } from "@/mocks/fixtures";
 
 /** A question that the LLM asks, with options to pick from. */
 const meta = {
@@ -53,3 +53,17 @@ export const Text: Story = { args: { choice: loopStep, hideQuestion: true } };
 
 /** A step of an Interview that asks nothing: the person continues when they have read it. */
 export const Content: Story = { args: { choice: welcomeStep, hideQuestion: true } };
+
+/** A step of an order: items with prices, each with a stepper of its quantity, and the total. */
+export const Order: Story = { args: { choice: orderStep, hideQuestion: true } };
+
+export const AnsweredOrder: Story = {
+  args: {
+    choice: {
+      ...orderStep,
+      status: "answered",
+      answer: { smarter_message_id: orderStep.smarter_message_id, picks: [1, 1, 3], other: "" },
+    },
+    hideQuestion: true,
+  },
+};
