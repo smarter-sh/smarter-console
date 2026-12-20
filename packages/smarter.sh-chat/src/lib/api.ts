@@ -8,6 +8,8 @@
  * - smarter.apps.llmclient.api.v1.views.base: the LLMClient's prompt api, llmclient.url_llmclient.
  * - smarter.apps.prompt.views.detailviews.prompt_provider_request_view.PromptProviderRequestView:
  *   <apiUrl>provider-request/, which sandbox mode downloads.
+ * - smarter.apps.prompt.views.detailviews.prompt_feedback_view.PromptFeedbackView: <apiUrl>feedback/, a person's like
+ *   or dislike of one of the LLM's messages.
  *
  * The contract is versioned (see smarter.apps.prompt.contract). Smarter Chat asks for version 2 with
  * "X-Smarter-Capabilities: chat-contract-v2", and reads version 1 from older platforms, which ignore
@@ -32,6 +34,7 @@ import type {
   ChatCookies,
   ClientContext,
   Contract,
+  FeedbackVote,
   LLMClientConfig,
   ProviderRequest,
   ToolConfirmation,
@@ -571,4 +574,30 @@ export async function fetchProviderRequest(
     throw new SmarterApiError(gettext("The Smarter api returned an incomplete provider request."), response.status);
   }
   return data;
+}
+
+/**
+ * Saves a person's vote on one of the LLM's messages, which replaces their last one. A null vote withdraws it.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is: nobody else's vote is sent.
+ */
+export async function sendFeedback(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  messageId: string,
+  vote: FeedbackVote | null,
+  user: string | null = null,
+): Promise<void> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const feedback: Contract.PromptChatApiFeedback = { smarter_message_id: messageId, vote };
+  const body: Contract.PromptChatApiFeedbackRequest = { session_key: sessionKey, smarter_feedback: feedback };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "feedback/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
 }

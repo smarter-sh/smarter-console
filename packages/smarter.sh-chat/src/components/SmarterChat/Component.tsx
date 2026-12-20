@@ -32,6 +32,9 @@
  * - Direction: each paragraph reads left to right or right to left, by its text, as does the
  *   message input. Code always reads left to right. See styles.css.
  *
+ * If the LLMClient takes feedback (its manifest's spec.config.feedback), people like or dislike the LLM's messages with
+ * the buttons beneath them, or by swiping them. Each vote is saved at once. See components/MessageFeedback.
+ *
  * With toggleMetadata, the header has a Sandbox / Production mode switch.
  *
  * - Sandbox mode: the thread also displays Smarter's system, tool and meta data messages, and the
@@ -69,7 +72,14 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 
 import { DEFAULT_COOKIE_EXPIRATION, loggerPrefix, projectName, projectVersion } from "@/const";
-import { fetchConfig, fetchPrompt, fetchProviderRequest, saveConfigCookies, type PromptProgressEvent } from "@/lib/api";
+import {
+  fetchConfig,
+  fetchPrompt,
+  fetchProviderRequest,
+  saveConfigCookies,
+  sendFeedback,
+  type PromptProgressEvent,
+} from "@/lib/api";
 import { BANTER_DELAY_MS, BANTER_INTERVAL_MS, idleBanter } from "@/lib/banter";
 import { copyCodeBlock, toggleCodeBlock } from "@/lib/code";
 import { downloadMedia, providerRequestFilename, saveJson, toggleSvgCode } from "@/lib/media";
@@ -95,11 +105,13 @@ import type {
   ChatCookies,
   ChatMessage,
   ClientContext,
+  FeedbackVote,
   SmarterChatProps,
   ToolConfirmation as ToolConfirmationType,
   ToolDecision,
 } from "@/types";
 import AppTitle from "@/components/AppTitle";
+import MessageFeedback from "@/components/MessageFeedback";
 import ToolConfirmation from "@/components/ToolConfirmation";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import {
@@ -159,6 +171,11 @@ function SmarterChat({
   const [isTyping, setIsTyping] = useState(false);
   // the MCP tool call that the last prompt paused for, until the user allows or denies it.
   const [confirmation, setConfirmation] = useState<ToolConfirmationType | null>(null);
+  // the person's likes and dislikes, by the messages' ids.
+  const [votes, setVotes] = useState<Record<string, FeedbackVote | null>>({});
+  // the message whose vote is being saved, and the one whose vote couldn't be.
+  const [savingVote, setSavingVote] = useState<string | null>(null);
+  const [failedVote, setFailedVote] = useState<string | null>(null);
   // while the provider request downloads, its button is disabled.
   const [isDownloading, setIsDownloading] = useState(false);
   const [progress, setProgress] = useState<PromptProgressEvent[]>([]);
@@ -293,6 +310,15 @@ function SmarterChat({
         setShowMetadata(toggleMetadata);
         setIsTyping(false);
         setConfirmation(null);
+        setVotes(
+          Object.fromEntries(
+            (newConfig.history?.feedback ?? []).map(({ smarter_feedback: { smarter_message_id, vote } }) => [
+              smarter_message_id,
+              vote,
+            ]),
+          ),
+        );
+        setFailedVote(null);
         debug("chat started", newConfig);
         return { config: newConfig, thread };
       } catch (error) {
@@ -432,6 +458,28 @@ function SmarterChat({
     await runPrompt(thread, { text });
   }
 
+  /** Saves the person's vote on one of the LLM's messages, or withdraws it. One that can't be saved is undone. */
+  async function saveVote(messageId: string, vote: FeedbackVote | null) {
+    if (!config || savingVote) return;
+    const previousVote = votes[messageId] ?? null;
+    setVotes((previous) => ({ ...previous, [messageId]: vote }));
+    setSavingVote(messageId);
+    setFailedVote(null);
+    try {
+      await sendFeedback(apiUrl, cookies, context, config, messageId, vote, chatSession.current?.user ?? null);
+    } catch (error) {
+      if (error instanceof UserChangedError) {
+        await switchUser();
+        return;
+      }
+      console.error(`${loggerPrefix} Feedback failed:`, error);
+      setVotes((previous) => ({ ...previous, [messageId]: previousVote }));
+      setFailedVote(messageId);
+    } finally {
+      setSavingVote(null);
+    }
+  }
+
   /** Answers the tool call that the last prompt paused for, which continues that prompt. */
   async function answerConfirmation(decision: ToolDecision) {
     debug("tool call confirmation", decision);
@@ -553,6 +601,25 @@ function SmarterChat({
     }
     return null;
   }
+
+  /** The like and dislike of one of the LLM's messages, if the LLMClient takes feedback, and the message has an id. */
+  function messageFeedback(message: ChatMessage) {
+    const settings = llmclient?.feedback;
+    const messageId = message.originalMessage?.smarter_message_id;
+    if (!settings?.buttons && !settings?.swipe) return null;
+    if (!messageId || message.sender !== SenderRoleEnum.ASSISTANT || message.metadata) return null;
+    return (
+      <Message.Footer>
+        <MessageFeedback
+          settings={settings}
+          vote={votes[messageId] ?? null}
+          onVote={(vote) => void saveVote(messageId, vote)}
+          disabled={savingVote === messageId}
+          failed={failedVote === messageId}
+        />
+      </Message.Footer>
+    );
+  }
   const currentStep = progress.at(-1)?.message;
   const typingText = currentStep
     ? // Translators: the assistant's name, and the current step of the running prompt, which is in English.
@@ -668,6 +735,7 @@ function SmarterChat({
                           }}
                         >
                           {messageAvatar(message)}
+                          {messageFeedback(message)}
                         </Message>
                       ) : null,
                     )}

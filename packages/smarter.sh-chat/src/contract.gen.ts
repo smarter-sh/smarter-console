@@ -58,6 +58,10 @@ export interface PromptChatApiChatbotV1 {
    */
   default_system_role?: string | null;
   deployed?: boolean | null;
+  /**
+   * Whether, and how, the chat asks people if they like the LLM's messages.
+   */
+  feedback?: PromptChatApiFeedbackSettings | null;
   id: number;
   name: string;
   provider?: string | null;
@@ -74,6 +78,23 @@ export interface PromptChatApiChatbotV1 {
    */
   url_chatbot: string;
   version?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * How people say whether they like one of the LLM's messages: the manifest's ``spec.config.feedback``.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedbackSettings".
+ */
+export interface PromptChatApiFeedbackSettings {
+  /**
+   * Show a like and a dislike button beneath each of them.
+   */
+  buttons?: boolean;
+  /**
+   * Dragging one to the right likes it, and to the left dislikes it.
+   */
+  swipe?: boolean;
   [k: string]: unknown;
 }
 /**
@@ -170,6 +191,10 @@ export interface PromptChatApiMessage {
    * system, assistant, user, tool, smarter or smarter_error.
    */
   role: string;
+  /**
+   * The id that Smarter gave the LLM's message, which the feedback api takes. Other messages have none.
+   */
+  smarter_message_id?: string | null;
   /**
    * The tool call that a tool message answers.
    */
@@ -454,10 +479,44 @@ export interface PromptChatApiHistory {
    * The session's messages, which restore the chat thread.
    */
   chat_history?: PromptChatApiMessage[];
+  /**
+   * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
+   */
+  feedback?: PromptChatApiSmarterFeedback[];
   llmclient_request_history?: PromptChatApiLLMClientRequest[] | null;
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
+}
+/**
+ * A person's feedback, wherever the api sends or returns it.
+ *
+ * The ``smarter_feedback`` key says what the object is, as ``smarter_plugin`` does in a tool call's meta data, so
+ * that a reader needn't work it out from the other keys.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterFeedback".
+ */
+export interface PromptChatApiSmarterFeedback {
+  smarter_feedback: PromptChatApiFeedback;
+  [k: string]: unknown;
+}
+/**
+ * A person's like or dislike of one of the LLM's messages: the value of a ``smarter_feedback`` key.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedback".
+ */
+export interface PromptChatApiFeedback {
+  /**
+   * The message's id, which the message has under the same key.
+   */
+  smarter_message_id: string;
+  /**
+   * like or dislike, or null when the person withdraws their vote.
+   */
+  vote: ("like" | "dislike") | null;
+  [k: string]: unknown;
 }
 /**
  * A request to the LLMClient's prompt api: a :class:`smarter.apps.llmclient.models.LLMClientRequests`.
@@ -622,6 +681,14 @@ export interface PromptChatApiPromptToolCall {
    */
   id: number;
   /**
+   * PromptToolCall.message_id: the smarter_message_id of the LLM's message that made it.
+   */
+  message_id?: string;
+  /**
+   * PromptToolCall.output: what the tool returned.
+   */
+  output?: string;
+  /**
    * PromptToolCall.plugin: the PluginMeta's id, for a plugin.
    */
   plugin?: number | null;
@@ -630,6 +697,10 @@ export interface PromptChatApiPromptToolCall {
    */
   prompt: number;
   request?: unknown;
+  /**
+   * PromptToolCall.resource_locator: the record locator of the plugin, MCPClient, Extension or Vectorsearch that answered it.
+   */
+  resource_locator?: string;
   response?: unknown;
   /**
    * TimestampedModel.updated_at.
@@ -656,6 +727,10 @@ export interface PromptChatApiLLMClient {
    */
   default_system_role?: string | null;
   deployed?: boolean | null;
+  /**
+   * Whether, and how, the chat asks people if they like the LLM's messages.
+   */
+  feedback?: PromptChatApiFeedbackSettings | null;
   id: number;
   name: string;
   provider?: string | null;
@@ -920,6 +995,10 @@ export interface PromptChatApiHistoryV1 {
    */
   chat_history?: PromptChatApiMessage[];
   chatbot_request_history?: PromptChatApiLLMClientRequestV1[] | null;
+  /**
+   * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
+   */
+  feedback?: PromptChatApiSmarterFeedback[];
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
@@ -1127,6 +1206,49 @@ export interface PromptChatApiProviderErrorV1 {
   [k: string]: unknown;
 }
 /**
+ * The feedback api's request body: a person's vote on one of the LLM's messages, which replaces their last.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedbackRequest".
+ */
+export interface PromptChatApiFeedbackRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  smarter_feedback: PromptChatApiFeedback;
+  [k: string]: unknown;
+}
+/**
+ * The feedback api's response: the vote, as it was saved.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedbackResponse".
+ */
+export interface PromptChatApiFeedbackResponse {
+  /**
+   * The api version, e.g. "smarter.sh/v1".
+   */
+  api: string;
+  data: PromptChatApiSmarterFeedback;
+  metadata?: PromptChatApiJournalMetadata3;
+  [k: string]: unknown;
+}
+/**
+ * The journal's record of a request, which every journaled response carries.
+ */
+export interface PromptChatApiJournalMetadata3 {
+  /**
+   * The journal's command, e.g. prompt.
+   */
+  command?: string | null;
+  /**
+   * The journal's thing, e.g. LLMClient.
+   */
+  thing?: string | null;
+  [k: string]: unknown;
+}
+/**
  * @deprecated
  * A prompt's result, version 1: an AWS Lambda style response, whose body is a JSON string.
  *
@@ -1199,7 +1321,7 @@ export interface PromptChatApiPromptResponse {
   api: string;
   data: PromptChatApiPromptResult;
   error?: PromptChatApiErrorBody | null;
-  metadata?: PromptChatApiJournalMetadata3;
+  metadata?: PromptChatApiJournalMetadata4;
   [k: string]: unknown;
 }
 /**
@@ -1269,7 +1391,7 @@ export interface PromptChatApiToolConfirmation {
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata3 {
+export interface PromptChatApiJournalMetadata4 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1293,13 +1415,13 @@ export interface PromptChatApiPromptResponseV1 {
    */
   api: string;
   data: PromptChatApiLambdaResponseV1;
-  metadata?: PromptChatApiJournalMetadata4;
+  metadata?: PromptChatApiJournalMetadata5;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata4 {
+export interface PromptChatApiJournalMetadata5 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1367,13 +1489,13 @@ export interface PromptChatApiProviderRequestResponse {
    */
   api: string;
   data: PromptChatApiProviderRequest;
-  metadata?: PromptChatApiJournalMetadata5;
+  metadata?: PromptChatApiJournalMetadata6;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata5 {
+export interface PromptChatApiJournalMetadata6 {
   /**
    * The journal's command, e.g. prompt.
    */

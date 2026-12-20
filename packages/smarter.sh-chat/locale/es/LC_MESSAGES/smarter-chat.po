@@ -41,6 +41,22 @@ msgstr "(pruebas)"
 msgid "Something went wrong."
 msgstr "Algo salió mal."
 
+#: src/components/MessageFeedback/Component.tsx
+msgid "Feedback"
+msgstr "Valoración"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I like this answer"
+msgstr "Me gusta esta respuesta"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I don't like this answer"
+msgstr "No me gusta esta respuesta"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "Your feedback wasn't saved. Please try again."
+msgstr "Tu valoración no se guardó. Inténtalo de nuevo."
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Message"
 msgstr "Mensaje"

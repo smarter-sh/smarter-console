@@ -41,6 +41,22 @@ msgstr "(bac à sable)"
 msgid "Something went wrong."
 msgstr "Une erreur s'est produite."
 
+#: src/components/MessageFeedback/Component.tsx
+msgid "Feedback"
+msgstr "Avis"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I like this answer"
+msgstr "J'aime cette réponse"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I don't like this answer"
+msgstr "Je n'aime pas cette réponse"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "Your feedback wasn't saved. Please try again."
+msgstr "Votre avis n'a pas été enregistré. Veuillez réessayer."
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Message"
 msgstr "Message"

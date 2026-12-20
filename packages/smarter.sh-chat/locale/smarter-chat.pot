@@ -41,6 +41,22 @@ msgstr ""
 msgid "Something went wrong."
 msgstr ""
 
+#: src/components/MessageFeedback/Component.tsx
+msgid "Feedback"
+msgstr ""
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I like this answer"
+msgstr ""
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I don't like this answer"
+msgstr ""
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "Your feedback wasn't saved. Please try again."
+msgstr ""
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Message"
 msgstr ""

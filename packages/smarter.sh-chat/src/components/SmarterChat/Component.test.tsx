@@ -6,6 +6,9 @@ import { createRef, StrictMode } from "react";
 
 import {
   CONFIG_URL,
+  FEEDBACK_URL,
+  LIKED_MESSAGE_ID,
+  NEW_MESSAGE_ID,
   PROMPT_URL,
   PROVIDER_REQUEST_URL,
   SESSION_KEY,
@@ -13,6 +16,7 @@ import {
   configWithCode,
   configWithDiagram,
   configWithImages,
+  configWithFeedback,
   configWithHistory,
   configWithStyles,
   chatStyles,
@@ -29,6 +33,7 @@ import {
 import {
   chatHandlers,
   configErrorHandlers,
+  feedbackHandlers,
   historyHandlers,
   loadingHandlers,
   promptErrorHandlers,
@@ -84,6 +89,80 @@ describe("SmarterChat", () => {
     // the tool's response, a JSON array, is pretty printed as a json code block.
     expect(screen.getByText('"CS210"')).toHaveClass("hljs-string");
     expect(screen.getAllByText("json")[0]).toHaveClass("smarter-chat-code-language");
+  });
+
+  it("saves likes and dislikes of the LLM's messages", async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(FEEDBACK_URL, async ({ request }) => {
+        expect(new URL(request.url).searchParams.get("session_key")).toBe(SESSION_KEY);
+        const body = (await request.json()) as { smarter_feedback: unknown };
+        bodies.push(body);
+        return HttpResponse.json({ data: { smarter_feedback: body.smarter_feedback } });
+      }),
+      ...feedbackHandlers,
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    // the welcome message has no id, so it takes no feedback.
+    const likes = await screen.findAllByRole("button", { name: "I like this answer" });
+    expect(likes).toHaveLength(2);
+    expect(likes[0]).toHaveAttribute("aria-pressed", "true");
+    await user.click(likes[0]);
+    await waitFor(() => expect(likes[0]).toBeEnabled());
+    expect(likes[0]).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getAllByRole("button", { name: "I don't like this answer" })[1]);
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies).toEqual([
+      { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: LIKED_MESSAGE_ID, vote: null } },
+      { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: NEW_MESSAGE_ID, vote: "dislike" } },
+    ]);
+  });
+
+  it("undoes a vote that the platform doesn't save", async () => {
+    server.use(
+      http.post(FEEDBACK_URL, () => HttpResponse.json(apiErrorResponse(), { status: 404 })),
+      ...feedbackHandlers,
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    const likes = await screen.findAllByRole("button", { name: "I like this answer" });
+    await user.click(likes[1]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your feedback wasn't saved. Please try again.");
+    expect(likes[1]).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("leaves a user's chat, rather than sending their vote for another user", async () => {
+    let signedIn = "ada";
+    const sent = vi.fn();
+    const users: (string | null)[] = [];
+    server.use(
+      http.post(CONFIG_URL, ({ request }) => {
+        users.push(tokenUser(request.headers.get(USER_TOKEN_HEADER)));
+        return HttpResponse.json({ data: configWithFeedback });
+      }),
+      http.post(FEEDBACK_URL, () => {
+        sent();
+        return HttpResponse.json({ data: {} });
+      }),
+      ...feedbackHandlers,
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} getUserToken={() => userTokenFor(signedIn)} />);
+    const likes = await screen.findAllByRole("button", { name: "I like this answer" });
+    signedIn = "bob";
+    await user.click(likes[1]);
+    // bob's own chat is loaded instead.
+    await waitFor(() => expect(users).toEqual(["ada", "bob"]));
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it("asks for no feedback unless the LLMClient takes it", async () => {
+    const withoutFeedback = { ...configWithFeedback, llmclient: config.llmclient };
+    server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: withoutFeedback })));
+    render(<SmarterChat {...props} />);
+    expect(await screen.findByText("Dr. Patel teaches it.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I like this answer" })).not.toBeInTheDocument();
   });
 
   it("displays the assistant's tool calls in sandbox mode, and hides them in production mode", async () => {

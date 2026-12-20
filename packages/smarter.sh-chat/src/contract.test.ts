@@ -18,9 +18,12 @@ import {
   config,
   configV1,
   configWithDiagram,
+  configWithFeedback,
   configWithHistory,
   configWithImages,
   configWithMath,
+  feedbackResponse,
+  NEW_MESSAGE_ID,
   progressEvents,
   promptErrorResponse,
   promptErrorResponseV1,
@@ -57,7 +60,15 @@ describe("the contract's TypeScript types", () => {
 
 describe("the test fixtures match the contract", () => {
   it("configurations, version 2", () => {
-    for (const chatConfig of [config, configWithHistory, configWithImages, configWithDiagram, configWithMath]) {
+    const configs = [
+      config,
+      configWithHistory,
+      configWithFeedback,
+      configWithImages,
+      configWithDiagram,
+      configWithMath,
+    ];
+    for (const chatConfig of configs) {
       expect(errors("PromptChatApiConfigResponse", { data: chatConfig, ...envelope })).toEqual([]);
     }
   });
@@ -86,6 +97,11 @@ describe("the test fixtures match the contract", () => {
     for (const event of progressEvents) expect(errors("PromptChatApiProgressEvent", event)).toEqual([]);
     expect(errors("PromptChatApiProgressResult", { status: 200, response: promptResponse() })).toEqual([]);
     expect(errors("PromptChatApiErrorResponse", apiErrorResponse())).toEqual([]);
+  });
+
+  it("feedback", () => {
+    const response = feedbackResponse({ smarter_message_id: NEW_MESSAGE_ID, vote: "like" });
+    expect(errors("PromptChatApiFeedbackResponse", response)).toEqual([]);
   });
 
   it("provider requests", () => {

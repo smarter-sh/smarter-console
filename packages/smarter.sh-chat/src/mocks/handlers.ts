@@ -2,20 +2,23 @@
 import { delay, http, HttpResponse } from "msw";
 
 import { VERBOSE_PARAMETER } from "@/lib/api";
-import type { ChatConfig } from "@/types";
+import type { ChatConfig, Contract } from "@/types";
 
 import {
   CONFIG_URL,
+  FEEDBACK_URL,
   PROMPT_URL,
   PROVIDER_REQUEST_URL,
   apiErrorResponse,
   config,
+  configWithFeedback,
   configWithHistory,
   configWithData,
   configWithDiagram,
   configWithImages,
   configWithMath,
   configWithStyles,
+  feedbackResponse,
   leanConfig,
   promptErrorResponse,
   promptEventStream,
@@ -118,5 +121,15 @@ export const streamingHandlers = [
       },
     });
     return new HttpResponse(stream, { headers: eventStreamHeaders });
+  }),
+];
+
+/** A chat session with an LLMClient that takes feedback. */
+export const feedbackHandlers = [
+  configHandler(configWithFeedback),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+  http.post(FEEDBACK_URL, async ({ request }) => {
+    const body = (await request.json()) as Contract.PromptChatApiFeedbackRequest;
+    return HttpResponse.json(feedbackResponse(body.smarter_feedback));
   }),
 ];

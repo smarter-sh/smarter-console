@@ -12,6 +12,7 @@ import type { ApiMessage, ChatConfig, Contract, SmarterChatProps } from "@/types
 export const API_URL = "http://localhost:9357/workbench/llm-clients/rMTAwMDAwMQx/";
 export const CONFIG_URL = `${API_URL}config/`;
 export const PROMPT_URL = "http://localhost:9357/api/v1/llm-clients/rMTAwMDAwMQx/prompt/";
+export const FEEDBACK_URL = `${API_URL}feedback/`;
 export const PROVIDER_REQUEST_URL = `${API_URL}provider-request/`;
 export const SESSION_KEY = "e019a5c1cb2c1cb87992d2d03bccaf44c9d98406b46de5516a4fa03650038ac8";
 
@@ -171,6 +172,31 @@ export const configWithHistory = makeConfig({
     ],
   },
 });
+
+/** The ids of the LLM's messages in configWithFeedback. */
+export const LIKED_MESSAGE_ID = "7c9e6679742540de944be07fc1f90ae7";
+export const NEW_MESSAGE_ID = "0f8fad5bd9cb469fa16570867728950e";
+
+/** A chat session with an LLMClient that takes feedback, whose first answer the person likes. */
+export const configWithFeedback = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: true } },
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "assistant", content: "Welcome to Stackademy! How can I help you today?" },
+      { role: "user", content: "Do you offer any courses on AI?" },
+      { role: "assistant", content: "Yes! CS210 Artificial Intelligence.", smarter_message_id: LIKED_MESSAGE_ID },
+      { role: "user", content: "Who teaches it?" },
+      { role: "assistant", content: "Dr. Patel teaches it.", smarter_message_id: NEW_MESSAGE_ID },
+    ],
+    feedback: [{ smarter_feedback: { smarter_message_id: LIKED_MESSAGE_ID, vote: "like" } }],
+  },
+});
+
+/** The feedback api's response: the vote, as it was saved. */
+export function feedbackResponse(feedback: Contract.PromptChatApiFeedback) {
+  return { data: { smarter_feedback: feedback }, api: "smarter.sh/v1" };
+}
 
 /** The messages that the prompt api adds to the thread, in body.smarter.messages. */
 export const responseMessages: ApiMessage[] = [

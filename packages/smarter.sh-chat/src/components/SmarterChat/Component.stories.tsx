@@ -7,6 +7,7 @@ import {
   configErrorHandlers,
   dataHandlers,
   diagramHandlers,
+  feedbackHandlers,
   historyHandlers,
   imageHandlers,
   loadingHandlers,
@@ -201,5 +202,17 @@ export const WithData: Story = {
     await expect(canvasElement.querySelector("code.language-json")).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Show all 40 lines" }));
     await expect(canvas.getByRole("button", { name: "Show fewer lines" })).toBeInTheDocument();
+  },
+};
+
+/** The LLMClient takes feedback: the person likes the first answer, and can like or dislike the second. */
+export const WithFeedback: Story = {
+  parameters: { msw: { handlers: feedbackHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const likes = await canvas.findAllByRole("button", { name: "I like this answer" });
+    await expect(likes).toHaveLength(2);
+    await expect(likes[0]).toHaveAttribute("aria-pressed", "true");
+    await expect(likes[1]).toHaveAttribute("aria-pressed", "false");
   },
 };

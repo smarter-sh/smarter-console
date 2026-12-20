@@ -1,0 +1,61 @@
+/* A person's like or dislike of one of the LLM's messages, beneath it. */
+.smarter-chat-feedback {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--smarter-chat-font-family, inherit);
+}
+
+.smarter-chat-feedback-buttons {
+  display: flex;
+  gap: 0.25em;
+}
+
+.smarter-chat-feedback-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* large enough for a finger. */
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5c6370;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.smarter-chat-feedback-button:hover:not(:disabled) {
+  background: rgb(0 0 0 / 8%);
+}
+
+.smarter-chat-feedback-button:disabled {
+  cursor: progress;
+}
+
+.smarter-chat-feedback-like[aria-pressed="true"] {
+  color: #146c43;
+}
+
+.smarter-chat-feedback-dislike[aria-pressed="true"] {
+  color: #b02a37;
+}
+
+.smarter-chat-feedback-error {
+  color: #b02a37;
+}
+
+/* The browser scrolls the thread up and down. A finger's sideways drags are the message's. */
+.smarter-chat-swipeable {
+  touch-action: pan-y;
+}
+
+.smarter-chat-swipe-right .cs-message__content {
+  box-shadow: inset 5px 0 0 #198754;
+}
+
+.smarter-chat-swipe-left .cs-message__content {
+  box-shadow: inset -5px 0 0 #dc3545;
+}

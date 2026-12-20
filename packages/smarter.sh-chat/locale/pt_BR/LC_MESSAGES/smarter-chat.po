@@ -41,6 +41,22 @@ msgstr "(sandbox)"
 msgid "Something went wrong."
 msgstr "Algo deu errado."
 
+#: src/components/MessageFeedback/Component.tsx
+msgid "Feedback"
+msgstr "Avaliação"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I like this answer"
+msgstr "Gostei desta resposta"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I don't like this answer"
+msgstr "Não gostei desta resposta"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "Your feedback wasn't saved. Please try again."
+msgstr "Sua avaliação não foi salva. Tente novamente."
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Message"
 msgstr "Mensagem"
