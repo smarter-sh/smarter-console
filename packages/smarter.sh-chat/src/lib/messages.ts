@@ -297,6 +297,22 @@ export function messageFactory(
   };
 }
 
+/**
+ * What can write a note of the backend's that has a style of its own, as its smarter_source names it: the LLMClient's
+ * Interview, which says what it asked, what it saved as each answer, and which step it chose next.
+ */
+const NOTE_SOURCES = new Set(["interview"]);
+
+/**
+ * The css class of a note of the backend's: smarter-message, and smarter-message-<source> for a note whose
+ * smarter_source is one of NOTE_SOURCES, e.g. smarter-message-interview. Any other source is the platform's own note.
+ */
+export function noteClassName(originalMessage?: ApiMessage): string {
+  const source = originalMessage?.smarter_source;
+  if (source && NOTE_SOURCES.has(source)) return `smarter-message smarter-message-${source}`;
+  return "smarter-message";
+}
+
 /** Whether a message is metadata, displayed only in sandbox mode: the backend's, or an assistant's tool calls. */
 export function isMetadataMessage(message: ChatMessage, metadataRoles: readonly string[]): boolean {
   return !!message.metadata || metadataRoles.includes(message.sender);

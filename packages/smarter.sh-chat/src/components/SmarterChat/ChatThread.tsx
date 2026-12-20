@@ -8,7 +8,7 @@ import { Fragment } from "react";
 import type { PromptProgressEvent } from "@/lib/api";
 import { SenderRoleEnum } from "@/lib/enums";
 import { gettext } from "@/lib/i18n";
-import { messageFactory } from "@/lib/messages";
+import { messageFactory, noteClassName } from "@/lib/messages";
 import type {
   ChatConfig,
   ChatMessage,
@@ -25,9 +25,12 @@ import type { PromptState } from "@/components/SmarterChat/usePrompt";
 import type { Thread } from "@/components/SmarterChat/useThread";
 import ToolConfirmation from "@/components/ToolConfirmation";
 
-/** The css class of a message, by its sender. An assistant's tool calls look like the tools' responses. */
-function messageClassName({ sender, metadata }: ChatMessage): string {
-  if (sender === SenderRoleEnum.SMARTER) return "smarter-message";
+/**
+ * The css class of a message, by its sender. An assistant's tool calls look like the tools' responses, and an
+ * Interview's notes have a style of their own.
+ */
+function messageClassName({ sender, metadata, originalMessage }: ChatMessage): string {
+  if (sender === SenderRoleEnum.SMARTER) return noteClassName(originalMessage);
   if (sender === SenderRoleEnum.SMARTER_ERROR) return "smarter-error-message";
   if (sender === SenderRoleEnum.TOOL || sender === SenderRoleEnum.SYSTEM || metadata) return "system-message";
   return "";

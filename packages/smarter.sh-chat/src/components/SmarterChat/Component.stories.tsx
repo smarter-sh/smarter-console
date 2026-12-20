@@ -11,6 +11,7 @@ import {
   questionHandlers,
   historyHandlers,
   imageHandlers,
+  interviewNoteHandlers,
   loadingHandlers,
   mathHandlers,
   promptErrorHandlers,
@@ -225,5 +226,15 @@ export const WithQuestions: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole("button", { name: "I prefer Short" }));
     await expect(await canvas.findByText("Your choice")).toBeInTheDocument();
+  },
+};
+
+/** The LLMClient holds a quiz. In sandbox mode, its Interview's notes say what it asked and saved, in violet. */
+export const WithInterviewNotes: Story = {
+  parameters: { msw: { handlers: interviewNoteHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText("Smarter asked step lists, a multipleChoice step.");
+    await expect(canvasElement.querySelectorAll("section.smarter-message-interview")).toHaveLength(5);
   },
 };

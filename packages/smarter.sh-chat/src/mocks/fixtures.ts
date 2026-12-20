@@ -265,6 +265,29 @@ export const configWithQuestions = makeConfig({
   },
 });
 
+/** A note of the LLMClient's Interview, which the chat displays in sandbox mode, in a style of its own. */
+function interviewNote(content: string): ApiMessage {
+  return { role: "smarter", content, smarter_source: "interview" };
+}
+
+/** A chat session whose LLMClient holds a quiz: the person answered its first step, and its second one waits. */
+export const configWithInterviewNotes = makeConfig({
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "user", content: "Start" },
+      interviewNote("Smarter started the Interview python_basics, a quiz: attempt 1."),
+      interviewNote("Smarter asked step lists, a multipleChoice step."),
+      { role: "assistant", content: "What does len([1, 2, 3]) return?" },
+      { role: "user", content: "3" },
+      interviewNote("Smarter saved the answer to step lists: 3. It is right: 1 of 1 points."),
+      interviewNote("Step lists's rule for the answers correct says that step explain_loop follows."),
+      interviewNote("Smarter asked step explain_loop, a text step."),
+      { role: "assistant", content: "In your own words, what does a for loop do?" },
+    ],
+  },
+});
+
 /** The messages that the prompt api adds to the thread, in body.smarter.messages. */
 export const responseMessages: ApiMessage[] = [
   { role: "smarter", content: "Smarter selected the stackademy_sql plugin." },

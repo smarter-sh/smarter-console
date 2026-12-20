@@ -196,6 +196,10 @@ export interface PromptChatApiMessage {
    */
   smarter_message_id?: string | null;
   /**
+   * What wrote a smarter note, which Smarter Chat displays in a style of its own: interview, for the notes of the LLMClient's Interview. The platform's own notes have none.
+   */
+  smarter_source?: string | null;
+  /**
    * The tool call that a tool message answers.
    */
   tool_call_id?: string | null;
@@ -480,13 +484,17 @@ export interface PromptChatApiHistory {
    */
   chat_history?: PromptChatApiMessage[];
   /**
-   * The questions with options that the LLM asked in the session, and the person's answers.
+   * The questions with options that the LLM asked in the session, and the steps of the LLMClient's Interview that it showed, with the person's answers.
    */
   content_choices?: PromptChatApiSmarterContentChoice[];
   /**
    * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
    */
   feedback?: PromptChatApiSmarterFeedback[];
+  /**
+   * How far the person is through the LLMClient's Interview, if the session started it.
+   */
+  interview?: PromptChatApiInterviewProgress | null;
   llmclient_request_history?: PromptChatApiLLMClientRequest[] | null;
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
@@ -503,11 +511,13 @@ export interface PromptChatApiSmarterContentChoice {
   [k: string]: unknown;
 }
 /**
- * A question that the LLM asks, with options to pick from: the value of a ``smarter_content_choice`` key.
+ * A question that the LLM or an Interview asks: the value of a ``smarter_content_choice`` key.
  *
  * A ``pair`` is two things to compare, of which the person picks one, both or neither. A ``multiple_choice`` question
- * has 2 to 10 options. The client answers with :class:`PromptChatApiContentChoiceAnswer`, in the session's next
- * prompt.
+ * has 2 to 10 options. An Interview's steps also ask for a ``rating``, whose pick is a number from 1 to ``scale``,
+ * or a ``text``, whose answer is the person's own (``other``), or show ``content``, which is answered with no
+ * picks once the person has read it. The client answers with :class:`PromptChatApiContentChoiceAnswer`, in the
+ * session's next prompt.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiContentChoice".
@@ -521,7 +531,7 @@ export interface PromptChatApiContentChoice {
    * The person's answer, if its status is answered.
    */
   answer?: PromptChatApiContentChoiceAnswer | null;
-  kind: "pair" | "multiple_choice";
+  kind: "pair" | "multiple_choice" | "rating" | "text" | "content";
   /**
    * The most options that the person may pick. An answer of their own counts as one.
    */
@@ -535,6 +545,10 @@ export interface PromptChatApiContentChoice {
    */
   options: PromptChatApiContentChoiceOption[];
   question: string;
+  /**
+   * The highest number of a rating. Null for anything else.
+   */
+  scale?: number | null;
   /**
    * The id of the LLM's message that asked it, which the message has under the same key.
    */
@@ -610,6 +624,48 @@ export interface PromptChatApiFeedback {
    * like or dislike, or null when the person withdraws their vote.
    */
   vote: ("like" | "dislike") | null;
+  [k: string]: unknown;
+}
+/**
+ * How far a person is through the LLMClient's Interview: the value of a ``smarter_interview`` key.
+ *
+ * The chat shows it as a progress bar, and a quiz's time limit and score. The number of steps that remain depends on
+ * the answers, so ``steps`` is the most that the Interview has.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiInterviewProgress".
+ */
+export interface PromptChatApiInterviewProgress {
+  /**
+   * The steps that the person has answered.
+   */
+  answered: number;
+  /**
+   * When a quiz with a time limit must be finished, in ISO 8601, or null.
+   */
+  deadline?: string | null;
+  /**
+   * The points of the steps that a quiz asked.
+   */
+  max_score?: number | null;
+  mode: "survey" | "quiz";
+  /**
+   * The Interview's name.
+   */
+  name: string;
+  /**
+   * Whether a finished quiz was passed.
+   */
+  passed?: boolean | null;
+  /**
+   * The points that a finished quiz's answers earned.
+   */
+  score?: number | null;
+  status: "in_progress" | "finished" | "timed_out";
+  /**
+   * The steps of the Interview.
+   */
+  steps: number;
   [k: string]: unknown;
 }
 /**
@@ -1094,13 +1150,17 @@ export interface PromptChatApiHistoryV1 {
   chat_history?: PromptChatApiMessage[];
   chatbot_request_history?: PromptChatApiLLMClientRequestV1[] | null;
   /**
-   * The questions with options that the LLM asked in the session, and the person's answers.
+   * The questions with options that the LLM asked in the session, and the steps of the LLMClient's Interview that it showed, with the person's answers.
    */
   content_choices?: PromptChatApiSmarterContentChoice[];
   /**
    * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
    */
   feedback?: PromptChatApiSmarterFeedback[];
+  /**
+   * How far the person is through the LLMClient's Interview, if the session started it.
+   */
+  interview?: PromptChatApiInterviewProgress | null;
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
@@ -1451,9 +1511,13 @@ export interface PromptChatApiPromptResult {
    */
   plugins?: string[];
   /**
-   * The question that the LLM asks instead of a reply, if the client lists content-choices in its X-Smarter-Capabilities header, and the LLMClient's manifest turns such questions on. The session's next prompt answers it.
+   * The question that the LLM asks instead of a reply, if the client lists content-choices in its X-Smarter-Capabilities header, and the LLMClient's manifest turns such questions on, or the step of the LLMClient's Interview that waits. The session's next prompt answers it.
    */
   smarter_content_choice?: PromptChatApiContentChoice | null;
+  /**
+   * How far the person is through the LLMClient's Interview, if it has one and the chat started it.
+   */
+  smarter_interview?: PromptChatApiInterviewProgress | null;
   /**
    * The prompt's http status: 200, or the LLM provider's error status.
    */
