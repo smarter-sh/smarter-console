@@ -1,0 +1,133 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import ContentChoice from "@/components/ContentChoice/Component";
+import { PAIR_MESSAGE_ID, TOPICS_MESSAGE_ID, pairQuestion, topicsQuestion } from "@/mocks/fixtures";
+
+const buttons = { buttons: true, swipe: false };
+
+/** Swipes an element with a finger. jsdom has no PointerEvent. */
+function swipe(element: Element, x: number) {
+  for (const [target, type, clientX] of [
+    [element, "pointerdown", 0],
+    [window, "pointermove", x],
+    [window, "pointerup", x],
+  ] as const) {
+    const event = new MouseEvent(type, { bubbles: true, clientX });
+    Object.assign(event, { pointerId: 1, pointerType: "touch", isPrimary: true });
+    target.dispatchEvent(event);
+  }
+}
+
+describe("a pair", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["I prefer Short", [1]],
+    ["I prefer the other one to Short", [2]],
+    ["I prefer Detailed", [2]],
+    ["I prefer the other one to Detailed", [1]],
+    ["Both", [1, 2]],
+    ["Neither", []],
+  ])("%s picks %j", async (name, picks) => {
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={pairQuestion} feedback={buttons} onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole("button", { name }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ smarter_message_id: PAIR_MESSAGE_ID, picks, other: "" });
+  });
+
+  it("displays each option's markdown, and html as text", () => {
+    const options = [{ title: "A", content: "**bold**<img src=x onerror=alert(1)>" }, pairQuestion.options[1]];
+    render(<ContentChoice choice={{ ...pairQuestion, options }} feedback={buttons} onAnswer={vi.fn()} />);
+    expect(screen.getByText("bold").tagName).toBe("STRONG");
+    expect(screen.getByRole("group", { name: "A" })).toHaveTextContent("<img src=x onerror=alert(1)>");
+  });
+
+  it("is picked with swipes on a phone", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={pairQuestion} feedback={{ buttons: false, swipe: true }} onAnswer={onAnswer} />);
+    expect(screen.queryByRole("button", { name: "I prefer Short" })).not.toBeInTheDocument();
+    expect(screen.getByText("Swipe the one you prefer to the right.")).toBeInTheDocument();
+    swipe(screen.getByRole("group", { name: "Detailed" }), 100);
+    expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ picks: [2] }));
+    swipe(screen.getByRole("group", { name: "Detailed" }), -100);
+    expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ picks: [1] }));
+  });
+
+  it("marks the person's choice once it is answered, and takes no other answer", () => {
+    const answer = { smarter_message_id: PAIR_MESSAGE_ID, picks: [2], other: "" };
+    const choice = { ...pairQuestion, status: "answered" as const, answer };
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={choice} feedback={{ buttons: true, swipe: true }} onAnswer={onAnswer} />);
+    expect(screen.getByRole("group", { name: "Detailed" })).toHaveTextContent("Your choice");
+    expect(screen.getByRole("group", { name: "Short" })).not.toHaveTextContent("Your choice");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    swipe(screen.getByRole("group", { name: "Short" }), 100);
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+});
+
+describe("a multiple choice question", () => {
+  it("takes as many picks as it allows, one of them the person's own answer", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={topicsQuestion} onAnswer={onAnswer} />);
+    expect(screen.getByText("Pick up to 2.")).toBeInTheDocument();
+    const submit = screen.getByRole("button", { name: "Answer" });
+    expect(submit).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: "Databases" }));
+    expect(submit).toBeEnabled();
+    await user.click(screen.getByRole("checkbox", { name: "Other" }));
+    // it has no text yet.
+    expect(submit).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Programming" })).toBeDisabled();
+    await user.type(screen.getByRole("textbox", { name: "Your own answer" }), " Robots ");
+    await user.click(submit);
+    const answer = { smarter_message_id: TOPICS_MESSAGE_ID, picks: [2], other: "Robots" };
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith(answer);
+  });
+
+  it("unpicks an option", async () => {
+    const user = userEvent.setup();
+    render(<ContentChoice choice={topicsQuestion} onAnswer={vi.fn()} />);
+    await user.click(screen.getByRole("checkbox", { name: "Databases" }));
+    await user.click(screen.getByRole("checkbox", { name: "Databases" }));
+    expect(screen.getByRole("button", { name: "Answer" })).toBeDisabled();
+  });
+
+  it("with one pick, replaces it", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={{ ...topicsQuestion, max_picks: 1 }} onAnswer={onAnswer} />);
+    expect(screen.getByText("Pick one.")).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Other" }));
+    await user.click(screen.getByRole("radio", { name: "Programming" }));
+    await user.click(screen.getByRole("radio", { name: "Statistics" }));
+    await user.click(screen.getByRole("button", { name: "Answer" }));
+    expect(onAnswer).toHaveBeenCalledWith(expect.objectContaining({ picks: [3], other: "" }));
+  });
+
+  it.each([
+    [2, 2, "Pick 2."],
+    [2, 3, "Pick from 2 to 3."],
+  ])("says that it takes %i to %i picks", (least, most, hint) => {
+    render(<ContentChoice choice={{ ...topicsQuestion, min_picks: least, max_picks: most }} onAnswer={vi.fn()} />);
+    expect(screen.getByText(hint)).toBeInTheDocument();
+  });
+
+  it("displays the answer, or that there is none", () => {
+    const answer = { smarter_message_id: TOPICS_MESSAGE_ID, picks: [1], other: "Robots" };
+    const { unmount } = render(
+      <ContentChoice choice={{ ...topicsQuestion, status: "answered", answer }} onAnswer={vi.fn()} />,
+    );
+    expect(screen.getByRole("checkbox", { name: "Programming" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Programming" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "Your own answer" })).toHaveValue("Robots");
+    expect(screen.queryByRole("button", { name: "Answer" })).not.toBeInTheDocument();
+    unmount();
+    render(<ContentChoice choice={{ ...topicsQuestion, status: "skipped" }} onAnswer={vi.fn()} />);
+    expect(screen.getByText("You didn't answer this question.")).toBeInTheDocument();
+  });
+});

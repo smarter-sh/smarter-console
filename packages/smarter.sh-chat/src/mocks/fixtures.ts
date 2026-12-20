@@ -198,6 +198,73 @@ export function feedbackResponse(feedback: Contract.PromptChatApiFeedback) {
   return { data: { smarter_feedback: feedback }, api: "smarter.sh/v1" };
 }
 
+/** The ids of the LLM's messages that ask pairQuestion and topicsQuestion. */
+export const PAIR_MESSAGE_ID = "93c5b7a1f0d24e0f8d0c6a1be2f4d713";
+export const TOPICS_MESSAGE_ID = "1b9d6bcdbbfd4b2d9b5dab8dfbbd4bed";
+
+/** A pair of things to compare, which waits for the person's answer. */
+export const pairQuestion: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: PAIR_MESSAGE_ID,
+  kind: "pair",
+  question: "Which course description do you prefer?",
+  options: [
+    { title: "Short", content: "**CS210** Artificial Intelligence. Build a chatbot in six weeks." },
+    { title: "Detailed", content: "**CS210** Artificial Intelligence.\n\n- search\n- machine learning\n- a chatbot" },
+  ],
+  min_picks: 0,
+  max_picks: 2,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+};
+
+/** A multiple choice question of which the person picks up to two, one of them possibly an answer of their own. */
+export const topicsQuestion: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: TOPICS_MESSAGE_ID,
+  kind: "multiple_choice",
+  question: "Which topics interest you?",
+  options: [
+    { title: "Programming", content: "" },
+    { title: "Databases", content: "" },
+    { title: "Statistics", content: "" },
+  ],
+  min_picks: 1,
+  max_picks: 2,
+  allow_other: true,
+  status: "waiting",
+  answer: null,
+};
+
+/** The LLM's message that asks a question. It only calls a tool, so the chat displays the question instead. */
+function questionMessage({ smarter_message_id }: Contract.PromptChatApiContentChoice): ApiMessage {
+  return { role: "assistant", content: "", smarter_message_id };
+}
+
+/** A chat session in which the person picked two topics, and which now waits for them to compare a pair. */
+export const configWithQuestions = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: true } },
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "assistant", content: "Welcome to Stackademy! How can I help you today?" },
+      { role: "user", content: "Which course suits me?" },
+      questionMessage(topicsQuestion),
+      { role: "user", content: "Programming, Robots" },
+      questionMessage(pairQuestion),
+    ],
+    content_choices: [
+      {
+        smarter_content_choice: {
+          ...topicsQuestion,
+          status: "answered",
+          answer: { smarter_message_id: TOPICS_MESSAGE_ID, picks: [1], other: "Robots" },
+        },
+      },
+      { smarter_content_choice: pairQuestion },
+    ],
+  },
+});
+
 /** The messages that the prompt api adds to the thread, in body.smarter.messages. */
 export const responseMessages: ApiMessage[] = [
   { role: "smarter", content: "Smarter selected the stackademy_sql plugin." },
@@ -564,4 +631,12 @@ export function promptEventStream(
     ": keepalive\n\n",
     `event: result\ndata: ${JSON.stringify({ status, response })}\n\n`,
   ].join("");
+}
+
+/** The response of a prompt that paused for the user to answer one of the LLM's questions. */
+export function promptQuestionResponse(question: Contract.PromptChatApiContentChoice = pairQuestion) {
+  const response = promptResponse([questionMessage(question)], 200, {
+    choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: null } }],
+  });
+  return { ...response, data: { ...response.data, smarter_content_choice: question } };
 }

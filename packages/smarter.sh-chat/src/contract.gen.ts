@@ -480,6 +480,10 @@ export interface PromptChatApiHistory {
    */
   chat_history?: PromptChatApiMessage[];
   /**
+   * The questions with options that the LLM asked in the session, and the person's answers.
+   */
+  content_choices?: PromptChatApiSmarterContentChoice[];
+  /**
    * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
    */
   feedback?: PromptChatApiSmarterFeedback[];
@@ -487,6 +491,96 @@ export interface PromptChatApiHistory {
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
+}
+/**
+ * One of the questions in the session's history, whose ``smarter_content_choice`` key says what it is.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterContentChoice".
+ */
+export interface PromptChatApiSmarterContentChoice {
+  smarter_content_choice: PromptChatApiContentChoice;
+  [k: string]: unknown;
+}
+/**
+ * A question that the LLM asks, with options to pick from: the value of a ``smarter_content_choice`` key.
+ *
+ * A ``pair`` is two things to compare, of which the person picks one, both or neither. A ``multiple_choice`` question
+ * has 2 to 10 options. The client answers with :class:`PromptChatApiContentChoiceAnswer`, in the session's next
+ * prompt.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiContentChoice".
+ */
+export interface PromptChatApiContentChoice {
+  /**
+   * Whether the person may write an answer of their own.
+   */
+  allow_other?: boolean;
+  /**
+   * The person's answer, if its status is answered.
+   */
+  answer?: PromptChatApiContentChoiceAnswer | null;
+  kind: "pair" | "multiple_choice";
+  /**
+   * The most options that the person may pick. An answer of their own counts as one.
+   */
+  max_picks: number;
+  /**
+   * The fewest options that the person may pick.
+   */
+  min_picks: number;
+  /**
+   * The options, numbered from 1.
+   */
+  options: PromptChatApiContentChoiceOption[];
+  question: string;
+  /**
+   * The id of the LLM's message that asked it, which the message has under the same key.
+   */
+  smarter_message_id: string;
+  status?: "waiting" | "answered" | "skipped";
+  [k: string]: unknown;
+}
+/**
+ * A person's answer to a question that the LLM asked: the value of a ``smarter_content_choice_answer`` key.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiContentChoiceAnswer".
+ */
+export interface PromptChatApiContentChoiceAnswer {
+  /**
+   * The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.
+   */
+  other?: string;
+  /**
+   * The numbers of the options that the person picked, from 1. For a pair, both are [1, 2], and neither is an empty list.
+   *
+   * @maxItems 10
+   */
+  picks: number[];
+  /**
+   * The id of the LLM's message that asked the question.
+   */
+  smarter_message_id: string;
+  [k: string]: unknown;
+}
+/**
+ * One of the options of a question that the LLM asks.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiContentChoiceOption".
+ */
+export interface PromptChatApiContentChoiceOption {
+  /**
+   * One of a pair, in full, in Markdown. Empty for a multiple choice question.
+   */
+  content?: string;
+  /**
+   * The option's short name.
+   */
+  title: string;
+  [k: string]: unknown;
 }
 /**
  * A person's feedback, wherever the api sends or returns it.
@@ -567,6 +661,10 @@ export interface PromptChatApiPromptRequest {
   confirmation?: PromptChatApiToolDecision | null;
   messages: PromptChatApiMessage[];
   session_key?: string | null;
+  /**
+   * The answer to the question that the session's last prompt ended with. The last of the messages says the same in the person's words, e.g. the title of the option that they picked. A prompt without an answer skips the question.
+   */
+  smarter_content_choice_answer?: PromptChatApiContentChoiceAnswer | null;
   [k: string]: unknown;
 }
 /**
@@ -996,6 +1094,10 @@ export interface PromptChatApiHistoryV1 {
   chat_history?: PromptChatApiMessage[];
   chatbot_request_history?: PromptChatApiLLMClientRequestV1[] | null;
   /**
+   * The questions with options that the LLM asked in the session, and the person's answers.
+   */
+  content_choices?: PromptChatApiSmarterContentChoice[];
+  /**
    * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
    */
   feedback?: PromptChatApiSmarterFeedback[];
@@ -1348,6 +1450,10 @@ export interface PromptChatApiPromptResult {
    * The plugins that Smarter selected.
    */
   plugins?: string[];
+  /**
+   * The question that the LLM asks instead of a reply, if the client lists content-choices in its X-Smarter-Capabilities header, and the LLMClient's manifest turns such questions on. The session's next prompt answers it.
+   */
+  smarter_content_choice?: PromptChatApiContentChoice | null;
   /**
    * The prompt's http status: 200, or the LLM provider's error status.
    */

@@ -37,6 +37,68 @@ msgstr "déployé"
 msgid "(sandbox)"
 msgstr "(bac à sable)"
 
+#. Translators: the button that picks one of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "I prefer %(option)s"
+msgstr "Je préfère %(option)s"
+
+#. Translators: the button that picks the other one of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "I prefer the other one to %(option)s"
+msgstr "Je préfère l'autre option à %(option)s"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Your choice"
+msgstr "Votre choix"
+
+#. Translators: the person likes both of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "Both"
+msgstr "Les deux"
+
+#. Translators: the person likes neither of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "Neither"
+msgstr "Aucune"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Swipe the one you prefer to the right."
+msgstr "Faites glisser vers la droite celle que vous préférez."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick one."
+msgstr "Choisissez une réponse."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick %(count)s."
+msgstr "Choisissez-en %(count)s."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick up to %(count)s."
+msgstr "Choisissez-en jusqu'à %(count)s."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick from %(least)s to %(most)s."
+msgstr "Choisissez-en de %(least)s à %(most)s."
+
+#. Translators: the option with which a person writes an answer of their own.
+#: src/components/ContentChoice/Component.tsx
+msgid "Other"
+msgstr "Autre"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Your own answer"
+msgstr "Votre propre réponse"
+
+#. Translators: the button that sends the person's answer to a question.
+#: src/components/ContentChoice/Component.tsx
+msgid "Answer"
+msgstr "Répondre"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "You didn't answer this question."
+msgstr "Vous n'avez pas répondu à cette question."
+
 #: src/components/ErrorBoundary/Component.tsx
 msgid "Something went wrong."
 msgstr "Une erreur s'est produite."
@@ -312,6 +374,15 @@ msgstr "Afficher moins de lignes"
 #: src/lib/code.ts
 msgid "Copied!"
 msgstr "Copié !"
+
+#: src/lib/contentChoice.ts
+msgid "Neither of them"
+msgstr "Aucune des deux"
+
+#. Translators: the person's answer to which of two things they prefer, e.g. "Both: Sea, Snow".
+#: src/lib/contentChoice.ts
+msgid "Both: %(options)s"
+msgstr "Les deux : %(options)s"
 
 #. Translators: a button that shows the code of an svg image, instead of the image.
 #. Translators: a button that shows the code of a diagram, instead of the diagram.

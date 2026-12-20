@@ -35,6 +35,11 @@
  * If the LLMClient takes feedback (its manifest's spec.config.feedback), people like or dislike the LLM's messages with
  * the buttons beneath them, or by swiping them. Each vote is saved at once. See components/MessageFeedback.
  *
+ * When it helps, the LLM asks a question that has options to pick from: which of two things the person prefers, or a
+ * multiple choice question. It is displayed
+ * in the thread, and the person's answer is their next message. A message that they type instead skips the question. See
+ * components/ContentChoice.
+ *
  * With toggleMetadata, the header has a Sandbox / Production mode switch.
  *
  * - Sandbox mode: the thread also displays Smarter's system, tool and meta data messages, and the
@@ -69,7 +74,7 @@ import {
   MessageList,
   TypingIndicator,
 } from "@chatscope/chat-ui-kit-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 
 import { DEFAULT_COOKIE_EXPIRATION, loggerPrefix, projectName, projectVersion } from "@/const";
 import {
@@ -80,6 +85,7 @@ import {
   sendFeedback,
   type PromptProgressEvent,
 } from "@/lib/api";
+import { answerText, isContentChoice, settleChoices } from "@/lib/contentChoice";
 import { BANTER_DELAY_MS, BANTER_INTERVAL_MS, idleBanter } from "@/lib/banter";
 import { copyCodeBlock, toggleCodeBlock } from "@/lib/code";
 import { downloadMedia, providerRequestFilename, saveJson, toggleSvgCode } from "@/lib/media";
@@ -105,12 +111,15 @@ import type {
   ChatCookies,
   ChatMessage,
   ClientContext,
+  ContentChoice as ContentChoiceType,
+  ContentChoiceAnswer,
   FeedbackVote,
   SmarterChatProps,
   ToolConfirmation as ToolConfirmationType,
   ToolDecision,
 } from "@/types";
 import AppTitle from "@/components/AppTitle";
+import ContentChoice from "@/components/ContentChoice";
 import MessageFeedback from "@/components/MessageFeedback";
 import ToolConfirmation from "@/components/ToolConfirmation";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -129,6 +138,13 @@ function messageClassName({ sender, metadata }: ChatMessage): string {
   if (sender === SenderRoleEnum.SMARTER_ERROR) return "smarter-error-message";
   if (sender === SenderRoleEnum.TOOL || sender === SenderRoleEnum.SYSTEM || metadata) return "system-message";
   return "";
+}
+
+/** The questions with options that the LLM asked in the session, from its configuration. */
+function choicesOf(config: ChatConfig): ContentChoiceType[] {
+  return (config.history?.content_choices ?? [])
+    .map(({ smarter_content_choice: choice }) => choice)
+    .filter((choice) => isContentChoice(choice));
 }
 
 /** A step of the running prompt, as a chat message, which is never sent to the api. */
@@ -171,6 +187,8 @@ function SmarterChat({
   const [isTyping, setIsTyping] = useState(false);
   // the MCP tool call that the last prompt paused for, until the user allows or denies it.
   const [confirmation, setConfirmation] = useState<ToolConfirmationType | null>(null);
+  // the LLM's questions that have options to pick from, the last of which may wait for the person's answer.
+  const [choices, setChoices] = useState<ContentChoiceType[]>([]);
   // the person's likes and dislikes, by the messages' ids.
   const [votes, setVotes] = useState<Record<string, FeedbackVote | null>>({});
   // the message whose vote is being saved, and the one whose vote couldn't be.
@@ -310,6 +328,7 @@ function SmarterChat({
         setShowMetadata(toggleMetadata);
         setIsTyping(false);
         setConfirmation(null);
+        setChoices(choicesOf(newConfig));
         setVotes(
           Object.fromEntries(
             (newConfig.history?.feedback ?? []).map(({ smarter_feedback: { smarter_message_id, vote } }) => [
@@ -388,7 +407,7 @@ function SmarterChat({
     // mermaid code blocks are displayed as diagrams once they are in the page. A diagram that was
     // displayed before is cached, and replaces its code before the browser paints. See lib/mermaid.ts.
     void renderMermaidDiagrams(chatAppRef.current);
-  }, [messages, showMetadata]);
+  }, [messages, choices, showMetadata]);
 
   const handleNewChat = () => {
     setCookie(cookies.sessionCookie, "");
@@ -480,10 +499,26 @@ function SmarterChat({
     }
   }
 
+  /** Asks the platform which of the LLM's questions still waits, after an answer to one failed. */
+  async function restoreChoices() {
+    try {
+      setChoices(choicesOf(await refreshConfig()));
+    } catch (error) {
+      console.error(`${loggerPrefix} Failed to refresh:`, error);
+    }
+  }
+
   /** Answers the tool call that the last prompt paused for, which continues that prompt. */
   async function answerConfirmation(decision: ToolDecision) {
     debug("tool call confirmation", decision);
     await runPrompt(messages, { decision });
+  }
+
+  /** Answers the LLM's question, with a message that says in words what the person picked. */
+  async function answerChoice(choice: ContentChoiceType, answer: ContentChoiceAnswer) {
+    debug("answer", answer);
+    const thread = [...messages, messageFactory(answerText(choice, answer), SenderRoleEnum.USER)];
+    await runPrompt(thread, { answer });
   }
 
   /**
@@ -491,16 +526,23 @@ function SmarterChat({
    *
    * @param thread The thread, with the user's new message.
    * @param options.decision The user's answer to the tool call that the last prompt paused for.
+   * @param options.answer The user's answer to the question that the last prompt ended with, which their message says too.
    * @param options.text The new message, which is sent again in their own chat if the page's user has changed.
    * @param options.chatConfig The chat's configuration, if it has only just loaded.
    */
   async function runPrompt(
     thread: ChatMessage[],
-    { decision, text, chatConfig = config }: { decision?: ToolDecision; text?: string; chatConfig?: ChatConfig | null },
+    {
+      decision,
+      answer,
+      text,
+      chatConfig = config,
+    }: { decision?: ToolDecision; answer?: ContentChoiceAnswer; text?: string; chatConfig?: ChatConfig | null },
   ) {
     if (!chatConfig) return;
     setMessages(thread);
     setConfirmation(null);
+    setChoices((previous) => settleChoices(previous, answer));
     setIsTyping(true);
     setProgress([]);
     const onProgress = streamProgress
@@ -512,7 +554,16 @@ function SmarterChat({
     try {
       const requestMessages = chatMessages2RequestMessages(thread);
       const user = chatSession.current?.user ?? null;
-      const result = await fetchPrompt(chatConfig, requestMessages, cookies, context, onProgress, decision, user);
+      const result = await fetchPrompt(
+        chatConfig,
+        requestMessages,
+        cookies,
+        context,
+        onProgress,
+        decision,
+        user,
+        answer,
+      );
       const responseMessages = result.messages.map((message) => {
         const chatMessage = messageFactory(message.content, message.role, message);
         const hidden = isMetadataMessage(chatMessage, MetadataRolesEnum) && !showMetadata;
@@ -520,6 +571,10 @@ function SmarterChat({
       });
       setMessages((previous) => [...previous, ...responseMessages]);
       setConfirmation(result.confirmation ?? null);
+      const { contentChoice } = result;
+      if (contentChoice) setChoices((previous) => [...previous, contentChoice]);
+      // the platform may not have taken the answer, and then the question still waits for one.
+      if (answer && result.error) await restoreChoices();
       debug("prompt response", result);
       // the prompt changed the session's history: its tool calls, if the page asks for them, or else
       // when it next does.
@@ -537,6 +592,7 @@ function SmarterChat({
       console.error(`${loggerPrefix} Prompt failed:`, error);
       const errorText = error instanceof Error ? error.message : String(error);
       setMessages((previous) => [...previous, messageFactory(errorText, SenderRoleEnum.SMARTER_ERROR)]);
+      if (answer) await restoreChoices();
     } finally {
       setIsTyping(false);
       setProgress([]);
@@ -618,6 +674,31 @@ function SmarterChat({
           failed={failedVote === messageId}
         />
       </Message.Footer>
+    );
+  }
+
+  /** The question that one of the LLM's messages asks, if it does. The message itself only calls a tool. */
+  function messageChoice(message: ChatMessage) {
+    const messageId = message.originalMessage?.smarter_message_id;
+    const choice = messageId ? choices.find((each) => each.smarter_message_id === messageId) : undefined;
+    if (!choice) return null;
+    return (
+      <Message
+        className="smarter-chat-choice-message"
+        model={{ type: "custom", sender: SenderRoleEnum.ASSISTANT, direction: "incoming", position: "single" }}
+      >
+        {messageAvatar(message)}
+        <Message.CustomContent>
+          <ContentChoice
+            // a question that the platform restored starts over.
+            key={choice.status}
+            choice={choice}
+            feedback={llmclient?.feedback}
+            onAnswer={(answer) => void answerChoice(choice, answer)}
+            disabled={!isReady || isTyping}
+          />
+        </Message.CustomContent>
+      </Message>
     );
   }
   const currentStep = progress.at(-1)?.message;
@@ -721,24 +802,26 @@ function SmarterChat({
                         }}
                       />
                     )}
-                    {messages.map((message, index) =>
-                      message.display ? (
-                        <Message
-                          key={index}
-                          className={messageClassName(message)}
-                          model={{
-                            message: message.message,
-                            sentTime: message.sentTime,
-                            sender: message.sender,
-                            direction: message.direction,
-                            position: "single",
-                          }}
-                        >
-                          {messageAvatar(message)}
-                          {messageFeedback(message)}
-                        </Message>
-                      ) : null,
-                    )}
+                    {messages.map((message, index) => (
+                      <Fragment key={index}>
+                        {message.display ? (
+                          <Message
+                            className={messageClassName(message)}
+                            model={{
+                              message: message.message,
+                              sentTime: message.sentTime,
+                              sender: message.sender,
+                              direction: message.direction,
+                              position: "single",
+                            }}
+                          >
+                            {messageAvatar(message)}
+                            {messageFeedback(message)}
+                          </Message>
+                        ) : null}
+                        {messageChoice(message)}
+                      </Fragment>
+                    ))}
                     {showMetadata &&
                       progress.map((event, index) => (
                         <Message

@@ -17,6 +17,8 @@ import {
   configWithDiagram,
   configWithImages,
   configWithFeedback,
+  PAIR_MESSAGE_ID,
+  promptQuestionResponse,
   configWithHistory,
   configWithStyles,
   chatStyles,
@@ -37,6 +39,7 @@ import {
   historyHandlers,
   loadingHandlers,
   promptErrorHandlers,
+  questionHandlers,
 } from "@/mocks/handlers";
 import { unauthorizedResponse, userTokenFor } from "@/mocks/userToken";
 import { USER_TOKEN_HEADER, tokenUser } from "@/lib/userToken";
@@ -279,6 +282,67 @@ describe("SmarterChat", () => {
     expect(bodies[1].confirmation).toBeUndefined();
     expect(bodies[1].messages.at(-1)?.content).toBe("Never mind.");
     expect(screen.queryByRole("group", { name: "Tool call confirmation" })).not.toBeInTheDocument();
+  });
+
+  it("displays the LLM's question, and sends the person's answer as their next message", async () => {
+    const bodies: { messages: { content: string }[]; smarter_content_choice_answer?: unknown }[] = [];
+    server.use(
+      http.post(CONFIG_URL, () => HttpResponse.json({ data: config })),
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json(bodies.length === 1 ? promptQuestionResponse() : promptResponse());
+      }),
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    await screen.findByText(WELCOME);
+    await send(user, "Describe CS210.");
+
+    await user.click(await screen.findByRole("button", { name: "I prefer Short" }));
+
+    expect(await screen.findByText("We offer CS210 Artificial Intelligence, for $700.00.")).toBeInTheDocument();
+    expect(bodies[0].smarter_content_choice_answer).toBeUndefined();
+    expect(bodies[1].smarter_content_choice_answer).toEqual({
+      smarter_message_id: PAIR_MESSAGE_ID,
+      picks: [1],
+      other: "",
+    });
+    expect(bodies[1].messages.at(-1)?.content).toBe("Short");
+    expect(screen.getByRole("group", { name: "Short" })).toHaveTextContent("Your choice");
+    expect(screen.queryByRole("button", { name: "Both" })).not.toBeInTheDocument();
+  });
+
+  it("restores the session's questions, and skips the one that waits when the person sends a message", async () => {
+    const bodies: { smarter_content_choice_answer?: unknown }[] = [];
+    server.use(
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json(promptResponse());
+      }),
+      ...questionHandlers,
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    expect(await screen.findByRole("checkbox", { name: "Programming" })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Neither" })).toBeEnabled();
+
+    await send(user, "Never mind.");
+
+    expect(await screen.findByText("You didn't answer this question.")).toBeInTheDocument();
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0].smarter_content_choice_answer).toBeUndefined();
+  });
+
+  it.each([
+    ["refuses", () => HttpResponse.json(apiErrorResponse(), { status: 400 })],
+    ["never receives", () => HttpResponse.error()],
+  ])("asks the question again when the platform %s the answer", async (_, response) => {
+    server.use(http.post(PROMPT_URL, response), ...questionHandlers);
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    await user.click(await screen.findByRole("button", { name: "Both" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Both" })).toBeEnabled());
+    expect(screen.queryByText("Your choice")).not.toBeInTheDocument();
   });
 
   it("does not send an empty message", async () => {

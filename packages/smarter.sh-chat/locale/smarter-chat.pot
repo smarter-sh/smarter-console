@@ -37,6 +37,68 @@ msgstr ""
 msgid "(sandbox)"
 msgstr ""
 
+#. Translators: the button that picks one of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "I prefer %(option)s"
+msgstr ""
+
+#. Translators: the button that picks the other one of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "I prefer the other one to %(option)s"
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Your choice"
+msgstr ""
+
+#. Translators: the person likes both of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "Both"
+msgstr ""
+
+#. Translators: the person likes neither of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "Neither"
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Swipe the one you prefer to the right."
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick one."
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick %(count)s."
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick up to %(count)s."
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick from %(least)s to %(most)s."
+msgstr ""
+
+#. Translators: the option with which a person writes an answer of their own.
+#: src/components/ContentChoice/Component.tsx
+msgid "Other"
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Your own answer"
+msgstr ""
+
+#. Translators: the button that sends the person's answer to a question.
+#: src/components/ContentChoice/Component.tsx
+msgid "Answer"
+msgstr ""
+
+#: src/components/ContentChoice/Component.tsx
+msgid "You didn't answer this question."
+msgstr ""
+
 #: src/components/ErrorBoundary/Component.tsx
 msgid "Something went wrong."
 msgstr ""
@@ -311,6 +373,15 @@ msgstr ""
 
 #: src/lib/code.ts
 msgid "Copied!"
+msgstr ""
+
+#: src/lib/contentChoice.ts
+msgid "Neither of them"
+msgstr ""
+
+#. Translators: the person's answer to which of two things they prefer, e.g. "Both: Sea, Snow".
+#: src/lib/contentChoice.ts
+msgid "Both: %(options)s"
 msgstr ""
 
 #. Translators: a button that shows the code of an svg image, instead of the image.

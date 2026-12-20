@@ -62,6 +62,16 @@ export type ToolConfirmation = Contract.PromptChatApiToolConfirmation;
 /** The user's answer to a ToolConfirmation, which the next prompt sends as its confirmation. */
 export type ToolDecision = Contract.PromptChatApiToolDecision;
 
+/**
+ * A question that the LLM asks, with options to pick from: a pair of things to compare, or a multiple choice question.
+ * The LLM decides when to ask one.
+ */
+export type ContentChoice = Contract.PromptChatApiContentChoice;
+export type ContentChoiceOption = Contract.PromptChatApiContentChoiceOption;
+
+/** A person's answer to a ContentChoice, which the next prompt sends with their message. */
+export type ContentChoiceAnswer = Contract.PromptChatApiContentChoiceAnswer;
+
 /** How people say whether they like the LLM's messages: the LLMClient manifest's spec.config.feedback. */
 export type FeedbackSettings = Contract.PromptChatApiFeedbackSettings;
 

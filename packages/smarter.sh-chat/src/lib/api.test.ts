@@ -29,7 +29,6 @@ import type { ChatConfig, ChatCookies, ClientContext } from "@/types";
 import { server } from "@test/server";
 
 import {
-  CHAT_CONTRACT_V2_CAPABILITY,
   SmarterApiError,
   errorMessage,
   fetchConfig,
@@ -83,7 +82,7 @@ describe("requestHeadersFactory", () => {
       "X-Smarter-Client": "@smarter.sh/ui-chat",
       "X-Smarter-ClientType": "react",
       "X-Smarter-RequestId": "request-1",
-      "X-Smarter-Capabilities": CHAT_CONTRACT_V2_CAPABILITY,
+      "X-Smarter-Capabilities": "chat-contract-v2, content-choices",
     });
     expect(headers.Authorization).toBeUndefined();
   });

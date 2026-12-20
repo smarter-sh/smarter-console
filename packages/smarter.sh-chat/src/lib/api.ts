@@ -33,6 +33,8 @@ import type {
   ChatConfig,
   ChatCookies,
   ClientContext,
+  ContentChoice,
+  ContentChoiceAnswer,
   Contract,
   FeedbackVote,
   LLMClientConfig,
@@ -40,6 +42,7 @@ import type {
   ToolConfirmation,
   ToolDecision,
 } from "../types";
+import { isContentChoice } from "./contentChoice";
 import { getCookie, setCookie } from "./cookie";
 import { SenderRoleEnum } from "./enums";
 import { gettext, interpolate, ngettext } from "./i18n";
@@ -51,6 +54,9 @@ const textEventStream = "text/event-stream";
 /** The capability with which Smarter Chat asks for version 2 of the contract. */
 export const CHAT_CONTRACT_V2_CAPABILITY = "chat-contract-v2";
 export const CHAT_CONTRACT_V2 = 2;
+
+/** The capability with which Smarter Chat says that it displays the LLM's questions. See lib/contentChoice.ts. */
+export const CONTENT_CHOICES_CAPABILITY = "content-choices";
 
 export class SmarterApiError extends Error {
   status: number;
@@ -68,6 +74,8 @@ export interface PromptResult {
   error: string | null;
   /** The MCP tool call that the prompt paused for, until the user allows or denies it. Version 2 only. */
   confirmation?: ToolConfirmation | null;
+  /** The question that the LLM asks instead of a reply. Version 2 only. */
+  contentChoice?: ContentChoice;
 }
 
 /** A step of a prompt that is still running, e.g. a tool call. */
@@ -104,7 +112,7 @@ export function requestHeadersFactory(cookies: ChatCookies, context: ClientConte
     "X-Smarter-Client": context.smarterClient,
     "X-Smarter-ClientVersion": context.smarterClientVersion,
     "X-Smarter-ClientType": "react",
-    "X-Smarter-Capabilities": CHAT_CONTRACT_V2_CAPABILITY,
+    "X-Smarter-Capabilities": `${CHAT_CONTRACT_V2_CAPABILITY}, ${CONTENT_CHOICES_CAPABILITY}`,
   };
   if (context.smarterRequestId) {
     headers["X-Smarter-RequestId"] = context.smarterRequestId;
@@ -465,6 +473,7 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     messages?: ApiMessage[];
     completion?: Record<string, unknown> | null;
     confirmation?: ToolConfirmation | null;
+    smarter_content_choice?: unknown;
   };
   const messages = Array.isArray(data.messages) ? data.messages : [];
   const ok = response.status >= 200 && response.status < 300 && !json.error;
@@ -473,6 +482,9 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     const result: PromptResult = { messages: truncated ? [...messages, truncated] : messages, error: null };
     if (isToolConfirmation(data.confirmation)) {
       result.confirmation = data.confirmation;
+    }
+    if (isContentChoice(data.smarter_content_choice)) {
+      result.contentChoice = data.smarter_content_choice;
     }
     return result;
   }
@@ -512,6 +524,8 @@ function promptResult(json: Record<string, unknown>, response: ResponseStatus): 
  * With a decision, the prompt answers the tool call that the session's last prompt paused for, and continues it. The
  * platform then ignores the messages.
  *
+ * With an answer, the prompt's message answers the question that the session's last prompt ended with.
+ *
  * user is the user whose chat session it is, as fetchConfig() resolved it. If the page's user is another one by now, it
  * rejects with a UserChangedError, and sends nothing.
  */
@@ -523,6 +537,7 @@ export async function fetchPrompt(
   onProgress?: (event: PromptProgressEvent) => void,
   decision?: ToolDecision,
   user: string | null = null,
+  answer?: ContentChoiceAnswer,
 ): Promise<PromptResult> {
   // the configuration's session, which the platform chose, rather than the cookie's: the page can read another
   // LLMClient's session key from a cookie of a shorter path, which would start a new session on every prompt.
@@ -531,9 +546,9 @@ export async function fetchPrompt(
   if (onProgress) {
     headers.Accept = `${textEventStream}, ${applicationJson}`;
   }
-  const body = decision
-    ? { session_key: sessionKey, messages, confirmation: decision }
-    : { session_key: sessionKey, messages };
+  const body: Contract.PromptChatApiPromptRequest = { session_key: sessionKey, messages };
+  if (decision) body.confirmation = decision;
+  if (answer) body.smarter_content_choice_answer = answer;
   const init = requestInitFactory(headers, body);
   const url = urlFactory(config.llmclient.url_llmclient, null, sessionKey);
   const { response } = await fetchAsUser(url, init, context, user);

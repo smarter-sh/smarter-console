@@ -22,6 +22,7 @@ import {
   configWithHistory,
   configWithImages,
   configWithMath,
+  configWithQuestions,
   feedbackResponse,
   NEW_MESSAGE_ID,
   progressEvents,
@@ -29,6 +30,7 @@ import {
   promptErrorResponseV1,
   promptMaxTokensResponse,
   promptMaxTokensResponseV1,
+  promptQuestionResponse,
   promptResponse,
   promptResponseV1,
   providerRequestResponse,
@@ -67,6 +69,7 @@ describe("the test fixtures match the contract", () => {
       configWithImages,
       configWithDiagram,
       configWithMath,
+      configWithQuestions,
     ];
     for (const chatConfig of configs) {
       expect(errors("PromptChatApiConfigResponse", { data: chatConfig, ...envelope })).toEqual([]);
@@ -81,6 +84,7 @@ describe("the test fixtures match the contract", () => {
     expect(errors("PromptChatApiPromptResponse", promptResponse())).toEqual([]);
     expect(errors("PromptChatApiPromptResponse", promptMaxTokensResponse())).toEqual([]);
     expect(errors("PromptChatApiPromptResponse", promptErrorResponse())).toEqual([]);
+    expect(errors("PromptChatApiPromptResponse", promptQuestionResponse())).toEqual([]);
   });
 
   it("prompt responses, version 1", () => {

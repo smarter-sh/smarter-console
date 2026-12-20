@@ -12,6 +12,7 @@ import {
   apiErrorResponse,
   config,
   configWithFeedback,
+  configWithQuestions,
   configWithHistory,
   configWithData,
   configWithDiagram,
@@ -132,4 +133,10 @@ export const feedbackHandlers = [
     const body = (await request.json()) as Contract.PromptChatApiFeedbackRequest;
     return HttpResponse.json(feedbackResponse(body.smarter_feedback));
   }),
+];
+
+/** A chat session whose LLM asks questions that have options to pick from. */
+export const questionHandlers = [
+  configHandler(configWithQuestions),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
 ];

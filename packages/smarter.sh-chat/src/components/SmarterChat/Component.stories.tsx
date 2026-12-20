@@ -8,6 +8,7 @@ import {
   dataHandlers,
   diagramHandlers,
   feedbackHandlers,
+  questionHandlers,
   historyHandlers,
   imageHandlers,
   loadingHandlers,
@@ -214,5 +215,15 @@ export const WithFeedback: Story = {
     await expect(likes).toHaveLength(2);
     await expect(likes[0]).toHaveAttribute("aria-pressed", "true");
     await expect(likes[1]).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** The LLM asks questions with options to pick from: the person answered the first, and the second waits for them. */
+export const WithQuestions: Story = {
+  parameters: { msw: { handlers: questionHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "I prefer Short" }));
+    await expect(await canvas.findByText("Your choice")).toBeInTheDocument();
   },
 };
