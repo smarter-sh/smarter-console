@@ -1,0 +1,93 @@
+/**
+ * The conversation's thread: its messages, the questions and the tool call that wait for the person, and whether it
+ * displays Smarter's own messages (sandbox mode) or only the conversation (production mode).
+ */
+import { useEffect, useState } from "react";
+
+import { isContentChoice } from "@/lib/contentChoice";
+import { MetadataRolesEnum, SenderRoleEnum } from "@/lib/enums";
+import { chatInit, messageFactory, toggleMetadataMessages } from "@/lib/messages";
+import type {
+  ChatConfig,
+  ChatMessage,
+  ContentChoice,
+  SmarterChatProps,
+  ToolConfirmation as ToolConfirmationType,
+} from "@/types";
+
+/** The questions with options that the LLM asked in the session, from its configuration. */
+export function choicesOf(config: ChatConfig): ContentChoice[] {
+  return (config.history?.content_choices ?? [])
+    .map(({ smarter_content_choice: choice }) => choice)
+    .filter((choice) => isContentChoice(choice));
+}
+
+/** What to display for a failure. */
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // sandbox mode, which displays the backend's own messages, is where the mode toggle is. Without it,
+  // e.g. on a page that embeds the chat, the thread is the conversation, as the LLMClient's users see it.
+  const [showMetadata, setShowMetadata] = useState(toggleMetadata);
+  // whether a prompt runs.
+  const [isTyping, setIsTyping] = useState(false);
+  // the MCP tool call that the last prompt paused for, until the user allows or denies it.
+  const [confirmation, setConfirmation] = useState<ToolConfirmationType | null>(null);
+  // the LLM's questions that have options to pick from, the last of which may wait for the person's answer.
+  const [choices, setChoices] = useState<ContentChoice[]>([]);
+
+  // the page follows the mode.
+  useEffect(() => {
+    onModeChange?.(showMetadata);
+  }, [showMetadata, onModeChange]);
+
+  /** Displays a session's thread, as its configuration has it. Returns the thread. */
+  const restore = (config: ChatConfig): ChatMessage[] => {
+    const { llmclient } = config;
+    const thread = chatInit(
+      llmclient.app_welcome_message ?? "",
+      llmclient.default_system_role ?? "",
+      llmclient.app_example_prompts,
+      config.history?.chat_history,
+    );
+    setMessages(toggleMetadataMessages(thread, toggleMetadata, MetadataRolesEnum));
+    setShowMetadata(toggleMetadata);
+    setIsTyping(false);
+    setConfirmation(null);
+    setChoices(choicesOf(config));
+    return thread;
+  };
+
+  /** Adds a failure to the thread, as an error message. */
+  const addError = (error: unknown) => {
+    const message = messageFactory(errorText(error), SenderRoleEnum.SMARTER_ERROR);
+    setMessages((previous) => [...previous, message]);
+  };
+
+  /** Switches to sandbox mode (show) or production mode. The current mode's option does nothing. */
+  const setMode = (show: boolean) => {
+    if (show === showMetadata) return;
+    setShowMetadata(show);
+    setMessages((previous) => toggleMetadataMessages(previous, show, MetadataRolesEnum));
+  };
+
+  return {
+    messages,
+    setMessages,
+    showMetadata,
+    setMode,
+    isTyping,
+    setIsTyping,
+    confirmation,
+    setConfirmation,
+    choices,
+    setChoices,
+    restore,
+    addError,
+  };
+}
+
+export type Thread = ReturnType<typeof useThread>;

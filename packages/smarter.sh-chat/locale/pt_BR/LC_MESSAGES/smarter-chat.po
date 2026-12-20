@@ -119,24 +119,64 @@ msgstr "Não gostei desta resposta"
 msgid "Your feedback wasn't saved. Please try again."
 msgstr "Sua avaliação não foi salva. Tente novamente."
 
-#: src/components/SmarterChat/Component.tsx
-msgid "Message"
-msgstr "Mensagem"
-
 #. Translators: the LLM provider and model of the chat, e.g. "openai gpt-4o-mini with 3 additional tools".
-#: src/components/SmarterChat/Component.tsx
+#: src/components/SmarterChat/ChatHeader.tsx
 msgid "%(provider)s %(model)s with %(count)s additional tool"
 msgid_plural "%(provider)s %(model)s with %(count)s additional tools"
 msgstr[0] "%(provider)s %(model)s com %(count)s ferramenta adicional"
 msgstr[1] "%(provider)s %(model)s com %(count)s ferramentas adicionais"
 
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Smarter Chat is not available"
+msgstr "O Smarter Chat não está disponível"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Configuring workbench..."
+msgstr "Configurando a área de trabalho..."
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Chat mode"
+msgstr "Modo do chat"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Sandbox mode: Smarter's system, tool and meta data messages are displayed."
+msgstr "Modo sandbox: as mensagens de sistema, de ferramentas e de metadados do Smarter são exibidas."
+
+#. Translators: the sandbox mode option of the chat's mode switch.
+#: src/components/SmarterChat/ChatHeader.tsx
+msgctxt "chat mode"
+msgid "Sandbox"
+msgstr "Sandbox"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Production mode: the conversation is displayed as its users see it."
+msgstr "Modo de produção: a conversa é exibida como os usuários a veem."
+
+#. Translators: the production mode option of the chat's mode switch.
+#: src/components/SmarterChat/ChatHeader.tsx
+msgctxt "chat mode"
+msgid "Production"
+msgstr "Produção"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Download this chat as the JSON request that Smarter sends to the LLM provider, for curl or the Prompt Passthrough."
+msgstr "Baixe este chat como a requisição JSON que o Smarter envia ao provedor do LLM, para o curl ou o Prompt Passthrough."
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Download the LLM provider request"
+msgstr "Baixar a requisição ao provedor do LLM"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Start a new chat"
+msgstr "Iniciar um novo chat"
+
+#: src/components/SmarterChat/ChatThread.tsx
+msgid "You"
+msgstr "Você"
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Assistant"
 msgstr "Assistente"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "You"
-msgstr "Você"
 
 #. Translators: the assistant's name, and the current step of the running prompt, which is in English.
 #: src/components/SmarterChat/Component.tsx
@@ -147,58 +187,18 @@ msgstr "%(assistant)s: %(step)s"
 msgid "%(assistant)s is typing"
 msgstr "%(assistant)s está digitando"
 
-#: src/components/SmarterChat/Component.tsx
-msgid "Smarter Chat is not available"
-msgstr "O Smarter Chat não está disponível"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Configuring workbench..."
-msgstr "Configurando a área de trabalho..."
-
 #. Translators: the default accessible name of the button that opens the chat, and of its panel.
 #: src/components/SmarterChat/Component.tsx src/embed/EmbedApp.tsx
 msgid "Chat"
 msgstr "Chat"
 
 #: src/components/SmarterChat/Component.tsx
-msgid "Chat mode"
-msgstr "Modo do chat"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Sandbox mode: Smarter's system, tool and meta data messages are displayed."
-msgstr "Modo sandbox: as mensagens de sistema, de ferramentas e de metadados do Smarter são exibidas."
-
-#. Translators: the sandbox mode option of the chat's mode switch.
-#: src/components/SmarterChat/Component.tsx
-msgctxt "chat mode"
-msgid "Sandbox"
-msgstr "Sandbox"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Production mode: the conversation is displayed as its users see it."
-msgstr "Modo de produção: a conversa é exibida como os usuários a veem."
-
-#. Translators: the production mode option of the chat's mode switch.
-#: src/components/SmarterChat/Component.tsx
-msgctxt "chat mode"
-msgid "Production"
-msgstr "Produção"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Download this chat as the JSON request that Smarter sends to the LLM provider, for curl or the Prompt Passthrough."
-msgstr "Baixe este chat como a requisição JSON que o Smarter envia ao provedor do LLM, para o curl ou o Prompt Passthrough."
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Download the LLM provider request"
-msgstr "Baixar a requisição ao provedor do LLM"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Start a new chat"
-msgstr "Iniciar um novo chat"
-
-#: src/components/SmarterChat/Component.tsx
 msgid "Attach a file"
 msgstr "Anexar um arquivo"
+
+#: src/components/SmarterChat/useChatElement.ts
+msgid "Message"
+msgstr "Mensagem"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Tool call confirmation"
