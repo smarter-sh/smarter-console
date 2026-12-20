@@ -18,6 +18,11 @@ import {
   configWithImages,
   configWithFeedback,
   PAIR_MESSAGE_ID,
+  LOOP_MESSAGE_ID,
+  loopStep,
+  promptInterviewResponse,
+  quizProgress,
+  ratingStep,
   promptQuestionResponse,
   configWithHistory,
   configWithStyles,
@@ -37,6 +42,7 @@ import {
   configErrorHandlers,
   feedbackHandlers,
   historyHandlers,
+  interviewHandlers,
   loadingHandlers,
   promptErrorHandlers,
   questionHandlers,
@@ -343,6 +349,38 @@ describe("SmarterChat", () => {
     await user.click(await screen.findByRole("button", { name: "Both" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Both" })).toBeEnabled());
     expect(screen.queryByText("Your choice")).not.toBeInTheDocument();
+  });
+
+  it("resumes an Interview where the person left it, with its progress, and its text step's message as the answer", async () => {
+    const bodies: { messages: { content: string }[]; smarter_content_choice_answer?: unknown }[] = [];
+    const next = { ...quizProgress, answered: 2 };
+    server.use(
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push((await request.json()) as (typeof bodies)[number]);
+        return HttpResponse.json(promptInterviewResponse(ratingStep, next));
+      }),
+      ...interviewHandlers,
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    expect(await screen.findByText("1 of 3 answered")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Quiz progress" })).toHaveValue(1);
+    expect(screen.getByText("Write your answer in the message box.")).toBeInTheDocument();
+    // the step's message says its question, which isn't repeated beneath it.
+    expect(screen.getAllByText(loopStep.question)).toHaveLength(1);
+
+    await send(user, "It repeats code for each item.");
+
+    expect(await screen.findByRole("button", { name: "4 of 5" })).toBeInTheDocument();
+    expect(bodies[0].smarter_content_choice_answer).toEqual({
+      smarter_message_id: LOOP_MESSAGE_ID,
+      picks: [],
+      other: "It repeats code for each item.",
+    });
+    expect(bodies[0].messages.at(-1)?.content).toBe("It repeats code for each item.");
+    expect(screen.getByText("2 of 3 answered")).toBeInTheDocument();
+    expect(screen.queryByText("Write your answer in the message box.")).not.toBeInTheDocument();
+    expect(screen.queryByText("You didn't answer this question.")).not.toBeInTheDocument();
   });
 
   it("does not send an empty message", async () => {

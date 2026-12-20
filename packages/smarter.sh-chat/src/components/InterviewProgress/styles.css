@@ -1,0 +1,27 @@
+/* How far the person is through the LLMClient's Interview, beneath the chat's header. */
+.smarter-chat-interview-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  padding: 0.5em 1em;
+  border-bottom: 1px solid var(--smarter-chat-input-border-color, #d1dbe3);
+  font-family: var(--smarter-chat-font-family, inherit);
+  font-size: 0.85em;
+}
+
+.smarter-chat-interview-progress progress {
+  width: 100%;
+  height: 0.5em;
+  accent-color: #6a3fc0;
+}
+
+.smarter-chat-interview-progress-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.smarter-chat-interview-timed_out .smarter-chat-interview-progress-text {
+  color: crimson;
+}

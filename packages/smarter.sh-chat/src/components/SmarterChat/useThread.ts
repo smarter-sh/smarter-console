@@ -1,16 +1,18 @@
 /**
- * The conversation's thread: its messages, the questions and the tool call that wait for the person, and whether it
- * displays Smarter's own messages (sandbox mode) or only the conversation (production mode).
+ * The conversation's thread: its messages, the questions and the tool call that wait for the person, how far they are
+ * through the LLMClient's Interview, and whether it displays Smarter's own messages (sandbox mode) or only the conversation (production mode).
  */
 import { useEffect, useState } from "react";
 
 import { isContentChoice } from "@/lib/contentChoice";
+import { interviewOf } from "@/lib/interview";
 import { MetadataRolesEnum, SenderRoleEnum } from "@/lib/enums";
 import { chatInit, messageFactory, toggleMetadataMessages } from "@/lib/messages";
 import type {
   ChatConfig,
   ChatMessage,
   ContentChoice,
+  InterviewProgress,
   SmarterChatProps,
   ToolConfirmation as ToolConfirmationType,
 } from "@/types";
@@ -38,6 +40,8 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
   const [confirmation, setConfirmation] = useState<ToolConfirmationType | null>(null);
   // the LLM's questions that have options to pick from, the last of which may wait for the person's answer.
   const [choices, setChoices] = useState<ContentChoice[]>([]);
+  // how far the person is through the LLMClient's Interview, a survey or a quiz, if the session started one.
+  const [interview, setInterview] = useState<InterviewProgress | null>(null);
 
   // the page follows the mode.
   useEffect(() => {
@@ -58,6 +62,8 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     setIsTyping(false);
     setConfirmation(null);
     setChoices(choicesOf(config));
+    // a run that the person left resumes where it was: its step that waits is among the choices.
+    setInterview(interviewOf(config));
     return thread;
   };
 
@@ -85,6 +91,8 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     setConfirmation,
     choices,
     setChoices,
+    interview,
+    setInterview,
     restore,
     addError,
   };

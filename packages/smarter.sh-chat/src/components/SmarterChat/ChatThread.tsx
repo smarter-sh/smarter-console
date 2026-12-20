@@ -102,7 +102,10 @@ function ChatThread({
     );
   }
 
-  /** The question that one of the LLM's messages asks, if it does. The message itself only calls a tool. */
+  /**
+   * The question that one of the LLM's messages asks, if it does. The LLM's message itself only calls a tool, while the
+   * message of an Interview's step says the question, which then isn't repeated.
+   */
   function messageChoice(message: ChatMessage) {
     const messageId = message.originalMessage?.smarter_message_id;
     const choice = messageId ? choices.find((each) => each.smarter_message_id === messageId) : undefined;
@@ -121,6 +124,7 @@ function ChatThread({
             feedback={llmclient?.feedback}
             onAnswer={(answer) => onAnswer(choice, answer)}
             disabled={!isReady || isTyping}
+            hideQuestion={typeof message.content === "string" && message.content.trim() !== ""}
           />
         </Message.CustomContent>
       </Message>

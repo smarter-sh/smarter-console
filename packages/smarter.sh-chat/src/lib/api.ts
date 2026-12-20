@@ -35,6 +35,7 @@ import type {
   ClientContext,
   ContentChoice,
   ContentChoiceAnswer,
+  InterviewProgress,
   Contract,
   FeedbackVote,
   LLMClientConfig,
@@ -43,6 +44,7 @@ import type {
   ToolDecision,
 } from "../types";
 import { isContentChoice } from "./contentChoice";
+import { isInterviewProgress } from "./interview";
 import { getCookie, setCookie } from "./cookie";
 import { SenderRoleEnum } from "./enums";
 import { gettext, interpolate, ngettext } from "./i18n";
@@ -74,8 +76,10 @@ export interface PromptResult {
   error: string | null;
   /** The MCP tool call that the prompt paused for, until the user allows or denies it. Version 2 only. */
   confirmation?: ToolConfirmation | null;
-  /** The question that the LLM asks instead of a reply. Version 2 only. */
+  /** The question that the LLM asks instead of a reply, or the step of the LLMClient's Interview. Version 2 only. */
   contentChoice?: ContentChoice;
+  /** How far the person is through the LLMClient's Interview, if the session started one. Version 2 only. */
+  interview?: InterviewProgress;
 }
 
 /** A step of a prompt that is still running, e.g. a tool call. */
@@ -474,6 +478,7 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     completion?: Record<string, unknown> | null;
     confirmation?: ToolConfirmation | null;
     smarter_content_choice?: unknown;
+    smarter_interview?: unknown;
   };
   const messages = Array.isArray(data.messages) ? data.messages : [];
   const ok = response.status >= 200 && response.status < 300 && !json.error;
@@ -485,6 +490,9 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     }
     if (isContentChoice(data.smarter_content_choice)) {
       result.contentChoice = data.smarter_content_choice;
+    }
+    if (isInterviewProgress(data.smarter_interview)) {
+      result.interview = data.smarter_interview;
     }
     return result;
   }

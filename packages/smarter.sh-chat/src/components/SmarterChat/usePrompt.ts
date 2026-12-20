@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { loggerPrefix } from "@/const";
 import { fetchPrompt, type PromptProgressEvent } from "@/lib/api";
 import { BANTER_DELAY_MS, BANTER_INTERVAL_MS, idleBanter } from "@/lib/banter";
-import { answerText, settleChoices } from "@/lib/contentChoice";
+import { answerText, settleChoices, waitingText } from "@/lib/contentChoice";
 import { MetadataRolesEnum, SenderRoleEnum } from "@/lib/enums";
 import { chatMessages2RequestMessages, isMetadataMessage, messageFactory } from "@/lib/messages";
 import { UserChangedError } from "@/lib/userToken";
@@ -28,7 +28,8 @@ interface PromptOptions {
 
 export function usePrompt({ configuration, thread, startChat, streamProgress, verbose }: PromptOptions) {
   const { config, cookies, context, debug, refreshConfig, sessionUser, leaveSession, markStale } = configuration;
-  const { messages, showMetadata, isTyping, setMessages, setIsTyping, setConfirmation, setChoices, addError } = thread;
+  const { messages, choices, showMetadata, isTyping, setMessages, setIsTyping, setConfirmation, setChoices } = thread;
+  const { setInterview, addError } = thread;
   const [progress, setProgress] = useState<PromptProgressEvent[]>([]);
   // the assistant's bubble of idle banter, while a prompt runs. It's never part of the thread, nor sent to the api.
   // See lib/banter.ts.
@@ -120,8 +121,9 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
       });
       setMessages((previous) => [...previous, ...responseMessages]);
       setConfirmation(result.confirmation ?? null);
-      const { contentChoice } = result;
+      const { contentChoice, interview } = result;
       if (contentChoice) setChoices((previous) => [...previous, contentChoice]);
+      if (interview) setInterview(interview);
       // the platform may not have taken the answer, and then the question still waits for one.
       if (answer && result.error) await restoreChoices();
       debug("prompt response", result);
@@ -148,10 +150,18 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
     }
   }
 
-  /** Sends the thread, with the user's new message, to the prompt api. A tool call that waits is declined. */
+  /**
+   * Sends the thread, with the user's new message, to the prompt api. A tool call that waits is declined. If a text
+   * question waits, e.g. a step of the LLMClient's Interview, the message is its answer, and any other question is
+   * skipped.
+   */
   async function sendMessage(text: string) {
     const newThread = [...messages, messageFactory(text, SenderRoleEnum.USER)];
-    await runPrompt(newThread, { text });
+    const textChoice = waitingText(choices);
+    const answer = textChoice
+      ? { smarter_message_id: textChoice.smarter_message_id, picks: [], other: text }
+      : undefined;
+    await runPrompt(newThread, { text, answer });
   }
 
   /** Answers the tool call that the last prompt paused for, which continues that prompt. */

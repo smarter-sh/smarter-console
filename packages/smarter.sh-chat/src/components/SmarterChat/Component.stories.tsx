@@ -11,6 +11,7 @@ import {
   questionHandlers,
   historyHandlers,
   imageHandlers,
+  interviewHandlers,
   interviewNoteHandlers,
   loadingHandlers,
   mathHandlers,
@@ -236,5 +237,15 @@ export const WithInterviewNotes: Story = {
     const canvas = within(canvasElement);
     await canvas.findByText("Smarter asked step lists, a multipleChoice step.");
     await expect(canvasElement.querySelectorAll("section.smarter-message-interview")).toHaveLength(5);
+  },
+};
+
+/** The LLMClient holds a timed quiz, which the person resumes: its progress is beneath the header, and a text step waits. */
+export const WithInterview: Story = {
+  parameters: { msw: { handlers: interviewHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("1 of 3 answered")).toBeInTheDocument();
+    await expect(canvas.getByText("Write your answer in the message box.")).toBeInTheDocument();
   },
 };

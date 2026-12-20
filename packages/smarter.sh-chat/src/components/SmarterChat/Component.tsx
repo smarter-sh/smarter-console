@@ -175,6 +175,7 @@ function SmarterChat(props: SmarterChatProps) {
                     onDownload={() => void downloadProviderRequest()}
                     onNewChat={startNewChat}
                     headerActions={headerActions}
+                    interview={thread.interview}
                   />
                   <MessageList
                     className="smarter-chat-message-list"

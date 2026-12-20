@@ -95,6 +95,21 @@ msgstr "Sua própria resposta"
 msgid "Answer"
 msgstr "Responder"
 
+#. Translators: the button that rates something, e.g. "3 of 5".
+#: src/components/ContentChoice/Component.tsx
+msgid "%(number)s of %(scale)s"
+msgstr "%(number)s de %(scale)s"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Write your answer in the message box."
+msgstr "Escreva sua resposta na caixa de mensagem."
+
+#. Translators: the button that goes on to the next step of a survey or a quiz, after reading this one.
+#. Translators: the person's message after reading a step of a survey or a quiz that asks nothing.
+#: src/components/ContentChoice/Component.tsx src/lib/contentChoice.ts
+msgid "Continue"
+msgstr "Continuar"
+
 #: src/components/ContentChoice/Component.tsx
 msgid "You didn't answer this question."
 msgstr "Você não respondeu a esta pergunta."
@@ -102,6 +117,43 @@ msgstr "Você não respondeu a esta pergunta."
 #: src/components/ErrorBoundary/Component.tsx
 msgid "Something went wrong."
 msgstr "Algo deu errado."
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Time is up."
+msgstr "O tempo acabou."
+
+#. Translators: the result of a quiz, e.g. "You scored 3 of 4 points: you passed."
+#: src/components/InterviewProgress/Component.tsx
+msgid "You scored %(score)s of %(maxScore)s points: you passed."
+msgstr "Você fez %(score)s de %(maxScore)s pontos: você foi aprovado."
+
+#. Translators: the result of a quiz, e.g. "You scored 1 of 4 points: you didn't pass."
+#: src/components/InterviewProgress/Component.tsx
+msgid "You scored %(score)s of %(maxScore)s points: you didn't pass."
+msgstr "Você fez %(score)s de %(maxScore)s pontos: você não foi aprovado."
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Thank you: you have finished."
+msgstr "Obrigado: você terminou."
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Quiz progress"
+msgstr "Progresso do questionário"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Survey progress"
+msgstr "Progresso da pesquisa"
+
+#. Translators: how many steps of a survey or a quiz the person has answered, e.g. "2 of 5 answered".
+#: src/components/InterviewProgress/Component.tsx
+msgid "%(answered)s of %(steps)s answered"
+msgstr "%(answered)s de %(steps)s respondidas"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "%(count)s minute left"
+msgid_plural "%(count)s minutes left"
+msgstr[0] "Falta %(count)s minuto"
+msgstr[1] "Faltam %(count)s minutos"
 
 #: src/components/MessageFeedback/Component.tsx
 msgid "Feedback"

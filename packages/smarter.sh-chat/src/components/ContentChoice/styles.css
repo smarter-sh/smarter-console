@@ -163,3 +163,15 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   border-radius: 4px;
   font: inherit;
 }
+
+/* a rating: a row of numbers, which wraps in a narrow chat. */
+.smarter-chat-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.smarter-chat-rating button.smarter-chat-choice-picked {
+  font-weight: 700;
+  background: rgb(0 0 0 / 12%);
+}

@@ -72,6 +72,12 @@ export type ContentChoiceOption = Contract.PromptChatApiContentChoiceOption;
 /** A person's answer to a ContentChoice, which the next prompt sends with their message. */
 export type ContentChoiceAnswer = Contract.PromptChatApiContentChoiceAnswer;
 
+/**
+ * How far a person is through the LLMClient's Interview, a survey or a quiz that the chat holds before it chats freely:
+ * its manifest's spec.config.interview.
+ */
+export type InterviewProgress = Contract.PromptChatApiInterviewProgress;
+
 /** How people say whether they like the LLM's messages: the LLMClient manifest's spec.config.feedback. */
 export type FeedbackSettings = Contract.PromptChatApiFeedbackSettings;
 

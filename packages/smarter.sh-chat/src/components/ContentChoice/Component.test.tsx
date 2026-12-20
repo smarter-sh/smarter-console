@@ -3,7 +3,17 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import ContentChoice from "@/components/ContentChoice/Component";
-import { PAIR_MESSAGE_ID, TOPICS_MESSAGE_ID, pairQuestion, topicsQuestion } from "@/mocks/fixtures";
+import {
+  PAIR_MESSAGE_ID,
+  RATING_MESSAGE_ID,
+  TOPICS_MESSAGE_ID,
+  WELCOME_STEP_MESSAGE_ID,
+  loopStep,
+  pairQuestion,
+  ratingStep,
+  topicsQuestion,
+  welcomeStep,
+} from "@/mocks/fixtures";
 
 const buttons = { buttons: true, swipe: false };
 
@@ -129,5 +139,48 @@ describe("a multiple choice question", () => {
     unmount();
     render(<ContentChoice choice={{ ...topicsQuestion, status: "skipped" }} onAnswer={vi.fn()} />);
     expect(screen.getByText("You didn't answer this question.")).toBeInTheDocument();
+  });
+});
+
+describe("the steps of an Interview", () => {
+  it("rates with one of the numbers of the scale", async () => {
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={ratingStep} onAnswer={onAnswer} />);
+    expect(screen.getAllByRole("button")).toHaveLength(5);
+    await userEvent.click(screen.getByRole("button", { name: "4 of 5" }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ smarter_message_id: RATING_MESSAGE_ID, picks: [4], other: "" });
+  });
+
+  it("marks the rating that the person gave", () => {
+    const answer = { smarter_message_id: RATING_MESSAGE_ID, picks: [2], other: "" };
+    render(<ContentChoice choice={{ ...ratingStep, status: "answered", answer }} onAnswer={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "2 of 5" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "3 of 5" })).toBeDisabled();
+  });
+
+  it("asks for a text answer in the message box, until it is answered", () => {
+    const { rerender } = render(<ContentChoice choice={loopStep} onAnswer={vi.fn()} />);
+    expect(screen.getByText("Write your answer in the message box.")).toBeInTheDocument();
+    rerender(<ContentChoice choice={{ ...loopStep, status: "answered" }} onAnswer={vi.fn()} />);
+    expect(screen.queryByText("Write your answer in the message box.")).not.toBeInTheDocument();
+  });
+
+  it("continues after content that asks nothing", async () => {
+    const onAnswer = vi.fn();
+    const { rerender } = render(<ContentChoice choice={welcomeStep} onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({
+      smarter_message_id: WELCOME_STEP_MESSAGE_ID,
+      picks: [],
+      other: "",
+    });
+    rerender(<ContentChoice choice={{ ...welcomeStep, status: "answered" }} onAnswer={onAnswer} />);
+    expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
+  });
+
+  it("doesn't repeat a question that its message says, which still names the group", () => {
+    render(<ContentChoice choice={ratingStep} onAnswer={vi.fn()} hideQuestion />);
+    expect(screen.queryByText(ratingStep.question)).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: ratingStep.question })).toBeInTheDocument();
   });
 });

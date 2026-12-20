@@ -265,6 +265,111 @@ export const configWithQuestions = makeConfig({
   },
 });
 
+/** The ids of the messages that show the steps of an LLMClient's Interview. */
+export const LISTS_MESSAGE_ID = "5e0c1f9a2b7d4e6f8a1b3c5d7e9f0a2b";
+export const LOOP_MESSAGE_ID = "7a2c4e6f8b0d1f3a5c7e9b1d3f5a7c9e";
+export const RATING_MESSAGE_ID = "2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a0c";
+export const WELCOME_STEP_MESSAGE_ID = "9b1d3f5a7c9e0b2d4f6a8c0e2b4d6f8a";
+
+/** A step of a quiz, a multiple choice question, which the person has answered. */
+export const listsStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: LISTS_MESSAGE_ID,
+  kind: "multiple_choice",
+  question: "What does len([1, 2, 3]) return?",
+  options: [
+    { title: "2", content: "" },
+    { title: "3", content: "" },
+    { title: "4", content: "" },
+  ],
+  min_picks: 1,
+  max_picks: 1,
+  allow_other: false,
+  status: "answered",
+  answer: { smarter_message_id: LISTS_MESSAGE_ID, picks: [2], other: "" },
+};
+
+/** A step of a quiz that the person answers in their own words, in the chat's message box. */
+export const loopStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: LOOP_MESSAGE_ID,
+  kind: "text",
+  question: "In your own words, what does a for loop do?",
+  options: [],
+  min_picks: 1,
+  max_picks: 1,
+  allow_other: true,
+  status: "waiting",
+  answer: null,
+};
+
+/** A step of a survey that rates something, from 1 to 5. */
+export const ratingStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: RATING_MESSAGE_ID,
+  kind: "rating",
+  question: "How useful was this course?",
+  options: ["1", "2", "3", "4", "5"].map((title) => ({ title, content: "" })),
+  min_picks: 1,
+  max_picks: 1,
+  allow_other: false,
+  scale: 5,
+  status: "waiting",
+  answer: null,
+};
+
+/** A step of a survey that asks nothing: the person reads it, and continues. */
+export const welcomeStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: WELCOME_STEP_MESSAGE_ID,
+  kind: "content",
+  question: "Welcome to the course survey. It takes two minutes.",
+  options: [],
+  min_picks: 0,
+  max_picks: 0,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+};
+
+/** How far the person is through a timed quiz: one of its three steps is answered. */
+export const quizProgress: Contract.PromptChatApiInterviewProgress = {
+  name: "python_basics",
+  mode: "quiz",
+  status: "in_progress",
+  answered: 1,
+  steps: 3,
+  deadline: "2026-12-20T15:20:00+00:00",
+  score: null,
+  max_score: null,
+  passed: null,
+};
+
+/** The message that shows a step: the step's prompt, which the chat doesn't repeat beneath it. */
+function stepMessage({ smarter_message_id, question }: Contract.PromptChatApiContentChoice): ApiMessage {
+  return { role: "assistant", content: question, smarter_message_id };
+}
+
+/** A chat session that holds a timed quiz: the person answered its first step, and its text step waits. */
+export const configWithInterview = makeConfig({
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "user", content: "Start" },
+      stepMessage(listsStep),
+      { role: "user", content: "3" },
+      stepMessage(loopStep),
+    ],
+    content_choices: [{ smarter_content_choice: listsStep }, { smarter_content_choice: loopStep }],
+    interview: quizProgress,
+  },
+});
+
+/** The response of a prompt that the LLMClient's Interview answered, with its next step and its progress. */
+export function promptInterviewResponse(
+  step: Contract.PromptChatApiContentChoice,
+  progress: Contract.PromptChatApiInterviewProgress,
+) {
+  const response = promptResponse([stepMessage(step)]);
+  return { ...response, data: { ...response.data, smarter_content_choice: step, smarter_interview: progress } };
+}
+
 /** A note of the LLMClient's Interview, which the chat displays in sandbox mode, in a style of its own. */
 function interviewNote(content: string): ApiMessage {
   return { role: "smarter", content, smarter_source: "interview" };

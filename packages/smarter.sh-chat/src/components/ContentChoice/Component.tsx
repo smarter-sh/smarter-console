@@ -8,6 +8,14 @@
  *   LLM's answers. See components/MessageFeedback.
  * - A multiple choice question: 2 to 10 options, of which the person picks as many as the question allows, and possibly
  *   an answer of their own.
+ *
+ * The steps of an LLMClient's Interview, a survey or a quiz, are questions too, of three more kinds:
+ *
+ * - A rating: a row of numbers, from 1 to the step's scale, of which the person picks one.
+ * - A text: an answer in the person's own words, which they write in the chat's message box.
+ * - A content: something to read, which asks nothing. The person continues when they have read it.
+ *
+ * An Interview's message says the question itself, so the question isn't repeated beneath it: see hideQuestion.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
@@ -32,6 +40,8 @@ interface ContentChoiceProps {
   feedback?: FeedbackSettings | null;
   /** true while a prompt runs, so that the question can't be answered twice. */
   disabled?: boolean;
+  /** true when the message that asks the question already says it, as an Interview's step does. */
+  hideQuestion?: boolean;
 }
 
 interface QuestionProps {
@@ -239,21 +249,85 @@ function MultipleChoice({ choice, isOpen, onPick }: QuestionProps) {
   );
 }
 
-function ContentChoice({ choice, onAnswer, feedback, disabled = false }: ContentChoiceProps) {
+/** A rating: a row of numbers, from 1 to the scale, which are its options' titles. */
+function Rating({ choice, isOpen, onPick }: QuestionProps) {
+  const picked = choice.answer?.picks[0];
+  const scale = choice.options.length;
+  return (
+    <div className="smarter-chat-rating">
+      {choice.options.map(({ title }, index) => {
+        const number = index + 1;
+        const isPicked = number === picked;
+        // Translators: the button that rates something, e.g. "3 of 5".
+        const label = interpolate(gettext("%(number)s of %(scale)s"), { number: title, scale });
+        return (
+          <button
+            key={number}
+            type="button"
+            aria-label={label}
+            aria-pressed={isPicked}
+            className={isPicked ? "smarter-chat-choice-picked" : ""}
+            disabled={!isOpen}
+            onClick={() => onPick([number])}
+          >
+            {title}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A text: the person answers in the chat's message box, and their answer is their message. */
+function Text({ isOpen }: QuestionProps) {
+  if (isOpen) return <p className="smarter-chat-choice-hint">{gettext("Write your answer in the message box.")}</p>;
+  return null;
+}
+
+/** A content, which asks nothing: the person continues when they have read it. */
+function Content({ isOpen, onPick }: QuestionProps) {
+  if (!isOpen) return null;
+  return (
+    <div className="smarter-chat-choice-actions">
+      <button type="button" onClick={() => onPick([])}>
+        {/* Translators: the button that goes on to the next step of a survey or a quiz, after reading this one. */}
+        {gettext("Continue")}
+      </button>
+    </div>
+  );
+}
+
+/** The inputs of a question, by its kind. */
+function Question(props: QuestionProps & { feedback?: FeedbackSettings | null }) {
+  switch (props.choice.kind) {
+    case "pair":
+      return <Pair {...props} />;
+    case "rating":
+      return <Rating {...props} />;
+    case "text":
+      return <Text {...props} />;
+    case "content":
+      return <Content {...props} />;
+    default:
+      return <MultipleChoice {...props} />;
+  }
+}
+
+function ContentChoice({ choice, onAnswer, feedback, disabled = false, hideQuestion = false }: ContentChoiceProps) {
   const isOpen = choice.status === "waiting" && !disabled;
   const questionId = useId();
   const onPick = (picks: number[], other = "") =>
     onAnswer({ smarter_message_id: choice.smarter_message_id, picks, other });
+  // a question that its message says is still the group's name, for a screen reader.
+  const name = hideQuestion ? { "aria-label": choice.question } : { "aria-labelledby": questionId };
   return (
-    <div role="group" aria-labelledby={questionId} className="smarter-chat-choice">
-      <p id={questionId} className="smarter-chat-choice-question" dir="auto">
-        {choice.question}
-      </p>
-      {choice.kind === "pair" ? (
-        <Pair choice={choice} isOpen={isOpen} onPick={onPick} feedback={feedback} />
-      ) : (
-        <MultipleChoice choice={choice} isOpen={isOpen} onPick={onPick} />
+    <div role="group" {...name} className="smarter-chat-choice">
+      {!hideQuestion && (
+        <p id={questionId} className="smarter-chat-choice-question" dir="auto">
+          {choice.question}
+        </p>
       )}
+      <Question choice={choice} isOpen={isOpen} onPick={onPick} feedback={feedback} />
       {choice.status === "skipped" && (
         <p className="smarter-chat-choice-hint">{gettext("You didn't answer this question.")}</p>
       )}
