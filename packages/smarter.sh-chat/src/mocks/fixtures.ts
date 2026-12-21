@@ -422,6 +422,61 @@ export const quizProgress: Contract.PromptChatApiInterviewProgress = {
   passed: null,
 };
 
+/**
+ * How far the person is through an order whose items come from a Catalog: at its cart step, whose cart the LLM filled
+ * with two large margheritas, one without basil, and two colas. Copied from a real response of a local platform.
+ */
+export const orderProgress: Contract.PromptChatApiInterviewProgress = {
+  name: "pizza_cart_order",
+  mode: "order",
+  status: "in_progress",
+  answered: 0,
+  steps: 2,
+  deadline: null,
+  score: null,
+  max_score: null,
+  passed: null,
+  cart: {
+    currency: "CAD",
+    lines: [
+      {
+        line_id: 1,
+        item_id: "margherita",
+        name: "Margherita",
+        quantity: 1,
+        options: ["Size: Large", "Extra toppings: Mushrooms"],
+        removals: [],
+        note: "",
+        unit_price: "16.75",
+        total: "16.75",
+      },
+      {
+        line_id: 2,
+        item_id: "margherita",
+        name: "Margherita",
+        quantity: 1,
+        options: ["Size: Large", "Extra toppings: Mushrooms"],
+        removals: ["basil"],
+        note: "",
+        unit_price: "16.75",
+        total: "16.75",
+      },
+      {
+        line_id: 3,
+        item_id: "cola",
+        name: "Cola",
+        quantity: 2,
+        options: [],
+        removals: [],
+        note: "",
+        unit_price: "2.00",
+        total: "4.00",
+      },
+    ],
+    subtotal: "37.50",
+  },
+};
+
 /** The message that shows a step: the step's prompt, which the chat doesn't repeat beneath it. */
 function stepMessage({ smarter_message_id, question }: Contract.PromptChatApiContentChoice): ApiMessage {
   return { role: "assistant", content: question, smarter_message_id };

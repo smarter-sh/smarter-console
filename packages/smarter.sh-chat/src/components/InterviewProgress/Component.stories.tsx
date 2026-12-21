@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import InterviewProgress from "@/components/InterviewProgress/Component";
-import { quizProgress } from "@/mocks/fixtures";
+import { orderProgress, quizProgress } from "@/mocks/fixtures";
 
 /** How far the person is through the LLMClient's Interview, beneath the chat's header. */
 const meta = {
@@ -28,3 +28,6 @@ export const TimedOut: Story = { args: { progress: { ...quizProgress, status: "t
 export const SurveyFinished: Story = {
   args: { progress: { ...quizProgress, mode: "survey", status: "finished", answered: 3, deadline: null } },
 };
+
+/** An order at its cart step, whose cart the LLM filled from the Catalog: its summary opens to its lines. */
+export const OrderWithCart: Story = { args: { progress: orderProgress } };

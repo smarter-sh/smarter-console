@@ -31,6 +31,19 @@ describe("InterviewProgress", () => {
     expect(screen.queryByText(/left/)).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["order", "Order progress"],
+    ["booking", "Booking progress"],
+    ["application", "Application progress"],
+    ["triage", "Triage progress"],
+    ["attestation", "Attestation progress"],
+    ["poll", "Poll progress"],
+    ["checklist", "Checklist progress"],
+  ] as const)("names the progress of a %s", (mode, label) => {
+    render(<InterviewProgress progress={{ ...quizProgress, mode, deadline: null }} />);
+    expect(screen.getByRole("progressbar", { name: label })).toBeInTheDocument();
+  });
+
   it("names a survey's progress, which has no time limit", () => {
     render(<InterviewProgress progress={{ ...quizProgress, mode: "survey", deadline: null }} />);
     expect(screen.getByRole("progressbar", { name: "Survey progress" })).toBeInTheDocument();

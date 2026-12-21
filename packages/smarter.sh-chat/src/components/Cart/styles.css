@@ -1,0 +1,42 @@
+/* The cart of an order Interview, beneath its progress bar. */
+.smarter-chat-cart summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.smarter-chat-cart ul {
+  margin: 0.4em 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-chat-cart-line,
+.smarter-chat-cart-subtotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.15em 0;
+}
+
+.smarter-chat-cart-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.smarter-chat-cart-details {
+  opacity: 0.75;
+}
+
+.smarter-chat-cart-total {
+  white-space: nowrap;
+}
+
+.smarter-chat-cart-subtotal {
+  border-top: 1px solid var(--smarter-chat-input-border-color, #d1dbe3);
+  margin-top: 0.2em;
+  font-weight: 600;
+}
+
+.smarter-chat-cart-empty {
+  opacity: 0.75;
+}

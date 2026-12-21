@@ -20,6 +20,17 @@ export function formatPrice(amount: number, currency?: string | null): string {
   }
 }
 
+/**
+ * An amount of money that the platform sends as an exact decimal string, e.g. "35.50" for a cart's subtotal, as the
+ * person's language writes it. The platform computes every amount, so the string is converted to a number only to be
+ * written, never to be added up.
+ */
+export function formatAmount(amount: string, currency: string): string {
+  const value = Number(amount);
+  if (Number.isNaN(value)) return `${amount} ${currency}`;
+  return formatPrice(value, currency);
+}
+
 /** How many of each item the picks order, by the item's number. */
 export function quantitiesOf(picks: number[], count: number): number[] {
   const quantities = new Array<number>(count).fill(0);

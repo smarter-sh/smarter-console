@@ -1,7 +1,7 @@
 /**
- * How far the person is through the LLMClient's Interview, a survey or a quiz, beneath the chat's header: a progress bar
- * of the steps that they have answered, the time left of a quiz that has a time limit, and, once it is over, its
- * result.
+ * How far the person is through the LLMClient's Interview, beneath the chat's header: a progress bar of the steps that
+ * they have answered, the time left of a quiz that has a time limit, and, once it is over, its result. An order that
+ * takes its items from a Catalog shows its cart beneath the bar (see components/Cart).
  *
  * The platform sends the progress with each prompt's response, and in the session's configuration, so a run that the
  * person left resumes with it. A run's path may skip steps, so its last step may come before the bar is full.
@@ -9,8 +9,9 @@
 import { useEffect, useState } from "react";
 
 import { gettext, interpolate, ngettext } from "@/lib/i18n";
-import { minutesLeft } from "@/lib/interview";
-import type { InterviewProgress as InterviewProgressType } from "@/types";
+import Cart from "@/components/Cart";
+import { isCart, minutesLeft } from "@/lib/interview";
+import type { InterviewMode, InterviewProgress as InterviewProgressType } from "@/types";
 import "@/components/InterviewProgress/styles.css";
 
 interface InterviewProgressProps {
@@ -29,6 +30,30 @@ function useNow(isCounting: boolean): number {
     return () => clearInterval(interval);
   }, [isCounting]);
   return now;
+}
+
+/** The progress bar's name, for a screen reader: what the Interview is, e.g. "Order progress". */
+function progressLabel(mode: InterviewMode): string {
+  switch (mode) {
+    case "quiz":
+      return gettext("Quiz progress");
+    case "order":
+      return gettext("Order progress");
+    case "booking":
+      return gettext("Booking progress");
+    case "application":
+      return gettext("Application progress");
+    case "triage":
+      return gettext("Triage progress");
+    case "attestation":
+      return gettext("Attestation progress");
+    case "poll":
+      return gettext("Poll progress");
+    case "checklist":
+      return gettext("Checklist progress");
+    default:
+      return gettext("Survey progress");
+  }
 }
 
 /** Points as a person writes them: 2 rather than 2.0. */
@@ -55,7 +80,7 @@ function InterviewProgress({ progress }: InterviewProgressProps) {
   const now = useNow(isRunning && !!deadline);
   const total = Math.max(steps, 1);
   const value = isRunning ? Math.min(answered, total) : total;
-  const label = progress.mode === "quiz" ? gettext("Quiz progress") : gettext("Survey progress");
+  const label = progressLabel(progress.mode);
   // Translators: how many steps of a survey or a quiz the person has answered, e.g. "2 of 5 answered".
   const countText = interpolate(gettext("%(answered)s of %(steps)s answered"), { answered, steps });
   const minutes = isRunning && deadline ? minutesLeft(deadline, now) : null;
@@ -70,6 +95,7 @@ function InterviewProgress({ progress }: InterviewProgressProps) {
           </span>
         )}
       </div>
+      {isRunning && isCart(progress.cart) && <Cart cart={progress.cart} />}
     </div>
   );
 }
