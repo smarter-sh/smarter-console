@@ -49,6 +49,7 @@ import { getCookie, setCookie } from "./cookie";
 import { SenderRoleEnum } from "./enums";
 import { gettext, interpolate, ngettext } from "./i18n";
 import { UNAUTHORIZED_ERROR_CLASS, USER_TOKEN_HEADER, UserChangedError, tokenUser, userToken } from "./userToken";
+import { VISITOR_HEADER } from "./visitor";
 
 const applicationJson = "application/json";
 const textEventStream = "text/event-stream";
@@ -123,6 +124,9 @@ export function requestHeadersFactory(cookies: ChatCookies, context: ClientConte
   }
   if (context.apiKey) {
     headers.Authorization = `Token ${context.apiKey}`;
+  }
+  if (context.visitorId) {
+    headers[VISITOR_HEADER] = context.visitorId;
   }
   return headers;
 }
@@ -653,4 +657,30 @@ export async function sendFeedback(
   if (!response.ok) {
     throw new SmarterApiError(errorMessage(json, response), response.status);
   }
+}
+
+/**
+ * Asks the LLMClient to forget the visitor whom context.visitorId names: to delete their profile at once. Returns
+ * whether there was a profile to delete. The caller replaces the id, so that the next request starts no profile from it.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is.
+ */
+export async function sendForgetMe(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  user: string | null = null,
+): Promise<boolean> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const body: Contract.PromptChatApiForgetRequest = { session_key: sessionKey, smarter_forget_me: true };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "feedback/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
+  const data = json.data as Partial<Contract.PromptChatApiSmarterForgotten> | undefined;
+  return data?.smarter_forgotten === true;
 }

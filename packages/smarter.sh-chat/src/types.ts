@@ -114,6 +114,8 @@ export interface ChatCookies {
   csrfCookie: CookieMeta;
   sessionCookie: CookieMeta;
   debugCookie: CookieMeta;
+  /** The visitor's random id, which the chat keeps only with the page's profileConsent. See lib/visitor.ts. */
+  visitorCookie: CookieMeta;
 }
 
 /**
@@ -132,6 +134,8 @@ export interface ClientContext {
   apiKey?: string | null;
   /** Returns the token of the page's signed-in user, sent as X-Smarter-User-Token. */
   getUserToken?: UserTokenGetter | null;
+  /** The visitor's random id, sent as X-Smarter-Visitor, if the page says that they agreed to a profile. */
+  visitorId?: string | null;
 }
 
 export interface SmarterChatProps {
@@ -146,6 +150,13 @@ export interface SmarterChatProps {
    * once. Otherwise it does when it next sends a message.
    */
   getUserToken?: UserTokenGetter | null;
+  /**
+   * Whether the person agreed to let the LLMClient learn what they like, from their likes and dislikes, for an
+   * LLMClient whose manifest has spec.config.profile. Ask them first, in whatever way suits your site, and pass their
+   * answer. The chat then sends a random id that it keeps in a cookie, and offers a "Forget me" button. False by
+   * default: without it, nobody is profiled, signed in or not.
+   */
+  profileConsent?: boolean;
   /**
    * Show the Sandbox / Production mode switch, which shows and hides the thread's metadata messages (Smarter's
    * system, tool and meta data messages), and start in sandbox mode.

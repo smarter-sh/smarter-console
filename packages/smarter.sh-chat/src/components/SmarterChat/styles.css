@@ -311,6 +311,14 @@
   font-weight: 600;
 }
 
+/* the "Forget me" button's notice that the visitor's profile was deleted. */
+.cs-conversation-header__actions .smarter-chat-forgotten {
+  align-self: center;
+  padding: 0 0.4em;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
 .cs-conversation-header__actions .cs-button.smarter-chat-toolbar-button-labeled {
   font-size: 0.85em;
   white-space: nowrap;

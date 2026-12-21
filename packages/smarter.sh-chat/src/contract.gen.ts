@@ -92,6 +92,10 @@ export interface PromptChatApiFeedbackSettings {
    */
   buttons?: boolean;
   /**
+   * The LLMClient profiles the tastes of the visitors who agree to it, from their likes and dislikes: the manifest's spec.config.profile. The chat then offers to forget the visitor.
+   */
+  profile?: boolean;
+  /**
    * Dragging one to the right likes it, and to the left dislikes it.
    */
   swipe?: boolean;
@@ -1428,7 +1432,10 @@ export interface PromptChatApiFeedbackRequest {
   [k: string]: unknown;
 }
 /**
- * The feedback api's response: the vote, as it was saved, or the side-by-side pair, with the person's pick.
+ * The feedback api's response.
+ *
+ * It is the vote, as it was saved, the side-by-side pair, with the person's pick, or whether the visitor's profile
+ * was deleted.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiFeedbackResponse".
@@ -1438,8 +1445,21 @@ export interface PromptChatApiFeedbackResponse {
    * The api version, e.g. "smarter.sh/v1".
    */
   api: string;
-  data: PromptChatApiSmarterFeedback | PromptChatApiSmarterContentChoice;
+  data: PromptChatApiSmarterFeedback | PromptChatApiSmarterContentChoice | PromptChatApiSmarterForgotten;
   metadata?: PromptChatApiJournalMetadata3;
+  [k: string]: unknown;
+}
+/**
+ * The answer to a request to forget the visitor.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterForgotten".
+ */
+export interface PromptChatApiSmarterForgotten {
+  /**
+   * True if the LLMClient had a profile of the visitor, which it deleted.
+   */
+  smarter_forgotten: boolean;
   [k: string]: unknown;
 }
 /**
@@ -1454,6 +1474,26 @@ export interface PromptChatApiJournalMetadata3 {
    * The journal's thing, e.g. LLMClient.
    */
   thing?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * The feedback api's request body that asks the LLMClient to forget the visitor: to delete their profile.
+ *
+ * The visitor is the one whom the request's ``X-Smarter-Visitor`` header, or its user's token, names. Their chat
+ * sessions and votes stay, and no longer name them.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiForgetRequest".
+ */
+export interface PromptChatApiForgetRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  /**
+   * Always true.
+   */
+  smarter_forget_me: true;
   [k: string]: unknown;
 }
 /**

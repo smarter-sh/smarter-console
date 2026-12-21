@@ -18,6 +18,7 @@ import {
   configWithImages,
   CONTROL_ANSWER,
   configWithFeedback,
+  configWithProfile,
   SIDE_BY_SIDE_MESSAGE_ID,
   PAIR_MESSAGE_ID,
   LOOP_MESSAGE_ID,
@@ -43,6 +44,7 @@ import {
   chatHandlers,
   configErrorHandlers,
   feedbackHandlers,
+  profileHandlers,
   sideBySideHandlers,
   historyHandlers,
   interviewHandlers,
@@ -52,6 +54,8 @@ import {
 } from "@/mocks/handlers";
 import { unauthorizedResponse, userTokenFor } from "@/mocks/userToken";
 import { USER_TOKEN_HEADER, tokenUser } from "@/lib/userToken";
+import { VISITOR_HEADER, VISITOR_ID_PATTERN } from "@/lib/visitor";
+import { VISITOR_COOKIE_NAME } from "@/const";
 import { server } from "@test/server";
 import { BANTER_DELAY_MS, BANTER_INTERVAL_MS } from "@/lib/banter";
 
@@ -129,6 +133,66 @@ describe("SmarterChat", () => {
       { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: LIKED_MESSAGE_ID, vote: null } },
       { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: NEW_MESSAGE_ID, vote: "dislike" } },
     ]);
+  });
+
+  it("sends the visitor's id, and forgets them, only when the page says that they agreed", async () => {
+    const visitorIds: (string | null)[] = [];
+    const forgetBodies: unknown[] = [];
+    server.use(
+      http.post(CONFIG_URL, async ({ request }) => {
+        visitorIds.push(request.headers.get(VISITOR_HEADER));
+        return HttpResponse.json({ data: configWithProfile });
+      }),
+      http.post(FEEDBACK_URL, async ({ request }) => {
+        visitorIds.push(request.headers.get(VISITOR_HEADER));
+        forgetBodies.push(await request.json());
+        return HttpResponse.json({ data: { smarter_forgotten: true } });
+      }),
+      ...profileHandlers,
+    );
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    const { unmount } = render(<SmarterChat {...props} profileConsent />);
+    const forget = await screen.findByRole("button", { name: "Forget me" });
+    const visitorId = visitorIds[0];
+    expect(visitorId).toMatch(VISITOR_ID_PATTERN);
+    expect(document.cookie).toContain(`${VISITOR_COOKIE_NAME}=${visitorId}`);
+    await user.click(forget);
+    expect(await screen.findByText("Forgotten")).toHaveAttribute("role", "status");
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(forgetBodies).toEqual([{ session_key: SESSION_KEY, smarter_forget_me: true }]);
+    // the request to forget names the visitor, and a new id takes the forgotten one's place.
+    expect(visitorIds[1]).toBe(visitorId);
+    expect(document.cookie).not.toContain(`${VISITOR_COOKIE_NAME}=${visitorId}`);
+    expect(document.cookie).toMatch(new RegExp(`${VISITOR_COOKIE_NAME}=[0-9a-f]{32}`));
+    unmount();
+
+    // without consent, the chat sends no id, and offers nothing to forget.
+    visitorIds.length = 0;
+    render(<SmarterChat {...props} />);
+    expect(await screen.findByText(WELCOME)).toBeInTheDocument();
+    expect(visitorIds).toEqual([null]);
+    expect(screen.queryByRole("button", { name: "Forget me" })).not.toBeInTheDocument();
+  });
+
+  it("forgets nothing when the visitor changes their mind, and reports a failure in the thread", async () => {
+    server.use(
+      http.post(FEEDBACK_URL, () =>
+        HttpResponse.json(apiErrorResponse("The request to forget is invalid.", 400), { status: 400 }),
+      ),
+      ...profileHandlers,
+    );
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} profileConsent />);
+    const forget = await screen.findByRole("button", { name: "Forget me" });
+    await user.click(forget);
+    expect(screen.queryByText("Forgotten")).not.toBeInTheDocument();
+    await user.click(forget);
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(forget).toBeEnabled());
+    expect(screen.queryByText("Forgotten")).not.toBeInTheDocument();
+    expect(await screen.findByText(/The request to forget is invalid\./)).toBeInTheDocument();
   });
 
   it("shows a side-by-side pair in place of its answer, and saves the pick as feedback", async () => {

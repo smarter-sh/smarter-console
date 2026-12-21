@@ -35,6 +35,7 @@ describe("parseOptions", () => {
         sessionCookieName: "smarter_chat_support_3141_5926_5359_api_example_com",
         cookiePath: "/",
         streamProgress: true,
+        profileConsent: false,
         debug: false,
         language: null,
       },
@@ -56,6 +57,7 @@ describe("parseOptions", () => {
       "session-cookie-name": "sales_session",
       "cookie-path": "/shop/",
       "stream-progress": "false",
+      "profile-consent": "true",
       debug: "true",
       language: " es-MX ",
     });
@@ -73,6 +75,7 @@ describe("parseOptions", () => {
       sessionCookieName: "sales_session",
       cookiePath: "/shop/",
       streamProgress: false,
+      profileConsent: true,
       debug: true,
       language: "es-MX",
     });

@@ -12,6 +12,7 @@ import {
   apiErrorResponse,
   config,
   configWithFeedback,
+  configWithProfile,
   configWithSideBySide,
   configWithInterview,
   configWithInterviewNotes,
@@ -137,6 +138,13 @@ export const feedbackHandlers = [
     const body = (await request.json()) as Contract.PromptChatApiFeedbackRequest;
     return HttpResponse.json(feedbackResponse(body.smarter_feedback));
   }),
+];
+
+/** A chat session with an LLMClient that keeps visitor profiles, whose feedback api forgets the visitor. */
+export const profileHandlers = [
+  configHandler(configWithProfile),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+  http.post(FEEDBACK_URL, () => HttpResponse.json({ data: { smarter_forgotten: true }, api: "smarter.sh/v1" })),
 ];
 
 /** A chat session whose last answer is shown beside a variant's, as a side-by-side A/B test's pair. */

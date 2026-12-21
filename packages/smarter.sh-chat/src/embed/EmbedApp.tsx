@@ -39,6 +39,7 @@ function Chat({ options, getUserToken, generation = 0 }: ChatProps) {
       toggleMetadata={false}
       debugMode={options.debug}
       streamProgress={options.streamProgress}
+      profileConsent={options.profileConsent}
       sessionCookieName={options.sessionCookieName}
       debugCookieName={`${options.sessionCookieName}_debug`}
       cookiePath={options.cookiePath}
