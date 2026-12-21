@@ -129,7 +129,7 @@ gettext("Show");
 gettext("Class");
 // Translators: used in packages/smarter-account-reports/src/components/ClassPicker.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx
 gettext("An account's name");
-// Translators: used in packages/smarter-account-reports/src/components/ClassProgress.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/ErrorReports.tsx, packages/smarter-account-reports/src/LatencyReports.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-interview-reports/src/components/InterviewReport.tsx, packages/smarter-llmhost-list/src/LLMHostReports.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCostDetail.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCosts.tsx
+// Translators: used in packages/smarter-account-reports/src/components/ClassProgress.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/ErrorReports.tsx, packages/smarter-account-reports/src/LatencyReports.tsx, packages/smarter-experiment-reports/src/components/ExperimentReport.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-interview-reports/src/components/InterviewReport.tsx, packages/smarter-llmhost-list/src/LLMHostReports.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCostDetail.tsx, packages/smarter-provider-list/src/components/ModelCosts/ModelCosts.tsx
 gettext("%(start)s to %(end)s");
 // Translators: used in packages/smarter-account-reports/src/components/ClassProgress.tsx
 gettext("Active students sent a request in the last %(days)s days. Rejected requests were refused for what they asked; platform errors aren't the student's mistake.");
@@ -910,7 +910,7 @@ gettext("Commands by name");
 gettext("First used");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
 gettext("Record locator");
-// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
+// Translators: used in packages/smarter-cli-reports/src/lib/reports.ts, packages/smarter-experiment-reports/src/lib/reports.ts
 gettext("Changes");
 // Translators: used in packages/smarter-cli-reports/src/lib/reports.ts
 gettext("No command was sent to a resource in this range.");
@@ -3166,6 +3166,84 @@ gettext("Drawn by a Smarter AI application.");
 gettext("Chosen by a Smarter AI application.");
 // Translators: used in packages/smarter-doodle/src/App.tsx
 gettext("Learn how");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx, packages/smarter-interview-reports/src/components/InterviewReport.tsx
+gettext("From %(start)s");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx, packages/smarter-interview-reports/src/components/InterviewReport.tsx
+gettext("Until %(end)s");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("Every day");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("%(mode)s test, running");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("%(mode)s test, no longer running");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("A variant gets a verdict once it has %(minimum)s pairs in which one answer alone was picked.");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("A variant gets a verdict once it and the control each have %(minimum)s votes.");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("No variant has done significantly better than the control yet.");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("Winner");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("Variant %(variant)s did better than the control (p = %(p)s).");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("Smarter never promotes a winner by itself. To make it the LLMClient's own, change these settings in its manifest, remove spec.config.experiment, and apply it.");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("The winner's settings");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("This LLMClient has never run an A/B test. Add spec.config.experiment to its manifest to start one.");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("Experiment");
+// Translators: used in packages/smarter-experiment-reports/src/components/ExperimentReport.tsx
+gettext("Download the experiment as CSV");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("%(variant)s (control)");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("Better");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("Worse");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("No significant difference");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("Too few to tell");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("Side by side");
+// Translators: used in packages/smarter-experiment-reports/src/lib/labels.ts
+gettext("Split");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Variant");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("p-value");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Verdict");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Weight");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Sessions");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Likes");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Dislikes");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Like rate");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Variants");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("No sessions yet.");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Pairs");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Picked the variant");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Picked the control");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Both");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Neither");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts, packages/smarter-vectorstore-list/src/lib/format.tsx
+gettext("Waiting");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("No pairs yet.");
 // Translators: used in packages/smarter-extension-console/src/components/common.tsx
 gettext("The publisher's trust badge");
 // Translators: used in packages/smarter-extension-console/src/components/common.tsx
@@ -3753,10 +3831,6 @@ gettext("Orders");
 // Translators: used in packages/smarter-interview-reports/src/components/InterviewReport.tsx
 gettext("Ordered");
 // Translators: used in packages/smarter-interview-reports/src/components/InterviewReport.tsx
-gettext("From %(start)s");
-// Translators: used in packages/smarter-interview-reports/src/components/InterviewReport.tsx
-gettext("Until %(end)s");
-// Translators: used in packages/smarter-interview-reports/src/components/InterviewReport.tsx
 gettext("Every run");
 // Translators: used in packages/smarter-interview-reports/src/components/InterviewReport.tsx
 gettext("Download the runs as CSV");
@@ -4285,6 +4359,8 @@ gettext("The request is not valid. Reload the page, and try again.");
 gettext("LLMClient usage");
 // Translators: used in packages/smarter-llmclient-list/src/App.tsx
 gettext("Pending deployment");
+// Translators: used in packages/smarter-llmclient-list/src/App.tsx
+gettext("A/B test");
 // Translators: used in packages/smarter-llmclient-list/src/App.tsx
 gettext("LLM Clients (aka 'Harnesses')");
 // Translators: used in packages/smarter-llmclient-list/src/App.tsx
@@ -6311,8 +6387,6 @@ gettext("See its status message.");
 gettext("Deleting");
 // Translators: used in packages/smarter-vectorstore-list/src/lib/format.tsx
 gettext("Its database is being destroyed.");
-// Translators: used in packages/smarter-vectorstore-list/src/lib/format.tsx
-gettext("Waiting");
 // Translators: used in packages/smarter-vectorstore-list/src/lib/format.tsx
 gettext("Loaded");
 // Translators: used in packages/smarter-vectorstore-list/src/lib/format.tsx
