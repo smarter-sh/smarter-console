@@ -103,6 +103,7 @@ export function sidebarSections(branding: ConsoleBranding, version: string): Sid
           icon: "ki-message-programming",
           onboarding: "sidebar-llmclients",
         },
+        { key: "interviews", label: gettext("Interviews"), icon: "ki-questionnaire-tablet" },
         { key: "orchestrators", label: gettext("Orchestrators"), icon: "ki-message-programming" },
         { key: "apiKeys", label: gettext("API Keys"), icon: "ki-key" },
         { key: "customDomains", label: gettext("Custom Domains"), icon: "ki-arrow-circle-right" },
