@@ -219,6 +219,7 @@ export const pairQuestion: Contract.PromptChatApiContentChoice = {
   min_picks: 0,
   max_picks: 2,
   allow_other: false,
+  allow_no_opinion: true,
   status: "waiting",
   answer: null,
 };

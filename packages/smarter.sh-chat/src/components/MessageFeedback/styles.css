@@ -1,4 +1,4 @@
-/* A person's like or dislike of one of the LLM's messages, beneath it. */
+/* A person's like, dislike or vote of no opinion on one of the LLM's messages, beneath it. */
 .smarter-chat-feedback {
   display: flex;
   align-items: center;
@@ -37,6 +37,10 @@
 
 .smarter-chat-feedback-like[aria-pressed="true"] {
   color: #146c43;
+}
+
+.smarter-chat-feedback-neutral[aria-pressed="true"] {
+  color: #41464b;
 }
 
 .smarter-chat-feedback-dislike[aria-pressed="true"] {

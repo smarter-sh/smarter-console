@@ -52,6 +52,31 @@ describe("a pair", () => {
     expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ smarter_message_id: PAIR_MESSAGE_ID, picks, other: "" });
   });
 
+  it("answers that the person has no opinion either way", async () => {
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={pairQuestion} feedback={buttons} onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole("button", { name: "No opinion" }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({
+      smarter_message_id: PAIR_MESSAGE_ID,
+      picks: [],
+      other: "",
+      no_opinion: true,
+    });
+  });
+
+  it("offers no opinion only where the question allows it, and shows it once answered", () => {
+    const { rerender } = render(
+      <ContentChoice choice={{ ...pairQuestion, allow_no_opinion: false }} feedback={buttons} onAnswer={vi.fn()} />,
+    );
+    expect(screen.queryByRole("button", { name: "No opinion" })).not.toBeInTheDocument();
+    const answer = { smarter_message_id: PAIR_MESSAGE_ID, picks: [], other: "", no_opinion: true };
+    rerender(
+      <ContentChoice choice={{ ...pairQuestion, status: "answered", answer }} feedback={buttons} onAnswer={vi.fn()} />,
+    );
+    expect(screen.getByText("No opinion either way")).toBeInTheDocument();
+    expect(screen.queryByText("Your choice")).not.toBeInTheDocument();
+  });
+
   it("displays each option's markdown, and html as text", () => {
     const options = [{ title: "A", content: "**bold**<img src=x onerror=alert(1)>" }, pairQuestion.options[1]];
     render(<ContentChoice choice={{ ...pairQuestion, options }} feedback={buttons} onAnswer={vi.fn()} />);

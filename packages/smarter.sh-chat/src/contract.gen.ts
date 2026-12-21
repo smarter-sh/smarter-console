@@ -529,6 +529,10 @@ export interface PromptChatApiSmarterContentChoice {
  */
 export interface PromptChatApiContentChoice {
   /**
+   * Whether the person may answer a pair that they have no opinion either way, beside one, both or neither.
+   */
+  allow_no_opinion?: boolean;
+  /**
    * Whether the person may write an answer of their own.
    */
   allow_other?: boolean;
@@ -572,6 +576,10 @@ export interface PromptChatApiContentChoice {
  * via the `definition` "PromptChatApiContentChoiceAnswer".
  */
 export interface PromptChatApiContentChoiceAnswer {
+  /**
+   * The person has no opinion either way about a pair whose allow_no_opinion is true. Its picks are then an empty list.
+   */
+  no_opinion?: boolean;
   /**
    * The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.
    */
@@ -644,7 +652,7 @@ export interface PromptChatApiFeedback {
   /**
    * like or dislike, or null when the person withdraws their vote.
    */
-  vote: ("like" | "dislike") | null;
+  vote: ("like" | "dislike" | "neutral") | null;
   [k: string]: unknown;
 }
 /**
@@ -1535,6 +1543,10 @@ export interface PromptChatApiPickRequest {
  * A person's answer to a question that the LLM asked: the value of a ``smarter_content_choice_answer`` key.
  */
 export interface PromptChatApiContentChoiceAnswer1 {
+  /**
+   * The person has no opinion either way about a pair whose allow_no_opinion is true. Its picks are then an empty list.
+   */
+  no_opinion?: boolean;
   /**
    * The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.
    */

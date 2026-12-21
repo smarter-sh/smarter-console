@@ -33,7 +33,7 @@ export interface ExperimentReport {
   experiments: string[];
   llmclientId: number;
   /**
-   * The fewest votes per variant (split), or decisive picks (side by side), before a verdict.
+   * The fewest votes per variant (split), or answered pairs, ties included (side by side), before a verdict.
    */
   minimum: number;
   mode: ("split" | "sideBySide") | null;
@@ -85,7 +85,7 @@ export interface ExperimentVariantRow {
    */
   dislikes: number;
   /**
-   * likes / (likes + dislikes), or null without votes.
+   * likes / (likes + dislikes + neutrals), or null without votes.
    */
   likeRate: number | null;
   /**
@@ -96,6 +96,14 @@ export interface ExperimentVariantRow {
    * The pairs whose pick was neither.
    */
   neither: number;
+  /**
+   * Their votes of no opinion either way.
+   */
+  neutrals: number;
+  /**
+   * The pairs that the person had no opinion about.
+   */
+  noOpinion: number;
   /**
    * How likely a difference from the control at least this large is by chance. Null for the control.
    */
@@ -108,6 +116,10 @@ export interface ExperimentVariantRow {
    * The pairs whose pick was the variant's answer alone.
    */
   preferred: number;
+  /**
+   * (likes - dislikes) / (likes + dislikes + neutrals), from -1 to 1, or null without votes. A vote of no opinion counts 0.
+   */
+  score: number | null;
   /**
    * A split test's sessions that the variant answered.
    */

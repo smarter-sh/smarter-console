@@ -3225,7 +3225,11 @@ gettext("Likes");
 // Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
 gettext("Dislikes");
 // Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("No opinion");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
 gettext("Like rate");
+// Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
+gettext("Score");
 // Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
 gettext("Variants");
 // Translators: used in packages/smarter-experiment-reports/src/lib/reports.ts
