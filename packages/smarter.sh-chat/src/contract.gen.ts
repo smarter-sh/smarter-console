@@ -38,6 +38,75 @@ export interface PromptChatApiInputAudio {
   [k: string]: unknown;
 }
 /**
+ * An order's cart, which an Interview's cart step fills from a Catalog, and Smarter prices.
+ *
+ * The chat may show it beside the conversation. Its amounts are decimals written as strings, e.g. '33.50', so that
+ * they are exact.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiCart".
+ */
+export interface PromptChatApiCart {
+  /**
+   * The ISO 4217 code of the prices' currency.
+   */
+  currency: string;
+  /**
+   * The lines, in the order added.
+   */
+  lines?: PromptChatApiCartLine[];
+  /**
+   * The sum of the lines' totals: a decimal.
+   */
+  subtotal: string;
+  [k: string]: unknown;
+}
+/**
+ * One line of an order's cart: an item, its choices, how many, and what it costs.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiCartLine".
+ */
+export interface PromptChatApiCartLine {
+  /**
+   * The item's id in the Catalog.
+   */
+  item_id: string;
+  /**
+   * The line's id, by which the LLM changes or removes it.
+   */
+  line_id: number;
+  /**
+   * The item's name.
+   */
+  name: string;
+  /**
+   * What the person asked for that no option covers.
+   */
+  note?: string;
+  /**
+   * The options that it picked, each with its group's name, e.g. 'Size: Large'.
+   */
+  options?: string[];
+  /**
+   * How many of it.
+   */
+  quantity: number;
+  /**
+   * The ingredients that it leaves off.
+   */
+  removals?: string[];
+  /**
+   * The unit price times the quantity: a decimal.
+   */
+  total: string;
+  /**
+   * What one costs, with its options: a decimal, e.g. '16.75'.
+   */
+  unit_price: string;
+  [k: string]: unknown;
+}
+/**
  * @deprecated
  * The LLMClient, in version 1 of the configuration, whose keys are renamed: llmclient becomes chatbot.
  *
@@ -669,6 +738,10 @@ export interface PromptChatApiInterviewProgress {
    * The steps that the person has answered.
    */
   answered: number;
+  /**
+   * An order's cart, once the person reaches its cart step, or null.
+   */
+  cart?: PromptChatApiCart | null;
   /**
    * When a quiz with a time limit must be finished, in ISO 8601, or null.
    */

@@ -73,10 +73,19 @@ export type ContentChoiceOption = Contract.PromptChatApiContentChoiceOption;
 export type ContentChoiceAnswer = Contract.PromptChatApiContentChoiceAnswer;
 
 /**
- * How far a person is through the LLMClient's Interview, a survey or a quiz that the chat holds before it chats freely:
- * its manifest's spec.config.interview.
+ * How far a person is through the LLMClient's Interview, a survey, a quiz, an order or another of its modes, which the
+ * chat holds before it chats freely: its manifest's spec.config.interview.
  */
 export type InterviewProgress = Contract.PromptChatApiInterviewProgress;
+
+/** The mode of an Interview: what it is for, e.g. a survey or an order. */
+export type InterviewMode = InterviewProgress["mode"];
+
+/** The cart of an order Interview that takes its items from a Catalog, which the LLM fills as the person orders. */
+export type InterviewCart = Contract.PromptChatApiCart;
+
+/** One line of a cart: an item, how many, the options picked, and its price. */
+export type InterviewCartLine = Contract.PromptChatApiCartLine;
 
 /** How people say whether they like the LLM's messages: the LLMClient manifest's spec.config.feedback. */
 export type FeedbackSettings = Contract.PromptChatApiFeedbackSettings;

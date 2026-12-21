@@ -37,6 +37,34 @@ msgstr "implantado"
 msgid "(sandbox)"
 msgstr "(sandbox)"
 
+#. Translators: an ingredient that a line of the cart leaves off, e.g. "no basil".
+#: src/components/Cart/Component.tsx
+msgid "no %(ingredient)s"
+msgstr "sem %(ingredient)s"
+
+#. Translators: a line of the cart, e.g. "2 × Margherita".
+#: src/components/Cart/Component.tsx
+msgid "%(quantity)s × %(name)s"
+msgstr "%(quantity)s × %(name)s"
+
+#: src/components/Cart/Component.tsx
+msgid "Your cart is empty."
+msgstr "Seu carrinho está vazio."
+
+#: src/components/Cart/Component.tsx
+msgid "Your cart: %(count)s item, %(subtotal)s"
+msgid_plural "Your cart: %(count)s items, %(subtotal)s"
+msgstr[0] "Seu carrinho: %(count)s item, %(subtotal)s"
+msgstr[1] "Seu carrinho: %(count)s itens, %(subtotal)s"
+
+#: src/components/Cart/Component.tsx
+msgid "Cart"
+msgstr "Carrinho"
+
+#: src/components/Cart/Component.tsx
+msgid "Subtotal: %(subtotal)s"
+msgstr "Subtotal: %(subtotal)s"
+
 #: src/components/ContentChoice/Check.tsx src/components/ContentChoice/Component.tsx
 msgid "Pick one."
 msgstr "Escolha uma."
@@ -156,6 +184,42 @@ msgid "Something went wrong."
 msgstr "Algo deu errado."
 
 #: src/components/InterviewProgress/Component.tsx
+msgid "Quiz progress"
+msgstr "Progresso do questionário"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Order progress"
+msgstr "Progresso do pedido"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Booking progress"
+msgstr "Progresso da reserva"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Application progress"
+msgstr "Progresso da inscrição"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Triage progress"
+msgstr "Progresso da triagem"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Attestation progress"
+msgstr "Progresso da declaração"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Poll progress"
+msgstr "Progresso da enquete"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Checklist progress"
+msgstr "Progresso da lista de verificação"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Survey progress"
+msgstr "Progresso da pesquisa"
+
+#: src/components/InterviewProgress/Component.tsx
 msgid "Time is up."
 msgstr "O tempo acabou."
 
@@ -172,14 +236,6 @@ msgstr "Você fez %(score)s de %(maxScore)s pontos: você não foi aprovado."
 #: src/components/InterviewProgress/Component.tsx
 msgid "Thank you: you have finished."
 msgstr "Obrigado: você terminou."
-
-#: src/components/InterviewProgress/Component.tsx
-msgid "Quiz progress"
-msgstr "Progresso do questionário"
-
-#: src/components/InterviewProgress/Component.tsx
-msgid "Survey progress"
-msgstr "Progresso da pesquisa"
 
 #. Translators: how many steps of a survey or a quiz the person has answered, e.g. "2 of 5 answered".
 #: src/components/InterviewProgress/Component.tsx

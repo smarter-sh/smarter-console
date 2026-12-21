@@ -37,6 +37,34 @@ msgstr ""
 msgid "(sandbox)"
 msgstr ""
 
+#. Translators: an ingredient that a line of the cart leaves off, e.g. "no basil".
+#: src/components/Cart/Component.tsx
+msgid "no %(ingredient)s"
+msgstr ""
+
+#. Translators: a line of the cart, e.g. "2 × Margherita".
+#: src/components/Cart/Component.tsx
+msgid "%(quantity)s × %(name)s"
+msgstr ""
+
+#: src/components/Cart/Component.tsx
+msgid "Your cart is empty."
+msgstr ""
+
+#: src/components/Cart/Component.tsx
+msgid "Your cart: %(count)s item, %(subtotal)s"
+msgid_plural "Your cart: %(count)s items, %(subtotal)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/Cart/Component.tsx
+msgid "Cart"
+msgstr ""
+
+#: src/components/Cart/Component.tsx
+msgid "Subtotal: %(subtotal)s"
+msgstr ""
+
 #: src/components/ContentChoice/Check.tsx src/components/ContentChoice/Component.tsx
 msgid "Pick one."
 msgstr ""
@@ -156,6 +184,42 @@ msgid "Something went wrong."
 msgstr ""
 
 #: src/components/InterviewProgress/Component.tsx
+msgid "Quiz progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Order progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Booking progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Application progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Triage progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Attestation progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Poll progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Checklist progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Survey progress"
+msgstr ""
+
+#: src/components/InterviewProgress/Component.tsx
 msgid "Time is up."
 msgstr ""
 
@@ -171,14 +235,6 @@ msgstr ""
 
 #: src/components/InterviewProgress/Component.tsx
 msgid "Thank you: you have finished."
-msgstr ""
-
-#: src/components/InterviewProgress/Component.tsx
-msgid "Quiz progress"
-msgstr ""
-
-#: src/components/InterviewProgress/Component.tsx
-msgid "Survey progress"
 msgstr ""
 
 #. Translators: how many steps of a survey or a quiz the person has answered, e.g. "2 of 5 answered".
