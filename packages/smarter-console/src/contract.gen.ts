@@ -369,6 +369,10 @@ export interface ConsoleCookies {
  */
 export interface ConsoleFlags {
   /**
+   * Whether the Catalogs pages exist.
+   */
+  catalog: boolean;
+  /**
    * Whether the Connections pages exist.
    */
   connection: boolean;
@@ -575,6 +579,10 @@ export interface ConsoleSidebar {
    * The Budgets list.
    */
   budgets: string;
+  /**
+   * The Catalogs list, while Catalogs are enabled.
+   */
+  catalogs: string | null;
   /**
    * The CLI Activity page: the cli's usage reports and history.
    */

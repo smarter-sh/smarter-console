@@ -22,6 +22,7 @@ export interface ManifestPage {
 export const MANIFEST_PAGES: ManifestPage[] = [
   { path: "/authtoken/:id", prefix: "smarterauthtoken", listPath: "/authtoken" },
   { path: "/budget/budgets/:id", prefix: "budget", listPath: "/budget" },
+  { path: "/catalog/catalogs/:id", prefix: "catalog", listPath: "/catalog" },
   { path: "/connection/connections/api-connection/:id", prefix: "apiconnection", listPath: "/connection" },
   { path: "/connection/connections/sql-connection/:id", prefix: "sqlconnection", listPath: "/connection" },
   { path: "/guardrail/guardrails/:id", prefix: "guardrail", listPath: "/guardrail" },
