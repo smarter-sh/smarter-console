@@ -6,6 +6,7 @@
  */
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
+import { InterviewReport } from "@smarter/interview-reports";
 
 import type { Interview, InterviewListViewProps, InterviewDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -25,12 +26,18 @@ export type InterviewTabbedViewContext = Omit<TabbedViewContext<Interview>, "Lis
   DetailView: React.ComponentType<InterviewDetailViewProps>;
 };
 
+/** An Interview's Reports tab: what its runs add up to, and its runs. See @smarter/interview-reports. */
+function ReportsTab({ sessionContext, object }: InterviewDetailViewProps) {
+  return <InterviewReport sessionContext={sessionContext} interviewId={object.id} />;
+}
+
 const interviewTabbedListViewContext: InterviewTabbedViewContext = {
   objectType: {} as Interview,
   objectTypeName: "interview",
   tabs: tabs,
   ListView: ListView,
   DetailView: DetailView,
+  detailTabs: [{ key: "reports", label: gettext("Reports"), icon: "graph-up", View: ReportsTab }],
 };
 
 interface AppProps {

@@ -26,6 +26,7 @@
 #   and Credentials reports                                     -> packages/smarter-account-reports
 # - the Reports page's Guardrails reports, and a guardrail's
 #   Reports tab                                                 -> packages/smarter-guardrail-reports
+# - an Interview's Reports tab                                  -> packages/smarter-interview-reports
 # - the Reports page's LLMHosts report                          -> packages/smarter-llmhost-list
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
@@ -56,6 +57,7 @@ CONTRACTS=(
   "smarter/smarter/apps/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"
   "smarter/smarter/apps/account/api/web/reports/account-reports.schema.json smarter-account-reports account-reports.schema.json"
   "smarter/smarter/apps/guardrail/api/web/reports/guardrail-reports.schema.json smarter-guardrail-reports guardrail-reports.schema.json"
+  "smarter/smarter/apps/interview/api/web/reports/interview-reports.schema.json smarter-interview-reports interview-reports.schema.json"
   "smarter/smarter/apps/llmhost/api/web/reports/llmhost-reports.schema.json smarter-llmhost-list llmhost-reports.schema.json"
 )
 
