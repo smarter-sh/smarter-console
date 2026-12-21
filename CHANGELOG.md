@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.11.0](https://github.com/smarter-sh/smarter-console/compare/v1.10.4...v1.11.0) (2026-12-21)
+
+### Features
+
+* **chat:** chat as the signed-in user of the page ([38c72e6](https://github.com/smarter-sh/smarter-console/commit/38c72e6309c72aa8a97b6f79e9318b397a0fc340))
+* **chat:** display pairs and multiple choice questions of the LLM ([3df9154](https://github.com/smarter-sh/smarter-console/commit/3df91541a5c90508d8f6ed880bc2299644344722))
+* **chat:** like and dislike answers with buttons and swipes ([8b0e862](https://github.com/smarter-sh/smarter-console/commit/8b0e8626db181afac48cbbbdac8b444fd34b9b22))
+* **chat:** show an LLMClient's Interview, its steps and its progress ([efe8f87](https://github.com/smarter-sh/smarter-console/commit/efe8f8729898280d40ce1c1f2083ff4b57c5835a))
+* **experiment-reports:** add the A/B test tab to the LLMClient list ([e00a41a](https://github.com/smarter-sh/smarter-console/commit/e00a41abe2a28645b0dcaf226cfd284c0104259a))
+* **interview-list:** add the Interview list to the web console ([5e83303](https://github.com/smarter-sh/smarter-console/commit/5e8330325fb5f5c7f6e8cf224441b5f19aa24d4b))
+* **interview-reports:** add an Interview's Reports tab ([7e171d8](https://github.com/smarter-sh/smarter-console/commit/7e171d87eef51ec0e42111621626841475bbc0f4))
+
+### Bug Fixes
+
+* **chat:** give an Interview's notes a bubble style of their own ([be96357](https://github.com/smarter-sh/smarter-console/commit/be963571ef54cc7daf7abcb37680dd4688d9f335))
+* **chat:** say what the like and dislike buttons mean ([a3fdaf7](https://github.com/smarter-sh/smarter-console/commit/a3fdaf753e0e27cd43bbd8f1e330d3b8a74cd403))
+* **chat:** show a check as one result and a note ([aaf133c](https://github.com/smarter-sh/smarter-console/commit/aaf133cd3125edf94895af434daece7c48c1a768))
+* **chat:** show a side-by-side pair in place of its answer ([6852588](https://github.com/smarter-sh/smarter-console/commit/685258886d348d90292d17edbbdfe531540f0e49))
+* **chat:** show an order's prices, quantities and total ([9f05483](https://github.com/smarter-sh/smarter-console/commit/9f054831a5543e4376ad3853a05232d385f58082))
+
+### Refactoring
+
+* **chat:** split the SmarterChat component into hooks and views ([dad080a](https://github.com/smarter-sh/smarter-console/commit/dad080aa5848097f30cbc75fb15f7c80699b599e))
+
 ## [1.10.4](https://github.com/smarter-sh/smarter-console/compare/v1.10.3...v1.10.4) (2026-12-18)
 
 ### Bug Fixes
