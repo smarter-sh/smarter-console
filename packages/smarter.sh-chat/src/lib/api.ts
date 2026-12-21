@@ -8,6 +8,8 @@
  * - smarter.apps.llmclient.api.v1.views.base: the LLMClient's prompt api, llmclient.url_llmclient.
  * - smarter.apps.prompt.views.detailviews.prompt_provider_request_view.PromptProviderRequestView:
  *   <apiUrl>provider-request/, which sandbox mode downloads.
+ * - smarter.apps.prompt.views.detailviews.prompt_feedback_view.PromptFeedbackView: <apiUrl>feedback/, a person's like
+ *   or dislike of one of the LLM's messages.
  *
  * The contract is versioned (see smarter.apps.prompt.contract). Smarter Chat asks for version 2 with
  * "X-Smarter-Capabilities: chat-contract-v2", and reads version 1 from older platforms, which ignore
@@ -31,15 +33,22 @@ import type {
   ChatConfig,
   ChatCookies,
   ClientContext,
+  ContentChoice,
+  ContentChoiceAnswer,
+  InterviewProgress,
   Contract,
+  FeedbackVote,
   LLMClientConfig,
   ProviderRequest,
   ToolConfirmation,
   ToolDecision,
 } from "../types";
+import { isContentChoice } from "./contentChoice";
+import { isInterviewProgress } from "./interview";
 import { getCookie, setCookie } from "./cookie";
 import { SenderRoleEnum } from "./enums";
 import { gettext, interpolate, ngettext } from "./i18n";
+import { UNAUTHORIZED_ERROR_CLASS, USER_TOKEN_HEADER, UserChangedError, tokenUser, userToken } from "./userToken";
 
 const applicationJson = "application/json";
 const textEventStream = "text/event-stream";
@@ -47,6 +56,9 @@ const textEventStream = "text/event-stream";
 /** The capability with which Smarter Chat asks for version 2 of the contract. */
 export const CHAT_CONTRACT_V2_CAPABILITY = "chat-contract-v2";
 export const CHAT_CONTRACT_V2 = 2;
+
+/** The capability with which Smarter Chat says that it displays the LLM's questions. See lib/contentChoice.ts. */
+export const CONTENT_CHOICES_CAPABILITY = "content-choices";
 
 export class SmarterApiError extends Error {
   status: number;
@@ -64,6 +76,10 @@ export interface PromptResult {
   error: string | null;
   /** The MCP tool call that the prompt paused for, until the user allows or denies it. Version 2 only. */
   confirmation?: ToolConfirmation | null;
+  /** The question that the LLM asks instead of a reply, or the step of the LLMClient's Interview. Version 2 only. */
+  contentChoice?: ContentChoice;
+  /** How far the person is through the LLMClient's Interview, if the session started one. Version 2 only. */
+  interview?: InterviewProgress;
 }
 
 /** A step of a prompt that is still running, e.g. a tool call. */
@@ -100,7 +116,7 @@ export function requestHeadersFactory(cookies: ChatCookies, context: ClientConte
     "X-Smarter-Client": context.smarterClient,
     "X-Smarter-ClientVersion": context.smarterClientVersion,
     "X-Smarter-ClientType": "react",
-    "X-Smarter-Capabilities": CHAT_CONTRACT_V2_CAPABILITY,
+    "X-Smarter-Capabilities": `${CHAT_CONTRACT_V2_CAPABILITY}, ${CONTENT_CHOICES_CAPABILITY}`,
   };
   if (context.smarterRequestId) {
     headers["X-Smarter-RequestId"] = context.smarterRequestId;
@@ -111,7 +127,46 @@ export function requestHeadersFactory(cookies: ChatCookies, context: ClientConte
   return headers;
 }
 
-function requestInitFactory(headers: Record<string, string>, body: unknown): RequestInit {
+/** Whether the platform refused the user's token, rather than, e.g., the LLM provider its api key, which is a 401 too. */
+async function isUserTokenRefused(response: Response): Promise<boolean> {
+  if (response.status !== 401) return false;
+  try {
+    const json = (await response.clone().json()) as { error?: { errorClass?: string } };
+    return json.error?.errorClass === UNAUTHORIZED_ERROR_CLASS;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sends a request as the page's signed-in user, if there is one, and once more, with a new token, if the platform
+ * refuses the first. Returns the response, and the user that it is for.
+ *
+ * With expectedUser, the user whose chat session it is (null for an anonymous one), nothing is sent for anybody else:
+ * it throws a UserChangedError.
+ */
+async function fetchAsUser(
+  url: string,
+  init: RequestInit & { headers: Record<string, string> },
+  context: ClientContext,
+  expectedUser?: string | null,
+): Promise<{ response: Response; user: string | null }> {
+  const send = async (refresh: boolean) => {
+    const token = await userToken(context.getUserToken, refresh);
+    const user = tokenUser(token);
+    if (expectedUser !== undefined && user !== expectedUser) throw new UserChangedError();
+    const headers = token ? { ...init.headers, [USER_TOKEN_HEADER]: token } : init.headers;
+    return { response: await fetch(url, { ...init, headers }), user };
+  };
+  const first = await send(false);
+  if (!context.getUserToken || !(await isUserTokenRefused(first.response))) return first;
+  return send(true);
+}
+
+function requestInitFactory(
+  headers: Record<string, string>,
+  body: unknown,
+): RequestInit & { headers: Record<string, string> } {
   return {
     method: "POST",
     credentials: "include",
@@ -216,7 +271,10 @@ export const VERBOSE_PARAMETER = "verbose";
  * costly to build, so the chat asks for them only while the Console displays them. A deployed
  * LLMClient's own host, and an older platform, ignore it.
  *
- * sessionKey is the session that the chat is in, which a refresh keeps. Without it, the cookie's session is resumed.
+ * sessionKey is the session that the chat is in, which a refresh keeps. Without it, the cookie's session is resumed,
+ * or else the signed-in user's latest one, unless newSession asks for a new one.
+ *
+ * Resolves to the configuration, and the user whose session it is.
  */
 export async function fetchConfig(
   apiUrl: string,
@@ -224,15 +282,17 @@ export async function fetchConfig(
   context: ClientContext,
   verbose = false,
   sessionKey: string | null = null,
-): Promise<ChatConfig> {
+  newSession = false,
+): Promise<{ config: ChatConfig; user: string | null }> {
   sessionKey = sessionKey || getCookie(cookies.sessionCookie, "");
   const headers = requestHeadersFactory(cookies, context);
-  const init = requestInitFactory(headers, { session_key: sessionKey });
+  const body = newSession ? { session_key: sessionKey, new_session: true } : { session_key: sessionKey };
+  const init = requestInitFactory(headers, body);
   const url = new URL(urlFactory(apiUrl, "config/", sessionKey));
   if (verbose) {
     url.searchParams.append(VERBOSE_PARAMETER, "true");
   }
-  const response = await fetch(url.toString(), init);
+  const { response, user } = await fetchAsUser(url.toString(), init, context);
   const json = await getJson(response);
   if (!response.ok) {
     throw new SmarterApiError(errorMessage(json, response), response.status);
@@ -241,7 +301,7 @@ export async function fetchConfig(
   if (!config) {
     throw new SmarterApiError(gettext("The Smarter api returned an incomplete configuration."), response.status);
   }
-  return config;
+  return { config, user };
 }
 
 /** Saves a configuration's session key and debug mode in their cookies, for the next page load. */
@@ -417,6 +477,8 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     messages?: ApiMessage[];
     completion?: Record<string, unknown> | null;
     confirmation?: ToolConfirmation | null;
+    smarter_content_choice?: unknown;
+    smarter_interview?: unknown;
   };
   const messages = Array.isArray(data.messages) ? data.messages : [];
   const ok = response.status >= 200 && response.status < 300 && !json.error;
@@ -425,6 +487,12 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     const result: PromptResult = { messages: truncated ? [...messages, truncated] : messages, error: null };
     if (isToolConfirmation(data.confirmation)) {
       result.confirmation = data.confirmation;
+    }
+    if (isContentChoice(data.smarter_content_choice)) {
+      result.contentChoice = data.smarter_content_choice;
+    }
+    if (isInterviewProgress(data.smarter_interview)) {
+      result.interview = data.smarter_interview;
     }
     return result;
   }
@@ -463,6 +531,11 @@ function promptResult(json: Record<string, unknown>, response: ResponseStatus): 
  *
  * With a decision, the prompt answers the tool call that the session's last prompt paused for, and continues it. The
  * platform then ignores the messages.
+ *
+ * With an answer, the prompt's message answers the question that the session's last prompt ended with.
+ *
+ * user is the user whose chat session it is, as fetchConfig() resolved it. If the page's user is another one by now, it
+ * rejects with a UserChangedError, and sends nothing.
  */
 export async function fetchPrompt(
   config: ChatConfig,
@@ -471,6 +544,8 @@ export async function fetchPrompt(
   context: ClientContext,
   onProgress?: (event: PromptProgressEvent) => void,
   decision?: ToolDecision,
+  user: string | null = null,
+  answer?: ContentChoiceAnswer,
 ): Promise<PromptResult> {
   // the configuration's session, which the platform chose, rather than the cookie's: the page can read another
   // LLMClient's session key from a cookie of a shorter path, which would start a new session on every prompt.
@@ -479,11 +554,12 @@ export async function fetchPrompt(
   if (onProgress) {
     headers.Accept = `${textEventStream}, ${applicationJson}`;
   }
-  const body = decision
-    ? { session_key: sessionKey, messages, confirmation: decision }
-    : { session_key: sessionKey, messages };
+  const body: Contract.PromptChatApiPromptRequest = { session_key: sessionKey, messages };
+  if (decision) body.confirmation = decision;
+  if (answer) body.smarter_content_choice_answer = answer;
   const init = requestInitFactory(headers, body);
-  const response = await fetch(urlFactory(config.llmclient.url_llmclient, null, sessionKey), init);
+  const url = urlFactory(config.llmclient.url_llmclient, null, sessionKey);
+  const { response } = await fetchAsUser(url, init, context, user);
 
   const contentType = response.headers.get("content-type") ?? "";
   if (onProgress && contentType.includes(textEventStream)) {
@@ -511,7 +587,7 @@ export async function fetchProviderRequest(
   const sessionKey = config?.session_key || getCookie(cookies.sessionCookie, "");
   const headers = requestHeadersFactory(cookies, context);
   const init = requestInitFactory(headers, { session_key: sessionKey });
-  const response = await fetch(urlFactory(apiUrl, "provider-request/", sessionKey), init);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "provider-request/", sessionKey), init, context);
   const json = await getJson(response);
   if (!response.ok) {
     throw new SmarterApiError(errorMessage(json, response), response.status);
@@ -521,4 +597,60 @@ export async function fetchProviderRequest(
     throw new SmarterApiError(gettext("The Smarter api returned an incomplete provider request."), response.status);
   }
   return data;
+}
+
+/**
+ * Saves a person's pick of one of the two answers of a side-by-side pair, both, or neither, which is final. The pair
+ * is an A/B test's: see ContentChoice's side_by_side. Returns the pair, with the pick.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is: nobody else's pick is sent.
+ */
+export async function sendPick(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  answer: ContentChoiceAnswer,
+  user: string | null = null,
+): Promise<ContentChoice> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const body: Contract.PromptChatApiPickRequest = { session_key: sessionKey, smarter_content_choice_answer: answer };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "feedback/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
+  const data = json.data as { smarter_content_choice?: unknown } | undefined;
+  if (!isContentChoice(data?.smarter_content_choice)) {
+    throw new SmarterApiError(gettext("The Smarter api returned an incomplete answer."), response.status);
+  }
+  return data.smarter_content_choice;
+}
+
+/**
+ * Saves a person's vote on one of the LLM's messages, which replaces their last one. A null vote withdraws it.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is: nobody else's vote is sent.
+ */
+export async function sendFeedback(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  messageId: string,
+  vote: FeedbackVote | null,
+  user: string | null = null,
+): Promise<void> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const feedback: Contract.PromptChatApiFeedback = { smarter_message_id: messageId, vote };
+  const body: Contract.PromptChatApiFeedbackRequest = { session_key: sessionKey, smarter_feedback: feedback };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "feedback/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
 }

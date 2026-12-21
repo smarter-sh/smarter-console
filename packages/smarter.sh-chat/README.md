@@ -115,6 +115,9 @@ spec:
   syntax-highlighted code blocks with a copy button, LaTeX math typeset by [KaTeX](https://katex.org),
   [Mermaid](https://mermaid.js.org) diagrams, SVG graphics (with a Code/Image switch) and audio players. Images, SVG graphics, audio and
   diagrams have a download button.
+- **Feedback and questions.** If the LLMClient's manifest asks for it, people like or dislike each answer, with
+  buttons or by swiping it. The LLM can also show two things to compare, or ask a multiple choice question, and the
+  person answers with a tap.
 - **Safe by default.** Raw HTML other than SVG is displayed as text. Links and images are restricted to `http(s)`,
   relative and raster `data:` urls. The rendered HTML, SVG graphics and Mermaid's SVG are sanitized with
   [DOMPurify](https://github.com/cure53/DOMPurify), and SVG graphics are displayed as images, which never run scripts.
@@ -387,6 +390,7 @@ Only `apiUrl` is required.
 | Prop                      | Type             | Default         | Description                                                                                                                                                         |
 | ------------------------- | ---------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apiUrl`                  | `string`         | (required)      | The LLMClient's api url. The chat appends `config/` to it for its configuration.                                                                                    |
+| `getUserToken`            | `function`       | `null`          | Returns your signed-in user's token, or `null`. See [Signed-in Users](https://docs.smarter.sh/smarter-framework/smarter-chat/embedding.html#signed-in-users).       |
 | `apiKey`                  | `string \| null` | `null`          | A Smarter api key, sent as `Authorization: Token <apiKey>`, for LLMClients that require authentication.                                                             |
 | `streamProgress`          | `boolean`        | `true`          | Display a running prompt's progress, which the prompt api streams as Server-Sent Events.                                                                            |
 | `debugMode`               | `boolean`        | `false`         | Log to the browser console.                                                                                                                                         |

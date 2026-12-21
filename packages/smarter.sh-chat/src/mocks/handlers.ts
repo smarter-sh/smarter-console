@@ -2,25 +2,33 @@
 import { delay, http, HttpResponse } from "msw";
 
 import { VERBOSE_PARAMETER } from "@/lib/api";
-import type { ChatConfig } from "@/types";
+import type { ChatConfig, Contract } from "@/types";
 
 import {
   CONFIG_URL,
+  FEEDBACK_URL,
   PROMPT_URL,
   PROVIDER_REQUEST_URL,
   apiErrorResponse,
   config,
+  configWithFeedback,
+  configWithSideBySide,
+  configWithInterview,
+  configWithInterviewNotes,
+  configWithQuestions,
   configWithHistory,
   configWithData,
   configWithDiagram,
   configWithImages,
   configWithMath,
   configWithStyles,
+  feedbackResponse,
   leanConfig,
   promptErrorResponse,
   promptEventStream,
   promptResponse,
   providerRequestResponse,
+  sideBySidePair,
 } from "./fixtures";
 
 const eventStreamHeaders = { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };
@@ -119,4 +127,44 @@ export const streamingHandlers = [
     });
     return new HttpResponse(stream, { headers: eventStreamHeaders });
   }),
+];
+
+/** A chat session with an LLMClient that takes feedback. */
+export const feedbackHandlers = [
+  configHandler(configWithFeedback),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+  http.post(FEEDBACK_URL, async ({ request }) => {
+    const body = (await request.json()) as Contract.PromptChatApiFeedbackRequest;
+    return HttpResponse.json(feedbackResponse(body.smarter_feedback));
+  }),
+];
+
+/** A chat session whose last answer is shown beside a variant's, as a side-by-side A/B test's pair. */
+export const sideBySideHandlers = [
+  configHandler(configWithSideBySide),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+  http.post(FEEDBACK_URL, async ({ request }) => {
+    const body = (await request.json()) as Contract.PromptChatApiPickRequest;
+    const answer = body.smarter_content_choice_answer;
+    const picked = { ...sideBySidePair, status: "answered" as const, answer };
+    return HttpResponse.json({ data: { smarter_content_choice: picked } });
+  }),
+];
+
+/** A chat session that holds a timed quiz, whose text step waits for the person's answer. */
+export const interviewHandlers = [
+  configHandler(configWithInterview),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+];
+
+/** A chat session whose LLMClient holds a quiz, with the notes of its Interview. */
+export const interviewNoteHandlers = [
+  configHandler(configWithInterviewNotes),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+];
+
+/** A chat session whose LLM asks questions that have options to pick from. */
+export const questionHandlers = [
+  configHandler(configWithQuestions),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
 ];

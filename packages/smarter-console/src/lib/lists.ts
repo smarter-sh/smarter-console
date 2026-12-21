@@ -115,6 +115,11 @@ export const LIST_PAGES: ListPage[] = [
     load: async () => (await import("@smarter/guardrail-list")).GuardrailList,
   },
   {
+    path: "/interview",
+    apiUrl: "/api/web/interview/listview/",
+    load: async () => (await import("@smarter/interview-list")).InterviewList,
+  },
+  {
     path: "/secret",
     apiUrl: "/api/web/secret/listview/",
     load: async () => (await import("@smarter/secret-list")).SecretList,

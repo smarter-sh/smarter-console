@@ -14,6 +14,7 @@ import {
   examplePrompts,
   messageFactory,
   messageHtml,
+  noteClassName,
   replaceBrokenImage,
   sanitizeInput,
   sizeUnsizedImage,
@@ -460,5 +461,20 @@ describe("sizeUnsizedImage", () => {
     expect(sizeUnsizedImage(element.querySelector("img"))).toBe(false);
     expect(sizeUnsizedImage(element.querySelector("p"))).toBe(false);
     expect(sizeUnsizedImage(null)).toBe(false);
+  });
+});
+
+describe("noteClassName", () => {
+  it("styles an Interview's notes apart from the platform's own", () => {
+    const note: ApiMessage = { role: "smarter", content: "Smarter asked step lists, a multipleChoice step." };
+    expect(noteClassName(note)).toBe("smarter-message");
+    expect(noteClassName({ ...note, smarter_source: "interview" })).toBe("smarter-message smarter-message-interview");
+    expect(noteClassName()).toBe("smarter-message");
+  });
+
+  it("gives a source that it doesn't know the platform's style, and never puts it in the class", () => {
+    expect(noteClassName({ role: "smarter", content: "x", smarter_source: 'x" onclick="alert(1)' })).toBe(
+      "smarter-message",
+    );
   });
 });

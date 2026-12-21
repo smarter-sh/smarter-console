@@ -384,6 +384,12 @@
           "title": "Guardrail",
           "type": "boolean"
         },
+        "interview": {
+          "default": false,
+          "description": "Whether the Interviews pages exist.",
+          "title": "Interview",
+          "type": "boolean"
+        },
         "llmclient": {
           "description": "Whether the LLMClients pages exist.",
           "title": "Llmclient",
@@ -464,6 +470,7 @@
         "connection",
         "customdomain",
         "guardrail",
+        "interview",
         "llmclient",
         "llmhost",
         "llmtool",
@@ -788,6 +795,19 @@
           "description": "The Infrastructure Resources list, for a superuser.",
           "title": "Infrastructureresources"
         },
+        "interviews": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The Interviews list, while Interviews are enabled.",
+          "title": "Interviews"
+        },
         "jsonSchemas": {
           "description": "The SAM JSON Schemas.",
           "title": "Jsonschemas",
@@ -1001,6 +1021,7 @@
         "budgets",
         "guardrails",
         "secrets",
+        "interviews",
         "exampleManifests",
         "openapi",
         "jsonSchemas",

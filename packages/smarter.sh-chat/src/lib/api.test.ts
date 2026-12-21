@@ -29,7 +29,6 @@ import type { ChatConfig, ChatCookies, ClientContext } from "@/types";
 import { server } from "@test/server";
 
 import {
-  CHAT_CONTRACT_V2_CAPABILITY,
   SmarterApiError,
   errorMessage,
   fetchConfig,
@@ -83,7 +82,7 @@ describe("requestHeadersFactory", () => {
       "X-Smarter-Client": "@smarter.sh/ui-chat",
       "X-Smarter-ClientType": "react",
       "X-Smarter-RequestId": "request-1",
-      "X-Smarter-Capabilities": CHAT_CONTRACT_V2_CAPABILITY,
+      "X-Smarter-Capabilities": "chat-contract-v2, content-choices",
     });
     expect(headers.Authorization).toBeUndefined();
   });
@@ -102,7 +101,7 @@ describe("fetchConfig", () => {
         return HttpResponse.json({ data: config });
       }),
     );
-    const result = await fetchConfig(API_URL, cookies, context);
+    const { config: result } = await fetchConfig(API_URL, cookies, context);
     expect(result.llmclient.app_name).toBe("Stackademy");
     expect(body).toEqual({ session_key: "" });
     expect(getCookie(cookies.sessionCookie)).toBeNull();
@@ -157,7 +156,7 @@ describe("fetchConfig", () => {
 
   it("reads version 1 of the contract, from older platforms", async () => {
     server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: configV1(configWithHistory) })));
-    const result = await fetchConfig(API_URL, cookies, context);
+    const { config: result } = await fetchConfig(API_URL, cookies, context);
     expect(result.llmclient.url_llmclient).toBe(PROMPT_URL);
     expect(result.llmclient.app_name).toBe("Stackademy");
     expect(result.history.prompt_tool_call_history).toEqual(configWithHistory.history.prompt_tool_call_history);

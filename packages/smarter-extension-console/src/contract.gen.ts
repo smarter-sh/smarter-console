@@ -73,7 +73,7 @@ export interface ExtensionDetail {
   docsHtml: string;
   enabled: boolean;
   /**
-   * The last error from loading the extension or running its lifecycle hooks.
+   * The last error from installing the extension.
    */
   error: string;
   homepage: string | null;
@@ -245,7 +245,9 @@ export interface AvailabilityRequest {
   allAccounts: boolean;
 }
 /**
- * A request to change some of an extension's settings. Settings that are left out don't change.
+ * A request to change some of an extension's settings.
+ *
+ * Settings that are left out don't change.
  *
  * This interface was referenced by `SmarterExtensionConsoleApiContract`'s JSON-Schema
  * via the `definition` "ConfigureRequest".
@@ -330,7 +332,7 @@ export interface ExtensionSummary {
   displayName: string;
   enabled: boolean;
   /**
-   * The last error from loading the extension or running its lifecycle hooks.
+   * The last error from installing the extension.
    */
   error: string;
   id: number;

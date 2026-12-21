@@ -9,11 +9,15 @@
  * Its attributes are the options in options.ts. It is "inline" unless its mode attribute says "launcher". It renders
  * again when an attribute changes, and unmounts the chat when it leaves the page. Page scripts can open(), close()
  * and toggle() a launcher, which dispatches a "smarter-chat-toggle" event, with detail.open, when it opens or closes.
+ *
+ * For an LLMClient that recognizes the page's signed-in users, set its getUserToken property to a function that returns
+ * the user's token, and call restart() when the user signs in, signs out or changes.
  */
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { loggerPrefix } from "@/const";
+import type { UserTokenGetter } from "@/types";
 import { applyCss, embedCss, hoistFontFaces } from "./css";
 import EmbedApp from "./EmbedApp";
 import { OPTION_ATTRIBUTES, parseOptions, type EmbedOptionsResult } from "./options";
@@ -28,6 +32,8 @@ export class SmarterChatElement extends HTMLElement {
   #container: HTMLDivElement | null = null;
   #open: boolean | null = null;
   #lastError: string | null = null;
+  #getUserToken: UserTokenGetter | null = null;
+  #generation = 0;
 
   /** The element's options, from its attributes. */
   get options(): EmbedOptionsResult {
@@ -39,7 +45,24 @@ export class SmarterChatElement extends HTMLElement {
     return this.#open ?? this.options.options?.open ?? false;
   }
 
+  /** Returns the token of the page's signed-in user, or null if nobody is signed in. See UserTokenGetter. */
+  get getUserToken(): UserTokenGetter | null {
+    return this.#getUserToken;
+  }
+
+  set getUserToken(getter: UserTokenGetter | null | undefined) {
+    this.#getUserToken = typeof getter === "function" ? getter : null;
+    this.#render();
+  }
+
   connectedCallback(): void {
+    // a page may set the property before this script defines the element. The value is then the object's own, and hides
+    // the accessors above, until it is set again.
+    if (Object.hasOwn(this, "getUserToken")) {
+      const getter = this.getUserToken;
+      delete (this as { getUserToken?: unknown }).getUserToken;
+      this.getUserToken = getter;
+    }
     let shadow = this.shadowRoot;
     if (!shadow) {
       shadow = this.attachShadow({ mode: "open" });
@@ -76,6 +99,12 @@ export class SmarterChatElement extends HTMLElement {
     this.#setOpen(!this.isOpen);
   }
 
+  /** Loads the chat again, e.g. after the page's user signed in or out, whose own chat session it then shows. */
+  restart(): void {
+    this.#generation += 1;
+    this.#render();
+  }
+
   #setOpen(open: boolean): void {
     if (open === this.isOpen) return;
     this.#open = open;
@@ -99,6 +128,8 @@ export class SmarterChatElement extends HTMLElement {
         options,
         open: this.isOpen,
         onOpenChange: (open: boolean) => this.#setOpen(open),
+        getUserToken: this.#getUserToken,
+        generation: this.#generation,
       }),
     );
   }

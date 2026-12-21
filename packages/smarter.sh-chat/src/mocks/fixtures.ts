@@ -12,6 +12,7 @@ import type { ApiMessage, ChatConfig, Contract, SmarterChatProps } from "@/types
 export const API_URL = "http://localhost:9357/workbench/llm-clients/rMTAwMDAwMQx/";
 export const CONFIG_URL = `${API_URL}config/`;
 export const PROMPT_URL = "http://localhost:9357/api/v1/llm-clients/rMTAwMDAwMQx/prompt/";
+export const FEEDBACK_URL = `${API_URL}feedback/`;
 export const PROVIDER_REQUEST_URL = `${API_URL}provider-request/`;
 export const SESSION_KEY = "e019a5c1cb2c1cb87992d2d03bccaf44c9d98406b46de5516a4fa03650038ac8";
 
@@ -168,6 +169,301 @@ export const configWithHistory = makeConfig({
         request: { inquiry_type: "courses" },
         response: [{ course_code: "CS210", course_name: "Artificial Intelligence" }],
       },
+    ],
+  },
+});
+
+/** The ids of the LLM's messages in configWithFeedback. */
+export const LIKED_MESSAGE_ID = "7c9e6679742540de944be07fc1f90ae7";
+export const NEW_MESSAGE_ID = "0f8fad5bd9cb469fa16570867728950e";
+
+/** A chat session with an LLMClient that takes feedback, whose first answer the person likes. */
+export const configWithFeedback = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: true } },
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "assistant", content: "Welcome to Stackademy! How can I help you today?" },
+      { role: "user", content: "Do you offer any courses on AI?" },
+      { role: "assistant", content: "Yes! CS210 Artificial Intelligence.", smarter_message_id: LIKED_MESSAGE_ID },
+      { role: "user", content: "Who teaches it?" },
+      { role: "assistant", content: "Dr. Patel teaches it.", smarter_message_id: NEW_MESSAGE_ID },
+    ],
+    feedback: [{ smarter_feedback: { smarter_message_id: LIKED_MESSAGE_ID, vote: "like" } }],
+  },
+});
+
+/** The feedback api's response: the vote, as it was saved. */
+export function feedbackResponse(feedback: Contract.PromptChatApiFeedback) {
+  return { data: { smarter_feedback: feedback }, api: "smarter.sh/v1" };
+}
+
+/** The ids of the LLM's messages that ask pairQuestion and topicsQuestion. */
+export const PAIR_MESSAGE_ID = "93c5b7a1f0d24e0f8d0c6a1be2f4d713";
+export const TOPICS_MESSAGE_ID = "1b9d6bcdbbfd4b2d9b5dab8dfbbd4bed";
+
+/** A pair of things to compare, which waits for the person's answer. */
+export const pairQuestion: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: PAIR_MESSAGE_ID,
+  kind: "pair",
+  question: "Which course description do you prefer?",
+  options: [
+    { title: "Short", content: "**CS210** Artificial Intelligence. Build a chatbot in six weeks." },
+    { title: "Detailed", content: "**CS210** Artificial Intelligence.\n\n- search\n- machine learning\n- a chatbot" },
+  ],
+  min_picks: 0,
+  max_picks: 2,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+};
+
+/** A multiple choice question of which the person picks up to two, one of them possibly an answer of their own. */
+export const topicsQuestion: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: TOPICS_MESSAGE_ID,
+  kind: "multiple_choice",
+  question: "Which topics interest you?",
+  options: [
+    { title: "Programming", content: "" },
+    { title: "Databases", content: "" },
+    { title: "Statistics", content: "" },
+  ],
+  min_picks: 1,
+  max_picks: 2,
+  allow_other: true,
+  status: "waiting",
+  answer: null,
+};
+
+/** The LLM's message that asks a question. It only calls a tool, so the chat displays the question instead. */
+function questionMessage({ smarter_message_id }: Contract.PromptChatApiContentChoice): ApiMessage {
+  return { role: "assistant", content: "", smarter_message_id };
+}
+
+/** A chat session in which the person picked two topics, and which now waits for them to compare a pair. */
+export const configWithQuestions = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: true } },
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "assistant", content: "Welcome to Stackademy! How can I help you today?" },
+      { role: "user", content: "Which course suits me?" },
+      questionMessage(topicsQuestion),
+      { role: "user", content: "Programming, Robots" },
+      questionMessage(pairQuestion),
+    ],
+    content_choices: [
+      {
+        smarter_content_choice: {
+          ...topicsQuestion,
+          status: "answered",
+          answer: { smarter_message_id: TOPICS_MESSAGE_ID, picks: [1], other: "Robots" },
+        },
+      },
+      { smarter_content_choice: pairQuestion },
+    ],
+  },
+});
+
+/** The id of the answer that a side-by-side pair shows, in configWithSideBySide. */
+export const SIDE_BY_SIDE_MESSAGE_ID = "3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a";
+
+/** The control's answer, which the thread has, and which one of the pair shows. */
+export const CONTROL_ANSWER = "Dr. Patel teaches CS210, on Tuesday and Thursday mornings.";
+
+/** A side-by-side A/B test's pair: the control's answer, and a variant's, unnamed, in a random order. */
+export const sideBySidePair: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: SIDE_BY_SIDE_MESSAGE_ID,
+  kind: "pair",
+  question: "Which answer do you prefer?",
+  options: [
+    { title: "Answer 1", content: "Dr. Patel." },
+    { title: "Answer 2", content: CONTROL_ANSWER },
+  ],
+  min_picks: 0,
+  max_picks: 2,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+  side_by_side: true,
+};
+
+/** A chat session whose last answer is shown beside a variant's, for the person to pick the one they prefer. */
+export const configWithSideBySide = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: false } },
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "assistant", content: "Welcome to Stackademy! How can I help you today?" },
+      { role: "user", content: "Who teaches CS210?" },
+      { role: "assistant", content: CONTROL_ANSWER, smarter_message_id: SIDE_BY_SIDE_MESSAGE_ID },
+    ],
+    content_choices: [{ smarter_content_choice: sideBySidePair }],
+  },
+});
+
+/** The ids of the messages that show the steps of an LLMClient's Interview. */
+export const LISTS_MESSAGE_ID = "5e0c1f9a2b7d4e6f8a1b3c5d7e9f0a2b";
+export const LOOP_MESSAGE_ID = "7a2c4e6f8b0d1f3a5c7e9b1d3f5a7c9e";
+export const RATING_MESSAGE_ID = "2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a0c";
+export const WELCOME_STEP_MESSAGE_ID = "9b1d3f5a7c9e0b2d4f6a8c0e2b4d6f8a";
+
+export const ORDER_MESSAGE_ID = "4c6e8a0b2d4f6a8c0e2b4d6f8a0c2e4b";
+
+/** A step of an Interview whose mode is order: items with prices, of which the person orders up to 5 of each. */
+export const orderStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: ORDER_MESSAGE_ID,
+  kind: "multiple_choice",
+  question: "Which pizzas would you like?",
+  options: [
+    { title: "Margherita", content: "", price: 12.5, currency: "EUR", max_quantity: 5 },
+    { title: "Pepperoni", content: "", price: 14, currency: "EUR", max_quantity: 5 },
+    { title: "Garlic bread", content: "", price: 4, currency: "EUR", max_quantity: null },
+  ],
+  min_picks: 0,
+  max_picks: 11,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+};
+
+export const CHECK_MESSAGE_ID = "6e8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e";
+
+/** A step of an Interview whose mode is checklist: pass, fail or doesn't apply, and a note. */
+export const checkStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: CHECK_MESSAGE_ID,
+  kind: "check",
+  question: "The fire exits are clear.",
+  options: [
+    { title: "Pass", content: "" },
+    { title: "Fail", content: "" },
+    { title: "Doesn't apply", content: "" },
+  ],
+  min_picks: 1,
+  max_picks: 2,
+  allow_other: true,
+  status: "waiting",
+  answer: null,
+};
+
+/** A step of a quiz, a multiple choice question, which the person has answered. */
+export const listsStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: LISTS_MESSAGE_ID,
+  kind: "multiple_choice",
+  question: "What does len([1, 2, 3]) return?",
+  options: [
+    { title: "2", content: "" },
+    { title: "3", content: "" },
+    { title: "4", content: "" },
+  ],
+  min_picks: 1,
+  max_picks: 1,
+  allow_other: false,
+  status: "answered",
+  answer: { smarter_message_id: LISTS_MESSAGE_ID, picks: [2], other: "" },
+};
+
+/** A step of a quiz that the person answers in their own words, in the chat's message box. */
+export const loopStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: LOOP_MESSAGE_ID,
+  kind: "text",
+  question: "In your own words, what does a for loop do?",
+  options: [],
+  min_picks: 1,
+  max_picks: 1,
+  allow_other: true,
+  status: "waiting",
+  answer: null,
+};
+
+/** A step of a survey that rates something, from 1 to 5. */
+export const ratingStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: RATING_MESSAGE_ID,
+  kind: "rating",
+  question: "How useful was this course?",
+  options: ["1", "2", "3", "4", "5"].map((title) => ({ title, content: "" })),
+  min_picks: 1,
+  max_picks: 1,
+  allow_other: false,
+  scale: 5,
+  status: "waiting",
+  answer: null,
+};
+
+/** A step of a survey that asks nothing: the person reads it, and continues. */
+export const welcomeStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: WELCOME_STEP_MESSAGE_ID,
+  kind: "content",
+  question: "Welcome to the course survey. It takes two minutes.",
+  options: [],
+  min_picks: 0,
+  max_picks: 0,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+};
+
+/** How far the person is through a timed quiz: one of its three steps is answered. */
+export const quizProgress: Contract.PromptChatApiInterviewProgress = {
+  name: "python_basics",
+  mode: "quiz",
+  status: "in_progress",
+  answered: 1,
+  steps: 3,
+  deadline: "2026-12-20T15:20:00+00:00",
+  score: null,
+  max_score: null,
+  passed: null,
+};
+
+/** The message that shows a step: the step's prompt, which the chat doesn't repeat beneath it. */
+function stepMessage({ smarter_message_id, question }: Contract.PromptChatApiContentChoice): ApiMessage {
+  return { role: "assistant", content: question, smarter_message_id };
+}
+
+/** A chat session that holds a timed quiz: the person answered its first step, and its text step waits. */
+export const configWithInterview = makeConfig({
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "user", content: "Start" },
+      stepMessage(listsStep),
+      { role: "user", content: "3" },
+      stepMessage(loopStep),
+    ],
+    content_choices: [{ smarter_content_choice: listsStep }, { smarter_content_choice: loopStep }],
+    interview: quizProgress,
+  },
+});
+
+/** The response of a prompt that the LLMClient's Interview answered, with its next step and its progress. */
+export function promptInterviewResponse(
+  step: Contract.PromptChatApiContentChoice,
+  progress: Contract.PromptChatApiInterviewProgress,
+) {
+  const response = promptResponse([stepMessage(step)]);
+  return { ...response, data: { ...response.data, smarter_content_choice: step, smarter_interview: progress } };
+}
+
+/** A note of the LLMClient's Interview, which the chat displays in sandbox mode, in a style of its own. */
+function interviewNote(content: string): ApiMessage {
+  return { role: "smarter", content, smarter_source: "interview" };
+}
+
+/** A chat session whose LLMClient holds a quiz: the person answered its first step, and its second one waits. */
+export const configWithInterviewNotes = makeConfig({
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "user", content: "Start" },
+      interviewNote("Smarter started the Interview python_basics, a quiz: attempt 1."),
+      interviewNote("Smarter asked step lists, a multipleChoice step."),
+      { role: "assistant", content: "What does len([1, 2, 3]) return?" },
+      { role: "user", content: "3" },
+      interviewNote("Smarter saved the answer to step lists: 3. It is right: 1 of 1 points."),
+      interviewNote("Step lists's rule for the answers correct says that step explain_loop follows."),
+      interviewNote("Smarter asked step explain_loop, a text step."),
+      { role: "assistant", content: "In your own words, what does a for loop do?" },
     ],
   },
 });
@@ -538,4 +834,12 @@ export function promptEventStream(
     ": keepalive\n\n",
     `event: result\ndata: ${JSON.stringify({ status, response })}\n\n`,
   ].join("");
+}
+
+/** The response of a prompt that paused for the user to answer one of the LLM's questions. */
+export function promptQuestionResponse(question: Contract.PromptChatApiContentChoice = pairQuestion) {
+  const response = promptResponse([questionMessage(question)], 200, {
+    choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: null } }],
+  });
+  return { ...response, data: { ...response.data, smarter_content_choice: question } };
 }

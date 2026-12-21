@@ -13,18 +13,21 @@
  * window.SmarterChatConfig = { chatbot: "https://support.3141-5926-5359.api.example.com/", position: "bottom-left" };
  * ```
  *
+ * For an LLMClient that recognizes the page's signed-in users, the configuration object also has a getUserToken function.
+ *
  * The element is a launcher in the page's body, unless the configuration has a "target", the css selector of an
  * element of the page, in which the chat is rendered inline. A chatbot is added once: a page that runs the script
  * again, e.g. a single-page app, or a tag manager that fires twice, doesn't add a second launcher.
  */
 import { loggerPrefix } from "@/const";
-import { ELEMENT_NAME } from "./element";
+import type { UserTokenGetter } from "@/types";
+import { ELEMENT_NAME, type SmarterChatElement } from "./element";
 import { configAttributes } from "./options";
 
 /** The attribute that marks the elements that the script added, with their chatbot's url. */
 export const AUTO_ATTRIBUTE = "data-smarter-chat-auto";
 
-export type EmbedConfig = Record<string, unknown>;
+export type EmbedConfig = Record<string, unknown> & { getUserToken?: UserTokenGetter | null };
 
 declare global {
   interface Window {
@@ -52,7 +55,11 @@ export function configurations(
  *
  * @returns The new element, or null if none was added.
  */
-export function mountChat(attributes: Record<string, string>, doc: Document = document): HTMLElement | null {
+export function mountChat(
+  attributes: Record<string, string>,
+  doc: Document = document,
+  getUserToken: UserTokenGetter | null = null,
+): HTMLElement | null {
   const { target: selector, ...rest } = attributes;
   const chatbot = rest.chatbot ?? "";
   const existing = [...doc.querySelectorAll(`${ELEMENT_NAME}[${AUTO_ATTRIBUTE}]`)].find(
@@ -77,8 +84,20 @@ export function mountChat(attributes: Record<string, string>, doc: Document = do
     if (/^[a-z][a-z0-9-]*$/.test(name)) element.setAttribute(name, value);
   }
   element.setAttribute(AUTO_ATTRIBUTE, chatbot);
+  if (getUserToken) (element as SmarterChatElement).getUserToken = getUserToken;
   parent!.append(element);
   return element;
+}
+
+/** The getUserToken function of the configuration object of a chatbot, if it has one. */
+export function configUserTokenGetter(
+  globalConfig: EmbedConfig | EmbedConfig[] | null | undefined,
+  chatbot: string,
+): UserTokenGetter | null {
+  for (const config of [globalConfig ?? []].flat()) {
+    if (config?.chatbot === chatbot && typeof config.getUserToken === "function") return config.getUserToken;
+  }
+  return null;
 }
 
 /** Adds the configurations' elements once the page's body exists. */
@@ -89,7 +108,10 @@ export function autoMount(
 ): void {
   const configs = configurations(script, globalConfig);
   if (configs.length === 0) return;
-  const mountAll = () => configs.forEach((attributes) => mountChat(attributes, doc));
+  const mountAll = () =>
+    configs.forEach((attributes) =>
+      mountChat(attributes, doc, configUserTokenGetter(globalConfig, attributes.chatbot ?? "")),
+    );
   if (doc.body) mountAll();
   else doc.addEventListener("DOMContentLoaded", mountAll, { once: true });
 }

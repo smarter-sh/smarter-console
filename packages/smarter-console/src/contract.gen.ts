@@ -385,6 +385,10 @@ export interface ConsoleFlags {
    */
   guardrail: boolean;
   /**
+   * Whether the Interviews pages exist.
+   */
+  interview: boolean;
+  /**
    * Whether the LLMClients pages exist.
    */
   llmclient: boolean;
@@ -603,6 +607,10 @@ export interface ConsoleSidebar {
    * The Infrastructure Resources list, for a superuser.
    */
   infrastructureResources: string | null;
+  /**
+   * The Interviews list, while Interviews are enabled.
+   */
+  interviews: string | null;
   /**
    * The SAM JSON Schemas.
    */

@@ -37,28 +37,226 @@ msgstr "implementado"
 msgid "(sandbox)"
 msgstr "(pruebas)"
 
+#: src/components/ContentChoice/Check.tsx src/components/ContentChoice/Component.tsx
+msgid "Pick one."
+msgstr "Elige una."
+
+#. Translators: the box in which a person notes what they found when they checked something.
+#: src/components/ContentChoice/Check.tsx
+msgid "Note"
+msgstr "Nota"
+
+#: src/components/ContentChoice/Check.tsx
+msgid "Please say what is wrong."
+msgstr "Por favor, di qué está mal."
+
+#. Translators: the button that sends the person's answer to a question.
+#: src/components/ContentChoice/Check.tsx src/components/ContentChoice/Component.tsx src/components/ContentChoice/Order.tsx
+msgid "Answer"
+msgstr "Responder"
+
+#. Translators: the button that picks one of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "I prefer %(option)s"
+msgstr "Prefiero %(option)s"
+
+#. Translators: the button that picks the other one of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "I prefer the other one to %(option)s"
+msgstr "Prefiero la otra opción a %(option)s"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Your choice"
+msgstr "Tu elección"
+
+#. Translators: the person likes both of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "Both"
+msgstr "Ambas"
+
+#. Translators: the person likes neither of two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "Neither"
+msgstr "Ninguna"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Swipe the one you prefer to the right."
+msgstr "Desliza hacia la derecha la que prefieras."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick %(count)s."
+msgstr "Elige %(count)s."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick up to %(count)s."
+msgstr "Elige hasta %(count)s."
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Pick from %(least)s to %(most)s."
+msgstr "Elige de %(least)s a %(most)s."
+
+#. Translators: the option with which a person writes an answer of their own.
+#: src/components/ContentChoice/Component.tsx
+msgid "Other"
+msgstr "Otra"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Your own answer"
+msgstr "Tu propia respuesta"
+
+#. Translators: the button that rates something, e.g. "3 of 5".
+#: src/components/ContentChoice/Component.tsx
+msgid "%(number)s of %(scale)s"
+msgstr "%(number)s de %(scale)s"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "Write your answer in the message box."
+msgstr "Escribe tu respuesta en el cuadro de mensaje."
+
+#. Translators: the button that goes on to the next step of a survey or a quiz, after reading this one.
+#. Translators: the person's message after reading a step of a survey or a quiz that asks nothing.
+#: src/components/ContentChoice/Component.tsx src/lib/contentChoice.ts
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/components/ContentChoice/Component.tsx
+msgid "You didn't answer this question."
+msgstr "No respondiste esta pregunta."
+
+#. Translators: the button that removes one of an item from an order, e.g. "One less Margherita".
+#: src/components/ContentChoice/Order.tsx
+msgid "One less %(item)s"
+msgstr "Uno menos de %(item)s"
+
+#. Translators: the button that adds one of an item to an order, e.g. "One more Margherita".
+#: src/components/ContentChoice/Order.tsx
+msgid "One more %(item)s"
+msgstr "Uno más de %(item)s"
+
+#: src/components/ContentChoice/Order.tsx
+msgid "How many %(item)s"
+msgstr "Cantidad de %(item)s"
+
+#. Translators: the total price of an order, e.g. "Total: €29.00".
+#: src/components/ContentChoice/Order.tsx
+msgid "Total: %(total)s"
+msgstr "Total: %(total)s"
+
 #: src/components/ErrorBoundary/Component.tsx
 msgid "Something went wrong."
 msgstr "Algo salió mal."
 
-#: src/components/SmarterChat/Component.tsx
-msgid "Message"
-msgstr "Mensaje"
+#: src/components/InterviewProgress/Component.tsx
+msgid "Time is up."
+msgstr "Se acabó el tiempo."
+
+#. Translators: the result of a quiz, e.g. "You scored 3 of 4 points: you passed."
+#: src/components/InterviewProgress/Component.tsx
+msgid "You scored %(score)s of %(maxScore)s points: you passed."
+msgstr "Obtuviste %(score)s de %(maxScore)s puntos: aprobaste."
+
+#. Translators: the result of a quiz, e.g. "You scored 1 of 4 points: you didn't pass."
+#: src/components/InterviewProgress/Component.tsx
+msgid "You scored %(score)s of %(maxScore)s points: you didn't pass."
+msgstr "Obtuviste %(score)s de %(maxScore)s puntos: no aprobaste."
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Thank you: you have finished."
+msgstr "Gracias: has terminado."
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Quiz progress"
+msgstr "Progreso del cuestionario"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "Survey progress"
+msgstr "Progreso de la encuesta"
+
+#. Translators: how many steps of a survey or a quiz the person has answered, e.g. "2 of 5 answered".
+#: src/components/InterviewProgress/Component.tsx
+msgid "%(answered)s of %(steps)s answered"
+msgstr "%(answered)s de %(steps)s respondidas"
+
+#: src/components/InterviewProgress/Component.tsx
+msgid "%(count)s minute left"
+msgid_plural "%(count)s minutes left"
+msgstr[0] "Queda %(count)s minuto"
+msgstr[1] "Quedan %(count)s minutos"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "Feedback"
+msgstr "Valoración"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I like this"
+msgstr "Me gusta esto"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "I don't like this"
+msgstr "No me gusta esto"
+
+#: src/components/MessageFeedback/Component.tsx
+msgid "Your feedback wasn't saved. Please try again."
+msgstr "Tu valoración no se guardó. Inténtalo de nuevo."
 
 #. Translators: the LLM provider and model of the chat, e.g. "openai gpt-4o-mini with 3 additional tools".
-#: src/components/SmarterChat/Component.tsx
+#: src/components/SmarterChat/ChatHeader.tsx
 msgid "%(provider)s %(model)s with %(count)s additional tool"
 msgid_plural "%(provider)s %(model)s with %(count)s additional tools"
 msgstr[0] "%(provider)s %(model)s con %(count)s herramienta adicional"
 msgstr[1] "%(provider)s %(model)s con %(count)s herramientas adicionales"
 
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Smarter Chat is not available"
+msgstr "Smarter Chat no está disponible"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Configuring workbench..."
+msgstr "Configurando el área de trabajo..."
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Chat mode"
+msgstr "Modo del chat"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Sandbox mode: Smarter's system, tool and meta data messages are displayed."
+msgstr "Modo de pruebas: se muestran los mensajes de sistema, de herramientas y de metadatos de Smarter."
+
+#. Translators: the sandbox mode option of the chat's mode switch.
+#: src/components/SmarterChat/ChatHeader.tsx
+msgctxt "chat mode"
+msgid "Sandbox"
+msgstr "Pruebas"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Production mode: the conversation is displayed as its users see it."
+msgstr "Modo de producción: la conversación se muestra como la ven sus usuarios."
+
+#. Translators: the production mode option of the chat's mode switch.
+#: src/components/SmarterChat/ChatHeader.tsx
+msgctxt "chat mode"
+msgid "Production"
+msgstr "Producción"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Download this chat as the JSON request that Smarter sends to the LLM provider, for curl or the Prompt Passthrough."
+msgstr "Descarga este chat como la solicitud JSON que Smarter envía al proveedor del LLM, para curl o el Prompt Passthrough."
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Download the LLM provider request"
+msgstr "Descargar la solicitud al proveedor del LLM"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Start a new chat"
+msgstr "Iniciar un chat nuevo"
+
+#: src/components/SmarterChat/ChatThread.tsx
+msgid "You"
+msgstr "Tú"
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Assistant"
 msgstr "Asistente"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "You"
-msgstr "Tú"
 
 #. Translators: the assistant's name, and the current step of the running prompt, which is in English.
 #: src/components/SmarterChat/Component.tsx
@@ -69,58 +267,18 @@ msgstr "%(assistant)s: %(step)s"
 msgid "%(assistant)s is typing"
 msgstr "%(assistant)s está escribiendo"
 
-#: src/components/SmarterChat/Component.tsx
-msgid "Smarter Chat is not available"
-msgstr "Smarter Chat no está disponible"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Configuring workbench..."
-msgstr "Configurando el área de trabajo..."
-
 #. Translators: the default accessible name of the button that opens the chat, and of its panel.
 #: src/components/SmarterChat/Component.tsx src/embed/EmbedApp.tsx
 msgid "Chat"
 msgstr "Chat"
 
 #: src/components/SmarterChat/Component.tsx
-msgid "Chat mode"
-msgstr "Modo del chat"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Sandbox mode: Smarter's system, tool and meta data messages are displayed."
-msgstr "Modo de pruebas: se muestran los mensajes de sistema, de herramientas y de metadatos de Smarter."
-
-#. Translators: the sandbox mode option of the chat's mode switch.
-#: src/components/SmarterChat/Component.tsx
-msgctxt "chat mode"
-msgid "Sandbox"
-msgstr "Pruebas"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Production mode: the conversation is displayed as its users see it."
-msgstr "Modo de producción: la conversación se muestra como la ven sus usuarios."
-
-#. Translators: the production mode option of the chat's mode switch.
-#: src/components/SmarterChat/Component.tsx
-msgctxt "chat mode"
-msgid "Production"
-msgstr "Producción"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Download this chat as the JSON request that Smarter sends to the LLM provider, for curl or the Prompt Passthrough."
-msgstr "Descarga este chat como la solicitud JSON que Smarter envía al proveedor del LLM, para curl o el Prompt Passthrough."
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Download the LLM provider request"
-msgstr "Descargar la solicitud al proveedor del LLM"
-
-#: src/components/SmarterChat/Component.tsx
-msgid "Start a new chat"
-msgstr "Iniciar un chat nuevo"
-
-#: src/components/SmarterChat/Component.tsx
 msgid "Attach a file"
 msgstr "Adjuntar un archivo"
+
+#: src/components/SmarterChat/useChatElement.ts
+msgid "Message"
+msgstr "Mensaje"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Tool call confirmation"
@@ -211,6 +369,10 @@ msgstr "Aumenta defaultMaxTokens en el manifiesto del LLMClient."
 msgid "The Smarter api returned an incomplete provider request."
 msgstr "La api de Smarter devolvió una solicitud al proveedor incompleta."
 
+#: src/lib/api.ts
+msgid "The Smarter api returned an incomplete answer."
+msgstr "La api de Smarter devolvió una respuesta incompleta."
+
 #. Translators: %(verb)s is a made-up English verb, e.g. "flabberjabber", and %(noun)s a silly English noun, e.g. "doohickey", sometimes after a scientific English adjective, e.g. "quantum doohickey". None of them is translated. Every noun and adjective starts with a consonant other than "h".
 #: src/lib/banter.ts
 msgid "Hang on while I %(verb)s the %(noun)s…"
@@ -296,6 +458,15 @@ msgstr "Mostrar menos líneas"
 #: src/lib/code.ts
 msgid "Copied!"
 msgstr "¡Copiado!"
+
+#: src/lib/contentChoice.ts
+msgid "Neither of them"
+msgstr "Ninguna de las dos"
+
+#. Translators: the person's answer to which of two things they prefer, e.g. "Both: Sea, Snow".
+#: src/lib/contentChoice.ts
+msgid "Both: %(options)s"
+msgstr "Ambas: %(options)s"
 
 #. Translators: a button that shows the code of an svg image, instead of the image.
 #. Translators: a button that shows the code of a diagram, instead of the diagram.

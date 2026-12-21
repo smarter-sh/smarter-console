@@ -18,14 +18,26 @@ import {
   config,
   configV1,
   configWithDiagram,
+  configWithFeedback,
   configWithHistory,
   configWithImages,
   configWithMath,
+  configWithInterview,
+  configWithInterviewNotes,
+  configWithQuestions,
+  feedbackResponse,
+  NEW_MESSAGE_ID,
   progressEvents,
   promptErrorResponse,
   promptErrorResponseV1,
   promptMaxTokensResponse,
   promptMaxTokensResponseV1,
+  loopStep,
+  promptInterviewResponse,
+  quizProgress,
+  ratingStep,
+  welcomeStep,
+  promptQuestionResponse,
   promptResponse,
   promptResponseV1,
   providerRequestResponse,
@@ -57,7 +69,18 @@ describe("the contract's TypeScript types", () => {
 
 describe("the test fixtures match the contract", () => {
   it("configurations, version 2", () => {
-    for (const chatConfig of [config, configWithHistory, configWithImages, configWithDiagram, configWithMath]) {
+    const configs = [
+      config,
+      configWithHistory,
+      configWithFeedback,
+      configWithImages,
+      configWithDiagram,
+      configWithMath,
+      configWithQuestions,
+      configWithInterview,
+      configWithInterviewNotes,
+    ];
+    for (const chatConfig of configs) {
       expect(errors("PromptChatApiConfigResponse", { data: chatConfig, ...envelope })).toEqual([]);
     }
   });
@@ -70,6 +93,11 @@ describe("the test fixtures match the contract", () => {
     expect(errors("PromptChatApiPromptResponse", promptResponse())).toEqual([]);
     expect(errors("PromptChatApiPromptResponse", promptMaxTokensResponse())).toEqual([]);
     expect(errors("PromptChatApiPromptResponse", promptErrorResponse())).toEqual([]);
+    expect(errors("PromptChatApiPromptResponse", promptQuestionResponse())).toEqual([]);
+    expect(errors("PromptChatApiPromptResponse", promptInterviewResponse(loopStep, quizProgress))).toEqual([]);
+    for (const step of [ratingStep, welcomeStep]) {
+      expect(errors("PromptChatApiPromptResponse", promptInterviewResponse(step, quizProgress))).toEqual([]);
+    }
   });
 
   it("prompt responses, version 1", () => {
@@ -86,6 +114,11 @@ describe("the test fixtures match the contract", () => {
     for (const event of progressEvents) expect(errors("PromptChatApiProgressEvent", event)).toEqual([]);
     expect(errors("PromptChatApiProgressResult", { status: 200, response: promptResponse() })).toEqual([]);
     expect(errors("PromptChatApiErrorResponse", apiErrorResponse())).toEqual([]);
+  });
+
+  it("feedback", () => {
+    const response = feedbackResponse({ smarter_message_id: NEW_MESSAGE_ID, vote: "like" });
+    expect(errors("PromptChatApiFeedbackResponse", response)).toEqual([]);
   });
 
   it("provider requests", () => {

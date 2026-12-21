@@ -25,6 +25,7 @@ export const MANIFEST_PAGES: ManifestPage[] = [
   { path: "/connection/connections/api-connection/:id", prefix: "apiconnection", listPath: "/connection" },
   { path: "/connection/connections/sql-connection/:id", prefix: "sqlconnection", listPath: "/connection" },
   { path: "/guardrail/guardrails/:id", prefix: "guardrail", listPath: "/guardrail" },
+  { path: "/interview/interviews/:id", prefix: "interview", listPath: "/interview" },
   { path: "/llm-tools/plugins/:id", prefix: "pluginmeta", listPath: "/llm-tools" },
   { path: "/workbench/llm-clients/:id/manifest", prefix: "llmclient", listPath: "/workbench" },
   {

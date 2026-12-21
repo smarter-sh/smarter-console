@@ -2,9 +2,12 @@
    shadow roots, so the tests query the element's shadow root, with within() or its own methods. */
 import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { API_URL } from "@/mocks/fixtures";
+import { USER_TOKEN_HEADER, tokenUser } from "@/lib/userToken";
+import { API_URL, CONFIG_URL, config } from "@/mocks/fixtures";
+import { userTokenFor } from "@/mocks/userToken";
 import { chatHandlers } from "@/mocks/handlers";
 import { server } from "@test/server";
 import { ELEMENT_NAME, SmarterChatElement, TOGGLE_EVENT, defineElement } from "./element";
@@ -45,6 +48,38 @@ describe("<smarter-chat>", () => {
     defineElement(registry);
     expect(registry.define).not.toHaveBeenCalled();
     expect(customElements.get(ELEMENT_NAME)).toBe(SmarterChatElement);
+  });
+
+  it("sends the token of the page's signed-in user, and loads the chat again on restart()", async () => {
+    const users: (string | null)[] = [];
+    server.use(
+      http.post(CONFIG_URL, ({ request }) => {
+        users.push(tokenUser(request.headers.get(USER_TOKEN_HEADER)));
+        return HttpResponse.json({ data: config });
+      }),
+    );
+    let signedIn = "ada";
+    const getter = () => userTokenFor(signedIn);
+    const element = document.createElement(ELEMENT_NAME) as SmarterChatElement;
+    element.setAttribute("chatbot", API_URL);
+    // as a page that sets the property before the script defines the element.
+    Object.defineProperty(element, "getUserToken", { value: getter, configurable: true, writable: true });
+    await act(async () => {
+      document.body.append(element);
+    });
+    expect(await shadow(element).findByText(WELCOME)).toBeInTheDocument();
+    expect(element.getUserToken).toBe(getter);
+    expect(users).toEqual(["ada"]);
+
+    signedIn = "bob";
+    await act(async () => element.restart());
+    await waitFor(() => expect(users).toEqual(["ada", "bob"]));
+
+    // only a function is used.
+    await act(async () => {
+      element.getUserToken = "token" as never;
+    });
+    expect(element.getUserToken).toBeNull();
   });
 
   it("renders the chat inline, in its own shadow root, with the embed's css", async () => {

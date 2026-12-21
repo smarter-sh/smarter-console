@@ -150,6 +150,18 @@
           "default": null,
           "title": "Deployed"
         },
+        "feedback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiFeedbackSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether, and how, the chat asks people if they like the LLM's messages."
+        },
         "id": {
           "title": "Id",
           "type": "integer"
@@ -436,6 +448,12 @@
       "additionalProperties": true,
       "description": "The configuration api's request body.",
       "properties": {
+        "new_session": {
+          "default": false,
+          "description": "Start a new session, rather than continue an authenticated user's latest one.",
+          "title": "New Session",
+          "type": "boolean"
+        },
         "session_key": {
           "anyOf": [
             {
@@ -446,7 +464,7 @@
             }
           ],
           "default": null,
-          "description": "The chat session's key, or empty for a new session.",
+          "description": "The chat session's key. Without one, an authenticated user's latest session continues, and anyone else starts a new one.",
           "title": "Session Key"
         }
       },
@@ -559,6 +577,209 @@
       "title": "PromptChatApiConfigV1",
       "type": "object"
     },
+    "PromptChatApiContentChoice": {
+      "additionalProperties": true,
+      "description": "A question that the LLM or an Interview asks: the value of a ``smarter_content_choice`` key.\n\nA ``pair`` is two things to compare, of which the person picks one, both or neither. A ``multiple_choice`` question\nhas 2 to 10 options. An Interview's steps also ask for a ``rating``, whose pick is a number from 1 to ``scale``,\nor a ``text``, whose answer is the person's own (``other``), or show ``content``, which is answered with no\npicks once the person has read it. A checklist's ``check`` picks exactly one of its options (pass, fail and doesn't\napply), and its ``other`` is the person's note, which a failure requires. The client answers with :class:`PromptChatApiContentChoiceAnswer`, in the\nsession's next prompt.",
+      "properties": {
+        "allow_other": {
+          "default": false,
+          "description": "Whether the person may write an answer of their own.",
+          "title": "Allow Other",
+          "type": "boolean"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiContentChoiceAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The person's answer, if its status is answered."
+        },
+        "kind": {
+          "enum": [
+            "pair",
+            "multiple_choice",
+            "rating",
+            "text",
+            "content",
+            "check"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "max_picks": {
+          "description": "The most options that the person may pick. An answer of their own counts as one.",
+          "title": "Max Picks",
+          "type": "integer"
+        },
+        "min_picks": {
+          "description": "The fewest options that the person may pick.",
+          "title": "Min Picks",
+          "type": "integer"
+        },
+        "options": {
+          "description": "The options, numbered from 1.",
+          "items": {
+            "$ref": "#/$defs/PromptChatApiContentChoiceOption"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The highest number of a rating. Null for anything else.",
+          "title": "Scale"
+        },
+        "side_by_side": {
+          "default": false,
+          "description": "Whether it is a pair of answers to the person's message, one of which an A/B test's variant wrote. The chat shows it in place of the message, and the person answers it with the feedback api.",
+          "title": "Side By Side",
+          "type": "boolean"
+        },
+        "smarter_message_id": {
+          "description": "The id of the LLM's message that asked it, which the message has under the same key.",
+          "title": "Smarter Message Id",
+          "type": "string"
+        },
+        "status": {
+          "default": "waiting",
+          "enum": [
+            "waiting",
+            "answered",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "smarter_message_id",
+        "kind",
+        "question",
+        "options",
+        "min_picks",
+        "max_picks"
+      ],
+      "title": "PromptChatApiContentChoice",
+      "type": "object"
+    },
+    "PromptChatApiContentChoiceAnswer": {
+      "additionalProperties": true,
+      "description": "A person's answer to a question that the LLM asked: the value of a ``smarter_content_choice_answer`` key.",
+      "properties": {
+        "other": {
+          "default": "",
+          "description": "The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.",
+          "maxLength": 2000,
+          "title": "Other",
+          "type": "string"
+        },
+        "picks": {
+          "description": "The numbers of the options that the person picked, from 1. For a pair, both are [1, 2], and neither is an empty list.",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 10,
+          "title": "Picks",
+          "type": "array"
+        },
+        "smarter_message_id": {
+          "description": "The id of the LLM's message that asked the question.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Smarter Message Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "smarter_message_id",
+        "picks"
+      ],
+      "title": "PromptChatApiContentChoiceAnswer",
+      "type": "object"
+    },
+    "PromptChatApiContentChoiceOption": {
+      "additionalProperties": true,
+      "description": "One of the options of a question that the LLM asks.",
+      "properties": {
+        "content": {
+          "default": "",
+          "description": "One of a pair, in full, in Markdown. Empty for a multiple choice question.",
+          "maxLength": 20000,
+          "title": "Content",
+          "type": "string"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The ISO 4217 code of the price's currency, e.g. USD. Null without a price.",
+          "title": "Currency"
+        },
+        "max_quantity": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many of it the person may pick, by picking its number that many times: an order's item. Null for 1.",
+          "title": "Max Quantity"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What one of it costs, in currency: an order's item. Null for anything else.",
+          "title": "Price"
+        },
+        "title": {
+          "description": "The option's short name.",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "PromptChatApiContentChoiceOption",
+      "type": "object"
+    },
     "PromptChatApiErrorBody": {
       "additionalProperties": true,
       "description": "The error of a failed request: the same shape for every error of the configuration and prompt apis.",
@@ -624,6 +845,54 @@
       "title": "PromptChatApiErrorResponse",
       "type": "object"
     },
+    "PromptChatApiExperimentVariant": {
+      "additionalProperties": true,
+      "description": "The variant of the LLMClient's A/B test that answered: the value of a ``smarter_experiment`` key.\n\nIn a split test, it is the variant that answers the session. In a side-by-side test, it is the variant that wrote\nthe second answer of the pair that the response shows, if it shows one. The chat doesn't show it. It is in the\nresponse so that the journal records which settings wrote each answer.",
+      "properties": {
+        "experiment": {
+          "description": "The name of the A/B test, the manifest's spec.config.experiment.name.",
+          "title": "Experiment",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The model that wrote the variant's answer.",
+          "title": "Model"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The temperature of the variant's request.",
+          "title": "Temperature"
+        },
+        "variant": {
+          "description": "'a', the LLMClient's own settings, or the name of one of the variants.",
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment",
+        "variant"
+      ],
+      "title": "PromptChatApiExperimentVariant",
+      "type": "object"
+    },
     "PromptChatApiExtensionList": {
       "additionalProperties": true,
       "description": "The LLMClient's extensions.\n\nThe list itself is returned only in the complete configuration, with ``?verbose=true``.",
@@ -684,6 +953,120 @@
         "response"
       ],
       "title": "PromptChatApiFailureV1",
+      "type": "object"
+    },
+    "PromptChatApiFeedback": {
+      "additionalProperties": true,
+      "description": "A person's like or dislike of one of the LLM's messages: the value of a ``smarter_feedback`` key.",
+      "properties": {
+        "smarter_message_id": {
+          "description": "The message's id, which the message has under the same key.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Smarter Message Id",
+          "type": "string"
+        },
+        "vote": {
+          "anyOf": [
+            {
+              "enum": [
+                "like",
+                "dislike"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "like or dislike, or null when the person withdraws their vote.",
+          "title": "Vote"
+        }
+      },
+      "required": [
+        "smarter_message_id",
+        "vote"
+      ],
+      "title": "PromptChatApiFeedback",
+      "type": "object"
+    },
+    "PromptChatApiFeedbackRequest": {
+      "additionalProperties": true,
+      "description": "The feedback api's request body: a person's vote on one of the LLM's messages, which replaces their last.",
+      "properties": {
+        "session_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The chat session's key, unless the session_key query parameter has it.",
+          "title": "Session Key"
+        },
+        "smarter_feedback": {
+          "$ref": "#/$defs/PromptChatApiFeedback"
+        }
+      },
+      "required": [
+        "smarter_feedback"
+      ],
+      "title": "PromptChatApiFeedbackRequest",
+      "type": "object"
+    },
+    "PromptChatApiFeedbackResponse": {
+      "additionalProperties": true,
+      "description": "The feedback api's response: the vote, as it was saved, or the side-by-side pair, with the person's pick.",
+      "properties": {
+        "api": {
+          "description": "The api version, e.g. \"smarter.sh/v1\".",
+          "title": "Api",
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiSmarterFeedback"
+            },
+            {
+              "$ref": "#/$defs/PromptChatApiSmarterContentChoice"
+            }
+          ],
+          "title": "Data"
+        },
+        "metadata": {
+          "$ref": "#/$defs/PromptChatApiJournalMetadata",
+          "description": "The journal's command and thing."
+        }
+      },
+      "required": [
+        "api",
+        "data"
+      ],
+      "title": "PromptChatApiFeedbackResponse",
+      "type": "object"
+    },
+    "PromptChatApiFeedbackSettings": {
+      "additionalProperties": true,
+      "description": "How people say whether they like one of the LLM's messages: the manifest's ``spec.config.feedback``.",
+      "properties": {
+        "buttons": {
+          "default": false,
+          "description": "Show a like and a dislike button beneath each of them.",
+          "title": "Buttons",
+          "type": "boolean"
+        },
+        "swipe": {
+          "default": false,
+          "description": "Dragging one to the right likes it, and to the left dislikes it.",
+          "title": "Swipe",
+          "type": "boolean"
+        }
+      },
+      "title": "PromptChatApiFeedbackSettings",
       "type": "object"
     },
     "PromptChatApiFilePart": {
@@ -783,6 +1166,34 @@
           "title": "Chat History",
           "type": "array"
         },
+        "content_choices": {
+          "description": "The questions with options that the LLM asked in the session, and the steps of the LLMClient's Interview that it showed, with the person's answers.",
+          "items": {
+            "$ref": "#/$defs/PromptChatApiSmarterContentChoice"
+          },
+          "title": "Content Choices",
+          "type": "array"
+        },
+        "feedback": {
+          "description": "The person's likes and dislikes of the session's messages, if the LLMClient takes them.",
+          "items": {
+            "$ref": "#/$defs/PromptChatApiSmarterFeedback"
+          },
+          "title": "Feedback",
+          "type": "array"
+        },
+        "interview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiInterviewProgress"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How far the person is through the LLMClient's Interview, if the session started it."
+        },
         "llmclient_request_history": {
           "anyOf": [
             {
@@ -874,6 +1285,34 @@
           ],
           "default": null,
           "title": "Chatbot Request History"
+        },
+        "content_choices": {
+          "description": "The questions with options that the LLM asked in the session, and the steps of the LLMClient's Interview that it showed, with the person's answers.",
+          "items": {
+            "$ref": "#/$defs/PromptChatApiSmarterContentChoice"
+          },
+          "title": "Content Choices",
+          "type": "array"
+        },
+        "feedback": {
+          "description": "The person's likes and dislikes of the session's messages, if the LLMClient takes them.",
+          "items": {
+            "$ref": "#/$defs/PromptChatApiSmarterFeedback"
+          },
+          "title": "Feedback",
+          "type": "array"
+        },
+        "interview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiInterviewProgress"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How far the person is through the LLMClient's Interview, if the session started it."
         },
         "plugin_selector_history": {
           "anyOf": [
@@ -998,6 +1437,112 @@
         "format"
       ],
       "title": "PromptChatApiInputAudio",
+      "type": "object"
+    },
+    "PromptChatApiInterviewProgress": {
+      "additionalProperties": true,
+      "description": "How far a person is through the LLMClient's Interview: the value of a ``smarter_interview`` key.\n\nThe chat shows it as a progress bar, and a quiz's time limit and score. The number of steps that remain depends on\nthe answers, so ``steps`` is the most that the Interview has.",
+      "properties": {
+        "answered": {
+          "description": "The steps that the person has answered.",
+          "title": "Answered",
+          "type": "integer"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When a quiz with a time limit must be finished, in ISO 8601, or null.",
+          "title": "Deadline"
+        },
+        "max_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The points of the steps that a quiz asked.",
+          "title": "Max Score"
+        },
+        "mode": {
+          "enum": [
+            "survey",
+            "quiz",
+            "order",
+            "booking",
+            "application",
+            "triage",
+            "attestation",
+            "poll",
+            "checklist"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "name": {
+          "description": "The Interview's name.",
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether a finished quiz was passed.",
+          "title": "Passed"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The points that a finished quiz's answers earned.",
+          "title": "Score"
+        },
+        "status": {
+          "enum": [
+            "in_progress",
+            "finished",
+            "timed_out"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "steps": {
+          "description": "The steps of the Interview.",
+          "title": "Steps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "mode",
+        "status",
+        "answered",
+        "steps"
+      ],
+      "title": "PromptChatApiInterviewProgress",
       "type": "object"
     },
     "PromptChatApiJournalMetadata": {
@@ -1161,6 +1706,18 @@
           ],
           "default": null,
           "title": "Deployed"
+        },
+        "feedback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiFeedbackSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether, and how, the chat asks people if they like the LLM's messages."
         },
         "id": {
           "title": "Id",
@@ -1833,6 +2390,32 @@
           "title": "Role",
           "type": "string"
         },
+        "smarter_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The id that Smarter gave the LLM's message, which the feedback api takes. Other messages have none.",
+          "title": "Smarter Message Id"
+        },
+        "smarter_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What wrote a smarter note, which Smarter Chat displays in a style of its own: interview, for the notes of the LLMClient's Interview. The platform's own notes have none.",
+          "title": "Smarter Source"
+        },
         "tool_call_id": {
           "anyOf": [
             {
@@ -1937,6 +2520,34 @@
         }
       },
       "title": "PromptChatApiMetaData",
+      "type": "object"
+    },
+    "PromptChatApiPickRequest": {
+      "additionalProperties": true,
+      "description": "The feedback api's request body for a side-by-side pair: the person's pick of one of its two answers, both, or.\n\nneither, which is final.",
+      "properties": {
+        "session_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The chat session's key, unless the session_key query parameter has it.",
+          "title": "Session Key"
+        },
+        "smarter_content_choice_answer": {
+          "$ref": "#/$defs/PromptChatApiContentChoiceAnswer",
+          "description": "The pick, whose smarter_message_id is that of the message that shows the pair."
+        }
+      },
+      "required": [
+        "smarter_content_choice_answer"
+      ],
+      "title": "PromptChatApiPickRequest",
       "type": "object"
     },
     "PromptChatApiPluginList": {
@@ -2357,6 +2968,18 @@
           ],
           "default": null,
           "title": "Session Key"
+        },
+        "smarter_content_choice_answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiContentChoiceAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The answer to the question that the session's last prompt ended with. The last of the messages says the same in the person's words, e.g. the title of the option that they picked. A prompt without an answer skips the question."
         }
       },
       "required": [
@@ -2475,6 +3098,42 @@
           "title": "Plugins",
           "type": "array"
         },
+        "smarter_content_choice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiContentChoice"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The question that the LLM asks instead of a reply, if the client lists content-choices in its X-Smarter-Capabilities header, and the LLMClient's manifest turns such questions on, or the step of the LLMClient's Interview that waits. The session's next prompt answers it."
+        },
+        "smarter_experiment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiExperimentVariant"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The variant of the LLMClient's split A/B test that answered, if the session is part of one."
+        },
+        "smarter_interview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiInterviewProgress"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How far the person is through the LLMClient's Interview, if it has one and the chat started it."
+        },
         "status": {
           "description": "The prompt's http status: 200, or the LLM provider's error status.",
           "title": "Status",
@@ -2545,6 +3204,18 @@
           "title": "Id",
           "type": "integer"
         },
+        "message_id": {
+          "default": "",
+          "description": "PromptToolCall.message_id: the smarter_message_id of the LLM's message that made it.",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "output": {
+          "default": "",
+          "description": "PromptToolCall.output: what the tool returned.",
+          "title": "Output",
+          "type": "string"
+        },
         "plugin": {
           "anyOf": [
             {
@@ -2574,6 +3245,12 @@
           ],
           "default": null,
           "description": "PromptToolCall.request: the tool's input."
+        },
+        "resource_locator": {
+          "default": "",
+          "description": "PromptToolCall.resource_locator: the record locator of the plugin, MCPClient, Extension or Vectorsearch that answered it.",
+          "title": "Resource Locator",
+          "type": "string"
         },
         "response": {
           "anyOf": [
@@ -2801,6 +3478,34 @@
         }
       },
       "title": "PromptChatApiSmarterCompletionV1",
+      "type": "object"
+    },
+    "PromptChatApiSmarterContentChoice": {
+      "additionalProperties": true,
+      "description": "One of the questions in the session's history, whose ``smarter_content_choice`` key says what it is.",
+      "properties": {
+        "smarter_content_choice": {
+          "$ref": "#/$defs/PromptChatApiContentChoice"
+        }
+      },
+      "required": [
+        "smarter_content_choice"
+      ],
+      "title": "PromptChatApiSmarterContentChoice",
+      "type": "object"
+    },
+    "PromptChatApiSmarterFeedback": {
+      "additionalProperties": true,
+      "description": "A person's feedback, wherever the api sends or returns it.\n\nThe ``smarter_feedback`` key says what the object is, as ``smarter_plugin`` does in a tool call's meta data, so\nthat a reader needn't work it out from the other keys.",
+      "properties": {
+        "smarter_feedback": {
+          "$ref": "#/$defs/PromptChatApiFeedback"
+        }
+      },
+      "required": [
+        "smarter_feedback"
+      ],
+      "title": "PromptChatApiSmarterFeedback",
       "type": "object"
     },
     "PromptChatApiStyleSection": {

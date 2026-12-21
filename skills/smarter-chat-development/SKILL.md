@@ -70,7 +70,7 @@ history up to version 0.16.2, when it had a repository of its own
 | `src/index.ts`                                                   | The library's public api                                                        |
 | `src/main.tsx`                                                   | The dev server's page (`npm run dev`): props from the root element's attributes |
 | `src/types.ts`                                                   | Props, and aliases of the generated contract types                              |
-| `src/components/SmarterChat/`                                    | The chat: all of its state (`useState`, no store), the api calls' orchestration |
+| `src/components/SmarterChat/`                                    | The chat. `Component.tsx` puts its hooks (`use*.ts`) and views together         |
 | `src/components/DocsDialog/`                                     | Sandbox mode's Docs dialog of technical references                              |
 | `src/lib/api.ts`                                                 | Every request to the platform; the only module that calls `fetch`               |
 | `src/lib/messages.ts`                                            | The thread, markdown to sanitized html                                          |

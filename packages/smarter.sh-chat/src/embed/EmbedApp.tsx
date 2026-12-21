@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 
 import SmarterChat from "@/components/SmarterChat";
 import { activateLanguage, gettext, interpolate } from "@/lib/i18n";
+import type { UserTokenGetter } from "@/types";
 import type { EmbedOptions } from "./options";
 
 export const PANEL_ID = "smarter-chat-embed-panel";
@@ -20,14 +21,21 @@ export interface EmbedAppProps {
   /** Whether the launcher is open. The element owns this state, so that page scripts can open and close it. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Returns the token of the page's signed-in user. A function, so it is the element's property, not an attribute. */
+  getUserToken?: UserTokenGetter | null;
+  /** Changes when the page asks the chat to restart, e.g. because another user signed in. */
+  generation?: number;
 }
 
-function Chat({ options }: { options: EmbedOptions }) {
+type ChatProps = Pick<EmbedAppProps, "options" | "getUserToken" | "generation">;
+
+function Chat({ options, getUserToken, generation = 0 }: ChatProps) {
   return (
     <SmarterChat
-      key={options.chatbot}
+      key={`${options.chatbot}#${generation}`}
       apiUrl={options.chatbot}
       apiKey={options.apiKey}
+      getUserToken={getUserToken}
       toggleMetadata={false}
       debugMode={options.debug}
       streamProgress={options.streamProgress}
@@ -61,7 +69,7 @@ function CloseIcon() {
   );
 }
 
-function Launcher({ options, open, onOpenChange }: EmbedAppProps) {
+function Launcher({ options, open, onOpenChange, getUserToken, generation }: EmbedAppProps) {
   // the launcher's labels are in the chat's language, and the chat is rendered only once it opens.
   activateLanguage(options.language);
   // Translators: the default accessible name of the button that opens the chat, and of its panel.
@@ -102,7 +110,7 @@ function Launcher({ options, open, onOpenChange }: EmbedAppProps) {
         hidden={!open}
         ref={panelRef}
       >
-        {opened && <Chat options={options} />}
+        {opened && <Chat options={options} getUserToken={getUserToken} generation={generation} />}
       </section>
       <button
         ref={buttonRef}
@@ -123,11 +131,11 @@ function Launcher({ options, open, onOpenChange }: EmbedAppProps) {
 }
 
 function EmbedApp(props: EmbedAppProps) {
-  const { options } = props;
+  const { options, getUserToken, generation } = props;
   if (options.mode === "launcher") return <Launcher {...props} />;
   return (
     <div part="chat" className="smarter-chat-embed-inline" style={{ width: options.width, height: options.height }}>
-      <Chat options={options} />
+      <Chat options={options} getUserToken={getUserToken} generation={generation} />
     </div>
   );
 }

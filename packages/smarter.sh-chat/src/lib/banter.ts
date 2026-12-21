@@ -5,7 +5,7 @@
  * its progress events. Rather than leave the user staring at a typing indicator, BANTER_DELAY_MS after a prompt is
  * sent the assistant replies with a chat bubble of banter, e.g. "Hang on while I flabberjabber the doohickey…", whose
  * line changes every BANTER_INTERVAL_MS until the response replaces it. Progress events don't delay it: they are
- * reported in the typing indicator, and in sandbox mode in the thread. See components/SmarterChat/Component.tsx.
+ * reported in the typing indicator, and in sandbox mode in the thread. See components/SmarterChat/usePrompt.ts.
  *
  * Each line is a translated sentence with one made-up English verb and one silly English noun in it, e.g. "the
  * doohickey". About one line in three puts a real scientific English adjective in front of the noun, e.g. "the quantum

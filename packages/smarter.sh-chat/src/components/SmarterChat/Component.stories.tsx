@@ -7,8 +7,13 @@ import {
   configErrorHandlers,
   dataHandlers,
   diagramHandlers,
+  feedbackHandlers,
+  questionHandlers,
+  sideBySideHandlers,
   historyHandlers,
   imageHandlers,
+  interviewHandlers,
+  interviewNoteHandlers,
   loadingHandlers,
   mathHandlers,
   promptErrorHandlers,
@@ -201,5 +206,57 @@ export const WithData: Story = {
     await expect(canvasElement.querySelector("code.language-json")).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Show all 40 lines" }));
     await expect(canvas.getByRole("button", { name: "Show fewer lines" })).toBeInTheDocument();
+  },
+};
+
+/** The LLMClient takes feedback: the person likes the first answer, and can like or dislike the second. */
+export const WithFeedback: Story = {
+  parameters: { msw: { handlers: feedbackHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const likes = await canvas.findAllByRole("button", { name: "I like this" });
+    await expect(likes).toHaveLength(2);
+    await expect(likes[0]).toHaveAttribute("aria-pressed", "true");
+    await expect(likes[1]).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** The LLM asks questions with options to pick from: the person answered the first, and the second waits for them. */
+export const WithQuestions: Story = {
+  parameters: { msw: { handlers: questionHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "I prefer Short" }));
+    await expect(await canvas.findByText("Your choice")).toBeInTheDocument();
+  },
+};
+
+/** The LLMClient holds a quiz. In sandbox mode, its Interview's notes say what it asked and saved, in violet. */
+export const WithInterviewNotes: Story = {
+  parameters: { msw: { handlers: interviewNoteHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText("Smarter asked step lists, a multipleChoice step.");
+    await expect(canvasElement.querySelectorAll("section.smarter-message-interview")).toHaveLength(5);
+  },
+};
+
+/** The LLMClient runs a side-by-side A/B test: its last answer is shown beside a variant's, in its place. */
+export const WithSideBySide: Story = {
+  parameters: { msw: { handlers: sideBySideHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Which answer do you prefer?")).toBeInTheDocument();
+    await expect(canvas.getByRole("group", { name: "Answer 1" })).toBeInTheDocument();
+  },
+};
+
+/** The LLMClient holds a timed quiz, which the person resumes: its progress is beneath the header, and a text step waits. */
+export const WithInterview: Story = {
+  parameters: { msw: { handlers: interviewHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("1 of 3 answered")).toBeInTheDocument();
+    await expect(canvas.getByText("Write your answer in the message box.")).toBeInTheDocument();
   },
 };

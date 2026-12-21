@@ -34,9 +34,11 @@ function withoutFieldTitles(node, isDefinition = false) {
   const result = {};
   for (const [key, value] of Object.entries(node)) {
     if (key === "title" && !isDefinition) continue;
-    if (key === "$defs") {
+    if (key === "$defs" || key === "properties") {
+      // the keys are names, of which a field's may be "title" itself.
+      const isDefinitions = key === "$defs";
       result[key] = Object.fromEntries(
-        Object.entries(value).map(([name, def]) => [name, withoutFieldTitles(def, true)]),
+        Object.entries(value).map(([name, def]) => [name, withoutFieldTitles(def, isDefinitions)]),
       );
     } else {
       result[key] = withoutFieldTitles(value);
@@ -52,6 +54,8 @@ export async function contractTypes() {
     bannerComment: BANNER,
     unreachableDefinitions: true,
     additionalProperties: true,
+    // a list with a maximum length is number[], rather than a union of a tuple for every length.
+    ignoreMinAndMaxItems: true,
     style: { printWidth: 120, trailingComma: "all" },
   });
 }

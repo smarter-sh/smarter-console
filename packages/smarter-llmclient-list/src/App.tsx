@@ -6,6 +6,7 @@
 import { gettext, TabbedListView, WorkbenchHelp } from "@smarter/common";
 import type { SessionContext, TabbedViewContext, TabKey, Tabs } from "@smarter/common";
 import { resourceReportTabs, ResourceSummaryButton } from "@smarter/common/reports";
+import { ExperimentReport } from "@smarter/experiment-reports";
 import { useOnboarding, type OnboardingContext } from "@smarter/onboarding";
 import type { LLMClient, LLMClientListViewProps, LLMClientDetailViewProps } from "./lib/Types";
 import ListView from "./components/ListView";
@@ -26,6 +27,11 @@ export type ProviderTabbedViewContext = Omit<TabbedViewContext<LLMClient>, "List
   DetailView: React.ComponentType<LLMClientDetailViewProps>;
 };
 
+/** An LLMClient's A/B test tab: how each variant of its experiment compares. See @smarter/experiment-reports. */
+function ExperimentTab({ sessionContext, object }: LLMClientDetailViewProps) {
+  return <ExperimentReport sessionContext={sessionContext} llmclientId={object.id} />;
+}
+
 /**
  * The list's LLMClient usage button: the usage of every LLMClient that the user may read, the unused ones too. See
  * ResourceSummaryButton in @smarter/common/reports.
@@ -42,7 +48,10 @@ const providerTabbedListViewContext: ProviderTabbedViewContext = {
   filters: { pending: gettext("Pending deployment") },
   ListView: ListView,
   DetailView: DetailView,
-  detailTabs: resourceReportTabs<LLMClient>("llmclient", (llmclient) => String(llmclient.id)),
+  detailTabs: [
+    ...resourceReportTabs<LLMClient>("llmclient", (llmclient) => String(llmclient.id)),
+    { key: "experiment", label: gettext("A/B test"), icon: "arrows-loop", View: ExperimentTab },
+  ],
   toolbarActions: UsageSummary,
 };
 

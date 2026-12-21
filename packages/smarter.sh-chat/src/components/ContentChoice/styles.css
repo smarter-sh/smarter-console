@@ -1,0 +1,292 @@
+/* A question that the LLM asks, with options to pick from. */
+.smarter-chat-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  font-family: var(--smarter-chat-font-family, inherit);
+  /* a pair is side by side if the question is wide enough. See below. */
+  container-type: inline-size;
+}
+
+/* a question is as wide as the thread allows, whatever its text. */
+section.smarter-chat-choice-message .cs-message__content-wrapper,
+section.smarter-chat-choice-message .cs-message__content,
+section.smarter-chat-choice-message .cs-message__custom-content {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.smarter-chat-choice p {
+  margin: 0;
+}
+
+.smarter-chat-choice-question {
+  font-weight: 600;
+}
+
+.smarter-chat-choice-hint {
+  padding: 0;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.smarter-chat-choice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* large enough for a finger. */
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0.3em 1em;
+  border: 1px solid currentcolor;
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.smarter-chat-choice button:hover:not(:disabled) {
+  background: rgb(0 0 0 / 8%);
+}
+
+.smarter-chat-choice button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.smarter-chat-choice-actions,
+.smarter-chat-pair-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.smarter-chat-multiple-choice .smarter-chat-choice-actions {
+  justify-content: flex-start;
+  margin-top: 0.6em;
+}
+
+/* a pair: one above the other, as on a phone, or side by side. */
+.smarter-chat-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75em;
+}
+
+@container (min-width: 480px) {
+  .smarter-chat-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.smarter-chat-pair-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.75em;
+  border: 2px solid rgb(0 0 0 / 15%);
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: rgb(255 255 255 / 60%);
+}
+
+.smarter-chat-pair-title {
+  font-weight: 600;
+}
+
+.smarter-chat-pair-content {
+  flex: 1;
+  overflow-wrap: anywhere;
+  /* the chat UI kit keeps the line breaks of a message's text, but here they are those of the markdown's html. */
+  white-space: normal;
+}
+
+.smarter-chat-pair-content > :last-child {
+  margin-bottom: 0;
+}
+
+.smarter-chat-choice-mark {
+  color: #146c43;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.smarter-chat-pair-option.smarter-chat-choice-picked,
+.smarter-chat-pair-option.smarter-chat-swipe-right {
+  border-color: #198754;
+}
+
+.smarter-chat-pair-option.smarter-chat-swipe-left {
+  border-color: #dc3545;
+}
+
+.smarter-chat-multiple-choice fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.smarter-chat-multiple-choice label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 36px;
+  padding: 0.3em 0.6em;
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: rgb(255 255 255 / 60%);
+  cursor: pointer;
+}
+
+.smarter-chat-multiple-choice label > span {
+  overflow-wrap: anywhere;
+}
+
+.smarter-chat-multiple-choice label.smarter-chat-choice-picked {
+  border-color: #198754;
+}
+
+.smarter-chat-multiple-choice fieldset:disabled label {
+  cursor: default;
+}
+
+.smarter-chat-multiple-choice input[type="text"] {
+  flex: 1;
+  min-width: 10em;
+  padding: 0.3em 0.5em;
+  border: 1px solid rgb(0 0 0 / 30%);
+  border-radius: 4px;
+  font: inherit;
+}
+
+/* a check: its three results in a row, which wraps in a narrow chat, and the note beneath them. */
+.smarter-chat-check fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.smarter-chat-check-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.smarter-chat-check-results label {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 36px;
+  padding: 0.3em 0.7em;
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: rgb(255 255 255 / 60%);
+  cursor: pointer;
+}
+
+.smarter-chat-check-results label.smarter-chat-choice-picked {
+  border-color: #198754;
+}
+
+.smarter-chat-check fieldset:disabled label {
+  cursor: default;
+}
+
+.smarter-chat-check-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.smarter-chat-check-note textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.3em 0.5em;
+  border: 1px solid rgb(0 0 0 / 30%);
+  border-radius: 4px;
+  font: inherit;
+  resize: vertical;
+}
+
+.smarter-chat-check-note textarea[aria-invalid="true"] {
+  border-color: #dc3545;
+}
+
+.smarter-chat-check .smarter-chat-choice-actions {
+  justify-content: flex-start;
+  margin-top: 0.6em;
+}
+
+/* a rating: a row of numbers, which wraps in a narrow chat. */
+.smarter-chat-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.smarter-chat-rating button.smarter-chat-choice-picked {
+  font-weight: 700;
+  background: rgb(0 0 0 / 12%);
+}
+
+/* an order: a list of items, each with its price and a stepper of its quantity, then the total. */
+.smarter-chat-order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-chat-order-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.5em;
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: 6px;
+  margin-bottom: 0.4em;
+}
+
+.smarter-chat-order-item.smarter-chat-choice-picked {
+  border-color: #198754;
+}
+
+.smarter-chat-order-title {
+  flex: 1;
+}
+
+.smarter-chat-order-price {
+  white-space: nowrap;
+}
+
+.smarter-chat-order-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.smarter-chat-order-stepper button {
+  width: 1.8em;
+  height: 1.8em;
+  line-height: 1;
+}
+
+.smarter-chat-order-stepper output {
+  min-width: 1.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.smarter-chat-order-total {
+  margin: 0.4em 0;
+  font-weight: 700;
+  text-align: end;
+}

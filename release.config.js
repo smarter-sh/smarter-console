@@ -60,6 +60,8 @@ export default {
       {
         preset: "conventionalcommits",
         releaseRules: [
+          // Smarter stays on version 1: a commit marked as a breaking change makes a minor release.
+          { breaking: true, release: "minor" },
           { type: "docs", release: false },
           { type: "test", release: false },
           { type: "style", release: false },

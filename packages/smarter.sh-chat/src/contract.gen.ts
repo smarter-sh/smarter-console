@@ -58,6 +58,10 @@ export interface PromptChatApiChatbotV1 {
    */
   default_system_role?: string | null;
   deployed?: boolean | null;
+  /**
+   * Whether, and how, the chat asks people if they like the LLM's messages.
+   */
+  feedback?: PromptChatApiFeedbackSettings | null;
   id: number;
   name: string;
   provider?: string | null;
@@ -74,6 +78,23 @@ export interface PromptChatApiChatbotV1 {
    */
   url_chatbot: string;
   version?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * How people say whether they like one of the LLM's messages: the manifest's ``spec.config.feedback``.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedbackSettings".
+ */
+export interface PromptChatApiFeedbackSettings {
+  /**
+   * Show a like and a dislike button beneath each of them.
+   */
+  buttons?: boolean;
+  /**
+   * Dragging one to the right likes it, and to the left dislikes it.
+   */
+  swipe?: boolean;
   [k: string]: unknown;
 }
 /**
@@ -170,6 +191,14 @@ export interface PromptChatApiMessage {
    * system, assistant, user, tool, smarter or smarter_error.
    */
   role: string;
+  /**
+   * The id that Smarter gave the LLM's message, which the feedback api takes. Other messages have none.
+   */
+  smarter_message_id?: string | null;
+  /**
+   * What wrote a smarter note, which Smarter Chat displays in a style of its own: interview, for the notes of the LLMClient's Interview. The platform's own notes have none.
+   */
+  smarter_source?: string | null;
   /**
    * The tool call that a tool message answers.
    */
@@ -454,10 +483,207 @@ export interface PromptChatApiHistory {
    * The session's messages, which restore the chat thread.
    */
   chat_history?: PromptChatApiMessage[];
+  /**
+   * The questions with options that the LLM asked in the session, and the steps of the LLMClient's Interview that it showed, with the person's answers.
+   */
+  content_choices?: PromptChatApiSmarterContentChoice[];
+  /**
+   * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
+   */
+  feedback?: PromptChatApiSmarterFeedback[];
+  /**
+   * How far the person is through the LLMClient's Interview, if the session started it.
+   */
+  interview?: PromptChatApiInterviewProgress | null;
   llmclient_request_history?: PromptChatApiLLMClientRequest[] | null;
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
+}
+/**
+ * One of the questions in the session's history, whose ``smarter_content_choice`` key says what it is.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterContentChoice".
+ */
+export interface PromptChatApiSmarterContentChoice {
+  smarter_content_choice: PromptChatApiContentChoice;
+  [k: string]: unknown;
+}
+/**
+ * A question that the LLM or an Interview asks: the value of a ``smarter_content_choice`` key.
+ *
+ * A ``pair`` is two things to compare, of which the person picks one, both or neither. A ``multiple_choice`` question
+ * has 2 to 10 options. An Interview's steps also ask for a ``rating``, whose pick is a number from 1 to ``scale``,
+ * or a ``text``, whose answer is the person's own (``other``), or show ``content``, which is answered with no
+ * picks once the person has read it. A checklist's ``check`` picks exactly one of its options (pass, fail and doesn't
+ * apply), and its ``other`` is the person's note, which a failure requires. The client answers with :class:`PromptChatApiContentChoiceAnswer`, in the
+ * session's next prompt.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiContentChoice".
+ */
+export interface PromptChatApiContentChoice {
+  /**
+   * Whether the person may write an answer of their own.
+   */
+  allow_other?: boolean;
+  /**
+   * The person's answer, if its status is answered.
+   */
+  answer?: PromptChatApiContentChoiceAnswer | null;
+  kind: "pair" | "multiple_choice" | "rating" | "text" | "content" | "check";
+  /**
+   * The most options that the person may pick. An answer of their own counts as one.
+   */
+  max_picks: number;
+  /**
+   * The fewest options that the person may pick.
+   */
+  min_picks: number;
+  /**
+   * The options, numbered from 1.
+   */
+  options: PromptChatApiContentChoiceOption[];
+  question: string;
+  /**
+   * The highest number of a rating. Null for anything else.
+   */
+  scale?: number | null;
+  /**
+   * Whether it is a pair of answers to the person's message, one of which an A/B test's variant wrote. The chat shows it in place of the message, and the person answers it with the feedback api.
+   */
+  side_by_side?: boolean;
+  /**
+   * The id of the LLM's message that asked it, which the message has under the same key.
+   */
+  smarter_message_id: string;
+  status?: "waiting" | "answered" | "skipped";
+  [k: string]: unknown;
+}
+/**
+ * A person's answer to a question that the LLM asked: the value of a ``smarter_content_choice_answer`` key.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiContentChoiceAnswer".
+ */
+export interface PromptChatApiContentChoiceAnswer {
+  /**
+   * The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.
+   */
+  other?: string;
+  /**
+   * The numbers of the options that the person picked, from 1. For a pair, both are [1, 2], and neither is an empty list.
+   *
+   * @maxItems 10
+   */
+  picks: number[];
+  /**
+   * The id of the LLM's message that asked the question.
+   */
+  smarter_message_id: string;
+  [k: string]: unknown;
+}
+/**
+ * One of the options of a question that the LLM asks.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiContentChoiceOption".
+ */
+export interface PromptChatApiContentChoiceOption {
+  /**
+   * One of a pair, in full, in Markdown. Empty for a multiple choice question.
+   */
+  content?: string;
+  /**
+   * The ISO 4217 code of the price's currency, e.g. USD. Null without a price.
+   */
+  currency?: string | null;
+  /**
+   * How many of it the person may pick, by picking its number that many times: an order's item. Null for 1.
+   */
+  max_quantity?: number | null;
+  /**
+   * What one of it costs, in currency: an order's item. Null for anything else.
+   */
+  price?: number | null;
+  /**
+   * The option's short name.
+   */
+  title: string;
+  [k: string]: unknown;
+}
+/**
+ * A person's feedback, wherever the api sends or returns it.
+ *
+ * The ``smarter_feedback`` key says what the object is, as ``smarter_plugin`` does in a tool call's meta data, so
+ * that a reader needn't work it out from the other keys.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterFeedback".
+ */
+export interface PromptChatApiSmarterFeedback {
+  smarter_feedback: PromptChatApiFeedback;
+  [k: string]: unknown;
+}
+/**
+ * A person's like or dislike of one of the LLM's messages: the value of a ``smarter_feedback`` key.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedback".
+ */
+export interface PromptChatApiFeedback {
+  /**
+   * The message's id, which the message has under the same key.
+   */
+  smarter_message_id: string;
+  /**
+   * like or dislike, or null when the person withdraws their vote.
+   */
+  vote: ("like" | "dislike") | null;
+  [k: string]: unknown;
+}
+/**
+ * How far a person is through the LLMClient's Interview: the value of a ``smarter_interview`` key.
+ *
+ * The chat shows it as a progress bar, and a quiz's time limit and score. The number of steps that remain depends on
+ * the answers, so ``steps`` is the most that the Interview has.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiInterviewProgress".
+ */
+export interface PromptChatApiInterviewProgress {
+  /**
+   * The steps that the person has answered.
+   */
+  answered: number;
+  /**
+   * When a quiz with a time limit must be finished, in ISO 8601, or null.
+   */
+  deadline?: string | null;
+  /**
+   * The points of the steps that a quiz asked.
+   */
+  max_score?: number | null;
+  mode: "survey" | "quiz" | "order" | "booking" | "application" | "triage" | "attestation" | "poll" | "checklist";
+  /**
+   * The Interview's name.
+   */
+  name: string;
+  /**
+   * Whether a finished quiz was passed.
+   */
+  passed?: boolean | null;
+  /**
+   * The points that a finished quiz's answers earned.
+   */
+  score?: number | null;
+  status: "in_progress" | "finished" | "timed_out";
+  /**
+   * The steps of the Interview.
+   */
+  steps: number;
+  [k: string]: unknown;
 }
 /**
  * A request to the LLMClient's prompt api: a :class:`smarter.apps.llmclient.models.LLMClientRequests`.
@@ -508,6 +734,10 @@ export interface PromptChatApiPromptRequest {
   confirmation?: PromptChatApiToolDecision | null;
   messages: PromptChatApiMessage[];
   session_key?: string | null;
+  /**
+   * The answer to the question that the session's last prompt ended with. The last of the messages says the same in the person's words, e.g. the title of the option that they picked. A prompt without an answer skips the question.
+   */
+  smarter_content_choice_answer?: PromptChatApiContentChoiceAnswer | null;
   [k: string]: unknown;
 }
 /**
@@ -622,6 +852,14 @@ export interface PromptChatApiPromptToolCall {
    */
   id: number;
   /**
+   * PromptToolCall.message_id: the smarter_message_id of the LLM's message that made it.
+   */
+  message_id?: string;
+  /**
+   * PromptToolCall.output: what the tool returned.
+   */
+  output?: string;
+  /**
    * PromptToolCall.plugin: the PluginMeta's id, for a plugin.
    */
   plugin?: number | null;
@@ -630,6 +868,10 @@ export interface PromptChatApiPromptToolCall {
    */
   prompt: number;
   request?: unknown;
+  /**
+   * PromptToolCall.resource_locator: the record locator of the plugin, MCPClient, Extension or Vectorsearch that answered it.
+   */
+  resource_locator?: string;
   response?: unknown;
   /**
    * TimestampedModel.updated_at.
@@ -656,6 +898,10 @@ export interface PromptChatApiLLMClient {
    */
   default_system_role?: string | null;
   deployed?: boolean | null;
+  /**
+   * Whether, and how, the chat asks people if they like the LLM's messages.
+   */
+  feedback?: PromptChatApiFeedbackSettings | null;
   id: number;
   name: string;
   provider?: string | null;
@@ -785,7 +1031,11 @@ export interface PromptChatApiPluginMeta {
  */
 export interface PromptChatApiConfigRequest {
   /**
-   * The chat session's key, or empty for a new session.
+   * Start a new session, rather than continue an authenticated user's latest one.
+   */
+  new_session?: boolean;
+  /**
+   * The chat session's key. Without one, an authenticated user's latest session continues, and anyone else starts a new one.
    */
   session_key?: string | null;
   [k: string]: unknown;
@@ -916,6 +1166,18 @@ export interface PromptChatApiHistoryV1 {
    */
   chat_history?: PromptChatApiMessage[];
   chatbot_request_history?: PromptChatApiLLMClientRequestV1[] | null;
+  /**
+   * The questions with options that the LLM asked in the session, and the steps of the LLMClient's Interview that it showed, with the person's answers.
+   */
+  content_choices?: PromptChatApiSmarterContentChoice[];
+  /**
+   * The person's likes and dislikes of the session's messages, if the LLMClient takes them.
+   */
+  feedback?: PromptChatApiSmarterFeedback[];
+  /**
+   * How far the person is through the LLMClient's Interview, if the session started it.
+   */
+  interview?: PromptChatApiInterviewProgress | null;
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
@@ -1099,6 +1361,35 @@ export interface PromptChatApiJournalMetadata2 {
   [k: string]: unknown;
 }
 /**
+ * The variant of the LLMClient's A/B test that answered: the value of a ``smarter_experiment`` key.
+ *
+ * In a split test, it is the variant that answers the session. In a side-by-side test, it is the variant that wrote
+ * the second answer of the pair that the response shows, if it shows one. The chat doesn't show it. It is in the
+ * response so that the journal records which settings wrote each answer.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiExperimentVariant".
+ */
+export interface PromptChatApiExperimentVariant {
+  /**
+   * The name of the A/B test, the manifest's spec.config.experiment.name.
+   */
+  experiment: string;
+  /**
+   * The model that wrote the variant's answer.
+   */
+  model?: string | null;
+  /**
+   * The temperature of the variant's request.
+   */
+  temperature?: number | null;
+  /**
+   * 'a', the LLMClient's own settings, or the name of one of the variants.
+   */
+  variant: string;
+  [k: string]: unknown;
+}
+/**
  * @deprecated
  * The parsed body of a failed prompt, version 1.
  *
@@ -1123,6 +1414,49 @@ export interface PromptChatApiProviderErrorV1 {
   [k: string]: unknown;
 }
 /**
+ * The feedback api's request body: a person's vote on one of the LLM's messages, which replaces their last.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedbackRequest".
+ */
+export interface PromptChatApiFeedbackRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  smarter_feedback: PromptChatApiFeedback;
+  [k: string]: unknown;
+}
+/**
+ * The feedback api's response: the vote, as it was saved, or the side-by-side pair, with the person's pick.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiFeedbackResponse".
+ */
+export interface PromptChatApiFeedbackResponse {
+  /**
+   * The api version, e.g. "smarter.sh/v1".
+   */
+  api: string;
+  data: PromptChatApiSmarterFeedback | PromptChatApiSmarterContentChoice;
+  metadata?: PromptChatApiJournalMetadata3;
+  [k: string]: unknown;
+}
+/**
+ * The journal's record of a request, which every journaled response carries.
+ */
+export interface PromptChatApiJournalMetadata3 {
+  /**
+   * The journal's command, e.g. prompt.
+   */
+  command?: string | null;
+  /**
+   * The journal's thing, e.g. LLMClient.
+   */
+  thing?: string | null;
+  [k: string]: unknown;
+}
+/**
  * @deprecated
  * A prompt's result, version 1: an AWS Lambda style response, whose body is a JSON string.
  *
@@ -1139,6 +1473,42 @@ export interface PromptChatApiLambdaResponseV1 {
   };
   isBase64Encoded?: boolean;
   statusCode: number;
+  [k: string]: unknown;
+}
+/**
+ * The feedback api's request body for a side-by-side pair: the person's pick of one of its two answers, both, or.
+ *
+ * neither, which is final.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiPickRequest".
+ */
+export interface PromptChatApiPickRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  smarter_content_choice_answer: PromptChatApiContentChoiceAnswer1;
+  [k: string]: unknown;
+}
+/**
+ * A person's answer to a question that the LLM asked: the value of a ``smarter_content_choice_answer`` key.
+ */
+export interface PromptChatApiContentChoiceAnswer1 {
+  /**
+   * The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.
+   */
+  other?: string;
+  /**
+   * The numbers of the options that the person picked, from 1. For a pair, both are [1, 2], and neither is an empty list.
+   *
+   * @maxItems 10
+   */
+  picks: number[];
+  /**
+   * The id of the LLM's message that asked the question.
+   */
+  smarter_message_id: string;
   [k: string]: unknown;
 }
 /**
@@ -1195,7 +1565,7 @@ export interface PromptChatApiPromptResponse {
   api: string;
   data: PromptChatApiPromptResult;
   error?: PromptChatApiErrorBody | null;
-  metadata?: PromptChatApiJournalMetadata3;
+  metadata?: PromptChatApiJournalMetadata4;
   [k: string]: unknown;
 }
 /**
@@ -1222,6 +1592,18 @@ export interface PromptChatApiPromptResult {
    * The plugins that Smarter selected.
    */
   plugins?: string[];
+  /**
+   * The question that the LLM asks instead of a reply, if the client lists content-choices in its X-Smarter-Capabilities header, and the LLMClient's manifest turns such questions on, or the step of the LLMClient's Interview that waits. The session's next prompt answers it.
+   */
+  smarter_content_choice?: PromptChatApiContentChoice | null;
+  /**
+   * The variant of the LLMClient's split A/B test that answered, if the session is part of one.
+   */
+  smarter_experiment?: PromptChatApiExperimentVariant | null;
+  /**
+   * How far the person is through the LLMClient's Interview, if it has one and the chat started it.
+   */
+  smarter_interview?: PromptChatApiInterviewProgress | null;
   /**
    * The prompt's http status: 200, or the LLM provider's error status.
    */
@@ -1265,7 +1647,7 @@ export interface PromptChatApiToolConfirmation {
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata3 {
+export interface PromptChatApiJournalMetadata4 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1289,13 +1671,13 @@ export interface PromptChatApiPromptResponseV1 {
    */
   api: string;
   data: PromptChatApiLambdaResponseV1;
-  metadata?: PromptChatApiJournalMetadata4;
+  metadata?: PromptChatApiJournalMetadata5;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata4 {
+export interface PromptChatApiJournalMetadata5 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1363,13 +1745,13 @@ export interface PromptChatApiProviderRequestResponse {
    */
   api: string;
   data: PromptChatApiProviderRequest;
-  metadata?: PromptChatApiJournalMetadata5;
+  metadata?: PromptChatApiJournalMetadata6;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata5 {
+export interface PromptChatApiJournalMetadata6 {
   /**
    * The journal's command, e.g. prompt.
    */
