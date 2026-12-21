@@ -290,6 +290,25 @@ export const orderStep: Contract.PromptChatApiContentChoice = {
   answer: null,
 };
 
+export const CHECK_MESSAGE_ID = "6e8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e";
+
+/** A step of an Interview whose mode is checklist: pass, fail or doesn't apply, and a note. */
+export const checkStep: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: CHECK_MESSAGE_ID,
+  kind: "check",
+  question: "The fire exits are clear.",
+  options: [
+    { title: "Pass", content: "" },
+    { title: "Fail", content: "" },
+    { title: "Doesn't apply", content: "" },
+  ],
+  min_picks: 1,
+  max_picks: 2,
+  allow_other: true,
+  status: "waiting",
+  answer: null,
+};
+
 /** A step of a quiz, a multiple choice question, which the person has answered. */
 export const listsStep: Contract.PromptChatApiContentChoice = {
   smarter_message_id: LISTS_MESSAGE_ID,

@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import ContentChoice from "@/components/ContentChoice/Component";
-import { loopStep, orderStep, pairQuestion, ratingStep, topicsQuestion, welcomeStep } from "@/mocks/fixtures";
+import {
+  checkStep,
+  loopStep,
+  orderStep,
+  pairQuestion,
+  ratingStep,
+  topicsQuestion,
+  welcomeStep,
+} from "@/mocks/fixtures";
 
 /** A question that the LLM asks, with options to pick from. */
 const meta = {
@@ -63,6 +71,20 @@ export const AnsweredOrder: Story = {
       ...orderStep,
       status: "answered",
       answer: { smarter_message_id: orderStep.smarter_message_id, picks: [1, 1, 3], other: "" },
+    },
+    hideQuestion: true,
+  },
+};
+
+/** A step of a checklist: pass, fail or doesn't apply, and a note, which a failure needs. */
+export const Check: Story = { args: { choice: checkStep, hideQuestion: true } };
+
+export const FailedCheck: Story = {
+  args: {
+    choice: {
+      ...checkStep,
+      status: "answered",
+      answer: { smarter_message_id: checkStep.smarter_message_id, picks: [2], other: "Boxes block the door." },
     },
     hideQuestion: true,
   },

@@ -9,11 +9,12 @@
  * - A multiple choice question: 2 to 10 options, of which the person picks as many as the question allows, and possibly
  *   an answer of their own.
  *
- * The steps of an LLMClient's Interview, a survey or a quiz, are questions too, of three more kinds:
+ * The steps of an LLMClient's Interview are questions too, of four more kinds:
  *
  * - A rating: a row of numbers, from 1 to the step's scale, of which the person picks one.
  * - A text: an answer in the person's own words, which they write in the chat's message box.
  * - A content: something to read, which asks nothing. The person continues when they have read it.
+ * - A check, in a checklist: pass, fail or doesn't apply, and a note, which a failure needs. See Check.
  *
  * An order's items are a multiple choice question whose options have prices and quantities: see Order.
  *
@@ -33,6 +34,7 @@ import type {
   FeedbackSettings,
 } from "@/types";
 import { DislikeIcon, LikeIcon } from "@/components/SmarterChat/icons";
+import Check from "@/components/ContentChoice/Check";
 import Order from "@/components/ContentChoice/Order";
 import "@/components/ContentChoice/styles.css";
 
@@ -312,6 +314,8 @@ function Question(props: QuestionProps & { feedback?: FeedbackSettings | null })
       return <Text {...props} />;
     case "content":
       return <Content {...props} />;
+    case "check":
+      return <Check {...props} />;
     default:
       if (isOrder(props.choice)) return <Order {...props} />;
       return <MultipleChoice {...props} />;

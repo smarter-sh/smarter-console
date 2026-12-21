@@ -164,6 +164,68 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   font: inherit;
 }
 
+/* a check: its three results in a row, which wraps in a narrow chat, and the note beneath them. */
+.smarter-chat-check fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.smarter-chat-check-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.smarter-chat-check-results label {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 36px;
+  padding: 0.3em 0.7em;
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: var(--smarter-chat-border-radius, 0.5em);
+  background: rgb(255 255 255 / 60%);
+  cursor: pointer;
+}
+
+.smarter-chat-check-results label.smarter-chat-choice-picked {
+  border-color: #198754;
+}
+
+.smarter-chat-check fieldset:disabled label {
+  cursor: default;
+}
+
+.smarter-chat-check-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.smarter-chat-check-note textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.3em 0.5em;
+  border: 1px solid rgb(0 0 0 / 30%);
+  border-radius: 4px;
+  font: inherit;
+  resize: vertical;
+}
+
+.smarter-chat-check-note textarea[aria-invalid="true"] {
+  border-color: #dc3545;
+}
+
+.smarter-chat-check .smarter-chat-choice-actions {
+  justify-content: flex-start;
+  margin-top: 0.6em;
+}
+
 /* a rating: a row of numbers, which wraps in a narrow chat. */
 .smarter-chat-rating {
   display: flex;

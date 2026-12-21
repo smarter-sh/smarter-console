@@ -37,6 +37,24 @@ msgstr "implementado"
 msgid "(sandbox)"
 msgstr "(pruebas)"
 
+#: src/components/ContentChoice/Check.tsx src/components/ContentChoice/Component.tsx
+msgid "Pick one."
+msgstr "Elige una."
+
+#. Translators: the box in which a person notes what they found when they checked something.
+#: src/components/ContentChoice/Check.tsx
+msgid "Note"
+msgstr "Nota"
+
+#: src/components/ContentChoice/Check.tsx
+msgid "Please say what is wrong."
+msgstr "Por favor, di qué está mal."
+
+#. Translators: the button that sends the person's answer to a question.
+#: src/components/ContentChoice/Check.tsx src/components/ContentChoice/Component.tsx src/components/ContentChoice/Order.tsx
+msgid "Answer"
+msgstr "Responder"
+
 #. Translators: the button that picks one of two things which are shown side by side.
 #: src/components/ContentChoice/Component.tsx
 msgid "I prefer %(option)s"
@@ -66,10 +84,6 @@ msgid "Swipe the one you prefer to the right."
 msgstr "Desliza hacia la derecha la que prefieras."
 
 #: src/components/ContentChoice/Component.tsx
-msgid "Pick one."
-msgstr "Elige una."
-
-#: src/components/ContentChoice/Component.tsx
 msgid "Pick %(count)s."
 msgstr "Elige %(count)s."
 
@@ -89,11 +103,6 @@ msgstr "Otra"
 #: src/components/ContentChoice/Component.tsx
 msgid "Your own answer"
 msgstr "Tu propia respuesta"
-
-#. Translators: the button that sends the person's answer to a question.
-#: src/components/ContentChoice/Component.tsx src/components/ContentChoice/Order.tsx
-msgid "Answer"
-msgstr "Responder"
 
 #. Translators: the button that rates something, e.g. "3 of 5".
 #: src/components/ContentChoice/Component.tsx

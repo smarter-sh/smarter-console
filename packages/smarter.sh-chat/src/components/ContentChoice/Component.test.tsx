@@ -5,11 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import ContentChoice from "@/components/ContentChoice/Component";
 import { formatPrice, isOrder } from "@/lib/orders";
 import {
+  CHECK_MESSAGE_ID,
   ORDER_MESSAGE_ID,
   PAIR_MESSAGE_ID,
   RATING_MESSAGE_ID,
   TOPICS_MESSAGE_ID,
   WELCOME_STEP_MESSAGE_ID,
+  checkStep,
   loopStep,
   orderStep,
   pairQuestion,
@@ -240,5 +242,50 @@ describe("an order", () => {
     expect(formatPrice(12.5, "EUR")).toContain("12.50");
     expect(formatPrice(12.5, null)).toBe("12.50");
     expect(formatPrice(3, "NOTACURRENCY")).toBe("3.00 NOTACURRENCY");
+  });
+});
+
+describe("a check", () => {
+  it("picks one result, and sends a pass without a note", async () => {
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={checkStep} hideQuestion onAnswer={onAnswer} />);
+    expect(screen.getByRole("button", { name: "Answer" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("radio", { name: "Fail" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Pass" }));
+    expect(screen.getByRole("radio", { name: "Fail" })).not.toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Answer" }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({ smarter_message_id: CHECK_MESSAGE_ID, picks: [1], other: "" });
+  });
+
+  it("asks a failure to say what is wrong, in its note", async () => {
+    const onAnswer = vi.fn();
+    render(<ContentChoice choice={checkStep} hideQuestion onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole("radio", { name: "Fail" }));
+    expect(screen.getByText("Please say what is wrong.")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeInvalid();
+    expect(screen.getByRole("button", { name: "Answer" })).toBeDisabled();
+    await userEvent.type(screen.getByRole("textbox", { name: "Note" }), " Boxes block the door. ");
+    await userEvent.click(screen.getByRole("button", { name: "Answer" }));
+    expect(onAnswer).toHaveBeenCalledExactlyOnceWith({
+      smarter_message_id: CHECK_MESSAGE_ID,
+      picks: [2],
+      other: "Boxes block the door.",
+    });
+  });
+
+  it("shows an answered check's result and note, and takes no other answer", () => {
+    const answer = { smarter_message_id: CHECK_MESSAGE_ID, picks: [2], other: "Boxes block the door." };
+    render(<ContentChoice choice={{ ...checkStep, status: "answered", answer }} onAnswer={vi.fn()} />);
+    expect(screen.getByRole("radio", { name: "Fail" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Pass" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "Note" })).toHaveValue("Boxes block the door.");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("leaves out the empty note of an answered check", () => {
+    const answer = { smarter_message_id: CHECK_MESSAGE_ID, picks: [3], other: "" };
+    render(<ContentChoice choice={{ ...checkStep, status: "answered", answer }} onAnswer={vi.fn()} />);
+    expect(screen.getByRole("radio", { name: "Doesn't apply" })).toBeChecked();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });
