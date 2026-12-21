@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.13.0](https://github.com/smarter-sh/smarter-console/compare/v1.12.0...v1.13.0) (2026-12-21)
+
+### Features
+
+* **catalog-list:** add the Catalogs list to the web console ([3b98c1c](https://github.com/smarter-sh/smarter-console/commit/3b98c1c009bc4959ce24dfbcfa26f9b0a91d1def))
+
+### Bug Fixes
+
+* **chat:** add no opinion buttons to answers, pairs and the A/B report ([624cf21](https://github.com/smarter-sh/smarter-console/commit/624cf21d8a0966b17aaaf2cced0b8a89f58bd287))
+
 ## [1.12.0](https://github.com/smarter-sh/smarter-console/compare/v1.11.0...v1.12.0) (2026-12-21)
 
 ### Features
