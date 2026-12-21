@@ -110,6 +110,11 @@ export const LIST_PAGES: ListPage[] = [
     load: async () => (await import("@smarter/budget-list")).BudgetList,
   },
   {
+    path: "/catalog",
+    apiUrl: "/api/web/catalog/listview/",
+    load: async () => (await import("@smarter/catalog-list")).CatalogList,
+  },
+  {
     path: "/guardrail",
     apiUrl: "/api/web/guardrail/listview/",
     load: async () => (await import("@smarter/guardrail-list")).GuardrailList,

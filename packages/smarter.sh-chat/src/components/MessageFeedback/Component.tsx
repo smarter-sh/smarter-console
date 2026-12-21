@@ -1,8 +1,9 @@
 /**
- * A person's like or dislike of one of the LLM's messages, beneath it: the LLMClient's manifest turns on its buttons
- * and its swipes, in spec.config.feedback.
+ * A person's like or dislike of one of the LLM's messages, beneath it, or their vote that they have no opinion either
+ * way: the LLMClient's manifest turns on its buttons and its swipes, in spec.config.feedback.
  *
- * - Buttons: pressing the pressed button again withdraws the vote.
+ * - Buttons: like, no opinion and dislike. Pressing the pressed button again withdraws the vote.
+ * - No opinion weighs as much as a like or a dislike in the LLMClient's A/B tests, and has no swipe.
  * - Swipes: dragging the message to the right likes it, and to the left dislikes it. See lib/swipe.ts. The buttons
  *   appear once the message has a vote, to show it, and to change or withdraw it. A device whose main pointer is a
  *   mouse always has them.
@@ -12,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { gettext } from "@/lib/i18n";
 import { hasFinePointer, listenForSwipes } from "@/lib/swipe";
 import type { FeedbackSettings, FeedbackVote } from "@/types";
-import { DislikeIcon, LikeIcon } from "@/components/SmarterChat/icons";
+import { DislikeIcon, LikeIcon, NoOpinionIcon } from "@/components/SmarterChat/icons";
 import "@/components/MessageFeedback/styles.css";
 
 interface MessageFeedbackProps {
@@ -61,6 +62,7 @@ function MessageFeedback({ settings, vote, onVote, disabled = false, failed = fa
       {hasButtons && (
         <div role="group" aria-label={gettext("Feedback")} className="smarter-chat-feedback-buttons">
           {button("like", gettext("I like this"), <LikeIcon filled={vote === "like"} />)}
+          {button("neutral", gettext("No opinion either way"), <NoOpinionIcon filled={vote === "neutral"} />)}
           {button("dislike", gettext("I don't like this"), <DislikeIcon filled={vote === "dislike"} />)}
         </div>
       )}

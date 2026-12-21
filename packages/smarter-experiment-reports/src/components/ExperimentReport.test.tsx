@@ -19,7 +19,10 @@ describe("ExperimentReport", () => {
     expect(report.getByText("a (control)")).toBeInTheDocument();
     expect(report.getByText("Better")).toBeInTheDocument();
     expect(report.getByText("Too few to tell")).toBeInTheDocument();
-    expect(report.getByText("75%")).toBeInTheDocument();
+    expect(report.getByText("69.2%")).toBeInTheDocument();
+    expect(report.getByRole("columnheader", { name: "No opinion" })).toBeInTheDocument();
+    expect(report.getByText("+0.46")).toBeInTheDocument();
+    expect(report.getByText("-0.29")).toBeInTheDocument();
   });
 
   it("shows another experiment, side by side", async () => {
@@ -30,6 +33,7 @@ describe("ExperimentReport", () => {
     const report = within(await screen.findByRole("article", { name: "brevity" }));
     expect(report.getByText("Side by side test, no longer running")).toBeInTheDocument();
     expect(report.getByRole("columnheader", { name: "Picked the variant" })).toBeInTheDocument();
+    expect(report.getByRole("columnheader", { name: "No opinion" })).toBeInTheDocument();
     expect(report.queryByLabelText("The winner's settings")).not.toBeInTheDocument();
   });
 

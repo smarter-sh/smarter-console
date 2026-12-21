@@ -22,6 +22,13 @@ function pValueCell(pValue: number | null | undefined): ReportCell {
   return { text: formatPValue(pValue), csv: pValue };
 }
 
+/** A split test's score, from -1 to 1, with its sign, or a dash without votes. */
+function scoreCell(score: number | null | undefined): ReportCell {
+  if (score === null || score === undefined) return { text: "—", csv: "" };
+  const sign = score > 0 ? "+" : "";
+  return { text: `${sign}${score.toFixed(2)}`, csv: score };
+}
+
 /** The columns that every test has before its own: the variant and its changes. */
 function leadingColumns(): ReportColumn[] {
   return [
@@ -48,7 +55,10 @@ function trailingCells(row: ExperimentVariantRow): ReportCell[] {
   return [pValueCell(row.pValue), nameCell(verdictName(row.verdict))];
 }
 
-/** A split test's table: each variant's share, sessions, votes and like rate. */
+/**
+ * A split test's table: each variant's share, sessions, votes and like rate, and its score: the likes less the
+ * dislikes, over every vote. A vote of no opinion weighs as much as the others, and counts 0.
+ */
 function splitTable(report: ExperimentReport): ReportTable {
   const columns: ReportColumn[] = [
     ...leadingColumns(),
@@ -56,7 +66,9 @@ function splitTable(report: ExperimentReport): ReportTable {
     { header: gettext("Sessions"), csvHeader: "sessions", numeric: true },
     { header: gettext("Likes"), csvHeader: "likes", numeric: true },
     { header: gettext("Dislikes"), csvHeader: "dislikes", numeric: true },
+    { header: gettext("No opinion"), csvHeader: "neutrals", numeric: true },
     { header: gettext("Like rate"), csvHeader: "like_rate", numeric: true, summable: false },
+    { header: gettext("Score"), csvHeader: "score", numeric: true, summable: false },
     ...trailingColumns(),
   ];
   const rows = report.variants.map((row) => {
@@ -68,7 +80,9 @@ function splitTable(report: ExperimentReport): ReportTable {
       integerCell(row.sessions),
       integerCell(row.likes),
       integerCell(row.dislikes),
+      integerCell(row.neutrals),
       percentCell(row.likeRate ?? null),
+      scoreCell(row.score),
       ...trailingCells(row),
     ];
   });
@@ -82,7 +96,10 @@ function splitTable(report: ExperimentReport): ReportTable {
   };
 }
 
-/** A side-by-side test's table: each variant's pairs, and what the person picked. */
+/**
+ * A side-by-side test's table: each variant's pairs, and what the person picked. Both, neither and no opinion are ties,
+ * each half a pick for either answer.
+ */
 function sideBySideTable(report: ExperimentReport): ReportTable {
   const columns: ReportColumn[] = [
     ...leadingColumns(),
@@ -91,6 +108,7 @@ function sideBySideTable(report: ExperimentReport): ReportTable {
     { header: gettext("Picked the control"), csvHeader: "control_preferred", numeric: true, summable: false },
     { header: gettext("Both"), csvHeader: "both", numeric: true, summable: false },
     { header: gettext("Neither"), csvHeader: "neither", numeric: true, summable: false },
+    { header: gettext("No opinion"), csvHeader: "no_opinion", numeric: true, summable: false },
     { header: gettext("Waiting"), csvHeader: "waiting", numeric: true, summable: false },
     ...trailingColumns(),
   ];
@@ -105,6 +123,7 @@ function sideBySideTable(report: ExperimentReport): ReportTable {
       isControl ? integerCell(row.preferred) : integerCell(row.controlPreferred),
       integerCell(row.both),
       integerCell(row.neither),
+      integerCell(row.noOpinion),
       integerCell(row.waiting),
       ...trailingCells(row),
     ]);

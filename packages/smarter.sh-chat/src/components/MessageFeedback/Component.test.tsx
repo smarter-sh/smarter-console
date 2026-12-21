@@ -36,6 +36,19 @@ describe("MessageFeedback", () => {
     expect(onVote).toHaveBeenLastCalledWith(null);
   });
 
+  it("votes that it has no opinion either way, and withdraws the vote", async () => {
+    const onVote = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(<MessageFeedback settings={settings} vote={null} onVote={onVote} />);
+    await user.click(screen.getByRole("button", { name: "No opinion either way" }));
+    expect(onVote).toHaveBeenLastCalledWith("neutral");
+    rerender(<MessageFeedback settings={settings} vote="neutral" onVote={onVote} />);
+    expect(screen.getByRole("button", { name: "No opinion either way" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "I like this" })).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByRole("button", { name: "No opinion either way" }));
+    expect(onVote).toHaveBeenLastCalledWith(null);
+  });
+
   it("on a phone with swipes alone, shows the buttons only once there is a vote", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     const onVote = vi.fn();
@@ -49,7 +62,7 @@ describe("MessageFeedback", () => {
     swipe(screen.getByTestId("message"), 100);
     expect(onVote).toHaveBeenLastCalledWith("like");
     rerender(message("like"));
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
     // a second swipe to the right changes nothing.
     swipe(screen.getByTestId("message"), 100);
     expect(onVote).toHaveBeenCalledTimes(1);
@@ -59,7 +72,7 @@ describe("MessageFeedback", () => {
 
   it("with a mouse, swipes alone are buttons", () => {
     render(<MessageFeedback settings={{ buttons: false, swipe: true }} vote={null} onVote={() => {}} />);
-    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
   it("waits while a vote is saved, and says when it wasn't", () => {

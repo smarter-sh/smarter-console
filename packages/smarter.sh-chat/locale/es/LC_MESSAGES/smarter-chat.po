@@ -79,6 +79,15 @@ msgstr "Ambas"
 msgid "Neither"
 msgstr "Ninguna"
 
+#. Translators: the person has no opinion either way about two things which are shown side by side.
+#: src/components/ContentChoice/Component.tsx
+msgid "No opinion"
+msgstr "Sin opinión"
+
+#: src/components/ContentChoice/Component.tsx src/components/MessageFeedback/Component.tsx
+msgid "No opinion either way"
+msgstr "Ni a favor ni en contra"
+
 #: src/components/ContentChoice/Component.tsx
 msgid "Swipe the one you prefer to the right."
 msgstr "Desliza hacia la derecha la que prefieras."

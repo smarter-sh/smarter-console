@@ -4,7 +4,7 @@
  *
  * - A pair: two things side by side, or one above the other in a narrow chat. The person picks one with its like
  *   button, or by swiping it to the right. Disliking one, or swiping it to the left, picks the other. They can also
- *   pick both, or neither. The LLMClient's feedback settings turn on the buttons and the swipes, as they do for the
+ *   pick both, or neither, or, where the question allows it, answer that they have no opinion either way. The LLMClient's feedback settings turn on the buttons and the swipes, as they do for the
  *   LLM's answers. See components/MessageFeedback.
  * - A multiple choice question: 2 to 10 options, of which the person picks as many as the question allows, and possibly
  *   an answer of their own.
@@ -54,6 +54,8 @@ interface QuestionProps {
   choice: ContentChoiceType;
   isOpen: boolean;
   onPick: (picks: number[], other?: string) => void;
+  /** Called when the person has no opinion either way about a pair. */
+  onNoOpinion?: () => void;
 }
 
 interface PairOptionProps {
@@ -115,7 +117,13 @@ function PairOption({ option, isPicked, isOpen, hasButtons, hasSwipes, onLike, o
   );
 }
 
-function Pair({ choice, isOpen, onPick, feedback }: QuestionProps & { feedback?: FeedbackSettings | null }) {
+function Pair({
+  choice,
+  isOpen,
+  onPick,
+  onNoOpinion,
+  feedback,
+}: QuestionProps & { feedback?: FeedbackSettings | null }) {
   const [isMouse] = useState(hasFinePointer);
   const hasSwipes = !!feedback?.swipe;
   // without swipes, or a finger to swipe with, the buttons are the only way to pick one.
@@ -151,8 +159,15 @@ function Pair({ choice, isOpen, onPick, feedback }: QuestionProps & { feedback?:
             {/* Translators: the person likes neither of two things which are shown side by side. */}
             {gettext("Neither")}
           </button>
+          {choice.allow_no_opinion && onNoOpinion && (
+            <button type="button" onClick={onNoOpinion}>
+              {/* Translators: the person has no opinion either way about two things which are shown side by side. */}
+              {gettext("No opinion")}
+            </button>
+          )}
         </div>
       )}
+      {choice.answer?.no_opinion && <p className="smarter-chat-choice-mark">{gettext("No opinion either way")}</p>}
       {isOpen && hasSwipes && !isMouse && (
         <p className="smarter-chat-choice-hint">{gettext("Swipe the one you prefer to the right.")}</p>
       )}
@@ -327,6 +342,8 @@ function ContentChoice({ choice, onAnswer, feedback, disabled = false, hideQuest
   const questionId = useId();
   const onPick = (picks: number[], other = "") =>
     onAnswer({ smarter_message_id: choice.smarter_message_id, picks, other });
+  const onNoOpinion = () =>
+    onAnswer({ smarter_message_id: choice.smarter_message_id, picks: [], other: "", no_opinion: true });
   // a question that its message says is still the group's name, for a screen reader.
   const name = hideQuestion ? { "aria-label": choice.question } : { "aria-labelledby": questionId };
   return (
@@ -336,7 +353,7 @@ function ContentChoice({ choice, onAnswer, feedback, disabled = false, hideQuest
           {choice.question}
         </p>
       )}
-      <Question choice={choice} isOpen={isOpen} onPick={onPick} feedback={feedback} />
+      <Question choice={choice} isOpen={isOpen} onPick={onPick} onNoOpinion={onNoOpinion} feedback={feedback} />
       {choice.status === "skipped" && (
         <p className="smarter-chat-choice-hint">{gettext("You didn't answer this question.")}</p>
       )}
