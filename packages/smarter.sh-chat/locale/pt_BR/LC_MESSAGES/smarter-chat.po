@@ -199,6 +199,10 @@ msgstr "Não gostei disto"
 msgid "Your feedback wasn't saved. Please try again."
 msgstr "Sua avaliação não foi salva. Tente novamente."
 
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Delete what this assistant has learned about what you like? Your conversations stay, and it starts learning again from your next like or dislike."
+msgstr "Apagar o que este assistente aprendeu sobre o que você gosta? Suas conversas são mantidas, e ele volta a aprender a partir da sua próxima curtida ou descurtida."
+
 #. Translators: the LLM provider and model of the chat, e.g. "openai gpt-4o-mini with 3 additional tools".
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "%(provider)s %(model)s with %(count)s additional tool"
@@ -245,6 +249,18 @@ msgstr "Baixe este chat como a requisição JSON que o Smarter envia ao provedor
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "Download the LLM provider request"
 msgstr "Baixar a requisição ao provedor do LLM"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Forget what this assistant has learned about what you like"
+msgstr "Esquecer o que este assistente aprendeu sobre o que você gosta"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Forget me"
+msgstr "Esqueça-me"
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Forgotten"
+msgstr "Esquecido"
 
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "Start a new chat"

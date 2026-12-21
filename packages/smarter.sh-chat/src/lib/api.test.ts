@@ -5,6 +5,7 @@ import { projectName, projectVersion } from "@/const";
 import {
   API_URL,
   CONFIG_URL,
+  FEEDBACK_URL,
   PROMPT_URL,
   PROVIDER_REQUEST_URL,
   SESSION_KEY,
@@ -40,16 +41,19 @@ import {
   readEventStream,
   requestHeadersFactory,
   saveConfigCookies,
+  sendForgetMe,
   urlFactory,
   type PromptProgressEvent,
 } from "./api";
 import { cookieMetaFactory, getCookie, setCookie } from "./cookie";
 import { activateLanguage } from "./i18n";
+import { VISITOR_HEADER } from "./visitor";
 
 const cookies: ChatCookies = {
   csrfCookie: cookieMetaFactory("csrftoken", null, "localhost"),
   sessionCookie: cookieMetaFactory("session_key", 60_000, "localhost"),
   debugCookie: cookieMetaFactory("debug", 60_000, "localhost"),
+  visitorCookie: cookieMetaFactory("smarter_visitor", 60_000, "localhost", null, "/"),
 };
 /** Another LLMClient's session, which a cookie of a shorter path can show the page. */
 const OTHER_SESSION_KEY = "a".repeat(64);
@@ -89,6 +93,44 @@ describe("requestHeadersFactory", () => {
 
   it("sends an api key as a token", () => {
     expect(requestHeadersFactory(cookies, { ...context, apiKey: "secret" }).Authorization).toBe("Token secret");
+  });
+
+  it("sends the visitor's id only when the page says that they agreed to a profile", () => {
+    expect(requestHeadersFactory(cookies, context)[VISITOR_HEADER]).toBeUndefined();
+    const visitorId = "0123456789abcdef0123456789abcdef";
+    expect(requestHeadersFactory(cookies, { ...context, visitorId })[VISITOR_HEADER]).toBe(visitorId);
+  });
+});
+
+describe("sendForgetMe", () => {
+  const visitorId = "0123456789abcdef0123456789abcdef";
+
+  it("asks the LLMClient to forget the visitor, and says whether it had a profile", async () => {
+    let body: unknown;
+    let header: string | null = null;
+    server.use(
+      http.post(FEEDBACK_URL, async ({ request }) => {
+        expect(new URL(request.url).searchParams.get("session_key")).toBe(SESSION_KEY);
+        header = request.headers.get(VISITOR_HEADER);
+        body = await request.json();
+        return HttpResponse.json({ data: { smarter_forgotten: true } });
+      }),
+    );
+    expect(await sendForgetMe(API_URL, cookies, { ...context, visitorId }, config)).toBe(true);
+    expect(body).toEqual({ session_key: SESSION_KEY, smarter_forget_me: true });
+    expect(header).toBe(visitorId);
+  });
+
+  it("returns false when there was no profile", async () => {
+    server.use(http.post(FEEDBACK_URL, () => HttpResponse.json({ data: { smarter_forgotten: false } })));
+    expect(await sendForgetMe(API_URL, cookies, { ...context, visitorId }, config)).toBe(false);
+  });
+
+  it("throws the platform's error", async () => {
+    server.use(http.post(FEEDBACK_URL, () => HttpResponse.json(apiErrorResponse(), { status: 400 })));
+    await expect(sendForgetMe(API_URL, cookies, { ...context, visitorId }, config)).rejects.toBeInstanceOf(
+      SmarterApiError,
+    );
   });
 });
 

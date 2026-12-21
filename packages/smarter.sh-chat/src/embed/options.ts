@@ -38,6 +38,8 @@ export interface EmbedOptions {
   cookiePath: string;
   /** Display a running prompt's progress. */
   streamProgress: boolean;
+  /** Whether the person agreed to let the LLMClient learn what they like. See SmarterChatProps' profileConsent. */
+  profileConsent: boolean;
   /** Log to the browser console. */
   debug: boolean;
   /** The language of the chat's own text, e.g. "fr". Null for the page's, or else the browser's. */
@@ -62,6 +64,7 @@ export const OPTION_ATTRIBUTES = [
   "session-cookie-name",
   "cookie-path",
   "stream-progress",
+  "profile-consent",
   "debug",
   "language",
 ] as const;
@@ -149,6 +152,7 @@ export function parseOptions(
           : defaultSessionCookieName(chatbot),
       cookiePath: cookiePath?.startsWith("/") ? cookiePath : "/",
       streamProgress: booleanOption(get("stream-progress"), true),
+      profileConsent: booleanOption(get("profile-consent"), false),
       debug: booleanOption(get("debug"), false),
       // a language tag, e.g. "es-MX". Anything else is ignored, and SmarterChat falls back to English.
       language: get("language")?.trim() || null,

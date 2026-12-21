@@ -14,6 +14,7 @@ const cookies: ChatCookies = {
   csrfCookie: cookieMetaFactory("csrftoken", null, "localhost"),
   sessionCookie: cookieMetaFactory("session_key", 60_000, "localhost"),
   debugCookie: cookieMetaFactory("debug", 60_000, "localhost"),
+  visitorCookie: cookieMetaFactory("smarter_visitor", 60_000, "localhost", null, "/"),
 };
 
 function contextFor(getUserToken: UserTokenGetter | null): ClientContext {

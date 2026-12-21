@@ -12,7 +12,14 @@ import { gettext, interpolate, ngettext, pgettext } from "@/lib/i18n";
 import type { ChatConfig, InterviewProgress as InterviewProgressType } from "@/types";
 import AppTitle from "@/components/AppTitle";
 import InterviewProgress from "@/components/InterviewProgress";
-import { DownloadRequestIcon, NewChatIcon, ProductionIcon, SandboxIcon } from "@/components/SmarterChat/icons";
+import {
+  DownloadRequestIcon,
+  ForgetMeIcon,
+  NewChatIcon,
+  ProductionIcon,
+  SandboxIcon,
+} from "@/components/SmarterChat/icons";
+import type { ForgetMe } from "@/components/SmarterChat/useForgetMe";
 
 interface ChatHeaderProps {
   /** Which part of the ChatContainer this is. See above. */
@@ -32,6 +39,15 @@ interface ChatHeaderProps {
   headerActions: ReactNode;
   /** How far the person is through the LLMClient's Interview, if the session started one. */
   interview?: InterviewProgressType | null;
+  /** The "Forget me" button's state, for a visitor whom the LLMClient may profile. See useForgetMe. */
+  forgetMe?: ForgetMe | null;
+}
+
+/** The question that the "Forget me" button asks before it deletes the visitor's profile, in the chat's language. */
+function forgetMeQuestion(): string {
+  return gettext(
+    "Delete what this assistant has learned about what you like? Your conversations stay, and it starts learning again from your next like or dislike.",
+  );
 }
 
 function ChatHeader({
@@ -46,6 +62,7 @@ function ChatHeader({
   onNewChat,
   headerActions,
   interview = null,
+  forgetMe = null,
 }: ChatHeaderProps) {
   const llmclient = config?.llmclient;
   const isReady = !!config;
@@ -126,6 +143,23 @@ function ChatHeader({
               )}
               aria-label={gettext("Download the LLM provider request")}
             />
+          )}
+          {forgetMe?.canForget && (
+            <Button
+              className="smarter-chat-toolbar-button smarter-chat-forget-me"
+              icon={<ForgetMeIcon />}
+              disabled={!isReady || forgetMe.forgetting}
+              onClick={() => {
+                if (window.confirm(forgetMeQuestion())) void forgetMe.forget();
+              }}
+              title={gettext("Forget what this assistant has learned about what you like")}
+              aria-label={gettext("Forget me")}
+            />
+          )}
+          {forgetMe?.forgotten && (
+            <span role="status" className="smarter-chat-forgotten">
+              {gettext("Forgotten")}
+            </span>
           )}
           <Button
             className="smarter-chat-toolbar-button"

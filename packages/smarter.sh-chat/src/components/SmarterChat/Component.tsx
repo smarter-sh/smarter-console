@@ -95,6 +95,7 @@ import { useChatElement } from "@/components/SmarterChat/useChatElement";
 import { useChatSession } from "@/components/SmarterChat/useChatSession";
 import { useConfiguration } from "@/components/SmarterChat/useConfiguration";
 import { useFeedback } from "@/components/SmarterChat/useFeedback";
+import { useForgetMe } from "@/components/SmarterChat/useForgetMe";
 import { usePrompt } from "@/components/SmarterChat/usePrompt";
 import { useProviderRequest } from "@/components/SmarterChat/useProviderRequest";
 import { useThread } from "@/components/SmarterChat/useThread";
@@ -114,6 +115,7 @@ function SmarterChat(props: SmarterChatProps) {
   const configuration = useConfiguration(props);
   const thread = useThread(props);
   const feedback = useFeedback(configuration);
+  const forgetMe = useForgetMe(configuration, thread.addError);
   const { configError, startChat, startNewChat } = useChatSession({ configuration, thread, feedback, onNewChat });
   const prompt = usePrompt({ configuration, thread, startChat, streamProgress, verbose });
   const { isDownloading, downloadProviderRequest } = useProviderRequest(configuration, thread.addError);
@@ -176,6 +178,7 @@ function SmarterChat(props: SmarterChatProps) {
                     onNewChat={startNewChat}
                     headerActions={headerActions}
                     interview={thread.interview}
+                    forgetMe={forgetMe}
                   />
                   <MessageList
                     className="smarter-chat-message-list"

@@ -8,6 +8,7 @@ import {
   dataHandlers,
   diagramHandlers,
   feedbackHandlers,
+  profileHandlers,
   questionHandlers,
   sideBySideHandlers,
   historyHandlers,
@@ -218,6 +219,16 @@ export const WithFeedback: Story = {
     await expect(likes).toHaveLength(2);
     await expect(likes[0]).toHaveAttribute("aria-pressed", "true");
     await expect(likes[1]).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+/** The LLMClient keeps visitor profiles, and the page says that the visitor agreed: the header offers to forget them. */
+export const WithProfile: Story = {
+  args: { profileConsent: true },
+  parameters: { msw: { handlers: profileHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("button", { name: "Forget me" })).toBeEnabled();
   },
 };
 

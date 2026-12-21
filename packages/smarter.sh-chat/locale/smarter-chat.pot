@@ -199,6 +199,10 @@ msgstr ""
 msgid "Your feedback wasn't saved. Please try again."
 msgstr ""
 
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Delete what this assistant has learned about what you like? Your conversations stay, and it starts learning again from your next like or dislike."
+msgstr ""
+
 #. Translators: the LLM provider and model of the chat, e.g. "openai gpt-4o-mini with 3 additional tools".
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "%(provider)s %(model)s with %(count)s additional tool"
@@ -244,6 +248,18 @@ msgstr ""
 
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "Download the LLM provider request"
+msgstr ""
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Forget what this assistant has learned about what you like"
+msgstr ""
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Forget me"
+msgstr ""
+
+#: src/components/SmarterChat/ChatHeader.tsx
+msgid "Forgotten"
 msgstr ""
 
 #: src/components/SmarterChat/ChatHeader.tsx

@@ -6,15 +6,24 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { DEFAULT_COOKIE_EXPIRATION, loggerPrefix, projectName, projectVersion } from "@/const";
+import {
+  DEFAULT_COOKIE_EXPIRATION,
+  VISITOR_COOKIE_EXPIRATION,
+  VISITOR_COOKIE_NAME,
+  loggerPrefix,
+  projectName,
+  projectVersion,
+} from "@/const";
 import { fetchConfig, saveConfigCookies } from "@/lib/api";
 import { cookieMetaFactory, setCookie } from "@/lib/cookie";
+import { replaceVisitorId, visitorIdOf } from "@/lib/visitor";
 import type { ChatConfig, ChatCookies, ClientContext, SmarterChatProps } from "@/types";
 
 export function useConfiguration({
   apiUrl,
   apiKey = null,
   getUserToken = null,
+  profileConsent = false,
   csrfCookieName = "csrftoken",
   csrftoken = null,
   debugCookieName = "debug",
@@ -61,6 +70,8 @@ export function useConfiguration({
         sessionCookiePath,
       ),
       debugCookie: cookieMetaFactory(debugCookieName, debugCookieExpiration, cookieDomain, null, sessionCookiePath),
+      // the visitor's id, for the whole site, so that they have one profile on every page of it.
+      visitorCookie: cookieMetaFactory(VISITOR_COOKIE_NAME, VISITOR_COOKIE_EXPIRATION, cookieDomain, null, "/"),
     }),
     [
       csrfCookieName,
@@ -73,6 +84,18 @@ export function useConfiguration({
       debugCookieExpiration,
     ],
   );
+  // the visitor's id, only while the page says that they agreed to a profile. Without consent, the chat neither sends
+  // nor makes one. A page that asks after the chat opened passes profileConsent then, and the id starts with it.
+  const [visitorId, setVisitorId] = useState<string | null>(() =>
+    profileConsent ? visitorIdOf(cookies.visitorCookie) : null,
+  );
+  // React's way to adjust state when a prop changes: compare it with its value at the last render, during this one.
+  // See https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes.
+  const [consentAtLastRender, setConsentAtLastRender] = useState(profileConsent);
+  if (profileConsent !== consentAtLastRender) {
+    setConsentAtLastRender(profileConsent);
+    setVisitorId(profileConsent ? visitorIdOf(cookies.visitorCookie) : null);
+  }
   const context: ClientContext = useMemo(
     () => ({
       smarterClient: projectName,
@@ -80,8 +103,9 @@ export function useConfiguration({
       smarterRequestId,
       apiKey,
       getUserToken: hasUsers ? (options) => userTokenGetter.current?.(options) ?? null : null,
+      visitorId,
     }),
-    [smarterRequestId, apiKey, hasUsers],
+    [smarterRequestId, apiKey, hasUsers, visitorId],
   );
   const debug = useCallback(
     (...args: unknown[]) => {
@@ -152,7 +176,26 @@ export function useConfiguration({
   /** Notes that a prompt changed the session's history, whose diagnostic parts are fetched when the page next asks. */
   const markStale = () => setConfigVerbose(false);
 
-  return { apiUrl, config, cookies, context, debug, refreshConfig, sessionUser, leaveSession, endSession, markStale };
+  /** Replaces the visitor's id after the LLMClient forgot them, so that their next request starts a new profile. */
+  const renewVisitorId = () => {
+    if (!profileConsent) return;
+    setVisitorId(replaceVisitorId(cookies.visitorCookie));
+  };
+
+  return {
+    apiUrl,
+    config,
+    cookies,
+    context,
+    debug,
+    refreshConfig,
+    sessionUser,
+    leaveSession,
+    endSession,
+    markStale,
+    profileConsent,
+    renewVisitorId,
+  };
 }
 
 export type Configuration = ReturnType<typeof useConfiguration>;

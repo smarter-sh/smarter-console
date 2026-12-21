@@ -193,6 +193,11 @@ export const configWithFeedback = makeConfig({
   },
 });
 
+/** A chat session with an LLMClient that keeps visitor profiles, learned from likes and dislikes. */
+export const configWithProfile = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: true, profile: true } },
+});
+
 /** The feedback api's response: the vote, as it was saved. */
 export function feedbackResponse(feedback: Contract.PromptChatApiFeedback) {
   return { data: { smarter_feedback: feedback }, api: "smarter.sh/v1" };
