@@ -16,7 +16,9 @@ import {
   configWithCode,
   configWithDiagram,
   configWithImages,
+  CONTROL_ANSWER,
   configWithFeedback,
+  SIDE_BY_SIDE_MESSAGE_ID,
   PAIR_MESSAGE_ID,
   LOOP_MESSAGE_ID,
   loopStep,
@@ -41,6 +43,7 @@ import {
   chatHandlers,
   configErrorHandlers,
   feedbackHandlers,
+  sideBySideHandlers,
   historyHandlers,
   interviewHandlers,
   loadingHandlers,
@@ -126,6 +129,38 @@ describe("SmarterChat", () => {
       { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: LIKED_MESSAGE_ID, vote: null } },
       { session_key: SESSION_KEY, smarter_feedback: { smarter_message_id: NEW_MESSAGE_ID, vote: "dislike" } },
     ]);
+  });
+
+  it("shows a side-by-side pair in place of its answer, and saves the pick as feedback", async () => {
+    const bodies: unknown[] = [];
+    let prompts = 0;
+    server.use(
+      http.post(FEEDBACK_URL, async ({ request }) => {
+        bodies.push(await request.clone().json());
+        return undefined;
+      }),
+      http.post(PROMPT_URL, () => {
+        prompts += 1;
+        return undefined;
+      }),
+      ...sideBySideHandlers,
+    );
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} />);
+    expect(await screen.findByText("Which answer do you prefer?")).toBeInTheDocument();
+    // the control's answer is shown once, as one of the pair, and the message has no like or dislike of its own.
+    expect(screen.getAllByText(CONTROL_ANSWER)).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "I like this" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "I prefer Answer 2" }));
+    expect(await screen.findByText("Your choice")).toBeInTheDocument();
+    expect(bodies).toEqual([
+      {
+        session_key: SESSION_KEY,
+        smarter_content_choice_answer: { smarter_message_id: SIDE_BY_SIDE_MESSAGE_ID, picks: [2], other: "" },
+      },
+    ]);
+    expect(prompts).toBe(0);
+    expect(screen.queryByRole("button", { name: "I prefer Answer 1" })).not.toBeInTheDocument();
   });
 
   it("undoes a vote that the platform doesn't save", async () => {

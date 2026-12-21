@@ -265,6 +265,43 @@ export const configWithQuestions = makeConfig({
   },
 });
 
+/** The id of the answer that a side-by-side pair shows, in configWithSideBySide. */
+export const SIDE_BY_SIDE_MESSAGE_ID = "3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a";
+
+/** The control's answer, which the thread has, and which one of the pair shows. */
+export const CONTROL_ANSWER = "Dr. Patel teaches CS210, on Tuesday and Thursday mornings.";
+
+/** A side-by-side A/B test's pair: the control's answer, and a variant's, unnamed, in a random order. */
+export const sideBySidePair: Contract.PromptChatApiContentChoice = {
+  smarter_message_id: SIDE_BY_SIDE_MESSAGE_ID,
+  kind: "pair",
+  question: "Which answer do you prefer?",
+  options: [
+    { title: "Answer 1", content: "Dr. Patel." },
+    { title: "Answer 2", content: CONTROL_ANSWER },
+  ],
+  min_picks: 0,
+  max_picks: 2,
+  allow_other: false,
+  status: "waiting",
+  answer: null,
+  side_by_side: true,
+};
+
+/** A chat session whose last answer is shown beside a variant's, for the person to pick the one they prefer. */
+export const configWithSideBySide = makeConfig({
+  llmclient: { ...config.llmclient, feedback: { buttons: true, swipe: false } },
+  history: {
+    ...config.history,
+    chat_history: [
+      { role: "assistant", content: "Welcome to Stackademy! How can I help you today?" },
+      { role: "user", content: "Who teaches CS210?" },
+      { role: "assistant", content: CONTROL_ANSWER, smarter_message_id: SIDE_BY_SIDE_MESSAGE_ID },
+    ],
+    content_choices: [{ smarter_content_choice: sideBySidePair }],
+  },
+});
+
 /** The ids of the messages that show the steps of an LLMClient's Interview. */
 export const LISTS_MESSAGE_ID = "5e0c1f9a2b7d4e6f8a1b3c5d7e9f0a2b";
 export const LOOP_MESSAGE_ID = "7a2c4e6f8b0d1f3a5c7e9b1d3f5a7c9e";

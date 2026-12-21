@@ -102,13 +102,19 @@ function ChatThread({
     );
   }
 
+  /** The question of one of the LLM's messages, if it asks one. */
+  function choiceOf(message: ChatMessage) {
+    const messageId = message.originalMessage?.smarter_message_id;
+    return messageId ? choices.find((each) => each.smarter_message_id === messageId) : undefined;
+  }
+
   /**
    * The question that one of the LLM's messages asks, if it does. The LLM's message itself only calls a tool, while the
-   * message of an Interview's step says the question, which then isn't repeated.
+   * message of an Interview's step says the question, which then isn't repeated. A side-by-side pair of answers, an A/B
+   * test's, is shown in place of the message, whose answer is one of the two.
    */
   function messageChoice(message: ChatMessage) {
-    const messageId = message.originalMessage?.smarter_message_id;
-    const choice = messageId ? choices.find((each) => each.smarter_message_id === messageId) : undefined;
+    const choice = choiceOf(message);
     if (!choice) return null;
     return (
       <Message
@@ -124,7 +130,7 @@ function ChatThread({
             feedback={llmclient?.feedback}
             onAnswer={(answer) => onAnswer(choice, answer)}
             disabled={!isReady || isTyping}
-            hideQuestion={typeof message.content === "string" && message.content.trim() !== ""}
+            hideQuestion={!choice.side_by_side && typeof message.content === "string" && message.content.trim() !== ""}
           />
         </Message.CustomContent>
       </Message>
@@ -146,7 +152,8 @@ function ChatThread({
       )}
       {messages.map((message, index) => (
         <Fragment key={index}>
-          {message.display ? (
+          {/* a side-by-side pair shows the message's answer beside another, in its place. */}
+          {message.display && !choiceOf(message)?.side_by_side ? (
             <Message
               className={messageClassName(message)}
               model={{

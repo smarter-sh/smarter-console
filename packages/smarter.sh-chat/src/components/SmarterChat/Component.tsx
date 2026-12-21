@@ -192,7 +192,14 @@ function SmarterChat(props: SmarterChatProps) {
                       assistantAvatarUrl={assistantAvatarUrl}
                       userAvatarUrl={userAvatarUrl}
                       onVote={(messageId, vote) => void feedback.saveVote(messageId, vote, prompt.switchUser)}
-                      onAnswer={(choice, answer) => void prompt.answerChoice(choice, answer)}
+                      onAnswer={(choice, answer) => {
+                        // a side-by-side pair's pick is feedback, which starts no prompt.
+                        if (choice.side_by_side) {
+                          void feedback.savePick(choice, answer, thread.replaceChoice, prompt.switchUser);
+                        } else {
+                          void prompt.answerChoice(choice, answer);
+                        }
+                      }}
                       onDecision={(decision) => void prompt.answerConfirmation(decision)}
                     />
                   </MessageList>

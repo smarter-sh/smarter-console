@@ -600,6 +600,36 @@ export async function fetchProviderRequest(
 }
 
 /**
+ * Saves a person's pick of one of the two answers of a side-by-side pair, both, or neither, which is final. The pair
+ * is an A/B test's: see ContentChoice's side_by_side. Returns the pair, with the pick.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is: nobody else's pick is sent.
+ */
+export async function sendPick(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  answer: ContentChoiceAnswer,
+  user: string | null = null,
+): Promise<ContentChoice> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const body: Contract.PromptChatApiPickRequest = { session_key: sessionKey, smarter_content_choice_answer: answer };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "feedback/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
+  const data = json.data as { smarter_content_choice?: unknown } | undefined;
+  if (!isContentChoice(data?.smarter_content_choice)) {
+    throw new SmarterApiError(gettext("The Smarter api returned an incomplete answer."), response.status);
+  }
+  return data.smarter_content_choice;
+}
+
+/**
  * Saves a person's vote on one of the LLM's messages, which replaces their last one. A null vote withdraws it.
  *
  * user is the user whose chat session it is, as fetchPrompt()'s is: nobody else's vote is sent.

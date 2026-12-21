@@ -9,6 +9,7 @@ import {
   diagramHandlers,
   feedbackHandlers,
   questionHandlers,
+  sideBySideHandlers,
   historyHandlers,
   imageHandlers,
   interviewHandlers,
@@ -237,6 +238,16 @@ export const WithInterviewNotes: Story = {
     const canvas = within(canvasElement);
     await canvas.findByText("Smarter asked step lists, a multipleChoice step.");
     await expect(canvasElement.querySelectorAll("section.smarter-message-interview")).toHaveLength(5);
+  },
+};
+
+/** The LLMClient runs a side-by-side A/B test: its last answer is shown beside a variant's, in its place. */
+export const WithSideBySide: Story = {
+  parameters: { msw: { handlers: sideBySideHandlers } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Which answer do you prefer?")).toBeInTheDocument();
+    await expect(canvas.getByRole("group", { name: "Answer 1" })).toBeInTheDocument();
   },
 };
 

@@ -551,6 +551,10 @@ export interface PromptChatApiContentChoice {
    */
   scale?: number | null;
   /**
+   * Whether it is a pair of answers to the person's message, one of which an A/B test's variant wrote. The chat shows it in place of the message, and the person answers it with the feedback api.
+   */
+  side_by_side?: boolean;
+  /**
    * The id of the LLM's message that asked it, which the message has under the same key.
    */
   smarter_message_id: string;
@@ -1357,6 +1361,35 @@ export interface PromptChatApiJournalMetadata2 {
   [k: string]: unknown;
 }
 /**
+ * The variant of the LLMClient's A/B test that answered: the value of a ``smarter_experiment`` key.
+ *
+ * In a split test, it is the variant that answers the session. In a side-by-side test, it is the variant that wrote
+ * the second answer of the pair that the response shows, if it shows one. The chat doesn't show it. It is in the
+ * response so that the journal records which settings wrote each answer.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiExperimentVariant".
+ */
+export interface PromptChatApiExperimentVariant {
+  /**
+   * The name of the A/B test, the manifest's spec.config.experiment.name.
+   */
+  experiment: string;
+  /**
+   * The model that wrote the variant's answer.
+   */
+  model?: string | null;
+  /**
+   * The temperature of the variant's request.
+   */
+  temperature?: number | null;
+  /**
+   * 'a', the LLMClient's own settings, or the name of one of the variants.
+   */
+  variant: string;
+  [k: string]: unknown;
+}
+/**
  * @deprecated
  * The parsed body of a failed prompt, version 1.
  *
@@ -1395,7 +1428,7 @@ export interface PromptChatApiFeedbackRequest {
   [k: string]: unknown;
 }
 /**
- * The feedback api's response: the vote, as it was saved.
+ * The feedback api's response: the vote, as it was saved, or the side-by-side pair, with the person's pick.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiFeedbackResponse".
@@ -1405,7 +1438,7 @@ export interface PromptChatApiFeedbackResponse {
    * The api version, e.g. "smarter.sh/v1".
    */
   api: string;
-  data: PromptChatApiSmarterFeedback;
+  data: PromptChatApiSmarterFeedback | PromptChatApiSmarterContentChoice;
   metadata?: PromptChatApiJournalMetadata3;
   [k: string]: unknown;
 }
@@ -1440,6 +1473,42 @@ export interface PromptChatApiLambdaResponseV1 {
   };
   isBase64Encoded?: boolean;
   statusCode: number;
+  [k: string]: unknown;
+}
+/**
+ * The feedback api's request body for a side-by-side pair: the person's pick of one of its two answers, both, or.
+ *
+ * neither, which is final.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiPickRequest".
+ */
+export interface PromptChatApiPickRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  smarter_content_choice_answer: PromptChatApiContentChoiceAnswer1;
+  [k: string]: unknown;
+}
+/**
+ * A person's answer to a question that the LLM asked: the value of a ``smarter_content_choice_answer`` key.
+ */
+export interface PromptChatApiContentChoiceAnswer1 {
+  /**
+   * The answer that the person wrote themselves, if the question allows one. The prompt's message must contain it, because that is where the LLM reads it.
+   */
+  other?: string;
+  /**
+   * The numbers of the options that the person picked, from 1. For a pair, both are [1, 2], and neither is an empty list.
+   *
+   * @maxItems 10
+   */
+  picks: number[];
+  /**
+   * The id of the LLM's message that asked the question.
+   */
+  smarter_message_id: string;
   [k: string]: unknown;
 }
 /**
@@ -1527,6 +1596,10 @@ export interface PromptChatApiPromptResult {
    * The question that the LLM asks instead of a reply, if the client lists content-choices in its X-Smarter-Capabilities header, and the LLMClient's manifest turns such questions on, or the step of the LLMClient's Interview that waits. The session's next prompt answers it.
    */
   smarter_content_choice?: PromptChatApiContentChoice | null;
+  /**
+   * The variant of the LLMClient's split A/B test that answered, if the session is part of one.
+   */
+  smarter_experiment?: PromptChatApiExperimentVariant | null;
   /**
    * How far the person is through the LLMClient's Interview, if it has one and the chat started it.
    */

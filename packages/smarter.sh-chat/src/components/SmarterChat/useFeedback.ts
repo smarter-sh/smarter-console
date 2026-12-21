@@ -1,10 +1,13 @@
-/** The person's likes and dislikes of the LLM's messages. See components/MessageFeedback. */
+/**
+ * The person's likes and dislikes of the LLM's messages, and their picks of side-by-side pairs, which the feedback api
+ * saves. See components/MessageFeedback and components/ContentChoice.
+ */
 import { useState } from "react";
 
 import { loggerPrefix } from "@/const";
-import { sendFeedback } from "@/lib/api";
+import { sendFeedback, sendPick } from "@/lib/api";
 import { UserChangedError } from "@/lib/userToken";
-import type { ChatConfig, FeedbackVote } from "@/types";
+import type { ChatConfig, ContentChoice, ContentChoiceAnswer, FeedbackVote } from "@/types";
 import type { Configuration } from "@/components/SmarterChat/useConfiguration";
 
 export function useFeedback({ apiUrl, config, cookies, context, sessionUser }: Configuration) {
@@ -46,7 +49,34 @@ export function useFeedback({ apiUrl, config, cookies, context, sessionUser }: C
     }
   }
 
-  return { votes, savingVote, failedVote, restore, saveVote };
+  /**
+   * Saves the person's pick of one of a side-by-side pair's answers, both, or neither, and passes the pair, with the
+   * pick, to onPicked. If the page's user has changed, the pair isn't theirs, and onUserChanged is called instead.
+   */
+  async function savePick(
+    choice: ContentChoice,
+    answer: ContentChoiceAnswer,
+    onPicked: (picked: ContentChoice) => void,
+    onUserChanged: () => Promise<void>,
+  ) {
+    if (!config || savingVote) return;
+    setSavingVote(choice.smarter_message_id);
+    setFailedVote(null);
+    try {
+      onPicked(await sendPick(apiUrl, cookies, context, config, answer, sessionUser()));
+    } catch (error) {
+      if (error instanceof UserChangedError) {
+        await onUserChanged();
+        return;
+      }
+      console.error(`${loggerPrefix} Saving a pick failed:`, error);
+      setFailedVote(choice.smarter_message_id);
+    } finally {
+      setSavingVote(null);
+    }
+  }
+
+  return { votes, savingVote, failedVote, restore, saveVote, savePick };
 }
 
 export type Feedback = ReturnType<typeof useFeedback>;

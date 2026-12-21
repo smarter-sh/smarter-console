@@ -369,6 +369,10 @@ msgstr "Aumenta defaultMaxTokens en el manifiesto del LLMClient."
 msgid "The Smarter api returned an incomplete provider request."
 msgstr "La api de Smarter devolvió una solicitud al proveedor incompleta."
 
+#: src/lib/api.ts
+msgid "The Smarter api returned an incomplete answer."
+msgstr "La api de Smarter devolvió una respuesta incompleta."
+
 #. Translators: %(verb)s is a made-up English verb, e.g. "flabberjabber", and %(noun)s a silly English noun, e.g. "doohickey", sometimes after a scientific English adjective, e.g. "quantum doohickey". None of them is translated. Every noun and adjective starts with a consonant other than "h".
 #: src/lib/banter.ts
 msgid "Hang on while I %(verb)s the %(noun)s…"

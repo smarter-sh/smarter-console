@@ -12,6 +12,7 @@ import {
   apiErrorResponse,
   config,
   configWithFeedback,
+  configWithSideBySide,
   configWithInterview,
   configWithInterviewNotes,
   configWithQuestions,
@@ -27,6 +28,7 @@ import {
   promptEventStream,
   promptResponse,
   providerRequestResponse,
+  sideBySidePair,
 } from "./fixtures";
 
 const eventStreamHeaders = { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };
@@ -134,6 +136,18 @@ export const feedbackHandlers = [
   http.post(FEEDBACK_URL, async ({ request }) => {
     const body = (await request.json()) as Contract.PromptChatApiFeedbackRequest;
     return HttpResponse.json(feedbackResponse(body.smarter_feedback));
+  }),
+];
+
+/** A chat session whose last answer is shown beside a variant's, as a side-by-side A/B test's pair. */
+export const sideBySideHandlers = [
+  configHandler(configWithSideBySide),
+  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
+  http.post(FEEDBACK_URL, async ({ request }) => {
+    const body = (await request.json()) as Contract.PromptChatApiPickRequest;
+    const answer = body.smarter_content_choice_answer;
+    const picked = { ...sideBySidePair, status: "answered" as const, answer };
+    return HttpResponse.json({ data: { smarter_content_choice: picked } });
   }),
 ];
 

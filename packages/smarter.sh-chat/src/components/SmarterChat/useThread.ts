@@ -80,6 +80,13 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     setMessages((previous) => toggleMetadataMessages(previous, show, MetadataRolesEnum));
   };
 
+  /** Replaces a question with the same one, as the platform returned it, e.g. once the person answered it. */
+  const replaceChoice = (choice: ContentChoice) => {
+    setChoices((previous) =>
+      previous.map((each) => (each.smarter_message_id === choice.smarter_message_id ? choice : each)),
+    );
+  };
+
   return {
     messages,
     setMessages,
@@ -91,6 +98,7 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     setConfirmation,
     choices,
     setChoices,
+    replaceChoice,
     interview,
     setInterview,
     restore,
