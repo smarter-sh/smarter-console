@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.12.0](https://github.com/smarter-sh/smarter-console/compare/v1.11.0...v1.12.0) (2026-12-21)
+
+### Features
+
+* **chat:** add profile consent and a forget me button ([74d0892](https://github.com/smarter-sh/smarter-console/commit/74d089248a0e097fc28e6343b31ecb879b9ff544))
+
 ## [1.11.0](https://github.com/smarter-sh/smarter-console/compare/v1.10.4...v1.11.0) (2026-12-21)
 
 ### Features
