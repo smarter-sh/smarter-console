@@ -108,8 +108,14 @@ export function makeRun(id: number, overrides: Partial<InterviewRun> = {}): Inte
     maxScore: null,
     passed: null,
     answers: [
-      { step: "pizzas", question: "Which pizzas would you like?", picks: ["Margherita"], other: "" },
-      { step: "address", question: "Where should we deliver it?", picks: [], other: "1 Example Street" },
+      { step: "pizzas", question: "Which pizzas would you like?", picks: ["Margherita"], other: "", value: "" },
+      {
+        step: "address",
+        question: "Where should we deliver it?",
+        picks: [],
+        other: "1 Example Street",
+        value: "1 Example Street, Springfield, IL 62701, US",
+      },
     ],
     orderTotal: 12.5,
     route: "",

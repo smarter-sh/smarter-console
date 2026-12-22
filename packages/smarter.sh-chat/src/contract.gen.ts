@@ -1094,7 +1094,7 @@ export interface PromptChatApiPluginMeta {
   /**
    * PluginMeta.plugin_class.
    */
-  plugin_class: "api" | "skill" | "sql" | "static" | "websearch" | "imagesearch";
+  plugin_class: "static" | "api" | "skill" | "sql" | "websearch" | "imagesearch" | "filelibrary";
   /**
    * MetaDataModel.tags, by name.
    */
@@ -1367,7 +1367,7 @@ export interface PromptChatApiPluginMeta1 {
   /**
    * PluginMeta.plugin_class.
    */
-  plugin_class: "api" | "skill" | "sql" | "static" | "websearch" | "imagesearch";
+  plugin_class: "static" | "api" | "skill" | "sql" | "websearch" | "imagesearch" | "filelibrary";
   /**
    * MetaDataModel.tags, by name.
    */

@@ -29,6 +29,7 @@ export const PLUGIN_KINDS = [
   "SqlPlugin",
   "WebsearchPlugin",
   "ImageSearchPlugin",
+  "FileLibraryPlugin",
 ];
 
 /**

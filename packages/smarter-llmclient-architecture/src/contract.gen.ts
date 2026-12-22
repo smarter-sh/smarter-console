@@ -57,9 +57,9 @@ export interface LLMClientArchitectureLinks {
 /**
  * A resource in a dependency tree: the resource, and, recursively, every resource that it uses.
  *
- * It is the opposite direction of :class:`SAMDependency`, which lists the resources that depend
- * on a resource. An LLMClient's tree has its Provider, its plugins, their Connections, and those
- * Connections' Secrets. See :meth:`smarter.lib.manifest.broker.AbstractBroker.dependency_tree`.
+ * It is the opposite direction of :class:`smarter.lib.manifest.models.SAMDependency`, which lists the resources
+ * that depend on a resource. An LLMClient's tree has its Provider, its plugins, their Connections, and those
+ * Connections' Secrets. See :func:`smarter.apps.dashboard.dependency_tree.dependency_tree`.
  *
  * A resource that the user may not read keeps its kind and record locator, so that the tree still
  * shows that something is there, but not its name, owner or urls, or what it uses in turn.
@@ -105,7 +105,7 @@ export interface SAMDependencyTreeNode {
    */
   children: SAMDependencyTreeNode[];
   /**
-   * detailUrl[String]: The path of the api of the resource's detail in the web console: its manifest, the resources that it uses and those that use it. See smarter.apps.dashboard.resource_detail.resource_detail_url(). None if the user may not read it, or on a public page. Read only.
+   * detailUrl[String]: The path of the api of the resource's detail in the web console: its manifest, the resources that it uses and those that use it. See smarter.apps.dashboard.console_pages.resource_detail_url(). None if the user may not read it, or on a public page. Read only.
    */
   detailUrl: string | null;
   /**

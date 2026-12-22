@@ -56,7 +56,8 @@ export type SqlData = {
   limit: number;
 };
 
-type LLMToolClass = "static" | "sql" | "api";
+/** A plugin's class: the backend's SAMPluginClasses, e.g. "filelibrary" for a FileLibraryPlugin. */
+type LLMToolClass = "static" | "api" | "skill" | "sql" | "websearch" | "imagesearch" | "filelibrary";
 
 type LLMToolSelector = {
   directive: "always" | "search_terms";

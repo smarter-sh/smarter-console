@@ -300,6 +300,10 @@ export interface InterviewRunAnswer {
    */
   question: string;
   step: string;
+  /**
+   * A field's typed value, as text: an address on one line, sorted into its parts by the LLM, or a date and time as ISO 8601 with its offset from UTC. Empty for any other answer.
+   */
+  value: string;
 }
 /**
  * A page of an Interview's runs, newest first.
