@@ -1,6 +1,6 @@
 /**
  * The contract between Smarter Chat and the Smarter backend: contract/chat-contract.schema.json, which
- * the backend generates from its Pydantic models (smarter.apps.prompt.contract.models).
+ * the backend generates from its Pydantic models (smarter.apps.backoffice.prompt.contract.models).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that
@@ -40,7 +40,8 @@ import {
   promptQuestionResponse,
   promptResponse,
   promptResponseV1,
-  providerRequestResponse,
+  providerRequest,
+  workbenchPromptResponse,
 } from "@/mocks/fixtures";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -121,8 +122,9 @@ describe("the test fixtures match the contract", () => {
     expect(errors("PromptChatApiFeedbackResponse", response)).toEqual([]);
   });
 
-  it("provider requests", () => {
-    expect(errors("PromptChatApiProviderRequestResponse", providerRequestResponse())).toEqual([]);
+  it("a workbench prompt's provider request", () => {
+    expect(errors("PromptChatApiPromptResponse", workbenchPromptResponse())).toEqual([]);
+    expect(errors("PromptChatApiProviderRequest", providerRequest())).toEqual([]);
   });
 
   it("rejects a response that breaks the contract", () => {

@@ -8,7 +8,6 @@ import {
   CONFIG_URL,
   FEEDBACK_URL,
   PROMPT_URL,
-  PROVIDER_REQUEST_URL,
   apiErrorResponse,
   config,
   configWithFeedback,
@@ -28,7 +27,6 @@ import {
   promptErrorResponse,
   promptEventStream,
   promptResponse,
-  providerRequestResponse,
   sideBySidePair,
 } from "./fixtures";
 
@@ -42,21 +40,13 @@ function configHandler(chatConfig: ChatConfig) {
   });
 }
 
-/** The provider request api, which sandbox mode's download button calls. */
-const providerRequestHandler = http.post(PROVIDER_REQUEST_URL, () => HttpResponse.json(providerRequestResponse()));
-
 /** A new chat session, whose prompts succeed. */
-export const chatHandlers = [
-  configHandler(config),
-  http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
-  providerRequestHandler,
-];
+export const chatHandlers = [configHandler(config), http.post(PROMPT_URL, () => HttpResponse.json(promptResponse()))];
 
 /** A chat session in progress. */
 export const historyHandlers = [
   configHandler(configWithHistory),
   http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())),
-  providerRequestHandler,
 ];
 
 /** The LLM provider rejects the prompt. */

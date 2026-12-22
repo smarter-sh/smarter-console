@@ -13,6 +13,7 @@ import type {
   ChatMessage,
   ContentChoice,
   InterviewProgress,
+  ProviderRequest,
   SmarterChatProps,
   ToolConfirmation as ToolConfirmationType,
 } from "@/types";
@@ -42,6 +43,9 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
   const [choices, setChoices] = useState<ContentChoice[]>([]);
   // how far the person is through the LLMClient's Interview, a survey or a quiz, if the session started one.
   const [interview, setInterview] = useState<InterviewProgress | null>(null);
+  // the conversation, as the request body that Smarter sent to the LLM provider for the latest prompt, which sandbox
+  // mode downloads. The workbench's prompts return it.
+  const [providerRequest, setProviderRequest] = useState<ProviderRequest | null>(null);
 
   // the page follows the mode.
   useEffect(() => {
@@ -64,6 +68,7 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     setChoices(choicesOf(config));
     // a run that the person left resumes where it was: its step that waits is among the choices.
     setInterview(interviewOf(config));
+    setProviderRequest(null);
     return thread;
   };
 
@@ -101,6 +106,8 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     replaceChoice,
     interview,
     setInterview,
+    providerRequest,
+    setProviderRequest,
     restore,
     addError,
   };

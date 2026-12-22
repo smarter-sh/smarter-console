@@ -2,7 +2,7 @@
  * Types for Smarter Chat: its props, its messages, and the data that the Smarter api returns.
  *
  * The api's types are generated from the contract's JSON Schema (contract/chat-contract.schema.json,
- * which the Smarter backend generates from smarter.apps.prompt.contract.models) into contract.gen.ts.
+ * which the Smarter backend generates from smarter.apps.backoffice.prompt.contract.models) into contract.gen.ts.
  * They describe the fields that Smarter Chat reads. The api returns more, which onConfig passes on as is.
  */
 import type { ReactNode } from "react";
@@ -46,7 +46,7 @@ export type ChatHistory = Contract.PromptChatApiHistory;
 
 /**
  * The chat session's conversation, as the request body that Smarter sends to the LLM provider, without Smarter's own
- * messages and fields. See fetchProviderRequest() in lib/api.ts.
+ * messages and fields. A workbench prompt's result includes it: see PromptResult in lib/api.ts.
  */
 export type ProviderRequest = Contract.PromptChatApiProviderRequest;
 

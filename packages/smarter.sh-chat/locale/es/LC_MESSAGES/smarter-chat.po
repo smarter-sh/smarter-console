@@ -447,10 +447,6 @@ msgid "Raise defaultMaxTokens in the LLMClient's manifest."
 msgstr "Aumenta defaultMaxTokens en el manifiesto del LLMClient."
 
 #: src/lib/api.ts
-msgid "The Smarter api returned an incomplete provider request."
-msgstr "La api de Smarter devolvió una solicitud al proveedor incompleta."
-
-#: src/lib/api.ts
 msgid "The Smarter api returned an incomplete answer."
 msgstr "La api de Smarter devolvió una respuesta incompleta."
 

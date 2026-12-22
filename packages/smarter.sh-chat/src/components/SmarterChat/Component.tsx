@@ -68,7 +68,7 @@
  * - useFeedback.ts: the likes and dislikes.
  * - useChatSession.ts: starting, restoring and leaving a session.
  * - usePrompt.ts: sending prompts, and their progress.
- * - useProviderRequest.ts: the download of the LLM provider's request.
+ * - useProviderRequest.ts: the download of the latest prompt's request to the LLM provider.
  * - useChatElement.ts: what the chat does to its own element, e.g. the clicks on the messages' buttons.
  * - ChatHeader.tsx and ChatThread.tsx: what is displayed.
  */
@@ -118,7 +118,7 @@ function SmarterChat(props: SmarterChatProps) {
   const forgetMe = useForgetMe(configuration, thread.addError);
   const { configError, startChat, startNewChat } = useChatSession({ configuration, thread, feedback, onNewChat });
   const prompt = usePrompt({ configuration, thread, startChat, streamProgress, verbose });
-  const { isDownloading, downloadProviderRequest } = useProviderRequest(configuration, thread.addError);
+  const { hasProviderRequest, downloadProviderRequest } = useProviderRequest(configuration, thread);
   const { chatAppRef, brokenImages } = useChatElement(activeLanguage, thread);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { config } = configuration;
@@ -173,8 +173,8 @@ function SmarterChat(props: SmarterChatProps) {
                     toggleMetadata={toggleMetadata}
                     showMetadata={thread.showMetadata}
                     onMode={thread.setMode}
-                    canDownload={isReady && !isTyping && !isDownloading}
-                    onDownload={() => void downloadProviderRequest()}
+                    canDownload={isReady && !isTyping && hasProviderRequest}
+                    onDownload={downloadProviderRequest}
                     onNewChat={startNewChat}
                     headerActions={headerActions}
                     interview={thread.interview}

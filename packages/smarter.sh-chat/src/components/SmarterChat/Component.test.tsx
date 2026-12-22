@@ -10,7 +10,6 @@ import {
   LIKED_MESSAGE_ID,
   NEW_MESSAGE_ID,
   PROMPT_URL,
-  PROVIDER_REQUEST_URL,
   SESSION_KEY,
   config,
   configWithCode,
@@ -38,7 +37,8 @@ import {
   apiErrorResponse,
   promptResponse,
   props,
-  providerRequestResponse,
+  providerRequest,
+  workbenchPromptResponse,
 } from "@/mocks/fixtures";
 import {
   chatHandlers,
@@ -302,7 +302,7 @@ describe("SmarterChat", () => {
     expect(expand).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("sends the thread with the user's message, and adds the response's messages", async () => {
+  it("sends the user's message, and adds the response's messages", async () => {
     let body: { session_key: string; messages: { role: string; content: string }[] } | undefined;
     server.use(
       http.post(CONFIG_URL, () => HttpResponse.json({ data: config })),
@@ -320,8 +320,7 @@ describe("SmarterChat", () => {
     expect(await screen.findByText("We offer CS210 Artificial Intelligence, for $700.00.")).toBeInTheDocument();
     expect(screen.getByText("Smarter selected the stackademy_sql plugin.")).toBeInTheDocument();
     expect(body?.session_key).toBe(SESSION_KEY);
-    expect(body?.messages.map((message) => message.role)).toEqual(["system", "assistant", "assistant", "user"]);
-    expect(body?.messages.at(-1)?.content).toBe("Any courses on AI?");
+    expect(body?.messages).toEqual([{ role: "user", content: "Any courses on AI?" }]);
   });
 
   it("asks the user to allow an MCP tool call that the prompt paused for, and continues it with the answer", async () => {
@@ -553,8 +552,11 @@ describe("SmarterChat", () => {
     expect(screen.getByRole("button", { name: "Production" })).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("downloads the LLM provider request, in sandbox mode only", async () => {
-    server.use(...chatHandlers);
+  it("downloads the latest prompt's LLM provider request, in sandbox mode only", async () => {
+    server.use(
+      http.post(PROMPT_URL, () => HttpResponse.json(workbenchPromptResponse())),
+      ...chatHandlers,
+    );
     const saved: { href: string; download: string }[] = [];
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
       saved.push({ href: this.href, download: this.download });
@@ -568,14 +570,20 @@ describe("SmarterChat", () => {
     const user = userEvent.setup();
     render(<SmarterChat {...props} />);
     await screen.findByText(WELCOME);
+    // there is none before the session's first prompt.
+    expect(screen.getByRole("button", { name: "Download the LLM provider request" })).toBeDisabled();
 
+    await send(user, "Do you offer any courses on AI?");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Download the LLM provider request" })).toBeEnabled(),
+    );
     await user.click(screen.getByRole("button", { name: "Download the LLM provider request" }));
     await waitFor(() =>
       expect(saved).toEqual([
         { href: "blob:http://localhost/request", download: `${config.llmclient.name}-request.json` },
       ]),
     );
-    expect(JSON.parse((await blob?.text()) ?? "")).toEqual(providerRequestResponse().data);
+    expect(JSON.parse((await blob?.text()) ?? "")).toEqual(providerRequest());
 
     await user.click(screen.getByRole("button", { name: "Production" }));
     expect(screen.queryByRole("button", { name: "Download the LLM provider request" })).not.toBeInTheDocument();
@@ -592,19 +600,12 @@ describe("SmarterChat", () => {
       sessionKeys[name] = new URL(request.url).searchParams.get("session_key");
     };
     server.use(
-      http.post(PROVIDER_REQUEST_URL, ({ request }) => {
-        record("download")(request);
-        return HttpResponse.json(providerRequestResponse());
-      }),
       http.post(PROMPT_URL, ({ request }) => {
         record("prompt")(request);
         return HttpResponse.json(promptResponse());
       }),
       ...chatHandlers,
     );
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    URL.createObjectURL = vi.fn(() => "blob:http://localhost/request") as typeof URL.createObjectURL;
-    URL.revokeObjectURL = vi.fn();
     const user = userEvent.setup();
     render(<SmarterChat {...props} />);
     await screen.findByText(WELCOME);
@@ -617,8 +618,6 @@ describe("SmarterChat", () => {
 
     await send(user, "Do you offer any courses on AI?");
     await waitFor(() => expect(sessionKeys.prompt).toBe(config.session_key));
-    await user.click(screen.getByRole("button", { name: "Download the LLM provider request" }));
-    await waitFor(() => expect(sessionKeys.download).toBe(config.session_key));
 
     const expired = new Date(0).toUTCString();
     for (const path of ["/", window.location.pathname]) {
@@ -645,16 +644,26 @@ describe("SmarterChat", () => {
     document.cookie = `${props.sessionCookieName}=; path=/; expires=${new Date(0).toUTCString()}`;
   });
 
-  it("displays a failed download of the LLM provider request in the thread", async () => {
+  it("sends only the new message: the platform keeps the session's thread", async () => {
+    const bodies: unknown[] = [];
     server.use(
-      http.post(PROVIDER_REQUEST_URL, () => HttpResponse.json(apiErrorResponse(), { status: 404 })),
+      http.post(PROMPT_URL, async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(promptResponse());
+      }),
       ...chatHandlers,
     );
     const user = userEvent.setup();
     render(<SmarterChat {...props} />);
     await screen.findByText(WELCOME);
-    await user.click(screen.getByRole("button", { name: "Download the LLM provider request" }));
-    expect(await screen.findByText("LLMClient not found.")).toBeInTheDocument();
+    await send(user, "Do you offer any courses on AI?");
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    await send(user, "And on databases?");
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[1]).toEqual({
+      session_key: config.session_key,
+      messages: [{ role: "user", content: "And on databases?" }],
+    });
   });
 
   it("has no download button without the metadata toggle", async () => {

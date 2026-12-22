@@ -7,7 +7,6 @@ import {
   CONFIG_URL,
   FEEDBACK_URL,
   PROMPT_URL,
-  PROVIDER_REQUEST_URL,
   SESSION_KEY,
   apiErrorResponse,
   config,
@@ -21,7 +20,8 @@ import {
   promptEventStream,
   promptResponse,
   promptResponseV1,
-  providerRequestResponse,
+  providerRequest,
+  workbenchPromptResponse,
   responseMessages,
   promptConfirmationResponse,
   toolConfirmation,
@@ -35,7 +35,6 @@ import {
   fetchConfig,
   VERBOSE_PARAMETER,
   fetchPrompt,
-  fetchProviderRequest,
   maxTokensMessage,
   normalizeConfig,
   readEventStream,
@@ -222,65 +221,6 @@ describe("fetchConfig", () => {
   });
 });
 
-describe("fetchProviderRequest", () => {
-  it("returns the chat session's request to the LLM provider", async () => {
-    setCookie(cookies.sessionCookie, SESSION_KEY);
-    let url = "";
-    let body: unknown;
-    server.use(
-      http.post(PROVIDER_REQUEST_URL, async ({ request }) => {
-        url = request.url;
-        body = await request.json();
-        return HttpResponse.json(providerRequestResponse());
-      }),
-    );
-    const result = await fetchProviderRequest(API_URL, cookies, context);
-    expect(result).toEqual(providerRequestResponse().data);
-    expect(new URL(url).searchParams.get("session_key")).toBe(SESSION_KEY);
-    expect(body).toEqual({ session_key: SESSION_KEY });
-  });
-
-  it("sends the configuration's session key when the cookie has none", async () => {
-    setCookie(cookies.sessionCookie, "");
-    let url = "";
-    let body: unknown;
-    server.use(
-      http.post(PROVIDER_REQUEST_URL, async ({ request }) => {
-        url = request.url;
-        body = await request.json();
-        return HttpResponse.json(providerRequestResponse());
-      }),
-    );
-    await fetchProviderRequest(API_URL, cookies, context, config);
-    expect(new URL(url).searchParams.get("session_key")).toBe(config.session_key);
-    expect(body).toEqual({ session_key: config.session_key });
-  });
-
-  it("sends the configuration's session key, not another session's from the cookie", async () => {
-    setCookie(cookies.sessionCookie, OTHER_SESSION_KEY);
-    let url = "";
-    server.use(
-      http.post(PROVIDER_REQUEST_URL, ({ request }) => {
-        url = request.url;
-        return HttpResponse.json(providerRequestResponse());
-      }),
-    );
-    await fetchProviderRequest(API_URL, cookies, context, config);
-    expect(new URL(url).searchParams.get("session_key")).toBe(config.session_key);
-    setCookie(cookies.sessionCookie, "");
-  });
-
-  it("throws the api's error", async () => {
-    server.use(http.post(PROVIDER_REQUEST_URL, () => HttpResponse.json(apiErrorResponse(), { status: 404 })));
-    await expect(fetchProviderRequest(API_URL, cookies, context)).rejects.toThrow("LLMClient not found.");
-  });
-
-  it("throws when the request is incomplete", async () => {
-    server.use(http.post(PROVIDER_REQUEST_URL, () => HttpResponse.json({ data: { model: "gpt-4o-mini" } })));
-    await expect(fetchProviderRequest(API_URL, cookies, context)).rejects.toThrow("incomplete");
-  });
-});
-
 describe("normalizeConfig", () => {
   it("returns a version 2 configuration as is, with the deprecated chatbot alias", () => {
     const normalized = normalizeConfig(JSON.parse(JSON.stringify(config)));
@@ -361,6 +301,21 @@ describe("fetchPrompt", () => {
     const decision = { toolCallId: "call_Xb3k9", decision: "allow" as const };
     await fetchPrompt(config, [], cookies, context, undefined, decision);
     expect(body).toEqual({ session_key: SESSION_KEY, messages: [], confirmation: decision });
+  });
+
+  it("returns the request that a workbench prompt sent to the LLM provider", async () => {
+    server.use(http.post(PROMPT_URL, () => HttpResponse.json(workbenchPromptResponse())));
+    const result = await fetchPrompt(config, [], cookies, context);
+    expect(result.providerRequest).toEqual(providerRequest());
+  });
+
+  it("returns no provider request when the response has none, or one without messages", async () => {
+    server.use(http.post(PROMPT_URL, () => HttpResponse.json(promptResponse())));
+    expect((await fetchPrompt(config, [], cookies, context)).providerRequest).toBeUndefined();
+    const response = promptResponse();
+    const incomplete = { ...response, data: { ...response.data, smarter_provider_request: { model: "gpt-4o-mini" } } };
+    server.use(http.post(PROMPT_URL, () => HttpResponse.json(incomplete)));
+    expect((await fetchPrompt(config, [], cookies, context)).providerRequest).toBeUndefined();
   });
 
   it("ignores a confirmation that is not a tool call", async () => {

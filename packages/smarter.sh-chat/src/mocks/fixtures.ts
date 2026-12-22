@@ -2,7 +2,7 @@
  * Example data for this package's stories and tests: what the Smarter api returns, in version 2 of
  * the contract, and, for the tests of older platforms, in version 1. The configuration is a trimmed
  * copy of a real response of the config api, for the stackademy_sql LLMClient. See
- * smarter.apps.prompt.views.detailviews.prompt_config_view.PromptConfigView.
+ * smarter.apps.backoffice.prompt.views.detailviews.prompt_config_view.PromptConfigView.
  *
  * src/contract.test.ts validates these against contract/chat-contract.schema.json.
  */
@@ -13,7 +13,6 @@ export const API_URL = "http://localhost:9357/workbench/llm-clients/rMTAwMDAwMQx
 export const CONFIG_URL = `${API_URL}config/`;
 export const PROMPT_URL = "http://localhost:9357/api/v1/llm-clients/rMTAwMDAwMQx/prompt/";
 export const FEEDBACK_URL = `${API_URL}feedback/`;
-export const PROVIDER_REQUEST_URL = `${API_URL}provider-request/`;
 export const SESSION_KEY = "e019a5c1cb2c1cb87992d2d03bccaf44c9d98406b46de5516a4fa03650038ac8";
 
 /** The props of the chat in sandbox mode, as the web console's workbench renders it. */
@@ -569,6 +568,12 @@ export function promptResponse(
   };
 }
 
+/** The prompt api's response, version 2, in the web console's workbench: with the request sent to the LLM provider. */
+export function workbenchPromptResponse(messages: ApiMessage[] = responseMessages) {
+  const response = promptResponse(messages);
+  return { ...response, data: { ...response.data, smarter_provider_request: providerRequest() } };
+}
+
 /** An MCP tool call that waits for the user to allow or deny it. */
 export const toolConfirmation: Contract.PromptChatApiToolConfirmation = {
   toolCallId: "call_Xb3k9",
@@ -673,50 +678,47 @@ export function promptErrorResponseV1(message = "Incorrect API key provided.", s
 }
 
 /**
- * The provider request api's response: a chat session's conversation, as the request body that Smarter sends to the
- * LLM provider, without Smarter's own messages and fields. See
- * smarter.apps.prompt.views.detailviews.prompt_provider_request_view.PromptProviderRequestView.
+ * A chat session's conversation, as the request body that Smarter sends to the LLM provider, without Smarter's own
+ * messages and fields: a workbench prompt's smarter_provider_request. See
+ * smarter.apps.backoffice.provider.services.text_completion.lib.openai_compatible_harness.request_response.
  */
-export function providerRequestResponse(): { data: Contract.PromptChatApiProviderRequest; api: string } {
+export function providerRequest(): Contract.PromptChatApiProviderRequest {
   return {
-    data: {
-      model: "gpt-4o-mini",
-      temperature: 0.5,
-      max_completion_tokens: 2048,
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "smarter_plugin_0000000001",
-            description: "Stackademy's course catalogue.",
-            parameters: { type: "object", properties: { description: { type: "string" } } },
-          },
-        },
-      ],
-      tool_choice: "auto",
-      messages: [
-        { role: "system", content: "You are a helpful assistant. DO NOT GUESS." },
-        { role: "user", content: "Do you offer any courses on AI?" },
-        {
-          role: "assistant",
-          tool_calls: [
-            {
-              id: "call_1",
-              type: "function",
-              function: { name: "smarter_plugin_0000000001", arguments: '{"description":"AI"}' },
-            },
-          ],
-        },
-        {
-          role: "tool",
+    model: "gpt-4o-mini",
+    temperature: 0.5,
+    max_completion_tokens: 2048,
+    tools: [
+      {
+        type: "function",
+        function: {
           name: "smarter_plugin_0000000001",
-          tool_call_id: "call_1",
-          content: '[{"course_code": "CS210"}]',
+          description: "Stackademy's course catalogue.",
+          parameters: { type: "object", properties: { description: { type: "string" } } },
         },
-        { role: "assistant", content: "Yes: CS210, Artificial Intelligence." },
-      ],
-    },
-    ...ENVELOPE,
+      },
+    ],
+    tool_choice: "auto",
+    messages: [
+      { role: "system", content: "You are a helpful assistant. DO NOT GUESS." },
+      { role: "user", content: "Do you offer any courses on AI?" },
+      {
+        role: "assistant",
+        tool_calls: [
+          {
+            id: "call_1",
+            type: "function",
+            function: { name: "smarter_plugin_0000000001", arguments: '{"description":"AI"}' },
+          },
+        ],
+      },
+      {
+        role: "tool",
+        name: "smarter_plugin_0000000001",
+        tool_call_id: "call_1",
+        content: '[{"course_code": "CS210"}]',
+      },
+      { role: "assistant", content: "Yes: CS210, Artificial Intelligence." },
+    ],
   };
 }
 

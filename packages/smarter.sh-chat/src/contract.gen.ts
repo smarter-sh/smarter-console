@@ -10,7 +10,7 @@
 export type JsonValue = unknown;
 
 /**
- * The requests and responses of the Smarter Chat configuration and prompt apis, versions 1 and 2. Generated from smarter.apps.prompt.contract.models; do not edit.
+ * The requests and responses of the Smarter Chat configuration and prompt apis, versions 1 and 2. Generated from smarter.apps.backoffice.prompt.contract.models; do not edit.
  */
 export interface SmarterChatAPIContract {
   [k: string]: unknown;
@@ -203,7 +203,7 @@ export interface PromptChatApiStyles {
  * A section of the LLMClient's styles: the colors of one of chatscope's components.
  *
  * A section has only the settings that its component has, in the manifest's
- * ``spec.config.styles``. See :mod:`smarter.apps.llmclient.manifest.models.llmclient.styles`.
+ * ``spec.config.styles``. See :mod:`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.styles`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiStyleSection".
@@ -490,7 +490,7 @@ export interface PromptChatApiExtensionList {
   [k: string]: unknown;
 }
 /**
- * An extension of the LLMClient: a :class:`smarter.apps.llmclient.models.LLMClientExtensions`.
+ * An extension of the LLMClient: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientExtensions`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiLLMClientExtension".
@@ -771,7 +771,7 @@ export interface PromptChatApiInterviewProgress {
   [k: string]: unknown;
 }
 /**
- * A request to the LLMClient's prompt api: a :class:`smarter.apps.llmclient.models.LLMClientRequests`.
+ * A request to the LLMClient's prompt api: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientRequests`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiLLMClientRequest".
@@ -846,7 +846,7 @@ export interface PromptChatApiToolDecision {
   [k: string]: unknown;
 }
 /**
- * A plugin selector's activation: a :class:`smarter.apps.llmtool.models.PluginSelectorHistory`.
+ * A plugin selector's activation: a :class:`smarter.apps.backoffice.llmtool.models.PluginSelectorHistory`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiPluginSelection".
@@ -882,7 +882,7 @@ export interface PromptChatApiPluginSelection {
   updated_at?: string | null;
 }
 /**
- * A plugin that the chat session used: a :class:`smarter.apps.prompt.models.PromptPluginUsage`.
+ * A plugin that the chat session used: a :class:`smarter.apps.backoffice.prompt.models.PromptPluginUsage`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiPromptPluginUsage".
@@ -914,7 +914,7 @@ export interface PromptChatApiPromptPluginUsage {
   updated_at?: string | null;
 }
 /**
- * A tool call of the chat session: a :class:`smarter.apps.prompt.models.PromptToolCall`.
+ * A tool call of the chat session: a :class:`smarter.apps.backoffice.prompt.models.PromptToolCall`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiPromptToolCall".
@@ -1041,7 +1041,7 @@ export interface PromptChatApiPluginList {
   [k: string]: unknown;
 }
 /**
- * A plugin of the LLMClient: a :class:`smarter.apps.llmclient.models.LLMClientPlugin`.
+ * A plugin of the LLMClient: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientPlugin`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiLLMClientPlugin".
@@ -1334,7 +1334,7 @@ export interface PromptChatApiLLMClientPluginV1 {
   updated_at?: string | null;
 }
 /**
- * A plugin's metadata: a :class:`smarter.apps.llmtool.models.PluginMeta`.
+ * A plugin's metadata: a :class:`smarter.apps.backoffice.llmtool.models.PluginMeta`.
  *
  * Its owner is left out: the configuration never includes a user's profile.
  *
@@ -1730,6 +1730,10 @@ export interface PromptChatApiPromptResult {
    */
   smarter_interview?: PromptChatApiInterviewProgress | null;
   /**
+   * The conversation, after this prompt, as the request body that Smarter sends to the LLM provider. In the web console's workbench only.
+   */
+  smarter_provider_request?: PromptChatApiProviderRequest | null;
+  /**
    * The prompt's http status: 200, or the LLM provider's error status.
    */
   status: number;
@@ -1770,61 +1774,16 @@ export interface PromptChatApiToolConfirmation {
   [k: string]: unknown;
 }
 /**
- * The journal's record of a request, which every journaled response carries.
- */
-export interface PromptChatApiJournalMetadata4 {
-  /**
-   * The journal's command, e.g. prompt.
-   */
-  command?: string | null;
-  /**
-   * The journal's thing, e.g. LLMClient.
-   */
-  thing?: string | null;
-  [k: string]: unknown;
-}
-/**
- * @deprecated
- * The prompt api's response, version 1.
- *
- * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
- * via the `definition` "PromptChatApiPromptResponseV1".
- */
-export interface PromptChatApiPromptResponseV1 {
-  /**
-   * The api version, e.g. "smarter.sh/v1".
-   */
-  api: string;
-  data: PromptChatApiLambdaResponseV1;
-  metadata?: PromptChatApiJournalMetadata5;
-  [k: string]: unknown;
-}
-/**
- * The journal's record of a request, which every journaled response carries.
- */
-export interface PromptChatApiJournalMetadata5 {
-  /**
-   * The journal's command, e.g. prompt.
-   */
-  command?: string | null;
-  /**
-   * The journal's thing, e.g. LLMClient.
-   */
-  thing?: string | null;
-  [k: string]: unknown;
-}
-/**
  * The chat session's conversation, as the request body that Smarter sends to the LLM provider.
  *
  * It is a request to an OpenAI-compatible ``v1/chat/completions`` api, without any of Smarter's own
  * content: no ``smarter`` or ``smarter_error`` messages, no ``smarter_*`` fields, no api url or key.
  * It can be sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole
  * conversation, including the latest answer, so that a prompt engineer can add the next user
- * message. Its model, temperature, token limit and tools are those of the session's latest
- * prompt, or the LLMClient's, before its first prompt.
+ * message. Its model, temperature, token limit and tools are the latest prompt's.
  *
- * The provider request api, ``/api/v1/llm-clients/<hashed_id>/provider-request/``, returns it, to
- * the workbench only. Fields without a value are left out.
+ * A prompt's result includes it, as ``smarter_provider_request``, in the web console's workbench only, whose
+ * Smarter Chat saves it as a JSON file. Fields without a value are left out.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiProviderRequest".
@@ -1859,24 +1818,39 @@ export interface PromptChatApiProviderRequest {
   [k: string]: unknown;
 }
 /**
- * The provider request api's response.
+ * The journal's record of a request, which every journaled response carries.
+ */
+export interface PromptChatApiJournalMetadata4 {
+  /**
+   * The journal's command, e.g. prompt.
+   */
+  command?: string | null;
+  /**
+   * The journal's thing, e.g. LLMClient.
+   */
+  thing?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * @deprecated
+ * The prompt api's response, version 1.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
- * via the `definition` "PromptChatApiProviderRequestResponse".
+ * via the `definition` "PromptChatApiPromptResponseV1".
  */
-export interface PromptChatApiProviderRequestResponse {
+export interface PromptChatApiPromptResponseV1 {
   /**
    * The api version, e.g. "smarter.sh/v1".
    */
   api: string;
-  data: PromptChatApiProviderRequest;
-  metadata?: PromptChatApiJournalMetadata6;
+  data: PromptChatApiLambdaResponseV1;
+  metadata?: PromptChatApiJournalMetadata5;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata6 {
+export interface PromptChatApiJournalMetadata5 {
   /**
    * The journal's command, e.g. prompt.
    */
