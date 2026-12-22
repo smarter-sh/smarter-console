@@ -1,6 +1,6 @@
 /**
  * The console's page, index.html, which Django serves at the console's paths. See
- * smarter.apps.dashboard.views.console_app.
+ * smarter.apps.backoffice.dashboard.views.console_app.
  */
 import fs from "node:fs";
 import path from "node:path";

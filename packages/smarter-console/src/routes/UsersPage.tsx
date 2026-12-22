@@ -1,7 +1,7 @@
 /**
  * /account/users: a user's details, for staff and superusers. It opens the signed-in user, who can change themselves,
  * search for another user of the accounts that they administer, or go on to add a new one. The api decides who may
- * change whom. See smarter.apps.account.api.web.user_editor.
+ * change whom. See smarter.apps.core.account.api.web.user_editor.
  */
 import { gettext, WorkbenchHelp } from "@smarter/common";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

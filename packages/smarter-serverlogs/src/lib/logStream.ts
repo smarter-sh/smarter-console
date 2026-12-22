@@ -3,7 +3,7 @@
  *
  * The stream is the one that the Smarter web console's terminal reads: its first event is a "bulk"
  * event with the recent history, and each later event is one log record, as JSON. See
- * smarter.apps.dashboard.views.terminal_emulator.api.streams.stream_user_logs.
+ * smarter.apps.backoffice.dashboard.views.terminal_emulator.api.streams.stream_user_logs.
  *
  * The stream sends the records at or above its "level" query parameter, or, without it, at or above
  * the server's log level, smarter_settings.log_level. Two query parameters narrow it:

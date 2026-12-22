@@ -18,9 +18,9 @@ its header, with a context built from the console's session (`src/lib/userMenu.t
 no build of its own: its `index.html` and `src/main.tsx` are a development page only (`npm run dev`), which
 renders the example context of `src/mocks/fixtures.ts`. See also:
 
-- [smarter.apps.account.api.web.profile_image](../../../smarter/apps/account/api/web/profile_image.py)
-- [smarter.apps.account.api.web.user_profiles](../../../smarter/apps/account/api/web/user_profiles.py)
-  and [smarter.apps.account.profile_selection](../../../smarter/apps/account/profile_selection.py), which
+- [smarter.apps.core.account.api.web.profile_image](../../../smarter/apps/core/account/api/web/profile_image.py)
+- [smarter.apps.core.account.api.web.user_profiles](../../../smarter/apps/core/account/api/web/user_profiles.py)
+  and [smarter.apps.core.account.console.profile_selection](../../../smarter/apps/core/account/console/profile_selection.py), which
   explains how the chosen profile applies to each request
 
 ## Setup

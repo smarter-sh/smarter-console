@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.vectorsearch.serializers.VectorsearchSerializer.
+ * See smarter.apps.backoffice.vectorsearch.serializers.VectorsearchSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

@@ -3,7 +3,7 @@
  *
  * The Budgets reports: every budget that is attached to a resource that the user may see, those that are over a limit
  * now first, and, once one is chosen, its resource's spending in its last billing periods. See
- * smarter.apps.account.reports.budgets in the Smarter backend, which answers both at once.
+ * smarter.apps.core.account.reports.budgets in the Smarter backend, which answers both at once.
  *
  * The console's Reports page renders it for its Budgets subject, and keeps the chosen budget in its query string, by
  * passing choice and onChoose; on its own, it keeps the choice itself.

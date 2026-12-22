@@ -1,5 +1,5 @@
 /**
- * The account reports api: smarter.apps.account.api.web.reports in the Smarter backend. Its answers are the
+ * The account reports api: smarter.apps.core.account.api.web.reports in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * - GET /api/web/account/reports/users/: the user list, banded by account, with the query string's account (a part

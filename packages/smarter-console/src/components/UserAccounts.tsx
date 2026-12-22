@@ -3,7 +3,7 @@
  *
  * The accounts that a user belongs to, on the Users page: each with its name, its number and whether it is active, a
  * button that shows the user's settings there, and one that removes them from it. Below them is a box that adds the user
- * to another. Both are saved at once, not with the form: see smarter.apps.account.api.web.user_accounts.
+ * to another. Both are saved at once, not with the form: see smarter.apps.core.account.api.web.user_accounts.
  *
  * Removing a user from an account deletes what they own in it, so a dialog says first what that is, or why they can't be
  * removed.

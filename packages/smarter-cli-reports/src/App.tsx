@@ -4,7 +4,7 @@
  * The web console's CLI Activity page: how the Smarter api is used through the cli, across every kind of resource.
  * Its Reports tab runs the cli's usage reports (./components/Reports), and its History tab lists the commands one by
  * one (./components/History). The console renders it at /dashboard/cli-activity, which the backend serves
- * (smarter.apps.dashboard.views.cli_activity).
+ * (smarter.apps.backoffice.dashboard.views.cli_activity).
  *
  * Every signed-in user may open it: which commands they see is the backend's decision. An account's admins see their
  * account's, a superuser everyone's, and other users their own.

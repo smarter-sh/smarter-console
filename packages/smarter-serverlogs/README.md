@@ -14,7 +14,7 @@ them.
 ## Integration
 
 - `useLogStream(url)` (`src/lib/logStream.ts`) connects to the server log stream,
-  `smarter.apps.dashboard.views.terminal_emulator.api.streams.stream_user_logs`, as Server-Sent Events, and returns
+  `smarter.apps.backoffice.dashboard.views.terminal_emulator.api.streams.stream_user_logs`, as Server-Sent Events, and returns
   `{ logs, connected, error, clear }`, which are the viewer's props. Its first event is the recent history, and each
   later event is one record.
 - The stream's url narrows it: `logStreamUrlForChat()` to one chat session, as the workbench does, and

@@ -353,6 +353,6 @@
   },
   "$id": "https://smarter.sh/schemas/experiment-report.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The request and response of an LLMClient's A/B test report. Generated from smarter.apps.llmclient.api.web.experiments.contract; do not edit.",
+  "description": "The request and response of an LLMClient's A/B test report. Generated from smarter.apps.frontoffice.llmclient.api.web.experiments.contract; do not edit.",
   "title": "Smarter A/B test report api contract"
 }

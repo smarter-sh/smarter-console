@@ -1,6 +1,6 @@
 /**
  * The contract between the Guardrails reports and the Smarter backend: contract/guardrail-reports.schema.json, which
- * the backend generates from its Pydantic models (smarter.apps.guardrail.api.web.reports.contract).
+ * the backend generates from its Pydantic models (smarter.apps.backoffice.guardrail.api.web.reports.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that the tests can't

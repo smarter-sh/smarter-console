@@ -2,7 +2,7 @@
  * /account/add: creating accounts, for staff and superusers. It is a form for one account. A CSV file, or a
  * spreadsheet's cells, replace it with a column for each of their accounts. The user checks them, and then creates
  * those that can be. The api never changes an existing account, and decides which accounts may be put under which, and
- * share with which. See smarter.apps.account.api.web.new_accounts.
+ * share with which. See smarter.apps.core.account.api.web.new_accounts.
  */
 import { gettext, interpolate, ngettext, WorkbenchHelp } from "@smarter/common";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

@@ -5,7 +5,7 @@ export const projectName = packageJson.name;
 export const projectVersion = packageJson.version;
 export const loggerPrefix = `[${platformName} ${projectName} v${projectVersion}]`;
 
-/** The largest document that the api accepts: smarter.apps.vectorstore.extract.MAX_DOCUMENT_BYTES. */
+/** The largest document that the api accepts: smarter.apps.backoffice.vectorstore.extract.MAX_DOCUMENT_BYTES. */
 export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 
 /**

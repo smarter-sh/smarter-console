@@ -1,5 +1,5 @@
 /**
- * The client of the Extensions api: smarter.apps.llmtool.extension.views.
+ * The client of the Extensions api: smarter.apps.backoffice.llmtool.extension.views.
  *
  * Every endpoint is a POST, relative to the api's root (ConsoleContext.apiUrl). A failure is an
  * ApiError, whose message is the api's {"error": "..."}, meant for the person who tried the action.

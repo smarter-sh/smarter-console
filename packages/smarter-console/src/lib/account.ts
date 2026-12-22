@@ -1,6 +1,6 @@
 /**
  * The console's calls to the account api, /api/web/account/: signing in and out, signing up and activating an
- * account, and resetting a password. See smarter.apps.account.api.web.views.
+ * account, and resetting a password. See smarter.apps.core.account.api.web.views.
  */
 import { gettext } from "@smarter/common";
 
@@ -15,7 +15,7 @@ import type {
 } from "@/contract.gen";
 import { ApiError, getJson, postJson } from "@/lib/api";
 
-/** The console's account api. See smarter.apps.account.api.web.urls. */
+/** The console's account api. See smarter.apps.core.account.api.web.urls. */
 export const ACCOUNT_API = "/api/web/account";
 
 export const accountUrls = {

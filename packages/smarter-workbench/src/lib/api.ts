@@ -1,7 +1,7 @@
 /**
  * The workbench's own requests: the data of the Console's Manifest, Architecture and Deployment tabs, which they
  * fetch when they are first opened. See
- * smarter.apps.prompt.views.detailviews.prompt_manifest_view.LLMClientManifestEditorView,
+ * smarter.apps.backoffice.prompt.views.detailviews.prompt_manifest_view.LLMClientManifestEditorView,
  * prompt_architecture_view.LLMClientArchitectureView and prompt_deployment_view.LLMClientDeploymentView.
  */
 import { gettext, interpolate } from "@smarter/common";

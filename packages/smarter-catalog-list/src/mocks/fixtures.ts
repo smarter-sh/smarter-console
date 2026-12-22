@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.catalog.serializers.CatalogSerializer.
+ * See smarter.apps.frontoffice.catalog.serializers.CatalogSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

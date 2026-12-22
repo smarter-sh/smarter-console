@@ -23,10 +23,10 @@ The Prompt Engineer's Workbench of the Smarter web console, at
   the hashed id and the console's session (`src/lib/workbench.ts` there), and the session's onboarding state for
   the tour. The package has no build of its own: its `index.html` and `src/main.tsx` are a development page only.
 - Django answers the path with the console's page:
-  `smarter.apps.prompt.views.detailviews.prompt_workbench_view.PromptWorkbenchView`, a `ConsoleAppView` (ADR-035)
+  `smarter.apps.backoffice.prompt.views.detailviews.prompt_workbench_view.PromptWorkbenchView`, a `ConsoleAppView` (ADR-035)
   that keeps the url name that `LLMClient.workbench_url` reverses.
 - `LLMClientManifestEditorView`, `LLMClientArchitectureView` and `LLMClientDeploymentView`, under
-  `/api/web/prompt/llm-clients/<hashed_id>/` (`smarter.apps.prompt.api.web.urls`), return the Manifest,
+  `/api/web/prompt/llm-clients/<hashed_id>/` (`smarter.apps.backoffice.prompt.api.web.urls`), return the Manifest,
   Architecture and Deployment tabs' data, as JSON.
 
 ## Development

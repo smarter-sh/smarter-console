@@ -1,6 +1,6 @@
 /**
  * Where the page's manifests come from, besides the user's typing: a file, and a kind's example manifest, from
- * the cli api's example-manifest command (smarter.apps.api.v1.cli.views.example_manifest).
+ * the cli api's example-manifest command (smarter.apps.backoffice.api.v1.cli.views.example_manifest).
  */
 import { dump } from "js-yaml";
 

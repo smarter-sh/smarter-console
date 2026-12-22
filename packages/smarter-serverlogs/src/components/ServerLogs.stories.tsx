@@ -5,7 +5,7 @@ import { bulkLogs, jsonLog, liveLog } from "@/mocks/fixtures";
 import ServerLogs from "@/components/ServerLogs";
 
 const longLine = {
-  message: `2026-01-01 12:00:03,000 DEBUG smarter.apps.prompt request body: ${JSON.stringify({
+  message: `2026-01-01 12:00:03,000 DEBUG smarter.apps.backoffice.prompt request body: ${JSON.stringify({
     model: "gpt-4o-mini",
     messages: [{ role: "user", content: "What's the weather in San Francisco? ".repeat(6) }],
   })}`,

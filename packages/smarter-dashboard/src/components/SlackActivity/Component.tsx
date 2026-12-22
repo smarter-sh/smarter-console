@@ -33,7 +33,7 @@ import { dateTileParts } from "../CommunityCard/format";
 import { formatPostedAt, messageStatus } from "./format";
 import type { MessageStatus } from "./format";
 
-/** A message of the Slack channel. See SlackActivityMessage in smarter.apps.dashboard.community.models. */
+/** A message of the Slack channel. See SlackActivityMessage in smarter.apps.backoffice.dashboard.community.models. */
 export interface SlackActivityMessage {
   /** The message's first line, as plain text. */
   text: string;

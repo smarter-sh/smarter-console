@@ -1,7 +1,7 @@
 /**
  * Main entry point of the LLMClient deployment app: the page at a deployed LLMClient's url, which Django renders
  * in templates/llmclient/endpoints.html, with its data in a json_script. See
- * smarter.apps.llmclient.views.endpoints. The Prompt Engineer's Workbench renders the same page, in its
+ * smarter.apps.frontoffice.llmclient.views.endpoints. The Prompt Engineer's Workbench renders the same page, in its
  * Deployment tab, with the package's component (src/index.ts).
  */
 import { StrictMode } from "react";

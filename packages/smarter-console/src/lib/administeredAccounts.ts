@@ -1,7 +1,7 @@
 /**
  * The accounts that the Add New User and Add New Account pages suggest as the user types. The api answers with those that the
  * user administers, a few at a time: the pages never receive a list of every account. See
- * smarter.apps.account.api.web.administered_accounts.
+ * smarter.apps.core.account.api.web.administered_accounts.
  */
 import { useDebounced } from "@smarter/common";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";

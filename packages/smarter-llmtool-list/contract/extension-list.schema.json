@@ -243,6 +243,6 @@
   },
   "$id": "https://smarter.sh/schemas/extension-list.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The responses of the read-only Extensions tab of the web console's LLMTool list. Generated from smarter.apps.llmtool.views.listview.contract; do not edit.",
+  "description": "The responses of the read-only Extensions tab of the web console's LLMTool list. Generated from smarter.apps.backoffice.llmtool.views.listview.contract; do not edit.",
   "title": "Smarter LLMTool list Extensions api contract"
 }

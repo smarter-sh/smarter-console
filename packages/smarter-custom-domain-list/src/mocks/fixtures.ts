@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.llmclient.serializers.LLMClientCustomDomainListSerializer.
+ * See smarter.apps.frontoffice.llmclient.serializers.LLMClientCustomDomainListSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

@@ -29,7 +29,7 @@ import type { SessionContext } from "@smarter/common";
 import useDashboardApi from "../../hooks/useDashboardApi";
 import "./styles.css";
 
-/** A doodle that the artist drew. See DrawnDoodle in smarter.apps.doodle.contract.models. */
+/** A doodle that the artist drew. See DrawnDoodle in smarter.apps.frontoffice.doodle.contract.models. */
 export interface DrawnDoodle {
   /** The doodle's date, e.g. 2026-11-19. */
   date: string;

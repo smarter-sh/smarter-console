@@ -1,5 +1,5 @@
 /**
- * The guardrail reports api: smarter.apps.guardrail.api.web.reports in the Smarter backend. Its answers are the
+ * The guardrail reports api: smarter.apps.backoffice.guardrail.api.web.reports in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * - GET /api/web/guardrail/reports/summary/: one row per guardrail, with start and end (YYYY-MM-DD), the last 30 days

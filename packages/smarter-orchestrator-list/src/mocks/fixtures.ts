@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.orchestrator.serializers.OrchestratorSerializer.
+ * See smarter.apps.backoffice.orchestrator.serializers.OrchestratorSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

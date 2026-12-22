@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.guardrail.serializers.GuardrailSerializer.
+ * See smarter.apps.backoffice.guardrail.serializers.GuardrailSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

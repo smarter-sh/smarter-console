@@ -5,7 +5,7 @@
  * and on the right, who can use its own. Resources flow from left to right. An account that is blocked by a switch, or
  * with which nothing is shared, is there too, and says why. It follows the form, before anything is saved: the api
  * decides who shares with whom, so that the diagram and the platform never disagree. See
- * smarter.apps.account.api.web.sharing_map.
+ * smarter.apps.core.account.api.web.sharing_map.
  *
  * Props:
  * - account (NewAccount): The account, as the form has it.

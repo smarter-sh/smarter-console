@@ -3,7 +3,7 @@
  *
  * What an account, and those under it, would lose when it can no longer use resources that other accounts share: the
  * Account page shows it before the change is saved. What stops working comes first, then what goes on. See
- * smarter.apps.account.utils.shared_in_use.
+ * smarter.apps.core.account.utils.shared_in_use.
  *
  * Props:
  * - accountNumber (string): The account's number.

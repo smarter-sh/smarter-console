@@ -1,5 +1,5 @@
 /**
- * The onboarding state: the session's onboarding (ConsoleOnboarding, smarter.apps.api.web.session). The console
+ * The onboarding state: the session's onboarding (ConsoleOnboarding, smarter.apps.backoffice.api.web.session). The console
  * builds it from its session and passes it as a prop to the packages that show hints. readOnboardingContext() is their
  * fallback without one: it reads the state from a JSON script element, if a page writes one, which none of the
  * console's pages do.

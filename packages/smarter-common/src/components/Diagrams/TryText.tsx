@@ -13,7 +13,7 @@ import type { PromptPath, TryResult } from "./contract.gen";
 
 type Stage = TryResult["stage"];
 
-/** The most characters that the api accepts: smarter.apps.dashboard.diagrams.contract.MAX_TRIED_TEXT. */
+/** The most characters that the api accepts: smarter.apps.backoffice.dashboard.diagrams.contract.MAX_TRIED_TEXT. */
 const MAX_TEXT = 4000;
 
 export interface TryTextProps {

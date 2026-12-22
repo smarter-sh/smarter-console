@@ -2,7 +2,7 @@
  * CredentialsReports React Component
  *
  * The Credentials report: the Secrets and Smarter API keys of the users whom the user may see, those that expired, are
- * about to, or aren't used first. See smarter.apps.account.reports.credentials in the Smarter backend, which never sends
+ * about to, or aren't used first. See smarter.apps.core.account.reports.credentials in the Smarter backend, which never sends
  * a credential's value, nor any part of it. The console's Reports page renders it for its Credentials subject.
  *
  * Props:

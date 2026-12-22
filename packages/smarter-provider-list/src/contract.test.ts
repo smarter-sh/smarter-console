@@ -1,6 +1,6 @@
 /**
  * The contract between a Provider's Reports tab, the Model costs reports and the Smarter backend: contract/provider-usage.schema.json, which
- * the backend generates from its Pydantic models (smarter.apps.provider.api.web.reports.usage_contract).
+ * the backend generates from its Pydantic models (smarter.apps.backoffice.provider.api.web.reports.usage_contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that

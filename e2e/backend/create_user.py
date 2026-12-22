@@ -9,7 +9,7 @@ It prints the user as one line, E2E_USER=<json>, which the tests read; e2e/backe
 import json
 import secrets
 
-from smarter.apps.account.tests.factories import mortal_user_factory
+from smarter.apps.core.account.tests.factories import mortal_user_factory
 
 user, account, user_profile = mortal_user_factory()
 password = secrets.token_urlsafe(24)

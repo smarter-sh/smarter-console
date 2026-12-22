@@ -38,7 +38,7 @@ import type { Vectorstore, VectorstoreDocument } from "../../lib/Types";
 /** How often the documents are asked for again while one of them is changing, in milliseconds. */
 export const POLL_INTERVAL = 3000;
 
-/** The file types whose text the backend extracts: smarter.apps.vectorstore.extract. */
+/** The file types whose text the backend extracts: smarter.apps.backoffice.vectorstore.extract. */
 export const ACCEPTED_FILES = ".pdf,.txt,.md,.markdown,.csv,.json,.yaml,.yml,.html,.htm";
 
 interface DocumentsSectionProps {

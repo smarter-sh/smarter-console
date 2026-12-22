@@ -1,5 +1,5 @@
 /**
- * The api of the diagrams of a resource: smarter.apps.dashboard.diagrams in the Smarter backend, which works out each
+ * The api of the diagrams of a resource: smarter.apps.backoffice.dashboard.diagrams in the Smarter backend, which works out each
  * picture from the platform's own rules. Its requests and responses are the contract's types (./contract.gen.ts).
  *
  * - GET prompt-path/: what happens to a prompt, of an LLMClient or a Proxy. POST a text to it, to see what its

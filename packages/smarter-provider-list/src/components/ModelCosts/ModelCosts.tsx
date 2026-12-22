@@ -3,7 +3,7 @@
  *
  * What each model of every Provider cost over a range, the last 30 days at first: the models whose calls had no price,
  * the range's totals, their trend by day, week or month, and one row per model, the costliest first, whose name opens
- * the model's report. See smarter.apps.provider.reports.model_costs in the Smarter backend.
+ * the model's report. See smarter.apps.backoffice.provider.reports.model_costs in the Smarter backend.
  *
  * Whose calls are counted is the backend's decision: a superuser's report counts everyone's, an administrator's their
  * account's, and anyone else's their own.

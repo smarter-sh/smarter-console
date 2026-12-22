@@ -1,5 +1,5 @@
 /**
- * A Proxy's usage report api: smarter.apps.proxy.api.web.reports.usage in the Smarter backend. Its answers are the
+ * A Proxy's usage report api: smarter.apps.backoffice.proxy.api.web.reports.usage in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * GET /api/web/proxy/reports/usage/<proxy id>/, with the query string's granularity (day, week, month or year), start and

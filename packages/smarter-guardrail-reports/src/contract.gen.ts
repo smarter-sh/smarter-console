@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the guardrail reports: the summary, a guardrail's detail, the events and their review. Generated from smarter.apps.guardrail.api.web.reports.contract; do not edit.
+ * The requests and responses of the guardrail reports: the summary, a guardrail's detail, the events and their review. Generated from smarter.apps.backoffice.guardrail.api.web.reports.contract; do not edit.
  */
 export interface SmarterGuardrailReportsApiContract {
   [k: string]: unknown;

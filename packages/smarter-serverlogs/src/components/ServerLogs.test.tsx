@@ -38,7 +38,7 @@ describe("ServerLogs", () => {
     expect(lines().children).toHaveLength(3);
     expect(lines()).toHaveTextContent("prompt started");
     expect(lines()).not.toHaveTextContent("\u001b");
-    expect(screen.getByText("smarter.apps.prompt")).toHaveStyle("color: #78dce8; font-weight: 700");
+    expect(screen.getByText("smarter.apps.backoffice.prompt")).toHaveStyle("color: #78dce8; font-weight: 700");
     expect(screen.getByRole("status")).toHaveTextContent("Streaming server logs...");
   });
 

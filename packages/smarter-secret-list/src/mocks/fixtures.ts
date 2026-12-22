@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.secret.serializers.SecretSerializer.
+ * See smarter.apps.core.secret.serializers.SecretSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

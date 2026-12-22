@@ -1,6 +1,6 @@
 /**
  * Types of the welcome dialog: its context, which the console builds from its session, and what the
- * Django welcome api returns. See smarter.apps.dashboard.views.views.api.welcome.
+ * Django welcome api returns. See smarter.apps.backoffice.dashboard.views.views.api.welcome.
  */
 import type { SessionContext } from "@smarter/common";
 import type { OnboardingContext } from "@smarter/onboarding";

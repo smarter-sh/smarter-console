@@ -1,5 +1,5 @@
 /**
- * A Proxy's history api: smarter.apps.proxy.api.web.reports.history in the Smarter backend. Its answers are the
+ * A Proxy's history api: smarter.apps.backoffice.proxy.api.web.reports.history in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * GET /api/web/proxy/reports/history/<proxy id>/, with the query string's before (the previous page's nextCursor), limit,

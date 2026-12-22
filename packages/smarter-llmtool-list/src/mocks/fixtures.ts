@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.llmtool.serializers.PluginSerializer.
+ * See smarter.apps.backoffice.llmtool.serializers.PluginSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -82,7 +82,7 @@ export const sharedObjects: LLMTool[] = [
 
 /**
  * An Extension, as the Extensions tab's list api returns it.
- * See smarter.apps.llmtool.views.listview.contract.ExtensionListItem.
+ * See smarter.apps.backoffice.llmtool.views.listview.contract.ExtensionListItem.
  */
 export function makeExtension(id: number, overrides: Partial<Extension> = {}): Extension {
   return {

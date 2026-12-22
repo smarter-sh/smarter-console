@@ -955,6 +955,6 @@
   },
   "$id": "https://smarter.sh/schemas/cli-usage.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the usage reports of the Smarter cli's commands. Generated from smarter.apps.api.web.cli.reports.contract; do not edit.",
+  "description": "The requests and responses of the usage reports of the Smarter cli's commands. Generated from smarter.apps.backoffice.api.web.cli.reports.contract; do not edit.",
   "title": "Smarter cli usage api contract"
 }

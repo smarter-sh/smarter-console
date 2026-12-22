@@ -1,7 +1,7 @@
 /**
  * Central type definitions for the Vectorstore List React application.
  *
- * Vectorstore mirrors smarter.apps.vectorstore.serializers.VectorstoreSerializer, whose JSON field
+ * Vectorstore mirrors smarter.apps.backoffice.vectorstore.serializers.VectorstoreSerializer, whose JSON field
  * names are camelCase. Related objects are given by name, and a Secret's value is never included.
  */
 import type { SessionContext, Sorting, Annotations, Tags, UserProfile, Filtering } from "@smarter/common";
@@ -60,7 +60,7 @@ export type Vectorstore = {
 };
 
 // ----------------------------------------------------------------------------
-// Documents: smarter.apps.vectorstore.contract.models.VectorstoreApiDocument and its responses
+// Documents: smarter.apps.backoffice.vectorstore.contract.models.VectorstoreApiDocument and its responses
 // ----------------------------------------------------------------------------
 export type VectorstoreDocumentStatus = "pending" | "loading" | "loaded" | "failed" | "deleting";
 export type VectorstoreDocumentSource = "upload" | "url" | "text" | "file";

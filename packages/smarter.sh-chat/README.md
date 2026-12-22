@@ -290,7 +290,7 @@ For details and troubleshooting, see
 You configure the chatbot's behavior in its manifest, not in this package. The section is validated on the platform by
 the Pydantic model
 [`SAMLLMClientSpecConfigPrompt`](https://docs.smarter.sh/smarter-resources/llmclient/sam.html)
-(`smarter.apps.llmclient.manifest.models.llmclient.spec`). The settings fall into three groups: what Smarter sends to the
+(`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.spec`). The settings fall into three groups: what Smarter sends to the
 LLM, what the chat displays, and who may use it.
 
 | Setting                                  | Effect in the chat                                                                                                           |
@@ -320,7 +320,7 @@ change to your website.
 The chat takes its look from the LLMClient's manifest, so most pages need no CSS of their own. `spec.config.styles` is
 validated on the platform by the Pydantic model
 [`SAMLLMClientSpecConfigStyles`](https://docs.smarter.sh/smarter-resources/llmclient/sam.html)
-(`smarter.apps.llmclient.manifest.models.llmclient.styles`). Every setting is optional, and a setting that is left out
+(`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.styles`). Every setting is optional, and a setting that is left out
 keeps the default. Colors, lengths and font names must be plain CSS values, and images must be `https` urls that
 Smarter can fetch when the manifest is applied.
 
@@ -505,7 +505,7 @@ Type declarations are included. Besides the components, the package exports:
 
 The component and the Smarter platform share a single, versioned api contract. The contract is defined by Pydantic
 models in the Smarter backend, in
-[`smarter.apps.prompt.contract`](https://docs.smarter.sh/smarter-framework/smarter-chat/technical-reference/contract.html):
+[`smarter.apps.backoffice.prompt.contract`](https://docs.smarter.sh/smarter-framework/smarter-chat/technical-reference/contract.html):
 
 1. The platform builds its responses from those models.
 2. `manage.py export_chat_contract_schema` exports the models as a JSON Schema, `chat-contract.schema.json`.

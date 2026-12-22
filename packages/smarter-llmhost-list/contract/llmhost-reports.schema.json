@@ -511,6 +511,6 @@
   },
   "$id": "https://smarter.sh/schemas/llmhost-reports.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The request and response of the LLMHosts report. Generated from smarter.apps.llmhost.api.web.reports.contract; do not edit.",
+  "description": "The request and response of the LLMHosts report. Generated from smarter.apps.backoffice.llmhost.api.web.reports.contract; do not edit.",
   "title": "Smarter LLMHost reports api contract"
 }

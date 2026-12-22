@@ -1,7 +1,7 @@
 /**
  * /dashboard/cli-activity: the cli's usage reports and history, @smarter/cli-reports' page, with a session context
  * from the console's session, made once per session. Every signed-in user may open it; which commands they see is
- * the api's decision. See smarter.apps.dashboard.views.cli_activity.
+ * the api's decision. See smarter.apps.backoffice.dashboard.views.cli_activity.
  */
 import { CliReports } from "@smarter/cli-reports";
 import { useMemo } from "react";

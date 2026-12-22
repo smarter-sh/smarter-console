@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.llmhost.serializers.LLMHostSerializer.
+ * See smarter.apps.backoffice.llmhost.serializers.LLMHostSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -135,7 +135,7 @@ export function makeReportRow(overrides: Partial<LLMHostReportRow> = {}): LLMHos
 /**
  * The LLMHosts report, as a superuser sees it: one in error, one that is active, one that was never launched, two
  * computes, one of them without a price, and the events, one of them a deleted LLMHost's. See
- * smarter.apps.llmhost.reports.hosts.
+ * smarter.apps.backoffice.llmhost.reports.hosts.
  */
 export function makeLLMHostsReport(overrides: Partial<LLMHostsReport> = {}): LLMHostsReport {
   const days = ["2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08"];

@@ -10,9 +10,9 @@ groups.
 
 On the backend, in the smarter repository:
 
-- Django page: `smarter.apps.catalog.views.listview.view.CatalogListView`, a `ConsoleAppView` subclass that keeps the
+- Django page: `smarter.apps.frontoffice.catalog.views.listview.view.CatalogListView`, a `ConsoleAppView` subclass that keeps the
   page's url name, which the dashboard's global search links to.
-- List api: `smarter.apps.catalog.views.listview.api`, at `/api/web/catalog/listview/`.
+- List api: `smarter.apps.frontoffice.catalog.views.listview.api`, at `/api/web/catalog/listview/`.
 
 ## Development
 

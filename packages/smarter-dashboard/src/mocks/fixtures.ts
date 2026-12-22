@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django dashboard api returns.
- * See smarter.apps.dashboard.views.views.api.
+ * See smarter.apps.backoffice.dashboard.views.views.api.
  */
 import type { SessionContext } from "@smarter/common";
 

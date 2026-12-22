@@ -5,7 +5,7 @@
  * created and last active), its users, its LLMClients that aren't deployed and its lifetime usage, as figures; its
  * usage by month over a range (the last 12 months by default), as a chart and a table; how many of each kind of
  * resource its users own; and their latest commands, as the dashboard's Recent Activity lists them. See
- * smarter.apps.account.reports.accounts in the Smarter backend.
+ * smarter.apps.core.account.reports.accounts in the Smarter backend.
  *
  * Whose detail may be read is the backend's decision: a superuser any account's, an account's administrator their
  * own; any other account is not found.

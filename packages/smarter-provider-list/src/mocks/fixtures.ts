@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.provider.serializers.ProviderSerializer.
+ * See smarter.apps.backoffice.provider.serializers.ProviderSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -105,7 +105,7 @@ export const sharedObjects: Provider[] = [
 
 /**
  * A Provider's usage report, as an account admin sees it: seven days, two users, two API keys, one of them the calls
- * without a key, two models, and a call of each kind of source. See smarter.apps.provider.reports.usage.
+ * without a key, two models, and a call of each kind of source. See smarter.apps.backoffice.provider.reports.usage.
  */
 export function makeUsageReport(overrides: Partial<ProviderUsageReport> = {}): ProviderUsageReport {
   const counts = [0, 4, 10, 2, 0, 6, 8];
@@ -315,7 +315,7 @@ export const ownUsageReport: ProviderUsageReport = makeUsageReport({ scope: "own
 /**
  * The Model costs report, as a superuser sees it: a model with a price, one whose calls before its price had none, one
  * without a price, one of a deleted Provider, and the calls that no model can be named for. See
- * smarter.apps.provider.reports.model_costs.
+ * smarter.apps.backoffice.provider.reports.model_costs.
  */
 export function makeModelCosts(overrides: Partial<ModelCostsReport> = {}): ModelCostsReport {
   const { periods } = makeUsageReport();

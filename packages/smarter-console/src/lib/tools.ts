@@ -1,6 +1,6 @@
 /**
  * The paths of the console's tool pages, and their apis. See routes/ToolPages and
- * smarter.apps.dashboard.views.dropzone and terminal_emulator, and smarter.apps.proxy.views.passthrough.
+ * smarter.apps.backoffice.dashboard.views.dropzone and terminal_emulator, and smarter.apps.backoffice.proxy.views.passthrough.
  */
 export const DROPZONE_PATH = "/dashboard/dropzone";
 export const PASSTHROUGH_PATH = "/proxy/passthrough";
@@ -16,7 +16,7 @@ export const toolUrls = {
   repositoryApply: "/api/web/repository-apply/",
   /**
    * The Prompt Passthrough's api, to which it appends a Proxy's name and a path, with the session's cookie and
-   * CSRF token. See smarter.apps.proxy.api.web.passthrough.
+   * CSRF token. See smarter.apps.backoffice.proxy.api.web.passthrough.
    */
   passthrough: "/api/web/proxy/passthrough/",
   /** The Proxy app's list api, whose Proxies the Prompt Passthrough offers. */

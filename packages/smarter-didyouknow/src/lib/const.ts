@@ -33,7 +33,7 @@ export const GITHUB_URLS = {
   skills: "https://github.com/smarter-sh/smarter/tree/main/skills",
   releases: "https://github.com/smarter-sh/smarter/releases",
   ownershipModel:
-    "https://github.com/smarter-sh/smarter/blob/main/smarter/smarter/apps/account/models/metadata_with_ownership.py",
+    "https://github.com/smarter-sh/smarter/blob/main/smarter/smarter/apps/core/account/models/metadata_with_ownership.py",
   extensionsRegistry: "https://github.com/smarter-sh/extensions-registry",
 };
 

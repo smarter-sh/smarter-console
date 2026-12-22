@@ -757,6 +757,6 @@
   },
   "$id": "https://smarter.sh/schemas/proxy-usage.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of a Proxy's usage reports. Generated from smarter.apps.proxy.api.web.reports.usage_contract; do not edit.",
+  "description": "The requests and responses of a Proxy's usage reports. Generated from smarter.apps.backoffice.proxy.api.web.reports.usage_contract; do not edit.",
   "title": "Smarter Proxy usage api contract"
 }

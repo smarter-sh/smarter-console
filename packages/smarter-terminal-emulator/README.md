@@ -6,7 +6,7 @@ container, [http://localhost:9357/dashboard/terminal/](http://localhost:9357/das
 In the web console, `@smarter/console` imports this package (`src/index.ts`) and renders it at
 `/dashboard/terminal`, with a context built from the console's session. The package has no build of
 its own: its `index.html` and `src/main.tsx` are a development page only (`npm run dev`). Django
-answers the path with the console's page, `smarter.apps.dashboard.views.terminal_emulator.reactapp.TerminalEmulatorView`, a `ConsoleAppView` (ADR-035).
+answers the path with the console's page, `smarter.apps.backoffice.dashboard.views.terminal_emulator.reactapp.TerminalEmulatorView`, a `ConsoleAppView` (ADR-035).
 
 ## Setup
 

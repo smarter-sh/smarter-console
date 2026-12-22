@@ -10,7 +10,7 @@
  *
  * The search is requested once typing pauses. Each group shows a few results, each linking to its
  * resource, and links to its list, narrowed by the same query, for the rest. The backend
- * (smarter.apps.dashboard.search) searches with each list's own permissions.
+ * (smarter.apps.backoffice.dashboard.search) searches with each list's own permissions.
  *
  * :param sessionContext: Session context used for authenticated requests.
  * :param apiUrl: The global search api, e.g. /api/web/dashboard/search/.
@@ -41,7 +41,7 @@ export interface GlobalSearchGroup {
   results: GlobalSearchResult[];
 }
 
-/** The response of the global search api, a GlobalSearchResponse of smarter.apps.dashboard.search. */
+/** The response of the global search api, a GlobalSearchResponse of smarter.apps.backoffice.dashboard.search. */
 export interface GlobalSearchResponse {
   query: string;
   mode: "text" | "tag" | "annotation";

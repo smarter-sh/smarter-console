@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of a Proxy's usage reports. Generated from smarter.apps.proxy.api.web.reports.usage_contract; do not edit.
+ * The requests and responses of a Proxy's usage reports. Generated from smarter.apps.backoffice.proxy.api.web.reports.usage_contract; do not edit.
  */
 export interface SmarterProxyUsageApiContract {
   [k: string]: unknown;

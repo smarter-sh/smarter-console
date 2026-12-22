@@ -537,6 +537,6 @@
   },
   "$id": "https://smarter.sh/schemas/llmclient-deployment.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The data of an LLMClient's deployment page, and of its api key actions. Generated from smarter.apps.llmclient.views.deployment_contract; do not edit.",
+  "description": "The data of an LLMClient's deployment page, and of its api key actions. Generated from smarter.apps.frontoffice.llmclient.views.deployment_contract; do not edit.",
   "title": "Smarter LLMClient deployment page contract"
 }

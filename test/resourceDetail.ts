@@ -1,7 +1,7 @@
 /**
  * An MSW handler of the resource detail api, for the tests of a list package that open a row's detail: the
  * Manifest, Hierarchy and Dependencies tabs of @smarter/common's ResourceDetail, which TabbedListView opens when a
- * row is chosen. See smarter.apps.dashboard.resource_detail in the backend.
+ * row is chosen. See smarter.apps.backoffice.dashboard.resource_detail in the backend.
  *
  *     import { resourceDetailHandler } from "@test/resourceDetail";
  *     server.use(...listHandlers(), resourceDetailHandler());

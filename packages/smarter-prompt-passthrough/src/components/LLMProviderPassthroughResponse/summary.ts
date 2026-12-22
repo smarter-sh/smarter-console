@@ -1,7 +1,7 @@
 /**
  * Reads the parts of a passthrough response worth showing above its raw JSON: the reply of a chat
  * completion, or the message of an error. A Proxy returns the provider's response as it is (see
- * smarter.apps.proxy.api.web.passthrough), so a reply is in the shape of the provider's api: an OpenAI
+ * smarter.apps.backoffice.proxy.api.web.passthrough), so a reply is in the shape of the provider's api: an OpenAI
  * chat completion, an Anthropic message, a Gemini generateContent response or a Cohere v2 chat
  * response. A failure is the provider's error, or Smarter's own, {"error": {"message", "type", "code"}}.
  * Anything else gets no summary, and shows as raw JSON only.

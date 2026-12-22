@@ -199,7 +199,7 @@
                   "type": "integer"
                 },
                 "path": {
-                  "description": "Only search files under this folder, e.g. smarter/smarter/apps/llmclient.",
+                  "description": "Only search files under this folder, e.g. smarter/smarter/apps/frontoffice/llmclient.",
                   "maxLength": 512,
                   "type": "string"
                 }

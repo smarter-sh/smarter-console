@@ -18,7 +18,7 @@ type ListRequest = {
   pageSize?: number;
 };
 
-/** Filter and paginate resources, as smarter.apps.infrastructure.views.listview does. */
+/** Filter and paginate resources, as smarter.apps.core.infrastructure.views.listview does. */
 export function listResponseFor(
   objects: InfrastructureResource[],
   request: ListRequest,

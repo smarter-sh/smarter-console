@@ -4,7 +4,7 @@
  * One student's progress: who they are and whether they work; what they did over a range, the last 30 days at first;
  * their milestones, from joining to deploying an LLMClient; their activity by day or week, as a chart and a table; their
  * failed requests; and the resources that they own. It never shows what they, or an LLM, wrote. See
- * smarter.apps.account.reports.progress in the Smarter backend.
+ * smarter.apps.core.account.reports.progress in the Smarter backend.
  *
  * Whose progress may be read is the backend's decision: a student whom the user may not see is not found.
  *

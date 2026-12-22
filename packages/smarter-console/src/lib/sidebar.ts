@@ -1,6 +1,6 @@
 /**
  * The sidebar's sections and items. The backend sends each item's url in the session's sidebar, or null when
- * the platform or the user doesn't have it (smarter.apps.api.web.session.views.sidebar); the console decides
+ * the platform or the user doesn't have it (smarter.apps.backoffice.api.web.session.views.sidebar); the console decides
  * the order, the labels and the icons.
  */
 import { gettext, interpolate } from "@smarter/common";

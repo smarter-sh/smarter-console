@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the web console's API key manager. Generated from smarter.lib.drf.api.web.contract; do not edit.
+ * The requests and responses of the web console's API key manager. Generated from smarter.apps.core.drf.api.web.contract; do not edit.
  */
 export interface SmarterAPIKeyManagerApiContract {
   [k: string]: unknown;

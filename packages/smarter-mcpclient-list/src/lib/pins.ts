@@ -1,5 +1,5 @@
 /**
- * The pins api of an MCPClient: smarter.apps.mcpclient.api.v1.views in the Smarter backend.
+ * The pins api of an MCPClient: smarter.apps.backoffice.mcpclient.api.v1.views in the Smarter backend.
  *
  * - GET /api/v1/mcpclients/<hashed id>/pins/: the MCPClient's pinned tool definitions, newest first.
  * - POST /api/v1/mcpclients/<hashed id>/pins/<pin id>/approve/ (or reject/): decides one, as its owner. The backend

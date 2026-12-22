@@ -9,7 +9,7 @@ none, e.g. when the dashboard lists the user's resources: deleting the account d
 
 import os
 
-from smarter.apps.account.models import Account, User, UserProfile
+from smarter.apps.core.account.models import Account, User, UserProfile
 
 account = Account.objects.filter(pk=int(os.environ["E2E_ACCOUNT_ID"])).first()
 UserProfile.objects.filter(pk=int(os.environ["E2E_USER_PROFILE_ID"])).delete()

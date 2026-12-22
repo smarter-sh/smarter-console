@@ -4,7 +4,7 @@
  * The Latency report: how long requests to Smarter took over a range of days, the last 30 at first. It shows the
  * typical request, the median, and the slow end, the 95th and 99th percentiles, by period, resource, and model or
  * command, and the slowest requests. Prompts, which wait for an LLM, and every other command are separate reports. See
- * smarter.apps.account.reports.latency in the Smarter backend. The console's Reports page renders it for its Latency
+ * smarter.apps.core.account.reports.latency in the Smarter backend. The console's Reports page renders it for its Latency
  * subject.
  *
  * Props:

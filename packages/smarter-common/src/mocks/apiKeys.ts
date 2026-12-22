@@ -1,6 +1,6 @@
 /**
  * Example data for the API key manager's stories and tests, and MSW handlers that answer its api as the Smarter
- * backend does (smarter.lib.drf.api.web.keys). src/contract.test.ts checks the data against the contract.
+ * backend does (smarter.apps.core.drf.api.web.keys). src/contract.test.ts checks the data against the contract.
  */
 import { http, HttpResponse } from "msw";
 

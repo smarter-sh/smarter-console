@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.interview.api.web.reports.contract; do not edit.
+ * The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.frontoffice.interview.api.web.reports.contract; do not edit.
  */
 export interface SmarterInterviewReportsApiContract {
   [k: string]: unknown;

@@ -1,7 +1,7 @@
 /**
  * The docs pages: the example manifests and the JSON Schemas of the SAM kinds, and the api's OpenAPI document. They
  * are public, as the api that they read is: the kinds come from the session (samKinds), a kind's example manifest and
- * JSON Schema from the cli api, and the OpenAPI document from /api/v1/openapi.json. See smarter.apps.docs.
+ * JSON Schema from the cli api, and the OpenAPI document from /api/v1/openapi.json. See smarter.apps.core.docs.
  */
 import { ApiError, postJson } from "@/lib/api";
 import type { ConsoleCookies } from "@/contract.gen";
@@ -12,7 +12,7 @@ export const MANIFESTS_PATH = "/docs/manifests";
 export const JSON_SCHEMAS_PATH = "/docs/json-schemas";
 export const OPENAPI_PATH = "/docs/openapi";
 
-/** The api's OpenAPI document. See smarter.apps.api.v1.contract.views. */
+/** The api's OpenAPI document. See smarter.apps.backoffice.api.v1.contract.views. */
 export const OPENAPI_JSON_URL = "/api/v1/openapi.json";
 
 /** Scalar's build, relative to the console's built scripts, which Vite writes into assets/. */

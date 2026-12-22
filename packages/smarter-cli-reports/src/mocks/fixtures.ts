@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns. See
- * smarter.apps.api.web.cli.reports.contract; src/contract.test.ts checks that they match it.
+ * smarter.apps.backoffice.api.web.cli.reports.contract; src/contract.test.ts checks that they match it.
  */
 import type { SessionContext } from "@smarter/common";
 

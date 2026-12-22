@@ -698,6 +698,6 @@
   },
   "$id": "https://smarter.sh/schemas/interview-reports.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.interview.api.web.reports.contract; do not edit.",
+  "description": "The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.frontoffice.interview.api.web.reports.contract; do not edit.",
   "title": "Smarter Interview reports api contract"
 }

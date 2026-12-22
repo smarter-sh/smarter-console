@@ -29,7 +29,7 @@ page, without locked fields, and without Clone and Delete.
 In the web console, `@smarter/console` imports this package (`src/index.ts`) and renders `ApplyManifest` at
 `/dashboard/dropzone`, with the session's SAM kinds and the cli api's urls (`routes/ToolPages.tsx`). The page shows
 while the session's `manifestDropZone` flag is on. Django answers the path with the console's page,
-`smarter.apps.dashboard.views.dropzone.view.DropzoneView`, a `ConsoleAppView` (ADR-035). The url and the flag keep
+`smarter.apps.backoffice.dashboard.views.dropzone.view.DropzoneView`, a `ConsoleAppView` (ADR-035). The url and the flag keep
 their names, which the backend owns.
 
 ## Development

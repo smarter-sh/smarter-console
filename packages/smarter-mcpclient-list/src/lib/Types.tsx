@@ -109,7 +109,7 @@ export type MCPClient = {
 };
 
 // ----------------------------------------------------------------------------
-// Pinned tool definitions: smarter.apps.mcpclient.contract.models.MCPClientApiPin(s)
+// Pinned tool definitions: smarter.apps.backoffice.mcpclient.contract.models.MCPClientApiPin(s)
 // ----------------------------------------------------------------------------
 export type MCPToolPinKind = "tool" | "instructions";
 

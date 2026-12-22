@@ -5,7 +5,7 @@
  * whether they manage every resource in it, and why; in the middle, their role and whether they can sign in; on the
  * right, what that lets them do, and what it doesn't, with what it would take. It follows the form, before anything is
  * saved: the api works it out from the platform's own rules, so that the diagram and the platform never disagree. See
- * smarter.apps.account.api.web.user_permission_map.
+ * smarter.apps.core.account.api.web.user_permission_map.
  *
  * Props:
  * - detail (UserDetail): The user, as the page shows them, with the account whose settings the form has.

@@ -504,6 +504,6 @@
   },
   "$id": "https://smarter.sh/schemas/api-keys.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the web console's API key manager. Generated from smarter.lib.drf.api.web.contract; do not edit.",
+  "description": "The requests and responses of the web console's API key manager. Generated from smarter.apps.core.drf.api.web.contract; do not edit.",
   "title": "Smarter API key manager api contract"
 }

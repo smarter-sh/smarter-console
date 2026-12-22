@@ -1,6 +1,6 @@
 /**
  * Changing an account or a user: the Account and Users pages' api calls, and the state of their forms. See
- * smarter.apps.account.api.web.account_editor and smarter.apps.account.api.web.user_editor.
+ * smarter.apps.core.account.api.web.account_editor and smarter.apps.core.account.api.web.user_editor.
  */
 import { gettext, useDebounced } from "@smarter/common";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";

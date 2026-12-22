@@ -82,10 +82,10 @@ describe("Console", () => {
     expect(output).toHaveTextContent("Streaming server logs... There are none yet.");
     act(() => stream.emit(bulkLogs, "bulk"));
     // as the log viewer displays them: their text, which has their time and level, in color.
-    expect(output).toHaveTextContent("2026-01-01 12:00:00,000 INFO smarter.apps.prompt prompt started");
+    expect(output).toHaveTextContent("2026-01-01 12:00:00,000 INFO smarter.apps.backoffice.prompt prompt started");
     expect(output).toHaveTextContent("2026-01-01 12:00:01,000 WARNING plugin stackademy_sql is slow");
     expect(output).not.toHaveTextContent("\u001b");
-    expect(screen.getByText("smarter.apps.prompt")).toHaveStyle("color: #78dce8; font-weight: 700");
+    expect(screen.getByText("smarter.apps.backoffice.prompt")).toHaveStyle("color: #78dce8; font-weight: 700");
 
     await user.click(screen.getByRole("button", { name: "Config" }));
     act(() => stream.emit(liveLog));

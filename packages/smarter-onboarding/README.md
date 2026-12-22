@@ -17,7 +17,7 @@ Its consumers: [@smarter/welcome](../smarter-welcome) (the sidebar hint),
   passes it as a prop to the packages that show hints. Without that prop, `useOnboarding()` falls back to
   `readOnboardingContext()`, which reads the state from a JSON script element if a page writes one; none
   of the console's pages do.
-- [smarter.apps.dashboard.views.views.api.onboarding](../../../smarter/apps/dashboard/views/views/api/onboarding.py),
+- [smarter.apps.backoffice.dashboard.views.views.api.onboarding](../../../smarter/apps/backoffice/dashboard/views/views/api/onboarding.py),
   the api that records what a user did with a hint, in the `OnboardingHint` model
 - the `enable_web_console_onboarding_hints` waffle switch
 

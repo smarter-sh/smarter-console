@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.account.views.budget.listview.BudgetListApiView.
+ * See smarter.apps.core.account.views.budget.listview.BudgetListApiView.
  */
 import type { SessionContext } from "@smarter/common";
 

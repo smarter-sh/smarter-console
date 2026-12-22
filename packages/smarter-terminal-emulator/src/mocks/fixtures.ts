@@ -1,4 +1,4 @@
-/** Example data for the terminal: its session context, a ticket, and the server's messages. See smarter.apps.dashboard.views.terminal_emulator. */
+/** Example data for the terminal: its session context, a ticket, and the server's messages. See smarter.apps.backoffice.dashboard.views.terminal_emulator. */
 import type { SessionContext } from "@smarter/common";
 
 import type { SessionInfo } from "../lib/session";

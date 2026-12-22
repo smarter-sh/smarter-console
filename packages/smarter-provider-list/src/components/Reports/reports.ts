@@ -291,7 +291,7 @@ export function billedApiKeyName(apiKey: { keyId: string; name: string; hint: st
 
 /**
  * The name of the Secret that holds a Provider's admin API key, with which Smarter reads the provider's billing, e.g.
- * "openai_admin_api_key". See smarter.apps.provider.billing.admin_api_key_secret_name in the Smarter backend.
+ * "openai_admin_api_key". See smarter.apps.backoffice.provider.billing.admin_api_key_secret_name in the Smarter backend.
  */
 export function adminApiKeySecretName(providerName: string): string {
   return `${providerName.toLowerCase()}_admin_api_key`;

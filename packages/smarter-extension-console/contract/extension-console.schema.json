@@ -1121,6 +1121,6 @@
   },
   "$id": "https://smarter.sh/schemas/extension-console.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the web console's Extensions pages. Generated from smarter.apps.llmtool.extension.contract; do not edit.",
+  "description": "The requests and responses of the web console's Extensions pages. Generated from smarter.apps.backoffice.llmtool.extension.contract; do not edit.",
   "title": "Smarter Extension console api contract"
 }

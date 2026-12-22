@@ -4,7 +4,7 @@
  */
 
 /**
- * The data of an LLMClient's deployment page, and of its api key actions. Generated from smarter.apps.llmclient.views.deployment_contract; do not edit.
+ * The data of an LLMClient's deployment page, and of its api key actions. Generated from smarter.apps.frontoffice.llmclient.views.deployment_contract; do not edit.
  */
 export interface SmarterLLMClientDeploymentPageContract {
   [k: string]: unknown;

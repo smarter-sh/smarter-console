@@ -5,9 +5,9 @@ single-page console, `@smarter/console`, renders this package's `LLMHostComputeL
 `smarter-console/src/lib/lists.ts`), with a session context whose api url is the list's. The
 package has no build of its own.
 
-- Django page: [smarter.apps.llmhost.views.listview.view.LLMHostComputeListView](../../../smarter/apps/llmhost/views/listview/view.py), a `ConsoleAppView` subclass that keeps the
+- Django page: [smarter.apps.backoffice.llmhost.views.listview.view.LLMHostComputeListView](../../../smarter/apps/backoffice/llmhost/views/listview/view.py), a `ConsoleAppView` subclass that keeps the
   page's url name, which the dashboard's global search links to.
-- List api: [smarter.apps.llmhost.views.listview.api](../../../smarter/apps/llmhost/views/listview/api.py).
+- List api: [smarter.apps.backoffice.llmhost.views.listview.api](../../../smarter/apps/backoffice/llmhost/views/listview/api.py).
 
 ## Development
 

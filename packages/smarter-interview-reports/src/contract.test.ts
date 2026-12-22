@@ -1,6 +1,6 @@
 /**
  * The contract between the Interview reports and the Smarter backend: contract/interview-reports.schema.json, which
- * the backend generates from its Pydantic models (smarter.apps.interview.api.web.reports.contract).
+ * the backend generates from its Pydantic models (smarter.apps.frontoffice.interview.api.web.reports.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that the tests can't

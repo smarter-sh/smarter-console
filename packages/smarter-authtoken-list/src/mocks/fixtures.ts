@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.lib.drf.serializers.SmarterAuthTokenSerializer.
+ * See smarter.apps.core.drf.serializers.SmarterAuthTokenSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.infrastructure.views.listview.InfrastructureResourceListApiView.
+ * See smarter.apps.core.infrastructure.views.listview.InfrastructureResourceListApiView.
  */
 import type { SessionContext } from "@smarter/common";
 

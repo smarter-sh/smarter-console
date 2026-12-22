@@ -1,6 +1,6 @@
 /**
  * Example trees for the ResourceTree widget's stories and tests, as the web console's architecture view returns
- * them (smarter.apps.prompt.views.detailviews.prompt_architecture_view). @smarter/llmclient-architecture's
+ * them (smarter.apps.backoffice.prompt.views.detailviews.prompt_architecture_view). @smarter/llmclient-architecture's
  * fixtures have the same trees, in its full architectures.
  */
 import type { ResourceTreeNode } from "../components/ResourceTree/types";

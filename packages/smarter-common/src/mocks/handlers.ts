@@ -103,7 +103,7 @@ export function exampleManifest(name: string): string {
   ].join("\n");
 }
 
-/** The detail of an example, as smarter.apps.dashboard.resource_detail returns it. */
+/** The detail of an example, as smarter.apps.backoffice.dashboard.resource_detail returns it. */
 export function exampleDetail(id: number, name: string, dependents = guardrailDependents): ResourceDetailData {
   return {
     kind: "Guardrail",

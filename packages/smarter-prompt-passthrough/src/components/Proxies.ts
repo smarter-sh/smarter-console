@@ -1,7 +1,7 @@
 /******************************************************************************
  * The Proxies that the signed-in user may use, from the Proxy app's list api
- * (smarter.apps.proxy.views.listview.api.ProxyListApiView), which the Proxy
- * list page reads too. Its objects are smarter.apps.proxy.serializers.
+ * (smarter.apps.backoffice.proxy.views.listview.api.ProxyListApiView), which the Proxy
+ * list page reads too. Its objects are smarter.apps.backoffice.proxy.serializers.
  * ProxySerializer's, of which the page reads only these fields.
  *****************************************************************************/
 import { getDjangoUrl, gettext, interpolate } from "@smarter/common";

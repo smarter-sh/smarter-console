@@ -4,7 +4,7 @@
  */
 
 /**
- * The responses of the read-only Extensions tab of the web console's LLMTool list. Generated from smarter.apps.llmtool.views.listview.contract; do not edit.
+ * The responses of the read-only Extensions tab of the web console's LLMTool list. Generated from smarter.apps.backoffice.llmtool.views.listview.contract; do not edit.
  */
 export interface SmarterLLMToolListExtensionsApiContract {
   [k: string]: unknown;

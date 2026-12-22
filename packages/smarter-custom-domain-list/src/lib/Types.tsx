@@ -12,7 +12,7 @@
  * Usage:
  *   Import these types to ensure type safety and consistency across components and API calls.
  *
- * See smarter.apps.llmclient.serializers.LLMClientCustomDomainListSerializer.
+ * See smarter.apps.frontoffice.llmclient.serializers.LLMClientCustomDomainListSerializer.
  */
 import type { SessionContext, Sorting, Annotations, UserProfile, Filtering } from "@smarter/common";
 

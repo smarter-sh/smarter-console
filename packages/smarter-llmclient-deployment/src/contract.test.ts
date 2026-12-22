@@ -1,6 +1,6 @@
 /**
  * The contract between this app and the Smarter backend: contract/llmclient-deployment.schema.json,
- * which the backend generates from its Pydantic models (smarter.apps.llmclient.views.deployment_contract).
+ * which the backend generates from its Pydantic models (smarter.apps.frontoffice.llmclient.views.deployment_contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the pages and the api's responses, must match

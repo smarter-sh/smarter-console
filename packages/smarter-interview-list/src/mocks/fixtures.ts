@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.interview.serializers.InterviewSerializer.
+ * See smarter.apps.frontoffice.interview.serializers.InterviewSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

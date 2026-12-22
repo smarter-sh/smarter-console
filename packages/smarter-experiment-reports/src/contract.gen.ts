@@ -10,7 +10,7 @@
 export type JsonValue = unknown;
 
 /**
- * The request and response of an LLMClient's A/B test report. Generated from smarter.apps.llmclient.api.web.experiments.contract; do not edit.
+ * The request and response of an LLMClient's A/B test report. Generated from smarter.apps.frontoffice.llmclient.api.web.experiments.contract; do not edit.
  */
 export interface SmarterABTestReportApiContract {
   [k: string]: unknown;

@@ -1,5 +1,5 @@
 /**
- * The API key manager's api: smarter.lib.drf.api.web.keys in the Smarter backend. Its requests and responses are
+ * The API key manager's api: smarter.apps.core.drf.api.web.keys in the Smarter backend. Its requests and responses are
  * the contract's types (src/contract.gen.ts).
  *
  * - GET keys/, with ?scope=<record locator> or ?key=<key id>: the keys, their usage and budgets, and the budgets

@@ -13,7 +13,7 @@ with the request's body, or as a GET without one, and shows the provider's respo
 In the web console, `@smarter/console` imports this package (`src/index.ts`) and renders it at
 `/proxy/passthrough`, with a context built from the console's session. The package has no build of
 its own: its `index.html` and `src/main.tsx` are a development page only (`npm run dev`). Django
-answers the path with the console's page, `smarter.apps.proxy.views.passthrough.ProxyPassthroughPageView`, a `ConsoleAppView` (ADR-035).
+answers the path with the console's page, `smarter.apps.backoffice.proxy.views.passthrough.ProxyPassthroughPageView`, a `ConsoleAppView` (ADR-035).
 
 ## Setup
 

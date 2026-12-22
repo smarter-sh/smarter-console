@@ -45,7 +45,7 @@ export function Spinner({ label = gettext("Working") }: { label?: string }) {
 
 /**
  * An extension's documentation, which the backend renders as HTML from reStructuredText, with raw
- * HTML and file inclusion disabled (smarter.apps.llmtool.extension.docs), so it is safe to insert.
+ * HTML and file inclusion disabled (smarter.apps.backoffice.llmtool.extension.docs), so it is safe to insert.
  */
 export function Documentation({
   html,

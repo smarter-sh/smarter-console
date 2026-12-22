@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.mcpclient.serializers.MCPClientSerializer.
+ * See smarter.apps.backoffice.mcpclient.serializers.MCPClientSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 

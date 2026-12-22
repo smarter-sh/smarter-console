@@ -35,7 +35,7 @@ import type { CommunityColor } from "../CommunityCard/Component";
 import { dateTileParts, isRecent } from "../CommunityCard/format";
 import { formatPostDate } from "./format";
 
-/** A post of the blog. See BlogPost in smarter.apps.dashboard.community.models. */
+/** A post of the blog. See BlogPost in smarter.apps.backoffice.dashboard.community.models. */
 export interface BlogPost {
   /** The post's title, as plain text. */
   title: string;

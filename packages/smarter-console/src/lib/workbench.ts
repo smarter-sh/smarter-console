@@ -1,6 +1,6 @@
 /**
  * The Prompt Engineer's Workbench's configuration, from the LLMClient's hashed id and the console's session: the urls
- * that Django passed it until it moved here. See routes/WorkbenchPage, and smarter.apps.prompt.api.web.urls.
+ * that Django passed it until it moved here. See routes/WorkbenchPage, and smarter.apps.backoffice.prompt.api.web.urls.
  */
 import type { WorkbenchConfig } from "@smarter/workbench";
 
@@ -15,7 +15,7 @@ export const WORKBENCH_PATH = "/workbench/llm-clients/:id/prompt";
 /** The LLM Clients list, where the workbench goes after its LLMClient is deleted. */
 export const LLMCLIENT_LIST_PATH = "/workbench";
 
-/** The cookie of the chat session's key: smarter.common.const.SMARTER_CHAT_SESSION_KEY_NAME. */
+/** The cookie of the chat session's key: smarter.apps.backoffice.prompt.const.SMARTER_CHAT_SESSION_KEY_NAME. */
 export const CHAT_SESSION_COOKIE_NAME = "session_key";
 
 /**

@@ -10,7 +10,7 @@
 export type JsonValue = unknown;
 
 /**
- * The requests and responses of the web console's Extensions pages. Generated from smarter.apps.llmtool.extension.contract; do not edit.
+ * The requests and responses of the web console's Extensions pages. Generated from smarter.apps.backoffice.llmtool.extension.contract; do not edit.
  */
 export interface SmarterExtensionConsoleApiContract {
   [k: string]: unknown;

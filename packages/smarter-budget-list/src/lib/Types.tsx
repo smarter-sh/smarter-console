@@ -1,7 +1,7 @@
 /**
  * Central type definitions for the Budget List React application.
  *
- * The objects come from smarter.apps.account.views.budget.listview.BudgetListApiView.
+ * The objects come from smarter.apps.core.account.views.budget.listview.BudgetListApiView.
  */
 import type { Annotations, Tags, UserProfile } from "@smarter/common";
 

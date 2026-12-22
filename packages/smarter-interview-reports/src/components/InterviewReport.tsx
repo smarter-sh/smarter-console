@@ -4,7 +4,7 @@
  * One Interview's report, in its Reports tab: what its runs add up to over a range of days (every day at first), each
  * step's answers, what the mode adds (a quiz's scores, an order's items and total, a triage's outcomes, a checklist's
  * failed checks), the LLMClients that ran it, and its runs (./RunsList), with a button that downloads their CSV. See
- * smarter.apps.interview.reports in the Smarter backend.
+ * smarter.apps.frontoffice.interview.reports in the Smarter backend.
  *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context.

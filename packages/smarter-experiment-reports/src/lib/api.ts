@@ -1,5 +1,5 @@
 /**
- * The A/B test report api: smarter.apps.llmclient.api.web.experiments in the Smarter backend. Its answers are the
+ * The A/B test report api: smarter.apps.frontoffice.llmclient.api.web.experiments in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * - GET /api/web/llmclient/experiments/report/<llmclient id>/: how each variant of one of the LLMClient's experiments

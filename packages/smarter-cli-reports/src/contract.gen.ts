@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the usage reports of the Smarter cli's commands. Generated from smarter.apps.api.web.cli.reports.contract; do not edit.
+ * The requests and responses of the usage reports of the Smarter cli's commands. Generated from smarter.apps.backoffice.api.web.cli.reports.contract; do not edit.
  */
 export interface SmarterCliUsageApiContract {
   [k: string]: unknown;

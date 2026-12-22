@@ -3,7 +3,7 @@
  *
  * An Interview's runs over a range of days, newest first, a page at a time: each run's LLMClient, start, status and
  * result, and, once it ended, its answers. "Show more" fetches the next page. See
- * smarter.apps.interview.reports.build_runs_page in the Smarter backend.
+ * smarter.apps.frontoffice.interview.reports.build_runs_page in the Smarter backend.
  *
  * A run's answers can hold personal data, so the list is left out of the printed report, and nothing of a run is
  * logged.

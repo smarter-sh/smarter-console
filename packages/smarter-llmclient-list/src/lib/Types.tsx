@@ -46,7 +46,7 @@ export type Tool = {
   kind: "Function" | "Plugin" | "MCPClient";
 };
 
-/** The custom domain of an llmclient. See smarter.apps.llmclient.serializers.LLMClientCustomDomainSerializer. */
+/** The custom domain of an llmclient. See smarter.apps.frontoffice.llmclient.serializers.LLMClientCustomDomainSerializer. */
 export type LLMClientCustomDomain = {
   domainName?: string;
   verificationStatus?: string;
@@ -55,7 +55,7 @@ export type LLMClientCustomDomain = {
 
 /**
  * An api key of an llmclient: its SmarterAuthToken's public key_id, never the key itself.
- * See smarter.apps.llmclient.serializers.LLMClientAPIKeySerializer.
+ * See smarter.apps.frontoffice.llmclient.serializers.LLMClientAPIKeySerializer.
  */
 export type LLMClientAPIKey = {
   apiKey?: string;

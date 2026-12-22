@@ -1,6 +1,6 @@
 /**
  * The contract between the diagrams of a resource and the Smarter backend: contract/resource-diagrams.schema.json,
- * which the backend generates from its Pydantic models (smarter.apps.dashboard.diagrams.contract).
+ * which the backend generates from its Pydantic models (smarter.apps.backoffice.dashboard.diagrams.contract).
  *
  * - ./contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The example data (../../mocks/diagrams) must match it, so that the tests can't pass against data that the backend

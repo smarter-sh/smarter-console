@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: the props that the console gives the page, and the answers
- * of the cli api (see smarter.apps.api.v1.cli.views: apply, validate, json-schema and example-manifest) and of the
+ * of the cli api (see smarter.apps.backoffice.api.v1.cli.views: apply, validate, json-schema and example-manifest) and of the
  * repository apply api (smarter.apps.backoffice.api.web.repository_apply).
  *
  * The repository apply runs are shaped like real runs of smarter-sh/example-manifests: its manifests, in apply

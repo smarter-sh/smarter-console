@@ -3,7 +3,7 @@
  * spreadsheet's cells, replace it with a column for each of their users. Check asks the api what adding each would do,
  * without saving anything; Add then adds those that can be. One that can't be shows why, and may be changed and checked
  * again. The api decides who may add whom, and never changes an existing user. See
- * smarter.apps.account.api.web.new_users.
+ * smarter.apps.core.account.api.web.new_users.
  */
 import { gettext, interpolate, ngettext, WorkbenchHelp } from "@smarter/common";
 import { useQuery } from "@tanstack/react-query";

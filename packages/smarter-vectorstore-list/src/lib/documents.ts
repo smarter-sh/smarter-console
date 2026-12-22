@@ -1,6 +1,6 @@
 /**
  * The requests of a vectorstore's Documents section to the api's documents routes
- * (smarter.apps.vectorstore.api.v1.views): list them, add files or a url, and remove one, and what the section says
+ * (smarter.apps.backoffice.vectorstore.api.v1.views): list them, add files or a url, and remove one, and what the section says
  * about them.
  *
  * Only the vectorstore's owner may add or remove documents: the api answers anyone else with 404, as it does for a

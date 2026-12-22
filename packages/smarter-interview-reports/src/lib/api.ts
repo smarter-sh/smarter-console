@@ -1,5 +1,5 @@
 /**
- * The Interview reports api: smarter.apps.interview.api.web.reports in the Smarter backend. Its answers are the
+ * The Interview reports api: smarter.apps.frontoffice.interview.api.web.reports in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * - GET /api/web/interview/reports/report/<interview id>/: what the Interview's runs add up to, with start and end
