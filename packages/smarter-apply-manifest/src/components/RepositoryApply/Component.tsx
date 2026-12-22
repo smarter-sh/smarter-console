@@ -11,7 +11,7 @@
  * progress, it shows that run and follows it.
  *
  * :param sessionContext: The cookies and headers of the requests.
- * :param apiUrl: The repository apply api's url, /api/web/account/repository-apply/.
+ * :param apiUrl: The repository apply api's url, /api/web/repository-apply/.
  * :param pollInterval: Milliseconds between the requests for a run's progress.
  */
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";

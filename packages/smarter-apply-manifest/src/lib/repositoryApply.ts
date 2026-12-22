@@ -1,10 +1,10 @@
 /**
- * The repository apply api, /api/web/account/repository-apply/, with which the Apply page applies every
+ * The repository apply api, /api/web/repository-apply/, with which the Apply page applies every
  * manifest of a public GitHub repository: its types, its requests, and what the page derives from a run.
  *
  * POST the api's url with {url} starts a run (202), or returns the user's run in progress (200); GET it lists the
  * user's most recent runs, with their counts only; GET <url><id>/ returns a run with its manifests, in apply
- * order. See smarter.apps.account.api.web.repository_apply in the smarter repository.
+ * order. See smarter.apps.backoffice.api.web.repository_apply in the smarter repository.
  */
 import { fetchDjangoUrl, getDjangoUrl, gettext, interpolate, type SessionContext } from "@smarter/common";
 

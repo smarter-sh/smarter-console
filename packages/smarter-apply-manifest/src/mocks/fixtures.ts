@@ -1,7 +1,7 @@
 /**
  * Example data for this package's stories and tests: the props that the console gives the page, and the answers
  * of the cli api (see smarter.apps.api.v1.cli.views: apply, validate, json-schema and example-manifest) and of the
- * repository apply api (smarter.apps.account.api.web.repository_apply).
+ * repository apply api (smarter.apps.backoffice.api.web.repository_apply).
  *
  * The repository apply runs are shaped like real runs of smarter-sh/example-manifests: its manifests, in apply
  * order; its Budgets skipped, because they exist and are kept as they are; and its MCPClients whose Secret
@@ -24,7 +24,7 @@ export const APPLY_API_URL = "/api/v1/cli/apply/";
 export const VALIDATE_API_URL = "/api/v1/cli/validate/";
 export const SCHEMA_API_URL = "/api/v1/cli/json-schema/__kind__/";
 export const EXAMPLE_API_URL = "/api/v1/cli/example-manifest/__kind__/";
-export const REPOSITORY_APPLY_API_URL = "/api/web/account/repository-apply/";
+export const REPOSITORY_APPLY_API_URL = "/api/web/repository-apply/";
 
 export const sessionContext: SessionContext = {
   ApiUrl: APPLY_API_URL,

@@ -11,9 +11,9 @@ export const toolUrls = {
   apply: "/api/v1/cli/apply/",
   /**
    * The repository apply api, with which the Apply Manifest page applies every manifest of a GitHub repository;
-   * a run's detail is <repositoryApply><id>/. See smarter.apps.account.api.web.repository_apply.
+   * a run's detail is <repositoryApply><id>/. See smarter.apps.backoffice.api.web.repository_apply.
    */
-  repositoryApply: "/api/web/account/repository-apply/",
+  repositoryApply: "/api/web/repository-apply/",
   /**
    * The Prompt Passthrough's api, to which it appends a Proxy's name and a path, with the session's cookie and
    * CSRF token. See smarter.apps.proxy.api.web.passthrough.

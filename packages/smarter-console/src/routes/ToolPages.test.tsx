@@ -61,7 +61,7 @@ describe("Apply Manifest", () => {
     mountAt("/dashboard/dropzone/", { manifestDropZone: true });
     expect(
       await screen.findByText(
-        `apply manifest at /api/v1/cli/apply/, kinds ${userSession.samKinds.join(",")}, schemas at /api/v1/cli/json-schema/__kind__/, repositories at /api/web/account/repository-apply/`,
+        `apply manifest at /api/v1/cli/apply/, kinds ${userSession.samKinds.join(",")}, schemas at /api/v1/cli/json-schema/__kind__/, repositories at /api/web/repository-apply/`,
       ),
     ).toBeInTheDocument();
   });

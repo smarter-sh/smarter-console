@@ -38,7 +38,7 @@ export interface AppProps {
   /** The cli api's example-manifest url, with kindPlaceholder for the kind. */
   exampleApiUrl: string;
   kindPlaceholder: string;
-  /** The repository apply api's url, /api/web/account/repository-apply/, which applies a GitHub repository. */
+  /** The repository apply api's url, /api/web/repository-apply/, which applies a GitHub repository. */
   repositoryApplyApiUrl: string;
   /** Milliseconds between the requests for a repository apply's progress. */
   pollInterval?: number;
