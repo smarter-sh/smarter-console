@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Connection> = {}): Con
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/connection/connections/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/SqlConnection/connectionbase-r${id}/`,
+    detailUrl: `/api/web/console/resource/SqlConnection/connectionbase-r${id}/`,
     canDelete: true,
     ready: true,
     kind: "SqlConnection",

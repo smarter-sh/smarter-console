@@ -620,7 +620,7 @@ describe("TabbedListView's resource detail", () => {
   it("shows each tab's skeleton while the detail loads: the manifest's lines, the hierarchy's cards, the users' list", async () => {
     server.use(
       ...listHandlers(),
-      http.post("/api/web/dashboard/resource/Example/:locator/", () => new Promise<Response>(() => {})),
+      http.post("/api/web/console/resource/Example/:locator/", () => new Promise<Response>(() => {})),
     );
     const user = setup();
     await user.click(await screen.findByText("first_example"));
@@ -694,7 +694,7 @@ describe("TabbedListView's resource detail", () => {
 
   /** The detail api of the LLMClients that use the examples: see guardrailDependents. */
   const llmclientDetailHandler = () =>
-    http.post("/api/web/dashboard/resource/LLMClient/:locator/", ({ params }) =>
+    http.post("/api/web/console/resource/LLMClient/:locator/", ({ params }) =>
       HttpResponse.json({
         ...exampleDetail(22, "stackademy_sql", []),
         kind: "LLMClient",
@@ -774,7 +774,7 @@ describe("TabbedListView's resource detail", () => {
     let calls = 0;
     server.use(
       ...listHandlers(),
-      http.post("/api/web/dashboard/resource/Example/:locator/", () => {
+      http.post("/api/web/console/resource/Example/:locator/", () => {
         calls += 1;
         return HttpResponse.json({ error: "Guardrail not found." }, { status: 404 });
       }),
@@ -877,7 +877,7 @@ describe("TabbedListView's resource detail", () => {
   it("opens the url's detail from the tab that has it, and nothing for a resource that no tab has", async () => {
     server.use(
       ...listHandlers(ownedExamples, [
-        { id: 3, name: "shared_example", detailUrl: "/api/web/dashboard/resource/Example/example-r3/" },
+        { id: 3, name: "shared_example", detailUrl: "/api/web/console/resource/Example/example-r3/" },
       ]),
       detailHandler(),
     );

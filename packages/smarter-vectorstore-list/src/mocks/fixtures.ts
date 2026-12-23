@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Vectorstore> = {}): Ve
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/vectorstore/vectorstores/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Vectorstore/vectorstoremeta-r${id}/`,
+    detailUrl: `/api/web/console/resource/Vectorstore/vectorstoremeta-r${id}/`,
     canDelete: true,
     spec: {},
     backend: "qdrant",

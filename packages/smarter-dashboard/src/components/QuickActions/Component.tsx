@@ -16,7 +16,7 @@
  *
  * :example:
  *
- *     <QuickActions sessionContext={sessionContext} apiUrl="/api/web/dashboard/quick-actions/" />
+ *     <QuickActions sessionContext={sessionContext} apiUrl="/api/web/console/quick-actions/" />
  */
 import type { SessionContext } from "@smarter/common";
 import { gettext, interpolateNodes, Skeleton, SkeletonRegion } from "@smarter/common";

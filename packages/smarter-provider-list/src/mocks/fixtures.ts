@@ -47,7 +47,7 @@ export function makeObject(id: number, overrides: Partial<Provider> = {}): Provi
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/provider/providers/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Provider/provider-r${id}/`,
+    detailUrl: `/api/web/console/resource/Provider/provider-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

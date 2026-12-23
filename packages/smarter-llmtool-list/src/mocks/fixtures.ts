@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<LLMTool> = {}): LLMToo
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/llm-tools/plugins/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/${kind}/pluginmeta-r${id}/`,
+    detailUrl: `/api/web/console/resource/${kind}/pluginmeta-r${id}/`,
     canDelete: true,
     ready: true,
     kind,

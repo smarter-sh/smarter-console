@@ -50,17 +50,17 @@ describe("BudgetVsActualChart", () => {
     };
     let seriesUrl = "";
     server.use(
-      http.post("/api/web/dashboard/budgets/chart/", () => HttpResponse.json([status])),
-      http.post("/api/web/dashboard/budgets/:locator/series/", ({ request }) => {
+      http.post("/api/web/console/budgets/chart/", () => HttpResponse.json([status])),
+      http.post("/api/web/console/budgets/:locator/series/", ({ request }) => {
         seriesUrl = new URL(request.url).pathname;
         return HttpResponse.json([{ status: makeBudgetStatus({ budget: "other" }), series: [] }]);
       }),
     );
-    renderChart("/api/web/dashboard/budgets");
+    renderChart("/api/web/console/budgets");
     expect(await screen.findByText("Total: $312.75 of $500.00")).toBeInTheDocument();
     expect(screen.getByText("Ended")).toBeInTheDocument();
     expect(screen.getByText("Blocked")).toHaveAttribute("title", "");
-    await vi.waitFor(() => expect(seriesUrl).toBe("/api/web/dashboard/budgets/llmclient%3Aexample/series/"));
+    await vi.waitFor(() => expect(seriesUrl).toBe("/api/web/console/budgets/llmclient%3Aexample/series/"));
   });
 
   it("names each budget's resource in the menu", async () => {

@@ -101,8 +101,8 @@ export const proxyError = {
   error: { message: "The path files is not allowed.", type: "smarter_proxy_error", code: "path_not_allowed" },
 };
 
-/** The server log stream. See smarter.apps.backoffice.dashboard.views.terminal_emulator.api.streams. */
-export const LOG_STREAM_URL = "http://localhost:9357/api/web/dashboard/logs/stream/";
+/** The server log stream. See smarter.apps.backoffice.console.views.terminal_emulator.api.streams. */
+export const LOG_STREAM_URL = "http://localhost:9357/api/web/console/logs/stream/";
 
 /** The recent server logs of a prompt, which the log stream sends first, in its "bulk" event. */
 export const bulkLogs = [

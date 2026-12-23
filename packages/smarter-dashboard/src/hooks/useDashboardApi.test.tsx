@@ -10,7 +10,7 @@ import { server } from "@test/server";
 
 import useDashboardApi, { dashboardQueryKey } from "@/hooks/useDashboardApi";
 
-const URL = "/api/web/dashboard/x/";
+const URL = "/api/web/console/x/";
 const MINUTE = 60 * 1000;
 
 type Answer = { answer: number };

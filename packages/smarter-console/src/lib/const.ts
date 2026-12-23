@@ -8,7 +8,7 @@ export const projectVersion = packageJson.version;
 /** The prefix of the console's own log messages. */
 export const loggerPrefix = `[${projectName}]`;
 
-/** The backend's session api, which tells the console who is using it. See smarter.apps.backoffice.api.web.session. */
+/** The backend's session api, which tells the console who is using it. See smarter.apps.backoffice.console.session. */
 export const SESSION_API_URL = "/api/web/session/";
 
 /** The console's sign-in route. */
@@ -20,11 +20,11 @@ export const INACTIVE_PATH = "/account/inactive";
 /** The console's dashboard, its home. */
 export const DASHBOARD_PATH = "/dashboard";
 
-/** The CLI Activity page, and its api. See smarter.apps.backoffice.dashboard.views.cli_activity and smarter.apps.backoffice.api.web.cli. */
+/** The CLI Activity page, and its api. See smarter.apps.backoffice.console.views.cli_activity and smarter.apps.backoffice.api.web.cli. */
 export const CLI_ACTIVITY_PATH = "/dashboard/cli-activity";
 export const CLI_REPORTS_API_URL = "/api/web/cli/reports/";
 
-/** The Reports page: every usage report in one place. See smarter.apps.backoffice.dashboard.views.reports and lib/reports. */
+/** The Reports page: every usage report in one place. See smarter.apps.backoffice.console.views.reports and lib/reports. */
 export const REPORTS_PATH = "/dashboard/reports";
 
 /** The Account page, for staff and superusers. See smarter.apps.core.account.views.edit_account and lib/editor. */

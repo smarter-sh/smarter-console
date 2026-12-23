@@ -1,6 +1,6 @@
 /**
  * The paths of the console's tool pages, and their apis. See routes/ToolPages and
- * smarter.apps.backoffice.dashboard.views.dropzone and terminal_emulator, and smarter.apps.backoffice.proxy.views.passthrough.
+ * smarter.apps.backoffice.console.views.dropzone and terminal_emulator, and smarter.apps.backoffice.proxy.views.passthrough.
  */
 export const DROPZONE_PATH = "/dashboard/dropzone";
 export const PASSTHROUGH_PATH = "/proxy/passthrough";
@@ -22,7 +22,7 @@ export const toolUrls = {
   /** The Proxy app's list api, whose Proxies the Prompt Passthrough offers. */
   proxies: "/api/web/proxy/listview/",
   /** The user's server log stream, for the Prompt Passthrough's Server Logs tab. */
-  logStream: "/api/web/dashboard/logs/stream/",
+  logStream: "/api/web/console/logs/stream/",
   /** The ticket api, whose ticket opens the Terminal's WebSocket. */
-  terminalTicket: "/api/web/dashboard/terminal/ticket/",
+  terminalTicket: "/api/web/console/terminal/ticket/",
 };

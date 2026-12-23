@@ -76,7 +76,7 @@ export function manyExamples(count: number): Example[] {
   return Array.from({ length: count }, (_, index) => ({
     id: index + 1,
     name: `example_${index + 1}`,
-    detailUrl: `/api/web/dashboard/resource/Example/example-r${index + 1}/`,
+    detailUrl: `/api/web/console/resource/Example/example-r${index + 1}/`,
   }));
 }
 
@@ -103,7 +103,7 @@ export function exampleManifest(name: string): string {
   ].join("\n");
 }
 
-/** The detail of an example, as smarter.apps.backoffice.dashboard.resource_detail returns it. */
+/** The detail of an example, as smarter.apps.backoffice.console.resource_detail returns it. */
 export function exampleDetail(id: number, name: string, dependents = guardrailDependents): ResourceDetailData {
   return {
     kind: "Guardrail",
@@ -119,7 +119,7 @@ export function exampleDetail(id: number, name: string, dependents = guardrailDe
 
 /** The detail api of the examples: see exampleDetailUrl. */
 export function detailHandler(dependents = guardrailDependents) {
-  return http.post("/api/web/dashboard/resource/Example/:locator/", ({ params }) => {
+  return http.post("/api/web/console/resource/Example/:locator/", ({ params }) => {
     const id = Number(String(params.locator).replace("example-r", ""));
     const name = ownedExamples.find((example) => example.id === id)?.name ?? `example_${id}`;
     return HttpResponse.json(exampleDetail(id, name, dependents));

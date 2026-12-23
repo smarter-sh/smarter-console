@@ -24,7 +24,7 @@
  *
  * :example:
  *
- *     <BlogPosts sessionContext={sessionContext} apiUrl="/api/web/dashboard/announcements/" kind="announcements" />
+ *     <BlogPosts sessionContext={sessionContext} apiUrl="/api/web/console/announcements/" kind="announcements" />
  */
 import { gettext, interpolateNodes } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
@@ -35,7 +35,7 @@ import type { CommunityColor } from "../CommunityCard/Component";
 import { dateTileParts, isRecent } from "../CommunityCard/format";
 import { formatPostDate } from "./format";
 
-/** A post of the blog. See BlogPost in smarter.apps.backoffice.dashboard.community.models. */
+/** A post of the blog. See BlogPost in smarter.apps.backoffice.console.dashboard.community.models. */
 export interface BlogPost {
   /** The post's title, as plain text. */
   title: string;
@@ -47,7 +47,7 @@ export interface BlogPost {
   excerpt: string;
 }
 
-/** The response of POST /api/web/dashboard/blog-posts/ and /announcements/. See BlogPostsResponse. */
+/** The response of POST /api/web/console/blog-posts/ and /announcements/. See BlogPostsResponse. */
 export interface BlogPostsResponse {
   /** The newest first. */
   posts: BlogPost[];

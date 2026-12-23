@@ -42,7 +42,7 @@ export function makeObject(id: number, overrides: Partial<AuthToken> = {}): Auth
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/authtoken/authtokens/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/AuthToken/smarterauthtoken-${keyId}/`,
+    detailUrl: `/api/web/console/resource/AuthToken/smarterauthtoken-${keyId}/`,
     canDelete: true,
     ready: true,
     isActive: true,

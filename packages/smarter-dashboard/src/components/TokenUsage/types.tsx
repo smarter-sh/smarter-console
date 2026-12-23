@@ -3,7 +3,7 @@ import type { SessionContext } from "@smarter/common";
 /** The period of each point: Charges are aggregated by the hour, so an hour is the smallest. */
 export type TokenUsagePeriod = "hour" | "day" | "month";
 
-/** The tokens and cost of one period, from smarter.apps.backoffice.dashboard.views.views.api.charges.TokenUsagePoint. */
+/** The tokens and cost of one period, from smarter.apps.backoffice.console.dashboard.views.charges.TokenUsagePoint. */
 export interface TokenUsagePoint {
   period_start: string;
   records: number;
@@ -13,7 +13,7 @@ export interface TokenUsagePoint {
   total_cost: number;
 }
 
-/** The points of one window, oldest first, from smarter.apps.backoffice.dashboard.views.views.api.charges.TokenUsageSeries. */
+/** The points of one window, oldest first, from smarter.apps.backoffice.console.dashboard.views.charges.TokenUsageSeries. */
 export interface TokenUsageSeries {
   periodicity: string;
   period: TokenUsagePeriod;

@@ -22,7 +22,7 @@
  *
  * :example:
  *
- *     <RecentActivity sessionContext={sessionContext} apiUrl="/api/web/dashboard/activity/" />
+ *     <RecentActivity sessionContext={sessionContext} apiUrl="/api/web/console/activity/" />
  */
 import { useState } from "react";
 import { formatCount, gettext, interpolate, interpolateNodes, PaginationControls, SkeletonRows } from "@smarter/common";

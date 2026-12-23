@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Orchestrator> = {}): O
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/orchestrator/orchestrators/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Orchestrator/orchestrator-r${id}/`,
+    detailUrl: `/api/web/console/resource/Orchestrator/orchestrator-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

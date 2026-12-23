@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Interview> = {}): Inte
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/interview/interviews/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Interview/interview-r${id}/`,
+    detailUrl: `/api/web/console/resource/Interview/interview-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

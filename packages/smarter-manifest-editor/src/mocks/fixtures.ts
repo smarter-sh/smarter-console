@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: a manifest, as the web console's manifest
- * detail page gives it to the editor, from the resource api (smarter.apps.backoffice.dashboard.resource_detail).
+ * detail page gives it to the editor, from the resource api (smarter.apps.backoffice.console.resource_detail).
  */
 import type { SessionContext } from "@smarter/common";
 

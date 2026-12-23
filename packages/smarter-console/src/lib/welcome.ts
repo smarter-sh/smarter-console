@@ -1,6 +1,6 @@
 /**
  * The welcome dialog's context, and the onboarding hints' state, from the console's session. The console passes them
- * as props to @smarter/welcome and to the packages that show hints. See smarter.apps.backoffice.dashboard.views.views.api.welcome
+ * as props to @smarter/welcome and to the packages that show hints. See smarter.apps.backoffice.console.dashboard.views.welcome
  * and onboarding.
  */
 import { OnboardingHints, type OnboardingContext, type OnboardingHint } from "@smarter/onboarding";

@@ -18,7 +18,7 @@
  *
  * :example:
  *
- *     <MyResources sessionContext={sessionContext} apiUrl="/api/web/dashboard/my-resources/" />
+ *     <MyResources sessionContext={sessionContext} apiUrl="/api/web/console/my-resources/" />
  */
 import { gettext, interpolateNodes, Skeleton } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";

@@ -41,7 +41,7 @@ export function makeObject(id: number, overrides: Partial<LLMHost> = {}): LLMHos
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/llmhost/llmhosts/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/LLMHost/llmhost-r${id}/`,
+    detailUrl: `/api/web/console/resource/LLMHost/llmhost-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

@@ -1,11 +1,11 @@
 /**
  * Example data for this package's stories, tests and development page: the server log stream's url, and the
- * records that it sends. See smarter.apps.backoffice.dashboard.views.terminal_emulator.api.streams.
+ * records that it sends. See smarter.apps.backoffice.console.views.terminal_emulator.api.streams.
  */
 import type { LogEvent } from "../lib/logStream";
 
 /** The server log stream. */
-export const LOG_STREAM_URL = "http://localhost:9357/api/web/dashboard/logs/stream/";
+export const LOG_STREAM_URL = "http://localhost:9357/api/web/console/logs/stream/";
 
 /** The user's recent server logs, which the log stream sends first, as its "bulk" event. */
 export const bulkLogs: LogEvent[] = [

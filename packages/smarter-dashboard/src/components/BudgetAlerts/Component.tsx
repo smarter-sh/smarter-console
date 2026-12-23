@@ -15,7 +15,7 @@
  *
  * :example:
  *
- *     <BudgetAlerts sessionContext={sessionContext} apiUrl="/api/web/dashboard/budgets/" />
+ *     <BudgetAlerts sessionContext={sessionContext} apiUrl="/api/web/console/budgets/" />
  */
 import type { ReactNode } from "react";
 import type { SessionContext } from "@smarter/common";

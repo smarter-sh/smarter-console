@@ -95,7 +95,7 @@ HTTP, and through the console's build, which the backend serves (ADR-035).
   are the list's `DetailView` (one object), the resource's manifest, the
   hierarchy of what it uses, and what uses it. The last three come from the
   row's `detailUrl`, which `MetaDataWithOwnershipModelSerializer` adds
-  (`smarter.apps.backoffice.dashboard.resource_detail`); a row without one, e.g. an
+  (`smarter.apps.backoffice.console.resource_detail`); a row without one, e.g. an
   Extension's, has the Details tab only. The rules for a ListView: exactly one
   `<tr>` per object, directly in `<tbody>`, loading rows with class `ghost`
   (the row's index among `tbody > tr:not(.ghost)` is its object's), and the Name
@@ -114,7 +114,7 @@ HTTP, and through the console's build, which the backend serves (ADR-035).
   `filtering?: Filtering`. `TabbedListView` sends `?tag=` and
   `?annotation=` (each repeatable), and `SmarterListApiView` applies them, so a
   new list api needs nothing for them. A new list api is also searched by the
-  dashboard's global search (`smarter.apps.backoffice.dashboard.search`), through
+  dashboard's global search (`smarter.apps.backoffice.console.search`), through
   `listview_registry()`, which pairs it with the `<Kind>ListView` page of the same
   urlconf: keep that naming, or `test_every_list_api_has_its_page` fails. Set
   `listview_label` when the model's plural verbose name is a poor label.

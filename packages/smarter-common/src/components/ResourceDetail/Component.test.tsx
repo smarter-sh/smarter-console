@@ -22,7 +22,7 @@ function DetailView(_: DetailViewBaseProps<unknown, SessionContext>) {
 
 /** The detail api of the LLMClients that use the examples: see guardrailDependents. */
 const llmclientDetailHandler = () =>
-  http.post("/api/web/dashboard/resource/LLMClient/:locator/", () =>
+  http.post("/api/web/console/resource/LLMClient/:locator/", () =>
     HttpResponse.json({ ...exampleDetail(22, "stackademy_sql", []), kind: "LLMClient" }),
   );
 
@@ -136,10 +136,7 @@ describe("ResourceDetail", () => {
 
   it("reports a detail api's failure without a message by its status", async () => {
     server.use(
-      http.post(
-        "/api/web/dashboard/resource/Example/:locator/",
-        () => new HttpResponse("Bad gateway", { status: 502 }),
-      ),
+      http.post("/api/web/console/resource/Example/:locator/", () => new HttpResponse("Bad gateway", { status: 502 })),
     );
     const user = userEvent.setup();
     renderDetail();

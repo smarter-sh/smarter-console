@@ -7,8 +7,8 @@ In the web console, `@smarter/console` imports this package (`src/index.ts`) and
 at `/dashboard`, with a context built from the console's session (`src/lib/dashboard.ts` and
 `src/routes/DashboardPage.tsx` there). The package has no build of its own: its `index.html` and
 `src/main.tsx` are a development page only (`npm run dev`). Django answers the path with the console's
-page, `smarter.apps.backoffice.dashboard.views.console_app.ConsoleAppView` (ADR-035), and the widgets' data comes
-from the dashboard api, `smarter.apps.backoffice.dashboard.views.views.api`.
+page, `smarter.apps.core.platform.console.app.ConsoleAppView` (ADR-035), and the widgets' data comes
+from the dashboard api, `smarter.apps.backoffice.console.views.api`.
 
 ## Developer Setup and Guide
 

@@ -45,7 +45,7 @@ REF="${2:-}"
 
 # "<path in the smarter repository> <package folder> <file name in its contract/ folder>"
 CONTRACTS=(
-  "smarter/smarter/apps/backoffice/api/web/session/console-session.schema.json smarter-console console-session.schema.json"
+  "smarter/smarter/apps/backoffice/console/session/console-session.schema.json smarter-console console-session.schema.json"
   "smarter/smarter/apps/backoffice/prompt/contract/chat-contract.schema.json smarter.sh-chat chat-contract.schema.json"
   "smarter/smarter/apps/backoffice/llmtool/extension/extension-console.schema.json smarter-extension-console extension-console.schema.json"
   "smarter/smarter/apps/backoffice/llmtool/views/listview/extension-list.schema.json smarter-llmtool-list extension-list.schema.json"
@@ -53,7 +53,7 @@ CONTRACTS=(
   "smarter/smarter/apps/backoffice/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
   "smarter/smarter/apps/core/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
   "smarter/smarter/lib/reports/engine/resource-usage.schema.json smarter-common resource-usage.schema.json"
-  "smarter/smarter/apps/backoffice/dashboard/diagrams/resource-diagrams.schema.json smarter-common resource-diagrams.schema.json"
+  "smarter/smarter/apps/backoffice/console/diagrams/resource-diagrams.schema.json smarter-common resource-diagrams.schema.json"
   "smarter/smarter/apps/backoffice/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
   "smarter/smarter/apps/backoffice/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
   "smarter/smarter/apps/backoffice/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"

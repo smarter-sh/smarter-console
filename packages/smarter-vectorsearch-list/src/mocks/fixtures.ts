@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Vectorsearch> = {}): V
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/vectorsearch/vectorsearches/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Vectorsearch/vectorsearch-r${id}/`,
+    detailUrl: `/api/web/console/resource/Vectorsearch/vectorsearch-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

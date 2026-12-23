@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Catalog> = {}): Catalo
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/catalog/catalogs/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Catalog/catalog-r${id}/`,
+    detailUrl: `/api/web/console/resource/Catalog/catalog-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

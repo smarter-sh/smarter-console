@@ -1,5 +1,5 @@
 /**
- * The api of the diagrams of a resource: smarter.apps.backoffice.dashboard.diagrams in the Smarter backend, which works out each
+ * The api of the diagrams of a resource: smarter.apps.backoffice.console.diagrams in the Smarter backend, which works out each
  * picture from the platform's own rules. Its requests and responses are the contract's types (./contract.gen.ts).
  *
  * - GET prompt-path/: what happens to a prompt, of an LLMClient or a Proxy. POST a text to it, to see what its
@@ -12,7 +12,7 @@ import type { SessionContext } from "../../lib/Types";
 import type { BudgetChecks, ChangeReach, PromptPath, TriedText, TryResult } from "./contract.gen";
 
 /** The url of the diagrams' api. */
-export const DIAGRAMS_URL = "/api/web/dashboard/diagrams/";
+export const DIAGRAMS_URL = "/api/web/console/diagrams/";
 
 /** The diagrams, by the last part of their urls. */
 export type DiagramName = "prompt-path" | "budgets" | "change-reach";

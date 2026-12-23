@@ -4,7 +4,7 @@
  */
 
 /**
- * The web console's diagrams of what a resource's settings result in: what happens to a prompt, which budget stops it first, and what a change reaches. Generated from smarter.apps.backoffice.dashboard.diagrams.contract; do not edit.
+ * The web console's diagrams of what a resource's settings result in: what happens to a prompt, which budget stops it first, and what a change reaches. Generated from smarter.apps.backoffice.console.diagrams.contract; do not edit.
  */
 export interface SmarterResourceDiagramsContract {
   [k: string]: unknown;
@@ -201,7 +201,7 @@ export interface ReachedResource {
  *
  * It is the opposite direction of :class:`smarter.lib.manifest.models.SAMDependency`, which lists the resources
  * that depend on a resource. An LLMClient's tree has its Provider, its plugins, their Connections, and those
- * Connections' Secrets. See :func:`smarter.apps.backoffice.dashboard.dependency_tree.dependency_tree`.
+ * Connections' Secrets. See :func:`smarter.apps.backoffice.console.dependency_tree.dependency_tree`.
  *
  * A resource that the user may not read keeps its kind and record locator, so that the tree still
  * shows that something is there, but not its name, owner or urls, or what it uses in turn.
@@ -221,7 +221,7 @@ export interface ReachedResource {
  *       "owner": "Ada Lovelace (ada)",
  *       "recordLocator": "llmclient-rMTAwMDAxMwx",
  *       "url": "/workbench/llm-clients/rMTAwMDAxMwx/manifest/",
- *       "detailUrl": "/api/web/dashboard/resource/LLMClient/llmclient-rMTAwMDAxMwx/",
+ *       "detailUrl": "/api/web/console/resource/LLMClient/llmclient-rMTAwMDAxMwx/",
  *       "readable": true,
  *       "children": [
  *         {
@@ -231,7 +231,7 @@ export interface ReachedResource {
  *           "owner": "Ada Lovelace (ada)",
  *           "recordLocator": "pluginmeta-rMTEx",
  *           "url": "/llm-tools/plugins/rMTEx/",
- *           "detailUrl": "/api/web/dashboard/resource/SqlPlugin/pluginmeta-rMTEx/",
+ *           "detailUrl": "/api/web/console/resource/SqlPlugin/pluginmeta-rMTEx/",
  *           "readable": true,
  *           "children": []
  *         }
@@ -247,7 +247,7 @@ export interface SAMDependencyTreeNode {
    */
   children: SAMDependencyTreeNode[];
   /**
-   * detailUrl[String]: The path of the api of the resource's detail in the web console: its manifest, the resources that it uses and those that use it. See smarter.apps.backoffice.dashboard.console_pages.resource_detail_url(). None if the user may not read it, or on a public page. Read only.
+   * detailUrl[String]: The path of the api of the resource's detail in the web console: its manifest, the resources that it uses and those that use it. See smarter.apps.backoffice.console.console_pages.resource_detail_url(). None if the user may not read it, or on a public page. Read only.
    */
   detailUrl: string | null;
   /**

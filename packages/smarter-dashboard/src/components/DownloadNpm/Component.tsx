@@ -15,7 +15,7 @@
  *
  * :example:
  *
- *     <DownloadNpm apiUrl="https://customer.smarter.sh/api/web/dashboard/npm" />
+ *     <DownloadNpm apiUrl="https://customer.smarter.sh/api/web/console/npm" />
  */
 import { loggerPrefix } from "../../const";
 import "./styles.css";

@@ -1,6 +1,6 @@
 import type { BudgetPeriod, BudgetSeriesRow, BudgetUnit } from "./format";
 
-/** The status of a budget attached to a resource, from /api/web/dashboard/budgets/. */
+/** The status of a budget attached to a resource, from /api/web/console/budgets/. */
 export interface BudgetStatus {
   budget: string;
   resource_locator: string;
@@ -24,7 +24,7 @@ export interface BudgetStatus {
 }
 
 /**
- * A budget that the chart offers, from /api/web/dashboard/budgets/chart/: its status, and the kind and name of its
+ * A budget that the chart offers, from /api/web/console/budgets/chart/: its status, and the kind and name of its
  * resource, for its label, which are null for a resource that no longer exists.
  */
 export interface ChartedBudget extends BudgetStatus {
@@ -32,7 +32,7 @@ export interface ChartedBudget extends BudgetStatus {
   resource_name: string | null;
 }
 
-/** One budget of a resource, with its series, from /api/web/dashboard/budgets/<locator>/series/. */
+/** One budget of a resource, with its series, from /api/web/console/budgets/<locator>/series/. */
 export interface BudgetSeries {
   status: BudgetStatus;
   series: BudgetSeriesRow[];

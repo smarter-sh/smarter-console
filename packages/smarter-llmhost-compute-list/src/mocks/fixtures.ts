@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<LLMHostCompute> = {}):
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/llmhost/compute/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/LLMHostCompute/llmhostcompute-r${id}/`,
+    detailUrl: `/api/web/console/resource/LLMHostCompute/llmhostcompute-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,
