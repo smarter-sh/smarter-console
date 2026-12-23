@@ -1,6 +1,6 @@
 /**
  * The contract between the console and the Smarter backend: contract/console-session.schema.json, which the
- * backend generates from its Pydantic models (smarter.apps.api.web.session.contract).
+ * backend generates from its Pydantic models (smarter.apps.backoffice.console.session.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures must match it, so that the tests can't pass against data that the backend never sends.

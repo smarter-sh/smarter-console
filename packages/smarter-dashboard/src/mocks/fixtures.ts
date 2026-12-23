@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django dashboard api returns.
- * See smarter.apps.dashboard.views.views.api.
+ * See smarter.apps.backoffice.console.views.api.
  */
 import type { SessionContext } from "@smarter/common";
 
@@ -15,7 +15,7 @@ import type { TokenUsageSeries } from "../components/TokenUsage/types";
 import type { AppContextInterface } from "../Types";
 
 export const sessionContext: SessionContext = {
-  ApiUrl: "/api/web/dashboard/",
+  ApiUrl: "/api/web/console/",
   csrfCookieName: "csrftoken",
   djangoSessionCookieName: "sessionid",
   cookieDomain: "localhost",
@@ -27,18 +27,18 @@ export const sessionContext: SessionContext = {
 
 export const appContext: AppContextInterface = {
   sessionContext,
-  myResourcesApiUrl: "/api/web/dashboard/my-resources/",
-  serviceHealthApiUrl: "/api/web/dashboard/service-health/",
-  chargesApiUrl: "/api/web/dashboard/charges/",
-  budgetsApiUrl: "/api/web/dashboard/budgets/",
-  activityApiUrl: "/api/web/dashboard/activity/",
-  newestDoodlesApiUrl: "/api/web/dashboard/doodles/",
-  blogPostsApiUrl: "/api/web/dashboard/blog-posts/",
-  blogAnnouncementsApiUrl: "/api/web/dashboard/announcements/",
-  slackActivityApiUrl: "/api/web/dashboard/slack-activity/",
-  gettingStartedApiUrl: "/api/web/dashboard/getting-started/",
-  quickActionsApiUrl: "/api/web/dashboard/quick-actions/",
-  globalSearchApiUrl: "/api/web/dashboard/search/",
+  myResourcesApiUrl: "/api/web/console/my-resources/",
+  serviceHealthApiUrl: "/api/web/console/service-health/",
+  chargesApiUrl: "/api/web/console/charges/",
+  budgetsApiUrl: "/api/web/console/budgets/",
+  activityApiUrl: "/api/web/console/activity/",
+  newestDoodlesApiUrl: "/api/web/console/doodles/",
+  blogPostsApiUrl: "/api/web/console/blog-posts/",
+  blogAnnouncementsApiUrl: "/api/web/console/announcements/",
+  slackActivityApiUrl: "/api/web/console/slack-activity/",
+  gettingStartedApiUrl: "/api/web/console/getting-started/",
+  quickActionsApiUrl: "/api/web/console/quick-actions/",
+  globalSearchApiUrl: "/api/web/console/search/",
 };
 
 /** The global search's response to "tag:production", in two lists. */

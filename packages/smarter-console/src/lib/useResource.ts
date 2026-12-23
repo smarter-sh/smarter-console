@@ -1,7 +1,7 @@
 /**
  * A resource from the resource api, by its record locator: the hook of the pages that show one resource, the
  * manifest pages and the workbench. The api finds the resource if the user may read it, by the backend's rule
- * (smarter.apps.dashboard.resource_detail.readable_instance), and answers 404 otherwise, as for one that doesn't exist,
+ * (smarter.apps.backoffice.console.resource_detail.readable_instance), and answers 404 otherwise, as for one that doesn't exist,
  * so that a page shows Page not found for both.
  *
  * The resource is a TanStack Query query, which cancels its request when the page closes, but it is never served from
@@ -14,7 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiError, getJson } from "@/lib/api";
 import { resourceUrl } from "@/lib/manifestPages";
 
-/** What the pages read of the resource api's answer. See smarter.apps.dashboard.resource_detail.ResourceDetail. */
+/** What the pages read of the resource api's answer. See smarter.apps.backoffice.console.resource_detail.ResourceDetail. */
 export interface ResourceManifest {
   kind: string;
   name: string | null;

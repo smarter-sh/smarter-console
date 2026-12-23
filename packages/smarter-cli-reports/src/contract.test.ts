@@ -1,6 +1,6 @@
 /**
  * The contract between the CLI Activity page and the Smarter backend: contract/cli-usage.schema.json, which the
- * backend generates from its Pydantic models (smarter.apps.api.web.cli.reports.contract).
+ * backend generates from its Pydantic models (smarter.apps.backoffice.api.web.cli.reports.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that the tests can't

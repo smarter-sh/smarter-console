@@ -1,6 +1,6 @@
 /**
  * The contract between the API key manager and the Smarter backend: contract/api-keys.schema.json, which the
- * backend generates from its Pydantic models (smarter.lib.drf.api.web.contract).
+ * backend generates from its Pydantic models (smarter.apps.core.drf.api.web.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures must match it, so that the tests can't pass against data that the backend never sends.

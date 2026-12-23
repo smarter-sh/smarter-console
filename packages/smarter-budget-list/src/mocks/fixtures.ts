@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.account.views.budget.listview.BudgetListApiView.
+ * See smarter.apps.core.account.views.budget.listview.BudgetListApiView.
  */
 import type { SessionContext } from "@smarter/common";
 
@@ -8,7 +8,7 @@ import type { BudgetSeriesRow } from "../components/BudgetList/format";
 import type { Budget, BudgetListResponse, BudgetResourceStatus } from "../lib/Types";
 
 export const API_URL = "/api/web/account/budget/listview/";
-export const SERIES_URL = "/api/web/dashboard/budgets/series/";
+export const SERIES_URL = "/api/web/console/budgets/series/";
 
 export const sessionContext: SessionContext = {
   ApiUrl: API_URL,

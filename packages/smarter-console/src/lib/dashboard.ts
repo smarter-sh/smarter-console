@@ -1,6 +1,6 @@
 /**
  * The dashboard's context, from the console's session: its widgets' endpoints in the console's dashboard api,
- * /api/web/dashboard/. See smarter.apps.dashboard.views.views.api.urls.
+ * /api/web/console/. See smarter.apps.backoffice.console.views.api.urls.
  */
 import type { DashboardContext } from "@smarter/dashboard";
 
@@ -8,7 +8,7 @@ import type { ConsoleSession } from "@/contract.gen";
 import { djangoSessionContext } from "@/lib/djangoSession";
 
 /** The console's dashboard api. */
-export const DASHBOARD_API = "/api/web/dashboard";
+export const DASHBOARD_API = "/api/web/console";
 
 export const dashboardUrls = {
   myResources: `${DASHBOARD_API}/my-resources/`,

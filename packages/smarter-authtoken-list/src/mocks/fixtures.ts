@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.lib.drf.serializers.SmarterAuthTokenSerializer.
+ * See smarter.apps.core.drf.serializers.SmarterAuthTokenSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -42,7 +42,7 @@ export function makeObject(id: number, overrides: Partial<AuthToken> = {}): Auth
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/authtoken/authtokens/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/AuthToken/smarterauthtoken-${keyId}/`,
+    detailUrl: `/api/web/console/resource/AuthToken/smarterauthtoken-${keyId}/`,
     canDelete: true,
     ready: true,
     isActive: true,

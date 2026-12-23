@@ -20,7 +20,7 @@
  *
  * :example:
  *
- *     <GettingStarted sessionContext={sessionContext} apiUrl="/api/web/dashboard/getting-started/" />
+ *     <GettingStarted sessionContext={sessionContext} apiUrl="/api/web/console/getting-started/" />
  */
 import { useEffect } from "react";
 import type { SessionContext } from "@smarter/common";

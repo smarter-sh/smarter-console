@@ -1,5 +1,5 @@
 /**
- * The cli's usage reports api: smarter.apps.api.web.cli.reports in the Smarter backend. Its answers are the
+ * The cli's usage reports api: smarter.apps.backoffice.api.web.cli.reports in the Smarter backend. Its answers are the
  * contract's types (src/contract.gen.ts).
  *
  * - GET /api/web/cli/reports/usage/: the usage report, with the query string's granularity (day, week, month or

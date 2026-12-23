@@ -68,7 +68,8 @@
  * - useFeedback.ts: the likes and dislikes.
  * - useChatSession.ts: starting, restoring and leaving a session.
  * - usePrompt.ts: sending prompts, and their progress.
- * - useProviderRequest.ts: the download of the LLM provider's request.
+ * - useApprovalWait.ts: a tool call that waits for one of the LLMClient's approvers, until the worker answers it.
+ * - useProviderRequest.ts: the download of the latest prompt's request to the LLM provider.
  * - useChatElement.ts: what the chat does to its own element, e.g. the clicks on the messages' buttons.
  * - ChatHeader.tsx and ChatThread.tsx: what is displayed.
  */
@@ -81,10 +82,10 @@ import {
   MessageList,
   TypingIndicator,
 } from "@chatscope/chat-ui-kit-react";
-import { useMemo, useRef, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
 
 import { activateLanguage, gettext, interpolate } from "@/lib/i18n";
-import { sanitizeInput } from "@/lib/messages";
+import { escapeHtml, sanitizeInput } from "@/lib/messages";
 import { pastePlainText } from "@/lib/paste";
 import { safeImageUrl, styleVariables, useGoogleFont } from "@/lib/styles";
 import type { SmarterChatProps } from "@/types";
@@ -96,7 +97,10 @@ import { useChatSession } from "@/components/SmarterChat/useChatSession";
 import { useConfiguration } from "@/components/SmarterChat/useConfiguration";
 import { useFeedback } from "@/components/SmarterChat/useFeedback";
 import { useForgetMe } from "@/components/SmarterChat/useForgetMe";
+import MessageBox from "@/components/SmarterChat/MessageBox";
+import { useMicrophone } from "@/components/SmarterChat/useMicrophone";
 import { usePrompt } from "@/components/SmarterChat/usePrompt";
+import { useApprovalWait } from "@/components/SmarterChat/useApprovalWait";
 import { useProviderRequest } from "@/components/SmarterChat/useProviderRequest";
 import { useThread } from "@/components/SmarterChat/useThread";
 import "@/components/SmarterChat/styles.css";
@@ -118,9 +122,21 @@ function SmarterChat(props: SmarterChatProps) {
   const forgetMe = useForgetMe(configuration, thread.addError);
   const { configError, startChat, startNewChat } = useChatSession({ configuration, thread, feedback, onNewChat });
   const prompt = usePrompt({ configuration, thread, startChat, streamProgress, verbose });
-  const { isDownloading, downloadProviderRequest } = useProviderRequest(configuration, thread.addError);
+  const { waitsForApprover } = useApprovalWait(configuration, thread);
+  const { hasProviderRequest, downloadProviderRequest } = useProviderRequest(configuration, thread);
   const { chatAppRef, brokenImages } = useChatElement(activeLanguage, thread);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // the message box's html, which the chat sets too: a recording's text goes in it, for the person to change.
+  const [draft, setDraft] = useState("");
+  const [draftHasText, setDraftHasText] = useState(false);
+  const microphone = useMicrophone(
+    configuration,
+    (text) => {
+      setDraft((html) => (html ? `${html} ${escapeHtml(text)}` : escapeHtml(text)));
+      setDraftHasText(true);
+    },
+    thread.addError,
+  );
   const { config } = configuration;
   const { isTyping } = thread;
 
@@ -128,7 +144,14 @@ function SmarterChat(props: SmarterChatProps) {
   const handleSend = (innerHtml: string, textContent: string, innerText: string) => {
     const text = innerText ?? textContent ?? sanitizeInput(innerHtml);
     if (!text.trim()) return;
+    setDraft("");
+    setDraftHasText(false);
     void prompt.sendMessage(text);
+  };
+
+  const handleChange = (innerHtml: string, textContent: string) => {
+    setDraft(innerHtml);
+    setDraftHasText(textContent.trim().length > 0);
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -173,8 +196,8 @@ function SmarterChat(props: SmarterChatProps) {
                     toggleMetadata={toggleMetadata}
                     showMetadata={thread.showMetadata}
                     onMode={thread.setMode}
-                    canDownload={isReady && !isTyping && !isDownloading}
-                    onDownload={() => void downloadProviderRequest()}
+                    canDownload={isReady && !isTyping && hasProviderRequest}
+                    onDownload={downloadProviderRequest}
                     onNewChat={startNewChat}
                     headerActions={headerActions}
                     interview={thread.interview}
@@ -206,16 +229,24 @@ function SmarterChat(props: SmarterChatProps) {
                       onDecision={(decision) => void prompt.answerConfirmation(decision)}
                     />
                   </MessageList>
-                  <MessageInput
-                    placeholder={llmclient?.app_placeholder ?? ""}
-                    onSend={handleSend}
-                    onAttachClick={() => fileInputRef.current?.click()}
-                    attachButton={!!llmclient?.app_file_attachment}
-                    disabled={!isReady}
-                    fancyScroll={false}
-                    // text copied from a chat bubble, e.g. an example prompt, pastes without the bubble's styles.
-                    onPaste={pastePlainText}
-                  />
+                  <MessageBox as={MessageInput} microphone={microphone} disabled={!isReady || waitsForApprover}>
+                    <MessageInput
+                      placeholder={llmclient?.app_placeholder ?? ""}
+                      value={draft}
+                      onChange={handleChange}
+                      onSend={handleSend}
+                      sendDisabled={!draftHasText}
+                      onAttachClick={() => fileInputRef.current?.click()}
+                      // attachments are on unless the LLMClient turns them off: a platform that doesn't send the
+                      // field has them on by default too.
+                      attachButton={llmclient?.app_file_attachment !== false}
+                      // a tool call that waits for an approver takes no new message until it is decided or cancelled.
+                      disabled={!isReady || waitsForApprover}
+                      fancyScroll={false}
+                      // text copied from a chat bubble, e.g. an example prompt, pastes without the bubble's styles.
+                      onPaste={pastePlainText}
+                    />
+                  </MessageBox>
                 </ChatContainer>
               </MainContainer>
             </ErrorBoundary>

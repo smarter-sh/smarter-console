@@ -1,6 +1,6 @@
 /**
  * The contract between the A/B test report and the Smarter backend: contract/experiment-report.schema.json, which the
- * backend generates from its Pydantic models (smarter.apps.llmclient.api.web.experiments.contract).
+ * backend generates from its Pydantic models (smarter.apps.frontoffice.llmclient.api.web.experiments.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that the tests can't

@@ -4,7 +4,7 @@
  * What every guardrail that the user may read caught over a range of days, the last 30 at first: one row per
  * guardrail, those that never triggered too, with its findings, how many were blocked, redacted or only monitored, its
  * errors, how many of its events await review, and when it last triggered. A deleted guardrail keeps its row. See
- * smarter.apps.guardrail.reports.events in the Smarter backend.
+ * smarter.apps.backoffice.guardrail.reports.events in the Smarter backend.
  *
  * The counts are findings, not prompts: nothing is recorded of a prompt that passes, so there is no rate.
  *

@@ -14,7 +14,7 @@
  *   streams the logs that it tagged.
  *
  * Requests go to the session's passthrough api, sessionContext.ApiUrl, as <ApiUrl><proxy name>/<path>,
- * with the session's cookie and CSRF token: see smarter.apps.proxy.api.web.passthrough.
+ * with the session's cookie and CSRF token: see smarter.apps.backoffice.proxy.api.web.passthrough.
  * The API response is rendered by the Response component below the editor.
  *
  * Dependencies:

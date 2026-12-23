@@ -1,6 +1,6 @@
 /**
  * The Add New Account page's rows: reading them from a CSV file or a spreadsheet's cells, and checking and creating them
- * with the account api. See smarter.apps.account.api.web.new_accounts.
+ * with the account api. See smarter.apps.core.account.api.web.new_accounts.
  */
 import { gettext, interpolate } from "@smarter/common";
 

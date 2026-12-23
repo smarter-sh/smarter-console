@@ -1,6 +1,6 @@
 /**
  * The contract between the Extensions tab and the Smarter backend: contract/extension-list.schema.json,
- * which the backend generates from its Pydantic models (smarter.apps.llmtool.views.listview.contract).
+ * which the backend generates from its Pydantic models (smarter.apps.backoffice.llmtool.views.listview.contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that

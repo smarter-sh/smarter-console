@@ -3,7 +3,7 @@
  *
  * The Errors report: the requests to Smarter that failed over a range of days, the last 30 at first, and the share of
  * all requests that they are. It counts them by reason (sign-in, limits, rejected, server), period, command, user, and
- * for a superuser by account, and lists them one by one. See smarter.apps.account.reports.errors in the Smarter
+ * for a superuser by account, and lists them one by one. See smarter.apps.core.account.reports.errors in the Smarter
  * backend. The console's Reports page renders it for its Errors subject.
  *
  * Props:

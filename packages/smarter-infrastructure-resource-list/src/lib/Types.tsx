@@ -1,8 +1,8 @@
 /**
  * Central type definitions for the Infrastructure Resource List React application.
  *
- * The objects come from smarter.apps.infrastructure.views.listview.InfrastructureResourceListApiView,
- * serialized by smarter.apps.infrastructure.serializers.InfrastructureResourceSerializer.
+ * The objects come from smarter.apps.core.infrastructure.views.listview.InfrastructureResourceListApiView,
+ * serialized by smarter.apps.core.infrastructure.serializers.InfrastructureResourceSerializer.
  */
 
 export type InfrastructureResourceStatus = "active" | "destroyed";

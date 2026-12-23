@@ -504,9 +504,15 @@
         "step": {
           "title": "Step",
           "type": "string"
+        },
+        "value": {
+          "default": "",
+          "description": "A field's typed value, as text: an address on one line, sorted into its parts by the LLM, or a date and time as ISO 8601 with its offset from UTC. Empty for any other answer.",
+          "title": "Value",
+          "type": "string"
         }
       },
-      "required": ["step", "question", "picks", "other"],
+      "required": ["step", "question", "picks", "other", "value"],
       "title": "InterviewRunAnswer",
       "type": "object"
     },
@@ -692,6 +698,6 @@
   },
   "$id": "https://smarter.sh/schemas/interview-reports.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.interview.api.web.reports.contract; do not edit.",
+  "description": "The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.frontoffice.interview.api.web.reports.contract; do not edit.",
   "title": "Smarter Interview reports api contract"
 }

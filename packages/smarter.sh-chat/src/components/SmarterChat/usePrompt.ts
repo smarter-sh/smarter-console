@@ -1,6 +1,6 @@
 /**
- * Prompts: sending the thread to the LLMClient, with the person's new message or their answer, and adding the response's
- * messages to it. While one runs, its progress, and the assistant's banter. See lib/banter.ts.
+ * Prompts: sending the person's new message or their answer to the LLMClient, and adding the response's messages to the
+ * thread. The platform keeps the session's thread, so only the new message is sent. While one runs, its progress, and the assistant's banter. See lib/banter.ts.
  */
 import { useEffect, useState } from "react";
 
@@ -29,7 +29,7 @@ interface PromptOptions {
 export function usePrompt({ configuration, thread, startChat, streamProgress, verbose }: PromptOptions) {
   const { config, cookies, context, debug, refreshConfig, sessionUser, leaveSession, markStale } = configuration;
   const { messages, choices, showMetadata, isTyping, setMessages, setIsTyping, setConfirmation, setChoices } = thread;
-  const { setInterview, addError } = thread;
+  const { setInterview, setProviderRequest, addError } = thread;
   const [progress, setProgress] = useState<PromptProgressEvent[]>([]);
   // the assistant's bubble of idle banter, while a prompt runs. It's never part of the thread, nor sent to the api.
   // See lib/banter.ts.
@@ -102,7 +102,9 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
         }
       : undefined;
     try {
-      const requestMessages = chatMessages2RequestMessages(newThread);
+      // the thread's last user message: the new message, or, for a decision, the message of the prompt that it continues.
+      const lastUserMessage = newThread.findLast((message) => message.sender === SenderRoleEnum.USER);
+      const requestMessages = chatMessages2RequestMessages(lastUserMessage ? [lastUserMessage] : []);
       const user = sessionUser();
       const result = await fetchPrompt(
         chatConfig,
@@ -124,6 +126,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
       const { contentChoice, interview } = result;
       if (contentChoice) setChoices((previous) => [...previous, contentChoice]);
       if (interview) setInterview(interview);
+      if (result.providerRequest) setProviderRequest(result.providerRequest);
       // the platform may not have taken the answer, and then the question still waits for one.
       if (answer && result.error) await restoreChoices();
       debug("prompt response", result);
@@ -151,7 +154,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
   }
 
   /**
-   * Sends the thread, with the user's new message, to the prompt api. A tool call that waits is declined. If a text
+   * Adds the user's new message to the thread, and sends it to the prompt api. A tool call that waits is declined. If a text
    * question waits, e.g. a step of the LLMClient's Interview, the message is its answer, and any other question is
    * skipped.
    */

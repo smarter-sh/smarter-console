@@ -1,6 +1,6 @@
 /**
  * The api of the diagram of what a user's permission settings result in. See
- * smarter.apps.account.api.web.user_permission_map.
+ * smarter.apps.core.account.api.web.user_permission_map.
  */
 import type { ExistingUser, UserDetail, UserPermissionMap } from "@/contract.gen";
 import { ACCOUNT_API } from "@/lib/account";

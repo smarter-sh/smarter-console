@@ -1,5 +1,5 @@
 /**
- * The onboarding seen api, smarter.apps.dashboard.views.views.api.onboarding.OnboardingSeenView.
+ * The onboarding seen api, smarter.apps.backoffice.console.dashboard.views.onboarding.OnboardingSeenView.
  */
 import { getCookie } from "@smarter/common";
 

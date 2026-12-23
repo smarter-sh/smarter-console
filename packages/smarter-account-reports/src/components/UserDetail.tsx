@@ -3,7 +3,7 @@
  *
  * One user's detail: who they are (their account, status, role, when they joined and last signed in), their lifetime
  * usage, their usage by month over a range (the last 12 months by default), as a chart and a table, and the resources
- * that they own, each with its own lifetime usage. See smarter.apps.account.reports.users in the Smarter backend.
+ * that they own, each with its own lifetime usage. See smarter.apps.core.account.reports.users in the Smarter backend.
  *
  * Whose detail may be read is the backend's decision: a user whom the signed-in user may not see is not found.
  *

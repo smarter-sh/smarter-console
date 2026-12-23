@@ -5,7 +5,7 @@
  * gives a tool, or its instructions, and offers the LLM only the approved ones. A definition that is new or changed
  * after the first catalog awaits a decision: this section shows it beside the approved definition that it would
  * replace, with Approve and Reject buttons, then the definitions already decided. See
- * smarter.apps.mcpclient.pins in the Smarter backend.
+ * smarter.apps.backoffice.mcpclient.pins in the Smarter backend.
  *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context.

@@ -1,7 +1,10 @@
 /**
- * An MCP tool call that the prompt paused for: the tool, its server and the arguments that the LLM chose, with Allow
- * and Deny buttons. The MCPClient's requireConfirmation and confirmDestructive say which tools wait. A new message
- * instead of an answer declines the call.
+ * A tool call that the prompt paused for: the tool, its server and the arguments that the LLM chose.
+ *
+ * - A call that waits for the user (an MCPClient's requireConfirmation and confirmDestructive) has Allow and Deny
+ *   buttons. A new message instead of an answer declines the call.
+ * - A call that waits for one of the LLMClient's approvers says so, and when the request expires, with a Cancel
+ *   button, whose answer is a deny that cancels the request. The chat accepts no new message meanwhile.
  *
  * The arguments come from the LLM, so they are rendered as text, never as html.
  */
@@ -25,7 +28,61 @@ function argumentsText(args: ToolConfirmationType["arguments"]): string | null {
   return JSON.stringify(args, null, 2);
 }
 
+/** When a request expires, in the reader's language, or null if it has no valid time. */
+function expiryText(expiresAt: string | null | undefined): string | null {
+  if (!expiresAt) return null;
+  const date = new Date(expiresAt);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+/** The arguments, as text, never html. */
+function ArgumentsBlock({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <pre className="smarter-chat-confirmation-arguments" aria-label={gettext("Arguments")}>
+      {text}
+    </pre>
+  );
+}
+
+/** A call that waits for one of the LLMClient's approvers, which the person may only cancel. */
+function ApprovalWait({ confirmation, onDecision, disabled = false }: ToolConfirmationProps) {
+  const { toolCallId, server, tool } = confirmation;
+  const expiry = expiryText(confirmation.expiresAt);
+  return (
+    <div
+      className="smarter-chat-confirmation smarter-chat-approval"
+      role="group"
+      aria-label={gettext("Waiting for approval")}
+    >
+      <p className="smarter-chat-confirmation-question" aria-live="polite">
+        {interpolate(gettext("Waiting for an approver to allow %(tool)s of %(server)s to run."), { tool, server })}
+      </p>
+      <ArgumentsBlock text={argumentsText(confirmation.arguments)} />
+      {expiry && (
+        <p className="smarter-chat-confirmation-hint">
+          {interpolate(gettext("If nobody decides by %(time)s, the request is denied."), { time: expiry })}
+        </p>
+      )}
+      <div className="smarter-chat-confirmation-actions">
+        <button
+          type="button"
+          className="smarter-chat-confirmation-cancel"
+          onClick={() => onDecision({ toolCallId, decision: "deny" })}
+          disabled={disabled}
+        >
+          {gettext("Cancel the request")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function ToolConfirmation({ confirmation, onDecision, disabled = false }: ToolConfirmationProps) {
+  if (confirmation.waitsFor === "approver") {
+    return <ApprovalWait confirmation={confirmation} onDecision={onDecision} disabled={disabled} />;
+  }
   const { toolCallId, server, tool } = confirmation;
   const text = argumentsText(confirmation.arguments);
   const decide = (decision: ToolDecision["decision"]) => onDecision({ toolCallId, decision });
@@ -34,11 +91,7 @@ function ToolConfirmation({ confirmation, onDecision, disabled = false }: ToolCo
       <p className="smarter-chat-confirmation-question">
         {interpolate(gettext("Allow %(tool)s of the %(server)s MCP server to run?"), { tool, server })}
       </p>
-      {text && (
-        <pre className="smarter-chat-confirmation-arguments" aria-label={gettext("Arguments")}>
-          {text}
-        </pre>
-      )}
+      <ArgumentsBlock text={text} />
       <div className="smarter-chat-confirmation-actions">
         <button
           type="button"

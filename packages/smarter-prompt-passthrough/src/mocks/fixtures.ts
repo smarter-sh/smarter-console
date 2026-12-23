@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.proxy.api.web.passthrough.
+ * See smarter.apps.backoffice.proxy.api.web.passthrough.
  */
 import type { SessionContext } from "@smarter/common";
 
@@ -8,7 +8,7 @@ import type { Proxy } from "../components/Proxies";
 
 /** The session's passthrough api, to which the page appends the Proxy's name and path. */
 export const API_URL = "/api/web/proxy/passthrough/";
-/** The Proxy app's list api. See smarter.apps.proxy.views.listview.api. */
+/** The Proxy app's list api. See smarter.apps.backoffice.proxy.views.listview.api. */
 export const PROXIES_API_URL = "/api/web/proxy/listview/";
 
 export const sessionContext: SessionContext = {
@@ -85,7 +85,7 @@ export const providerError = {
   error: {
     errorClass: "NotFoundError",
     stacktrace:
-      'Traceback (most recent call last):\n  File "smarter/apps/provider/clients.py", line 197, in handler\n    response = self.create_chat_completion(data, logger_prefix)\nopenai.NotFoundError: Error code: 404\n',
+      'Traceback (most recent call last):\n  File "smarter/apps/backoffice/provider/clients.py", line 197, in handler\n    response = self.create_chat_completion(data, logger_prefix)\nopenai.NotFoundError: Error code: 404\n',
     description: "Error code: 404 - The model `no-such-model` does not exist or you do not have access to it.",
     status: 400,
     cause: "Python Exception",
@@ -96,27 +96,28 @@ export const providerError = {
   metadata: { command: "prompt", thing: "Prompt" },
 };
 
-/** A Proxy's own error: the path isn't one that it forwards. See smarter.apps.proxy.exceptions. */
+/** A Proxy's own error: the path isn't one that it forwards. See smarter.apps.backoffice.proxy.exceptions. */
 export const proxyError = {
   error: { message: "The path files is not allowed.", type: "smarter_proxy_error", code: "path_not_allowed" },
 };
 
-/** The server log stream. See smarter.apps.dashboard.views.terminal_emulator.api.streams. */
-export const LOG_STREAM_URL = "http://localhost:9357/api/web/dashboard/logs/stream/";
+/** The server log stream. See smarter.apps.backoffice.console.views.terminal_emulator.api.streams. */
+export const LOG_STREAM_URL = "http://localhost:9357/api/web/console/logs/stream/";
 
 /** The recent server logs of a prompt, which the log stream sends first, in its "bulk" event. */
 export const bulkLogs = [
   {
-    message: "2026-01-01 12:00:00,000 INFO \u001b[1;34msmarter.apps.prompt\u001b[0m passthrough request received",
+    message:
+      "2026-01-01 12:00:00,000 INFO \u001b[1;34msmarter.apps.backoffice.prompt\u001b[0m passthrough request received",
     level: "INFO",
-    logger: "smarter.apps.prompt",
+    logger: "smarter.apps.backoffice.prompt",
     timestamp: 1767268800,
     request_id: "0123456789abcdef0123456789abcdef",
   },
   {
-    message: "2026-01-01 12:00:01,000 DEBUG smarter.apps.prompt sending the request to openai",
+    message: "2026-01-01 12:00:01,000 DEBUG smarter.apps.backoffice.prompt sending the request to openai",
     level: "DEBUG",
-    logger: "smarter.apps.prompt",
+    logger: "smarter.apps.backoffice.prompt",
     timestamp: 1767268801,
     request_id: "0123456789abcdef0123456789abcdef",
   },

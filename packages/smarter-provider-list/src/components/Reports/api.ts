@@ -1,5 +1,5 @@
 /**
- * A Provider's usage report api: smarter.apps.provider.api.web.reports.usage in the Smarter backend. Its answers are
+ * A Provider's usage report api: smarter.apps.backoffice.provider.api.web.reports.usage in the Smarter backend. Its answers are
  * the contract's types (src/contract.gen.ts).
  *
  * GET /api/web/provider/reports/usage/<provider id>/, with the query string's granularity (day, week, month or

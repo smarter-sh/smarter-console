@@ -1,6 +1,6 @@
 /**
  * The client of the workbench's api key actions:
- * smarter.apps.prompt.views.detailviews.prompt_deployment_view.
+ * smarter.apps.backoffice.prompt.views.detailviews.prompt_deployment_view.
  *
  * Each action is a POST to its url, from the page's apiKeys section. It answers with the page as it now
  * is, and, for a new api key, its secret. A failure is an ApiError, whose code says why.

@@ -3,7 +3,7 @@ import type { Regions } from "@/contract.gen";
 import { ACCOUNT_API } from "@/lib/account";
 import { getJson } from "@/lib/api";
 
-/** See smarter.apps.account.api.web.regions. */
+/** See smarter.apps.core.account.api.web.regions. */
 export const REGIONS_API_URL = `${ACCOUNT_API}/regions/`;
 
 /**

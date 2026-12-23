@@ -1,6 +1,6 @@
 /**
  * The Add New User page's rows: reading them from a CSV file or a spreadsheet's cells, filling in their usernames, and
- * checking and adding them with the account api. See smarter.apps.account.api.web.new_users.
+ * checking and adding them with the account api. See smarter.apps.core.account.api.web.new_users.
  */
 import { gettext } from "@smarter/common";
 

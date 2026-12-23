@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of a Provider's usage reports, and of the Model costs reports. Generated from smarter.apps.provider.api.web.reports.usage_contract; do not edit.
+ * The requests and responses of a Provider's usage reports, and of the Model costs reports. Generated from smarter.apps.backoffice.provider.api.web.reports.usage_contract; do not edit.
  */
 export interface SmarterProviderUsageApiContract {
   [k: string]: unknown;

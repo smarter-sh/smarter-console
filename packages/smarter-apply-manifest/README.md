@@ -15,7 +15,7 @@ which you paste, type, open or drop any Smarter manifest, or start from a kind's
   it. A manifest that would replace your text asks first.
 
 The page's second tab, **From a GitHub repository**, applies every manifest of a public GitHub repository at
-once, with the repository apply api, `/api/web/account/repository-apply/` (`src/lib/repositoryApply.ts`): POST
+once, with the repository apply api, `/api/web/repository-apply/` (`src/lib/repositoryApply.ts`): POST
 `{url}` starts a run (or returns the one in progress), and the page polls `<id>/` every two seconds until it has
 finished or failed. It shows the run's stage and progress, and the manifests it discovered, in apply order, with
 each one's status; the status counts filter them, and a failed or skipped manifest opens its message, its apply
@@ -29,7 +29,7 @@ page, without locked fields, and without Clone and Delete.
 In the web console, `@smarter/console` imports this package (`src/index.ts`) and renders `ApplyManifest` at
 `/dashboard/dropzone`, with the session's SAM kinds and the cli api's urls (`routes/ToolPages.tsx`). The page shows
 while the session's `manifestDropZone` flag is on. Django answers the path with the console's page,
-`smarter.apps.dashboard.views.dropzone.view.DropzoneView`, a `ConsoleAppView` (ADR-035). The url and the flag keep
+`smarter.apps.backoffice.console.views.dropzone.view.DropzoneView`, a `ConsoleAppView` (ADR-035). The url and the flag keep
 their names, which the backend owns.
 
 ## Development

@@ -22,7 +22,7 @@
  *
  * :example:
  *
- *     <SlackActivity sessionContext={sessionContext} apiUrl="/api/web/dashboard/slack-activity/" />
+ *     <SlackActivity sessionContext={sessionContext} apiUrl="/api/web/console/slack-activity/" />
  */
 import { gettext, interpolate, interpolateNodes } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";
@@ -33,7 +33,7 @@ import { dateTileParts } from "../CommunityCard/format";
 import { formatPostedAt, messageStatus } from "./format";
 import type { MessageStatus } from "./format";
 
-/** A message of the Slack channel. See SlackActivityMessage in smarter.apps.dashboard.community.models. */
+/** A message of the Slack channel. See SlackActivityMessage in smarter.apps.backoffice.console.dashboard.community.models. */
 export interface SlackActivityMessage {
   /** The message's first line, as plain text. */
   text: string;
@@ -43,7 +43,7 @@ export interface SlackActivityMessage {
   url: string;
 }
 
-/** The response of POST /api/web/dashboard/slack-activity/. See SlackActivityResponse. */
+/** The response of POST /api/web/console/slack-activity/. See SlackActivityResponse. */
 export interface SlackActivityResponse {
   /** The newest first. */
   messages: SlackActivityMessage[];

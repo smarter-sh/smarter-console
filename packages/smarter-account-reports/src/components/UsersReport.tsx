@@ -6,7 +6,7 @@
  * cost), then the account's subtotals; the report's totals close the table. The Account filter keeps the accounts
  * whose company name contains its text, and suggests them as the user types. A username opens the user's detail.
  *
- * Who appears is the backend's decision (smarter.apps.account.reports.users): a superuser sees every account, an
+ * Who appears is the backend's decision (smarter.apps.core.account.reports.users): a superuser sees every account, an
  * account's administrator their account, anyone else only themselves.
  *
  * Props:

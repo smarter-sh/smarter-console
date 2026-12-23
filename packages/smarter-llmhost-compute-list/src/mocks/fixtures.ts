@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.llmhost.serializers.LLMHostComputeSerializer.
+ * See smarter.apps.backoffice.llmhost.serializers.LLMHostComputeSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<LLMHostCompute> = {}):
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/llmhost/compute/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/LLMHostCompute/llmhostcompute-r${id}/`,
+    detailUrl: `/api/web/console/resource/LLMHostCompute/llmhostcompute-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

@@ -4,7 +4,7 @@
  */
 
 /**
- * What the web console needs to start, from GET /api/web/session/: the user, the account, the platform's branding, its sign-in options, features and languages, and the state of the welcome dialog and onboarding hints; and the requests and responses of its account api, /api/web/account/. Generated from smarter.apps.api.web.session.contract and smarter.apps.account.api.web.contract; do not edit.
+ * What the web console needs to start, from GET /api/web/session/: the user, the account, the platform's branding, its sign-in options, features and languages, and the state of the welcome dialog and onboarding hints; and the requests and responses of its account api, /api/web/account/. Generated from smarter.apps.backoffice.console.session.contract and smarter.apps.core.account.api.web.contract; do not edit.
  */
 export interface SmarterWebConsoleSessionContract {
   [k: string]: unknown;
@@ -575,6 +575,10 @@ export interface ConsoleSidebar {
    * The API Keys list.
    */
   apiKeys: string;
+  /**
+   * The Approvals page, where an approver allows or denies a tool call, while LLMTools are enabled.
+   */
+  approvals: string | null;
   /**
    * The Budgets list.
    */

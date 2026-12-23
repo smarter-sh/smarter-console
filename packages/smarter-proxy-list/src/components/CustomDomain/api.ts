@@ -1,5 +1,5 @@
 /**
- * A Proxy's custom domain api: smarter.apps.proxy.api.web.custom_domain in the Smarter backend.
+ * A Proxy's custom domain api: smarter.apps.backoffice.proxy.api.web.custom_domain in the Smarter backend.
  *
  * GET /api/web/proxy/custom-domain/<proxy id>/ lists the CustomDomains of the user's account that the Proxy may
  * have, and whether the user may change it (only the Proxy's owner may). POST to the same url, with

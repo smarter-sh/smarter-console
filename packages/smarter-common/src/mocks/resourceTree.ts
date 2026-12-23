@@ -1,6 +1,6 @@
 /**
  * Example trees for the ResourceTree widget's stories and tests, as the web console's architecture view returns
- * them (smarter.apps.prompt.views.detailviews.prompt_architecture_view). @smarter/llmclient-architecture's
+ * them (smarter.apps.backoffice.prompt.views.detailviews.prompt_architecture_view). @smarter/llmclient-architecture's
  * fixtures have the same trees, in its full architectures.
  */
 import type { ResourceTreeNode } from "../components/ResourceTree/types";
@@ -9,7 +9,7 @@ const OWNER = "Ada Lovelace (ada)";
 
 /** A resource that uses nothing. */
 function leaf(kind: string, icon: string, name: string, recordLocator: string, url: string | null): ResourceTreeNode {
-  const detailUrl = `/api/web/dashboard/resource/${kind}/${recordLocator}/`;
+  const detailUrl = `/api/web/console/resource/${kind}/${recordLocator}/`;
   return { kind, icon, name, owner: OWNER, recordLocator, url, detailUrl, readable: true, children: [] };
 }
 

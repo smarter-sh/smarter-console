@@ -14,7 +14,7 @@
  *****************************************************************************/
 /**
  * What the api families need of a Proxy: the fields that every console package's Proxy type has, as
- * smarter.apps.proxy.serializers.ProxySerializer serializes them.
+ * smarter.apps.backoffice.proxy.serializers.ProxySerializer serializes them.
  */
 export interface ApiFamilyProxy {
   /** Glob patterns of the paths that callers may use. */

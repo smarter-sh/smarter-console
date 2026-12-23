@@ -1,7 +1,7 @@
 /**
  * /account: an account's details, for staff and superusers. It opens the account that the console acts as, which the
  * user can search for another that they may open, or go on to add a new one. The api decides what they may change: staff
- * never their own account. See smarter.apps.account.api.web.account_editor.
+ * never their own account. See smarter.apps.core.account.api.web.account_editor.
  */
 import { gettext, WorkbenchHelp } from "@smarter/common";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

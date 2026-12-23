@@ -3,7 +3,7 @@
  * one point per hour, day or month of the chosen window.
  *
  * It POSTs ``{"periodicity": "<window>"}`` to the dashboard's charges api, which answers with a
- * TokenUsageSeries (see ``smarter.apps.dashboard.views.views.api.charges``). Charges are aggregated
+ * TokenUsageSeries (see ``smarter.apps.backoffice.console.dashboard.views.charges``). Charges are aggregated
  * by the hour, so the shortest window is 12 hours.
  */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";

@@ -98,7 +98,7 @@ describe("a page without a session", () => {
     // the password reset page checks its link at once, and the resource pages ask for their resource.
     server.use(
       http.get(accountUrls.passwordReset("a", "b"), () => HttpResponse.json({ detail: "" })),
-      http.get("/api/web/dashboard/resource/:locator/", () => new Promise<Response>(() => {})),
+      http.get("/api/web/console/resource/:locator/", () => new Promise<Response>(() => {})),
     );
     const { container } = renderPage(Page);
     expect(container).toBeEmptyDOMElement();

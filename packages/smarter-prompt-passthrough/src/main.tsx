@@ -18,7 +18,7 @@ createRoot(rootEl).render(
       sessionContext={sessionContext}
       defaultTemplateId={1}
       proxiesApiUrl={PROXIES_API_URL}
-      logStreamUrl="/api/web/dashboard/logs/stream/"
+      logStreamUrl="/api/web/console/logs/stream/"
     />
   </StrictMode>,
 );

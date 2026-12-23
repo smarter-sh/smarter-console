@@ -56,7 +56,8 @@ export type SqlData = {
   limit: number;
 };
 
-type LLMToolClass = "static" | "sql" | "api";
+/** A plugin's class: the backend's SAMPluginClasses, e.g. "filelibrary" for a FileLibraryPlugin. */
+type LLMToolClass = "static" | "api" | "skill" | "sql" | "websearch" | "imagesearch" | "filelibrary";
 
 type LLMToolSelector = {
   directive: "always" | "search_terms";
@@ -120,7 +121,7 @@ export interface LLMToolListViewProps {
 /**
  * An installed Smarter Extension that the user's account may use, as the read-only Extensions
  * tab lists it, and a page of them: the api's contract, generated from the backend's Pydantic
- * models (smarter.apps.llmtool.views.listview.contract). See src/contract.gen.ts.
+ * models (smarter.apps.backoffice.llmtool.views.listview.contract). See src/contract.gen.ts.
  */
 export type { ExtensionListItem as Extension, ExtensionListPage } from "../contract.gen";
 import type { ExtensionListItem as Extension } from "../contract.gen";

@@ -1,9 +1,9 @@
-/** Example data for the terminal: its session context, a ticket, and the server's messages. See smarter.apps.dashboard.views.terminal_emulator. */
+/** Example data for the terminal: its session context, a ticket, and the server's messages. See smarter.apps.backoffice.console.views.terminal_emulator. */
 import type { SessionContext } from "@smarter/common";
 
 import type { SessionInfo } from "../lib/session";
 
-export const TICKET_URL = "/api/web/dashboard/terminal/ticket/";
+export const TICKET_URL = "/api/web/console/terminal/ticket/";
 export const WEBSOCKET_PATH = "/ws/terminal/";
 
 export const sessionContext: SessionContext = {

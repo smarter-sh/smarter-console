@@ -12,7 +12,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
 export const server = setupServer(
-  http.get("/api/web/dashboard/diagrams/:recordLocator/change-reach/", () =>
+  http.get("/api/web/console/diagrams/:recordLocator/change-reach/", () =>
     HttpResponse.json({ error: "Not found." }, { status: 404 }),
   ),
 );

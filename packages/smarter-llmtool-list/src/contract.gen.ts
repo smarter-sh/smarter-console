@@ -4,7 +4,7 @@
  */
 
 /**
- * The responses of the read-only Extensions tab of the web console's LLMTool list. Generated from smarter.apps.llmtool.views.listview.contract; do not edit.
+ * The responses of the read-only Extensions tab of the web console's LLMTool list. Generated from smarter.apps.backoffice.llmtool.views.listview.contract; do not edit.
  */
 export interface SmarterLLMToolListExtensionsApiContract {
   [k: string]: unknown;
@@ -72,9 +72,25 @@ export interface ExtensionListPage {
  */
 export interface ListViewPagination {
   /**
+   * Why the annotation selector is invalid, in which case it is not applied, or an empty string.
+   */
+  annotationError?: string;
+  /**
+   * The annotation selector's requirements that every resource matches, e.g. acme.com/crm-id=A-1.
+   */
+  annotations?: string[];
+  /**
    * The number of resources that match the search, on every page.
    */
   count: number;
+  /**
+   * The named filter that narrows the list, e.g. pending, or an empty string for none.
+   */
+  filter?: string;
+  /**
+   * The named filters that the list offers.
+   */
+  filters?: string[];
   /**
    * The number of pages.
    */
@@ -99,4 +115,8 @@ export interface ListViewPagination {
    * The columns that the list may be sorted by.
    */
   sortFields?: string[];
+  /**
+   * The tags that every resource of the list has, e.g. production.
+   */
+  tags?: string[];
 }

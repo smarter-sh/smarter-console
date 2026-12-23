@@ -10,9 +10,82 @@
 export type JsonValue = unknown;
 
 /**
- * The requests and responses of the Smarter Chat configuration and prompt apis, versions 1 and 2. Generated from smarter.apps.prompt.contract.models; do not edit.
+ * The requests and responses of the Smarter Chat configuration and prompt apis, versions 1 and 2. Generated from smarter.apps.backoffice.prompt.contract.models; do not edit.
  */
 export interface SmarterChatAPIContract {
+  [k: string]: unknown;
+}
+/**
+ * A turn of a conversation, in the format of Anthropic's Messages api.
+ *
+ * The api has no system or tool messages: the system prompt is the request's ``system``, an assistant's tool calls
+ * are its ``tool_use`` blocks, and the tools' results are ``tool_result`` blocks of the user's turn that follows.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAnthropicMessage".
+ */
+export interface PromptChatApiAnthropicMessage {
+  /**
+   * The turn's text, or its blocks: text, image, tool_use and tool_result blocks.
+   */
+  content:
+    | string
+    | {
+        [k: string]: JsonValue;
+      }[];
+  /**
+   * Whose turn it is.
+   */
+  role: "user" | "assistant";
+  [k: string]: unknown;
+}
+/**
+ * The chat session's conversation, as the body of a request to Anthropic's ``v1/messages`` api.
+ *
+ * It is what Smarter sends a Provider whose ``api`` is ``anthropic-messages`` (ADR-045): the conversation of
+ * :class:`PromptChatApiProviderRequest`, translated, without any of Smarter's own content. It can be sent with curl,
+ * with the Provider's api key and the ``anthropic-version`` header. Fields without a value are left out.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAnthropicRequest".
+ */
+export interface PromptChatApiAnthropicRequest {
+  /**
+   * The most tokens that the answer may have, which the api requires.
+   */
+  max_tokens: number;
+  /**
+   * The conversation's turns, the user's and the assistant's in turn.
+   */
+  messages?: PromptChatApiAnthropicMessage[];
+  /**
+   * The LLM's model, e.g. claude-opus-5-5.
+   */
+  model?: string | null;
+  /**
+   * The effort of the answer, e.g. {"effort": "low"}.
+   */
+  output_config?: {
+    [k: string]: JsonValue;
+  } | null;
+  /**
+   * The system prompt.
+   */
+  system?: string | null;
+  /**
+   * {"type": "auto"}, when the request has tools.
+   */
+  tool_choice?: {
+    [k: string]: JsonValue;
+  } | null;
+  /**
+   * The tools that the LLM may call: a name, a description and an input_schema each.
+   */
+  tools?:
+    | {
+        [k: string]: JsonValue;
+      }[]
+    | null;
   [k: string]: unknown;
 }
 /**
@@ -118,6 +191,10 @@ export interface PromptChatApiChatbotV1 {
   app_example_prompts?: string[] | null;
   app_file_attachment?: boolean | null;
   app_info_url?: string | null;
+  /**
+   * Whether the chat shows a microphone, whose recordings the transcription api turns into text: the LLMClient's spec.config.media.transcription.
+   */
+  app_microphone?: boolean | null;
   app_name?: string | null;
   app_placeholder?: string | null;
   app_welcome_message?: string | null;
@@ -161,7 +238,7 @@ export interface PromptChatApiFeedbackSettings {
    */
   buttons?: boolean;
   /**
-   * The LLMClient profiles the tastes of the visitors who agree to it, from their likes and dislikes: the manifest's spec.config.profile. The chat then offers to forget the visitor.
+   * The LLMClient keeps something about the visitors who agree to it: a profile of their tastes, from their likes and dislikes (the manifest's spec.config.profile), or facts that they told it (spec.config.memory). The chat then offers to forget the visitor.
    */
   profile?: boolean;
   /**
@@ -203,7 +280,7 @@ export interface PromptChatApiStyles {
  * A section of the LLMClient's styles: the colors of one of chatscope's components.
  *
  * A section has only the settings that its component has, in the manifest's
- * ``spec.config.styles``. See :mod:`smarter.apps.llmclient.manifest.models.llmclient.styles`.
+ * ``spec.config.styles``. See :mod:`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.spec.config.styles`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiStyleSection".
@@ -490,7 +567,7 @@ export interface PromptChatApiExtensionList {
   [k: string]: unknown;
 }
 /**
- * An extension of the LLMClient: a :class:`smarter.apps.llmclient.models.LLMClientExtensions`.
+ * An extension of the LLMClient: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientExtensions`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiLLMClientExtension".
@@ -553,6 +630,10 @@ export interface PromptChatApiListMetaData {
  */
 export interface PromptChatApiHistory {
   /**
+   * The tool call that waits for one of the LLMClient's approvers, if one does. The chat accepts no new message until it is decided, and may cancel it, which denies it.
+   */
+  approval?: PromptChatApiToolConfirmation | null;
+  /**
    * The session's messages, which restore the chat thread.
    */
   chat_history?: PromptChatApiMessage[];
@@ -572,6 +653,48 @@ export interface PromptChatApiHistory {
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
+}
+/**
+ * A tool call that waits to be allowed or denied, before it runs.
+ *
+ * The resource that offers a tool says whether its calls wait, e.g. an MCPClient's ``requireConfirmation``,
+ * ``confirmDestructive`` and ``requireApproval``, and an LLMClient's ``approval.tools`` adds tools of any kind.
+ * A call that waits for the user is answered by the client with :class:`PromptChatApiToolDecision`, in the
+ * session's next prompt. A call that waits for an approver is decided by one of the LLMClient's approvers, in the
+ * web console; meanwhile the client accepts no new message, and its only answer is a deny, which cancels the
+ * request.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiToolConfirmation".
+ */
+export interface PromptChatApiToolConfirmation {
+  /**
+   * The arguments that the LLM called it with.
+   */
+  arguments?: {
+    [k: string]: unknown;
+  };
+  /**
+   * When a request for an approver expires, which denies it. Null while it waits for the user.
+   */
+  expiresAt?: string | null;
+  /**
+   * The name of the resource whose tool the LLM called, e.g. its MCPClient's or plugin's.
+   */
+  server: string;
+  /**
+   * The tool's name, as people know it, e.g. as the MCP server names it.
+   */
+  tool: string;
+  /**
+   * The id of the LLM's tool call.
+   */
+  toolCallId: string;
+  /**
+   * Who allows or denies the call: the person in the chat, or one of the LLMClient's approvers.
+   */
+  waitsFor?: "user" | "approver";
+  [k: string]: unknown;
 }
 /**
  * One of the questions in the session's history, whose ``smarter_content_choice`` key says what it is.
@@ -771,7 +894,7 @@ export interface PromptChatApiInterviewProgress {
   [k: string]: unknown;
 }
 /**
- * A request to the LLMClient's prompt api: a :class:`smarter.apps.llmclient.models.LLMClientRequests`.
+ * A request to the LLMClient's prompt api: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientRequests`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiLLMClientRequest".
@@ -846,7 +969,7 @@ export interface PromptChatApiToolDecision {
   [k: string]: unknown;
 }
 /**
- * A plugin selector's activation: a :class:`smarter.apps.llmtool.models.PluginSelectorHistory`.
+ * A plugin selector's activation: a :class:`smarter.apps.backoffice.llmtool.models.PluginSelectorHistory`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiPluginSelection".
@@ -882,7 +1005,7 @@ export interface PromptChatApiPluginSelection {
   updated_at?: string | null;
 }
 /**
- * A plugin that the chat session used: a :class:`smarter.apps.prompt.models.PromptPluginUsage`.
+ * A plugin that the chat session used: a :class:`smarter.apps.backoffice.prompt.models.PromptPluginUsage`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiPromptPluginUsage".
@@ -914,7 +1037,7 @@ export interface PromptChatApiPromptPluginUsage {
   updated_at?: string | null;
 }
 /**
- * A tool call of the chat session: a :class:`smarter.apps.prompt.models.PromptToolCall`.
+ * A tool call of the chat session: a :class:`smarter.apps.backoffice.prompt.models.PromptToolCall`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiPromptToolCall".
@@ -974,6 +1097,10 @@ export interface PromptChatApiLLMClient {
   app_example_prompts?: string[] | null;
   app_file_attachment?: boolean | null;
   app_info_url?: string | null;
+  /**
+   * Whether the chat shows a microphone, whose recordings the transcription api turns into text: the LLMClient's spec.config.media.transcription.
+   */
+  app_microphone?: boolean | null;
   app_name?: string | null;
   app_placeholder?: string | null;
   app_welcome_message?: string | null;
@@ -1041,7 +1168,7 @@ export interface PromptChatApiPluginList {
   [k: string]: unknown;
 }
 /**
- * A plugin of the LLMClient: a :class:`smarter.apps.llmclient.models.LLMClientPlugin`.
+ * A plugin of the LLMClient: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientPlugin`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiLLMClientPlugin".
@@ -1094,7 +1221,7 @@ export interface PromptChatApiPluginMeta {
   /**
    * PluginMeta.plugin_class.
    */
-  plugin_class: "api" | "skill" | "sql" | "static" | "websearch" | "imagesearch";
+  plugin_class: "static" | "api" | "skill" | "sql" | "websearch" | "imagesearch" | "filelibrary";
   /**
    * MetaDataModel.tags, by name.
    */
@@ -1247,6 +1374,10 @@ export interface PromptChatApiLLMClientExtensionV1 {
  */
 export interface PromptChatApiHistoryV1 {
   /**
+   * The tool call that waits for one of the LLMClient's approvers, if one does. The chat accepts no new message until it is decided, and may cancel it, which denies it.
+   */
+  approval?: PromptChatApiToolConfirmation | null;
+  /**
    * The session's messages, which restore the chat thread.
    */
   chat_history?: PromptChatApiMessage[];
@@ -1334,7 +1465,7 @@ export interface PromptChatApiLLMClientPluginV1 {
   updated_at?: string | null;
 }
 /**
- * A plugin's metadata: a :class:`smarter.apps.llmtool.models.PluginMeta`.
+ * A plugin's metadata: a :class:`smarter.apps.backoffice.llmtool.models.PluginMeta`.
  *
  * Its owner is left out: the configuration never includes a user's profile.
  *
@@ -1367,7 +1498,7 @@ export interface PromptChatApiPluginMeta1 {
   /**
    * PluginMeta.plugin_class.
    */
-  plugin_class: "api" | "skill" | "sql" | "static" | "websearch" | "imagesearch";
+  plugin_class: "static" | "api" | "skill" | "sql" | "websearch" | "imagesearch" | "filelibrary";
   /**
    * MetaDataModel.tags, by name.
    */
@@ -1558,7 +1689,9 @@ export interface PromptChatApiJournalMetadata3 {
   [k: string]: unknown;
 }
 /**
- * The feedback api's request body that asks the LLMClient to forget the visitor: to delete their profile.
+ * The feedback api's request body that asks the LLMClient to forget the visitor.
+ *
+ * It deletes the visitor's profile, and the facts that the LLMClient remembers about them.
  *
  * The visitor is the one whom the request's ``X-Smarter-Visitor`` header, or its user's token, names. Their chat
  * sessions and votes stay, and no longer name them.
@@ -1730,6 +1863,10 @@ export interface PromptChatApiPromptResult {
    */
   smarter_interview?: PromptChatApiInterviewProgress | null;
   /**
+   * The conversation, after this prompt, as the request body that Smarter sends to the LLM provider, in the Provider's own api: OpenAI's Chat Completions, or Anthropic's Messages. In the web console's workbench only.
+   */
+  smarter_provider_request?: (PromptChatApiProviderRequest | PromptChatApiAnthropicRequest) | null;
+  /**
    * The prompt's http status: 200, or the LLM provider's error status.
    */
   status: number;
@@ -1740,33 +1877,48 @@ export interface PromptChatApiPromptResult {
   [k: string]: unknown;
 }
 /**
- * A tool call that waits for the user to allow or deny it, before it runs.
+ * The chat session's conversation, as the request body that Smarter sends to the LLM provider.
  *
- * An MCPClient's ``requireConfirmation`` and ``confirmDestructive`` say which of its tools wait.
- * The client answers with :class:`PromptChatApiToolDecision`, in the session's next prompt.
+ * It is a request to an OpenAI-compatible ``v1/chat/completions`` api, without any of Smarter's own
+ * content: no ``smarter`` or ``smarter_error`` messages, no ``smarter_*`` fields, no api url or key.
+ * A Provider of Anthropic's api gets a :class:`PromptChatApiAnthropicRequest` instead.
+ * It can be sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole
+ * conversation, including the latest answer, so that a prompt engineer can add the next user
+ * message. Its model, temperature, token limit and tools are the latest prompt's.
+ *
+ * A prompt's result includes it, as ``smarter_provider_request``, in the web console's workbench only, whose
+ * Smarter Chat saves it as a JSON file. Fields without a value are left out.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
- * via the `definition` "PromptChatApiToolConfirmation".
+ * via the `definition` "PromptChatApiProviderRequest".
  */
-export interface PromptChatApiToolConfirmation {
+export interface PromptChatApiProviderRequest {
+  max_completion_tokens?: number | null;
   /**
-   * The arguments that the LLM called it with.
+   * The conversation's system, user, assistant and tool messages.
    */
-  arguments?: {
-    [k: string]: unknown;
-  };
+  messages?: PromptChatApiMessage[];
   /**
-   * The name of the MCPClient whose tool the LLM called.
+   * The LLM's model, e.g. gpt-4o-mini.
    */
-  server: string;
+  model?: string | null;
   /**
-   * The tool's name, as the MCP server names it.
+   * none, for a model that requires it with tools.
    */
-  tool: string;
+  reasoning_effort?: string | null;
+  temperature?: number | null;
   /**
-   * The id of the LLM's tool call.
+   * auto, when the request has tools.
    */
-  toolCallId: string;
+  tool_choice?: string | null;
+  /**
+   * The function definitions that the LLM may call, in the OpenAI format.
+   */
+  tools?:
+    | {
+        [k: string]: JsonValue;
+      }[]
+    | null;
   [k: string]: unknown;
 }
 /**
@@ -1814,62 +1966,71 @@ export interface PromptChatApiJournalMetadata5 {
   [k: string]: unknown;
 }
 /**
- * The chat session's conversation, as the request body that Smarter sends to the LLM provider.
- *
- * It is a request to an OpenAI-compatible ``v1/chat/completions`` api, without any of Smarter's own
- * content: no ``smarter`` or ``smarter_error`` messages, no ``smarter_*`` fields, no api url or key.
- * It can be sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole
- * conversation, including the latest answer, so that a prompt engineer can add the next user
- * message. Its model, temperature, token limit and tools are those of the session's latest
- * prompt, or the LLMClient's, before its first prompt.
- *
- * The provider request api, ``/api/v1/llm-clients/<hashed_id>/provider-request/``, returns it, to
- * the workbench only. Fields without a value are left out.
+ * A recording of what a person said into the chat's microphone.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
- * via the `definition` "PromptChatApiProviderRequest".
+ * via the `definition` "PromptChatApiRecording".
  */
-export interface PromptChatApiProviderRequest {
-  max_completion_tokens?: number | null;
+export interface PromptChatApiRecording {
   /**
-   * The conversation's system, user, assistant and tool messages.
+   * The recording, base64-encoded: at most about three minutes.
    */
-  messages?: PromptChatApiMessage[];
+  data: string;
   /**
-   * The LLM's model, e.g. gpt-4o-mini.
+   * The recording's format, e.g. webm.
    */
-  model?: string | null;
-  /**
-   * none, for a model that requires it with tools.
-   */
-  reasoning_effort?: string | null;
-  temperature?: number | null;
-  /**
-   * auto, when the request has tools.
-   */
-  tool_choice?: string | null;
-  /**
-   * The function definitions that the LLM may call, in the OpenAI format.
-   */
-  tools?:
-    | {
-        [k: string]: JsonValue;
-      }[]
-    | null;
+  format: "webm" | "ogg" | "mp4" | "m4a" | "mp3" | "wav";
   [k: string]: unknown;
 }
 /**
- * The provider request api's response.
+ * The transcription api's data.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
- * via the `definition` "PromptChatApiProviderRequestResponse".
+ * via the `definition` "PromptChatApiSmarterTranscript".
  */
-export interface PromptChatApiProviderRequestResponse {
+export interface PromptChatApiSmarterTranscript {
+  smarter_transcription: PromptChatApiTranscript;
+  [k: string]: unknown;
+}
+/**
+ * What a recording says, which the chat puts in the message box for the person to read and change.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiTranscript".
+ */
+export interface PromptChatApiTranscript {
+  /**
+   * The text.
+   */
+  text: string;
+  [k: string]: unknown;
+}
+/**
+ * The transcription api's request body: a recording, to turn into text.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiTranscriptionRequest".
+ */
+export interface PromptChatApiTranscriptionRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  smarter_transcription: PromptChatApiRecording;
+  [k: string]: unknown;
+}
+/**
+ * The transcription api's response: the recording's text.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiTranscriptionResponse".
+ */
+export interface PromptChatApiTranscriptionResponse {
   /**
    * The api version, e.g. "smarter.sh/v1".
    */
   api: string;
-  data: PromptChatApiProviderRequest;
+  data: PromptChatApiSmarterTranscript;
   metadata?: PromptChatApiJournalMetadata6;
   [k: string]: unknown;
 }

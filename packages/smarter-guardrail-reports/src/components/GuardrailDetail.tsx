@@ -3,7 +3,7 @@
  *
  * One guardrail's report: what it is, what it caught over a range of days (the last 30 at first) by day or week, as a
  * chart and a table, and by outcome, source, stage and severity; then its events (./EventsList), of any day. A
- * source's name filters the events by it. See smarter.apps.guardrail.reports.events in the Smarter backend.
+ * source's name filters the events by it. See smarter.apps.backoffice.guardrail.reports.events in the Smarter backend.
  *
  * The events are outside the printed document: each excerpts a prompt.
  *

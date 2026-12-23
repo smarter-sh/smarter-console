@@ -1,6 +1,6 @@
 /**
  * The onboarding hints, and what a user can do with one. Each id is also a choice of the Django model's
- * fields, OnboardingHints and OnboardingOutcomes in smarter/apps/dashboard/models.py, whose test checks
+ * fields, OnboardingHints and OnboardingOutcomes in smarter/apps/backoffice/console/models.py, whose test checks
  * that they match.
  */
 export const OnboardingHints = {

@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns. See
- * smarter.apps.guardrail.api.web.reports.contract; src/contract.test.ts checks that they match it. Every report foots:
+ * smarter.apps.backoffice.guardrail.api.web.reports.contract; src/contract.test.ts checks that they match it. Every report foots:
  * its rows add up to its totals. The excerpts are invented.
  */
 import type { SessionContext } from "@smarter/common";

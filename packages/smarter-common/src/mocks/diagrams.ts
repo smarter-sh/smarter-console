@@ -1,6 +1,6 @@
 /**
  * Example data for the diagrams of a resource, for their stories and tests, and MSW handlers that answer their api as
- * the Smarter backend does (smarter.apps.dashboard.diagrams). components/Diagrams/contract.test.ts checks the data
+ * the Smarter backend does (smarter.apps.backoffice.console.diagrams). components/Diagrams/contract.test.ts checks the data
  * against the contract.
  */
 import { http, HttpResponse } from "msw";
@@ -218,7 +218,7 @@ export function makeReached(
       owner: name && "Ada Lovelace (ada)",
       recordLocator,
       url: name && `/console/${name}/`,
-      detailUrl: name && `/api/web/dashboard/resource/${kind}/${recordLocator}/`,
+      detailUrl: name && `/api/web/console/resource/${kind}/${recordLocator}/`,
       readable: name !== null,
       children: [],
     },

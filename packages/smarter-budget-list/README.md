@@ -11,7 +11,7 @@ Budget manifests: `smarter apply -f budget.yaml`.
 The single-page console, `@smarter/console`, renders this package's `BudgetList` at that path (see
 `smarter-console/src/lib/lists.ts`). The package has no build of its own. See also:
 
-- [smarter.apps.account.views.budget.listview](../../../smarter/apps/account/views/budget/listview.py):
+- [smarter.apps.core.account.views.budget.listview](../../../smarter/apps/core/account/views/budget/listview.py):
   `BudgetListView`, the Django page, a `ConsoleAppView` subclass that keeps the page's url name, and
   `BudgetListApiView`, the list api.
 

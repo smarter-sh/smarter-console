@@ -92,16 +92,16 @@ Components import from `@/` (`src/`); tests also from `@test/` (`test/`).
 They are in this repository, so make them in the same commit as the chat's
 side.
 
-| Change                           | On the platform's side                                                                                                                                                                                                                          |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A new field of the configuration | The model in the `smarter` repository's `smarter/smarter/apps/prompt/contract/models.py` first (and `PUBLIC_LLMCLIENT_FIELDS` if public), then `make chat-contract`, which copies the schema into `contract/` and runs `npm run contract:types` |
-| A new request header             | `CORS_ALLOW_HEADERS` in the `smarter` repository's `smarter/smarter/settings/base.py`, or pages on other domains break                                                                                                                          |
-| A prop that the workbench sets   | The workbench's `App.tsx` (`packages/smarter-workbench`). It imports the workspace's build of the library, so `npm run build:deps` first                                                                                                        |
-| A new style setting              | The styles model of the LLMClient manifest, the contract, then the css variable in `src/lib/styles.ts` and `styles.css`                                                                                                                         |
-| Anything user-facing             | `docs/source/smarter-framework/smarter-chat*.rst` (evergreen prose; load `smarter-sphinx-docs`)                                                                                                                                                 |
+| Change                           | On the platform's side                                                                                                                                                                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A new field of the configuration | The model in the `smarter` repository's `smarter/smarter/apps/backoffice/prompt/contract/models.py` first (and `PUBLIC_LLMCLIENT_FIELDS` if public), then `make chat-contract`, which copies the schema into `contract/` and runs `npm run contract:types` |
+| A new request header             | `CORS_ALLOW_HEADERS` in the `smarter` repository's `smarter/smarter/settings/base.py`, or pages on other domains break                                                                                                                                     |
+| A prop that the workbench sets   | The workbench's `App.tsx` (`packages/smarter-workbench`). It imports the workspace's build of the library, so `npm run build:deps` first                                                                                                                   |
+| A new style setting              | The styles model of the LLMClient manifest, the contract, then the css variable in `src/lib/styles.ts` and `styles.css`                                                                                                                                    |
+| Anything user-facing             | `docs/source/smarter-framework/smarter-chat*.rst` (evergreen prose; load `smarter-sphinx-docs`)                                                                                                                                                            |
 
 `make chat-contract` runs in the `smarter` repository, in its `smarter-api` container. Commit the platform's
-model, the schema in the `smarter` repository's `smarter/smarter/apps/prompt/contract/`, and this package's
+model, the schema in the `smarter` repository's `smarter/smarter/apps/backoffice/prompt/contract/`, and this package's
 `contract/` and `src/contract.gen.ts` together.
 
 ## Common changes

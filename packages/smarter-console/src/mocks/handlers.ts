@@ -76,7 +76,7 @@ export function accountErrorsHandler(
   return http.post(url, () => HttpResponse.json({ detail, fieldErrors }, { status }));
 }
 
-/** GET /api/v1/doodles/today/ answers with a holiday's doodle. See smarter.apps.doodle.contract.models. */
+/** GET /api/v1/doodles/today/ answers with a holiday's doodle. See smarter.apps.frontoffice.doodle.contract.models. */
 export const doodleHandler = http.get(DOODLE_API_URL, () =>
   HttpResponse.json({
     date: "2026-11-08",

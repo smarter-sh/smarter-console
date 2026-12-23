@@ -5,7 +5,7 @@
  * ticket, then opens the WebSocket that the api names, with the ticket and the terminal's size.
  * The server sends the shell's output as binary messages, and its session and exit messages as
  * JSON text. Input and resizes are sent as JSON text. See
- * smarter.apps.dashboard.views.terminal_emulator.api.messages.
+ * smarter.apps.backoffice.console.views.terminal_emulator.api.messages.
  */
 import { fetchDjangoUrl } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";

@@ -1,6 +1,6 @@
 /**
  * Example architectures for the stories and tests, as LLMClientArchitectureView returns them: see
- * smarter.apps.prompt.views.detailviews.prompt_architecture_view. src/contract.test.ts checks that each matches
+ * smarter.apps.backoffice.prompt.views.detailviews.prompt_architecture_view. src/contract.test.ts checks that each matches
  * the backend's contract. The workbench's tests and stories use them too, as @smarter/llmclient-architecture/mocks.
  */
 import type { LLMClientArchitecture, LLMClientArchitectureLinks, SAMDependencyTreeNode } from "../lib/types";
@@ -15,7 +15,7 @@ function leaf(
   recordLocator: string,
   url: string | null,
 ): SAMDependencyTreeNode {
-  const detailUrl = `/api/web/dashboard/resource/${kind}/${recordLocator}/`;
+  const detailUrl = `/api/web/console/resource/${kind}/${recordLocator}/`;
   return { kind, icon, name, owner: OWNER, recordLocator, url, detailUrl, readable: true, children: [] };
 }
 

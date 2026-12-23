@@ -357,8 +357,40 @@ msgstr ""
 msgid "Attach a file"
 msgstr ""
 
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Say your message"
+msgstr ""
+
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Stop recording"
+msgstr ""
+
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Writing down what you said"
+msgstr ""
+
 #: src/components/SmarterChat/useChatElement.ts
 msgid "Message"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Arguments"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Waiting for approval"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Waiting for an approver to allow %(tool)s of %(server)s to run."
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "If nobody decides by %(time)s, the request is denied."
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Cancel the request"
 msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx
@@ -367,10 +399,6 @@ msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Allow %(tool)s of the %(server)s MCP server to run?"
-msgstr ""
-
-#: src/components/ToolConfirmation/Component.tsx
-msgid "Arguments"
 msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx
@@ -444,10 +472,6 @@ msgstr ""
 #. Translators: defaultMaxTokens is a field of the LLMClient's manifest, which is not translated.
 #: src/lib/api.ts
 msgid "Raise defaultMaxTokens in the LLMClient's manifest."
-msgstr ""
-
-#: src/lib/api.ts
-msgid "The Smarter api returned an incomplete provider request."
 msgstr ""
 
 #: src/lib/api.ts

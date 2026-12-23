@@ -1,6 +1,6 @@
 /**
  * The contract between a Proxy's Reports and History tabs and the Smarter backend: contract/proxy-usage.schema.json, which the
- * backend generates from its Pydantic models (smarter.apps.proxy.api.web.reports.usage_contract).
+ * backend generates from its Pydantic models (smarter.apps.backoffice.proxy.api.web.reports.usage_contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the api's responses, must match it, so that

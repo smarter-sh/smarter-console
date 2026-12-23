@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.catalog.serializers.CatalogSerializer.
+ * See smarter.apps.frontoffice.catalog.serializers.CatalogSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Catalog> = {}): Catalo
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/catalog/catalogs/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Catalog/catalog-r${id}/`,
+    detailUrl: `/api/web/console/resource/Catalog/catalog-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

@@ -13,6 +13,7 @@ import type {
   ChatMessage,
   ContentChoice,
   InterviewProgress,
+  ProviderRequest,
   SmarterChatProps,
   ToolConfirmation as ToolConfirmationType,
 } from "@/types";
@@ -22,6 +23,17 @@ export function choicesOf(config: ChatConfig): ContentChoice[] {
   return (config.history?.content_choices ?? [])
     .map(({ smarter_content_choice: choice }) => choice)
     .filter((choice) => isContentChoice(choice));
+}
+
+/** The session's thread, as its configuration has it: the welcome, the system role, the examples and the history. */
+export function threadOf(config: ChatConfig): ChatMessage[] {
+  const { llmclient } = config;
+  return chatInit(
+    llmclient.app_welcome_message ?? "",
+    llmclient.default_system_role ?? "",
+    llmclient.app_example_prompts,
+    config.history?.chat_history,
+  );
 }
 
 /** What to display for a failure. */
@@ -36,12 +48,16 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
   const [showMetadata, setShowMetadata] = useState(toggleMetadata);
   // whether a prompt runs.
   const [isTyping, setIsTyping] = useState(false);
-  // the MCP tool call that the last prompt paused for, until the user allows or denies it.
+  // the tool call that the last prompt paused for, until the user allows or denies it, or until one of the
+  // LLMClient's approvers decides it (waitsFor "approver").
   const [confirmation, setConfirmation] = useState<ToolConfirmationType | null>(null);
   // the LLM's questions that have options to pick from, the last of which may wait for the person's answer.
   const [choices, setChoices] = useState<ContentChoice[]>([]);
   // how far the person is through the LLMClient's Interview, a survey or a quiz, if the session started one.
   const [interview, setInterview] = useState<InterviewProgress | null>(null);
+  // the conversation, as the request body that Smarter sent to the LLM provider for the latest prompt, which sandbox
+  // mode downloads. The workbench's prompts return it.
+  const [providerRequest, setProviderRequest] = useState<ProviderRequest | null>(null);
 
   // the page follows the mode.
   useEffect(() => {
@@ -50,21 +66,29 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
 
   /** Displays a session's thread, as its configuration has it. Returns the thread. */
   const restore = (config: ChatConfig): ChatMessage[] => {
-    const { llmclient } = config;
-    const thread = chatInit(
-      llmclient.app_welcome_message ?? "",
-      llmclient.default_system_role ?? "",
-      llmclient.app_example_prompts,
-      config.history?.chat_history,
-    );
+    const thread = threadOf(config);
     setMessages(toggleMetadataMessages(thread, toggleMetadata, MetadataRolesEnum));
     setShowMetadata(toggleMetadata);
     setIsTyping(false);
-    setConfirmation(null);
+    // a tool call that waits for one of the LLMClient's approvers still waits after a reload.
+    setConfirmation(config.history?.approval ?? null);
     setChoices(choicesOf(config));
     // a run that the person left resumes where it was: its step that waits is among the choices.
     setInterview(interviewOf(config));
+    setProviderRequest(null);
     return thread;
+  };
+
+  /**
+   * Displays the session's thread again, as its configuration has it, in the mode that the person chose: after an
+   * approver decided the tool call that waited, a worker finished the prompt, and its messages are in the history.
+   */
+  const resume = (config: ChatConfig) => {
+    const thread = threadOf(config);
+    setMessages(toggleMetadataMessages(thread, showMetadata, MetadataRolesEnum));
+    setConfirmation(config.history?.approval ?? null);
+    setChoices(choicesOf(config));
+    setInterview(interviewOf(config));
   };
 
   /** Adds a failure to the thread, as an error message. */
@@ -101,7 +125,10 @@ export function useThread({ toggleMetadata = false, onModeChange }: SmarterChatP
     replaceChoice,
     interview,
     setInterview,
+    providerRequest,
+    setProviderRequest,
     restore,
+    resume,
     addError,
   };
 }

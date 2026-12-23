@@ -1,5 +1,5 @@
 /**
- * The Model costs reports api: smarter.apps.provider.api.web.reports.model_costs in the Smarter backend. Its answers
+ * The Model costs reports api: smarter.apps.backoffice.provider.api.web.reports.model_costs in the Smarter backend. Its answers
  * are the contract's types (src/contract.gen.ts).
  *
  * - GET /api/web/provider/reports/model-costs/: what each model of every Provider cost, the costliest first, with the

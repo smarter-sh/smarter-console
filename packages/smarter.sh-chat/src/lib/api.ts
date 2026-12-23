@@ -4,19 +4,20 @@
  * Both are POSTs, with Django's CSRF token, and with the browser's cookies, so that the Smarter web
  * console's session authenticates them. Each response wraps its payload in "data". See:
  *
- * - smarter.apps.prompt.views.detailviews.prompt_config_view.PromptConfigView: <apiUrl>config/
- * - smarter.apps.llmclient.api.v1.views.base: the LLMClient's prompt api, llmclient.url_llmclient.
- * - smarter.apps.prompt.views.detailviews.prompt_provider_request_view.PromptProviderRequestView:
- *   <apiUrl>provider-request/, which sandbox mode downloads.
- * - smarter.apps.prompt.views.detailviews.prompt_feedback_view.PromptFeedbackView: <apiUrl>feedback/, a person's like
+ * - smarter.apps.backoffice.prompt.views.detailviews.prompt_config_view.PromptConfigView: <apiUrl>config/
+ * - smarter.apps.frontoffice.llmclient.api.v1.views.base: the LLMClient's prompt api, llmclient.url_llmclient.
+ * - smarter.apps.backoffice.prompt.views.detailviews.prompt_feedback_view.PromptFeedbackView: <apiUrl>feedback/, a person's like
  *   or dislike of one of the LLM's messages.
+ * - smarter.apps.backoffice.prompt.views.detailviews.prompt_transcription_view.PromptTranscriptionView: <apiUrl>transcription/,
+ *   a recording from the microphone, turned into text.
  *
- * The contract is versioned (see smarter.apps.prompt.contract). Smarter Chat asks for version 2 with
+ * The contract is versioned (see smarter.apps.backoffice.prompt.contract). Smarter Chat asks for version 2 with
  * "X-Smarter-Capabilities: chat-contract-v2", and reads version 1 from older platforms, which ignore
  * the header:
  *
  * - version 2: the configuration's LLMClient is "llmclient", and a prompt's response is
- *   data: {contract: 2, status, messages, completion}, with "error" beside it if the prompt failed.
+ *   data: {contract: 2, status, messages, completion}, with "error" beside it if the prompt failed. In the web
+ *   console's workbench, it also has smarter_provider_request, which sandbox mode downloads.
  * - version 1: the LLMClient is "chatbot", with "url_chatbot", and a prompt's response is an AWS
  *   Lambda style response, whose body is a JSON string of the completion, with Smarter's own messages
  *   in body.smarter.messages. A failed prompt's body is {error: {status, message}, response}.
@@ -26,7 +27,7 @@
  * A prompt can stream its progress, e.g. its tool calls and MCP server requests, as Server-Sent
  * Events: the request accepts text/event-stream, and the response is "progress" events, then a
  * "result" event with the same JSON as a non-streaming response. Servers that don't stream answer
- * with JSON, as before. See smarter.apps.prompt.progress.
+ * with JSON, as before. See smarter.apps.backoffice.prompt.progress.
  */
 import type {
   ApiMessage,
@@ -81,6 +82,8 @@ export interface PromptResult {
   contentChoice?: ContentChoice;
   /** How far the person is through the LLMClient's Interview, if the session started one. Version 2 only. */
   interview?: InterviewProgress;
+  /** The conversation, as the request body that Smarter sends to the LLM provider. Version 2, in the workbench only. */
+  providerRequest?: ProviderRequest;
 }
 
 /** A step of a prompt that is still running, e.g. a tool call. */
@@ -232,7 +235,7 @@ export function normalizeConfig(data: unknown): ChatConfig | null {
 
 /**
  * A version 1 value with the key names of version 2, at every depth: the inverse of the backend's
- * renames (smarter.apps.prompt.contract.models.LEGACY_KEY_RENAMES), "chatbot" to "llmclient" and
+ * renames (smarter.apps.backoffice.prompt.contract.models.LEGACY_KEY_RENAMES), "chatbot" to "llmclient" and
  * "accountNumber" to "account_number". ("chat_history" is the same in both versions.)
  */
 function fromLegacyKeyNames(value: unknown): unknown {
@@ -474,6 +477,12 @@ function isToolConfirmation(value: unknown): value is ToolConfirmation {
   );
 }
 
+/** Whether a value is a provider request: an object with a list of messages. */
+function isProviderRequest(value: unknown): value is ProviderRequest {
+  if (typeof value !== "object" || value === null) return false;
+  return Array.isArray((value as { messages?: unknown }).messages);
+}
+
 /** The result of a prompt, from a version 2 response. */
 function promptResultV2(json: Record<string, unknown>, response: ResponseStatus): PromptResult {
   const data = json.data as {
@@ -483,6 +492,7 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     confirmation?: ToolConfirmation | null;
     smarter_content_choice?: unknown;
     smarter_interview?: unknown;
+    smarter_provider_request?: unknown;
   };
   const messages = Array.isArray(data.messages) ? data.messages : [];
   const ok = response.status >= 200 && response.status < 300 && !json.error;
@@ -497,6 +507,9 @@ function promptResultV2(json: Record<string, unknown>, response: ResponseStatus)
     }
     if (isInterviewProgress(data.smarter_interview)) {
       result.interview = data.smarter_interview;
+    }
+    if (isProviderRequest(data.smarter_provider_request)) {
+      result.providerRequest = data.smarter_provider_request;
     }
     return result;
   }
@@ -527,7 +540,8 @@ function promptResult(json: Record<string, unknown>, response: ResponseStatus): 
 }
 
 /**
- * Sends the thread to the LLMClient's prompt api. Resolves to the messages to add to the thread.
+ * Sends the person's new message to the LLMClient's prompt api: the platform keeps the session's thread, and uses only
+ * the latest user message of the messages sent. Resolves to the messages to add to the thread.
  * A failed prompt resolves too, with its error, and with a "smarter_error" message to display.
  *
  * With onProgress, the prompt's progress is requested as Server-Sent Events, and each step is
@@ -571,36 +585,6 @@ export async function fetchPrompt(
     return promptResult(json, { status, statusText: "" });
   }
   return promptResult(await getJson(response), response);
-}
-
-/**
- * The chat session's conversation, as the request body that Smarter sends to the LLM provider: its model, settings,
- * tools and messages, without Smarter's own messages and fields. It can be sent with curl to the provider's
- * v1/chat/completions api, or pasted into the Prompt Passthrough page. Only the platform's own urls, which the
- * workbench uses, return it: a deployed LLMClient's host answers 404.
- *
- * The session is the configuration's, else the cookie's, as fetchPrompt() finds it. With another session's key, or
- * none, the platform would start a new session, and return its empty conversation instead of this chat's.
- */
-export async function fetchProviderRequest(
-  apiUrl: string,
-  cookies: ChatCookies,
-  context: ClientContext,
-  config: ChatConfig | null = null,
-): Promise<ProviderRequest> {
-  const sessionKey = config?.session_key || getCookie(cookies.sessionCookie, "");
-  const headers = requestHeadersFactory(cookies, context);
-  const init = requestInitFactory(headers, { session_key: sessionKey });
-  const { response } = await fetchAsUser(urlFactory(apiUrl, "provider-request/", sessionKey), init, context);
-  const json = await getJson(response);
-  if (!response.ok) {
-    throw new SmarterApiError(errorMessage(json, response), response.status);
-  }
-  const data = json.data as ProviderRequest | undefined;
-  if (!data || !Array.isArray(data.messages)) {
-    throw new SmarterApiError(gettext("The Smarter api returned an incomplete provider request."), response.status);
-  }
-  return data;
 }
 
 /**
@@ -683,4 +667,38 @@ export async function sendForgetMe(
   }
   const data = json.data as Partial<Contract.PromptChatApiSmarterForgotten> | undefined;
   return data?.smarter_forgotten === true;
+}
+
+/**
+ * Turns a recording of what the person said into text, which the chat puts in the message box for them to read,
+ * change and send. data is the recording, base64-encoded.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is.
+ */
+export async function sendRecording(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  recording: Contract.PromptChatApiRecording,
+  user: string | null = null,
+): Promise<string> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const body: Contract.PromptChatApiTranscriptionRequest = {
+    session_key: sessionKey,
+    smarter_transcription: recording,
+  };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "transcription/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
+  const data = json.data as Partial<Contract.PromptChatApiSmarterTranscript> | undefined;
+  const text = data?.smarter_transcription?.text;
+  if (typeof text !== "string") {
+    throw new SmarterApiError(gettext("The Smarter api returned an incomplete answer."), response.status);
+  }
+  return text;
 }

@@ -3,7 +3,7 @@
  *
  * The detail of one journal entry of the Recent Activity, in a dialog: when it ran, who ran it, the command, the
  * kind of resource and the http status, and its request and response documents, as JSON. It is fetched from the
- * activity api, at /api/web/dashboard/activity/<key>/, which answers only for an entry of the activity that the user
+ * activity api, at /api/web/console/activity/<key>/, which answers only for an entry of the activity that the user
  * may see. The journal redacted the documents' credentials and Secret values when it wrote them.
  */
 import { CodeBlock, gettext, highlightJson, interpolateNodes, Modal, prettyJson, Skeleton } from "@smarter/common";

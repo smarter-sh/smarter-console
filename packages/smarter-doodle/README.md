@@ -11,7 +11,7 @@ Until it arrives, and if it fails, the page shows the plain base scene. The pack
 sign-in forms (`packages/smarter-console/src/components/AuthCard.tsx`). `npm run dev` shows it on its own.
 See:
 
-- [smarter.apps.doodle](../../../smarter/apps/doodle), the Django app that plans the doodles a week
+- [smarter.apps.frontoffice.doodle](../../../smarter/apps/frontoffice/doodle), the Django app that plans the doodles a week
   ahead and serves them, and its theme catalog, `data/themes/`
 - the `enable_doodle` waffle switch, which turns the app on and off, and `enable_doodle_animation`,
   `enable_doodle_caption` and `enable_doodle_regional`

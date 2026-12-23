@@ -32,7 +32,7 @@
  *
  * :example:
  *
- *     <ServiceHealth sessionContext={sessionContext} apiUrl="/api/web/dashboard/service-health/" />
+ *     <ServiceHealth sessionContext={sessionContext} apiUrl="/api/web/console/service-health/" />
  */
 import { version as reactVersion } from "react";
 import type { SessionContext } from "@smarter/common";

@@ -29,6 +29,7 @@
 # - an Interview's Reports tab                                  -> packages/smarter-interview-reports
 # - an LLMClient's A/B test tab                                 -> packages/smarter-experiment-reports
 # - the Reports page's LLMHosts report                          -> packages/smarter-llmhost-list
+# - the Approvals page, of tool calls that wait for an approver -> packages/smarter-tool-call-approvals
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -44,23 +45,24 @@ REF="${2:-}"
 
 # "<path in the smarter repository> <package folder> <file name in its contract/ folder>"
 CONTRACTS=(
-  "smarter/smarter/apps/api/web/session/console-session.schema.json smarter-console console-session.schema.json"
-  "smarter/smarter/apps/prompt/contract/chat-contract.schema.json smarter.sh-chat chat-contract.schema.json"
-  "smarter/smarter/apps/llmtool/extension/extension-console.schema.json smarter-extension-console extension-console.schema.json"
-  "smarter/smarter/apps/llmtool/views/listview/extension-list.schema.json smarter-llmtool-list extension-list.schema.json"
-  "smarter/smarter/apps/llmclient/views/llmclient-deployment.schema.json smarter-llmclient-deployment llmclient-deployment.schema.json"
-  "smarter/smarter/apps/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
-  "smarter/smarter/lib/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
+  "smarter/smarter/apps/backoffice/console/session/console-session.schema.json smarter-console console-session.schema.json"
+  "smarter/smarter/apps/backoffice/prompt/contract/chat-contract.schema.json smarter.sh-chat chat-contract.schema.json"
+  "smarter/smarter/apps/backoffice/llmtool/extension/extension-console.schema.json smarter-extension-console extension-console.schema.json"
+  "smarter/smarter/apps/backoffice/llmtool/views/listview/extension-list.schema.json smarter-llmtool-list extension-list.schema.json"
+  "smarter/smarter/apps/frontoffice/llmclient/views/llmclient-deployment.schema.json smarter-llmclient-deployment llmclient-deployment.schema.json"
+  "smarter/smarter/apps/backoffice/prompt/views/detailviews/llmclient-architecture.schema.json smarter-llmclient-architecture llmclient-architecture.schema.json"
+  "smarter/smarter/apps/core/drf/api/web/api-keys.schema.json smarter-common api-keys.schema.json"
   "smarter/smarter/lib/reports/engine/resource-usage.schema.json smarter-common resource-usage.schema.json"
-  "smarter/smarter/apps/dashboard/diagrams/resource-diagrams.schema.json smarter-common resource-diagrams.schema.json"
-  "smarter/smarter/apps/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
-  "smarter/smarter/apps/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
-  "smarter/smarter/apps/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"
-  "smarter/smarter/apps/account/api/web/reports/account-reports.schema.json smarter-account-reports account-reports.schema.json"
-  "smarter/smarter/apps/guardrail/api/web/reports/guardrail-reports.schema.json smarter-guardrail-reports guardrail-reports.schema.json"
-  "smarter/smarter/apps/interview/api/web/reports/interview-reports.schema.json smarter-interview-reports interview-reports.schema.json"
-  "smarter/smarter/apps/llmclient/api/web/experiments/experiment-report.schema.json smarter-experiment-reports experiment-report.schema.json"
-  "smarter/smarter/apps/llmhost/api/web/reports/llmhost-reports.schema.json smarter-llmhost-list llmhost-reports.schema.json"
+  "smarter/smarter/apps/backoffice/console/diagrams/resource-diagrams.schema.json smarter-common resource-diagrams.schema.json"
+  "smarter/smarter/apps/backoffice/proxy/api/web/reports/proxy-usage.schema.json smarter-proxy-list proxy-usage.schema.json"
+  "smarter/smarter/apps/backoffice/provider/api/web/reports/provider-usage.schema.json smarter-provider-list provider-usage.schema.json"
+  "smarter/smarter/apps/backoffice/api/web/cli/reports/cli-usage.schema.json smarter-cli-reports cli-usage.schema.json"
+  "smarter/smarter/apps/core/account/api/web/reports/account-reports.schema.json smarter-account-reports account-reports.schema.json"
+  "smarter/smarter/apps/backoffice/guardrail/api/web/reports/guardrail-reports.schema.json smarter-guardrail-reports guardrail-reports.schema.json"
+  "smarter/smarter/apps/frontoffice/interview/api/web/reports/interview-reports.schema.json smarter-interview-reports interview-reports.schema.json"
+  "smarter/smarter/apps/frontoffice/llmclient/api/web/experiments/experiment-report.schema.json smarter-experiment-reports experiment-report.schema.json"
+  "smarter/smarter/apps/backoffice/llmhost/api/web/reports/llmhost-reports.schema.json smarter-llmhost-list llmhost-reports.schema.json"
+  "smarter/smarter/apps/backoffice/llmtool/approvals/tool-call-approvals.schema.json smarter-tool-call-approvals tool-call-approvals.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then
@@ -73,6 +75,13 @@ for contract in "${CONTRACTS[@]}"; do
   read -r source package name <<< "$contract"
   target="packages/$package/contract/$name"
   if [ -n "$REF" ]; then
+    # git cat-file -e "<ref>:<path>" succeeds, printing nothing, when the file exists at that ref. A contract that
+    # is newer than the ref, e.g. one added on alpha after the release that the weekly API Contract Sync reads,
+    # keeps the copy that the package already has, which came from a newer checkout.
+    if ! git -C "$SMARTER" cat-file -e "$REF:$source" 2> /dev/null; then
+      echo "$source isn't in $REF: keeping $target"
+      continue
+    fi
     git -C "$SMARTER" show "$REF:$source" > "$target"
   else
     cp "$SMARTER/$source" "$target"

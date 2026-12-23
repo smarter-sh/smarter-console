@@ -1,6 +1,6 @@
 /**
  * The steps of a data export, as the Download My Data dialog lists them, in the order that the backend's
- * Celery task takes them. See DataExportStep in smarter.apps.account.models.
+ * Celery task takes them. See DataExportStep in smarter.apps.core.account.models.
  */
 import { gettext } from "@smarter/common";
 

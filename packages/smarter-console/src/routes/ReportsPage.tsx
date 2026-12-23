@@ -20,7 +20,7 @@
  *
  * The choice is the page's query string, ?kind=<kind>&id=<resource id>, so that a report can be linked to, and the
  * browser's back button returns to the previous one. What the user may see is each api's decision. See
- * smarter.apps.dashboard.views.reports.
+ * smarter.apps.backoffice.console.views.reports.
  */
 import {
   AccountReports,

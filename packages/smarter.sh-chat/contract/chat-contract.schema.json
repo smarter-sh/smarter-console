@@ -1,6 +1,146 @@
 {
   "$defs": {
     "JsonValue": {},
+    "PromptChatApiAnthropicMessage": {
+      "additionalProperties": true,
+      "description": "A turn of a conversation, in the format of Anthropic's Messages api.\n\nThe api has no system or tool messages: the system prompt is the request's ``system``, an assistant's tool calls\nare its ``tool_use`` blocks, and the tools' results are ``tool_result`` blocks of the user's turn that follows.",
+      "properties": {
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "The turn's text, or its blocks: text, image, tool_use and tool_result blocks.",
+          "title": "Content"
+        },
+        "role": {
+          "description": "Whose turn it is.",
+          "enum": [
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "PromptChatApiAnthropicMessage",
+      "type": "object"
+    },
+    "PromptChatApiAnthropicRequest": {
+      "additionalProperties": true,
+      "description": "The chat session's conversation, as the body of a request to Anthropic's ``v1/messages`` api.\n\nIt is what Smarter sends a Provider whose ``api`` is ``anthropic-messages`` (ADR-045): the conversation of\n:class:`PromptChatApiProviderRequest`, translated, without any of Smarter's own content. It can be sent with curl,\nwith the Provider's api key and the ``anthropic-version`` header. Fields without a value are left out.",
+      "properties": {
+        "max_tokens": {
+          "description": "The most tokens that the answer may have, which the api requires.",
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "messages": {
+          "description": "The conversation's turns, the user's and the assistant's in turn.",
+          "items": {
+            "$ref": "#/$defs/PromptChatApiAnthropicMessage"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The LLM's model, e.g. claude-opus-5-5.",
+          "title": "Model"
+        },
+        "output_config": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The effort of the answer, e.g. {\"effort\": \"low\"}.",
+          "title": "Output Config"
+        },
+        "system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The system prompt.",
+          "title": "System"
+        },
+        "tool_choice": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonValue"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "{\"type\": \"auto\"}, when the request has tools.",
+          "title": "Tool Choice"
+        },
+        "tools": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The tools that the LLM may call: a name, a description and an input_schema each.",
+          "title": "Tools"
+        }
+      },
+      "required": [
+        "max_tokens"
+      ],
+      "title": "PromptChatApiAnthropicRequest",
+      "type": "object"
+    },
     "PromptChatApiAudioPart": {
       "additionalProperties": true,
       "description": "A message's audio part.",
@@ -160,7 +300,7 @@
               "type": "null"
             }
           ],
-          "default": null,
+          "default": true,
           "title": "App File Attachment"
         },
         "app_info_url": {
@@ -174,6 +314,19 @@
           ],
           "default": null,
           "title": "App Info Url"
+        },
+        "app_microphone": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether the chat shows a microphone, whose recordings the transcription api turns into text: the LLMClient's spec.config.media.transcription.",
+          "title": "App Microphone"
         },
         "app_name": {
           "anyOf": [
@@ -1175,7 +1328,7 @@
         },
         "profile": {
           "default": false,
-          "description": "The LLMClient profiles the tastes of the visitors who agree to it, from their likes and dislikes: the manifest's spec.config.profile. The chat then offers to forget the visitor.",
+          "description": "The LLMClient keeps something about the visitors who agree to it: a profile of their tastes, from their likes and dislikes (the manifest's spec.config.profile), or facts that they told it (spec.config.memory). The chat then offers to forget the visitor.",
           "title": "Profile",
           "type": "boolean"
         },
@@ -1255,7 +1408,7 @@
     },
     "PromptChatApiForgetRequest": {
       "additionalProperties": true,
-      "description": "The feedback api's request body that asks the LLMClient to forget the visitor: to delete their profile.\n\nThe visitor is the one whom the request's ``X-Smarter-Visitor`` header, or its user's token, names. Their chat\nsessions and votes stay, and no longer name them.",
+      "description": "The feedback api's request body that asks the LLMClient to forget the visitor.\n\nIt deletes the visitor's profile, and the facts that the LLMClient remembers about them.\n\nThe visitor is the one whom the request's ``X-Smarter-Visitor`` header, or its user's token, names. Their chat\nsessions and votes stay, and no longer name them.",
       "properties": {
         "session_key": {
           "anyOf": [
@@ -1308,6 +1461,18 @@
       "additionalProperties": false,
       "description": "The chat session's history, in version 2.\n\nOnly ``chat_history`` is public. ``prompt_tool_call_history`` is in the complete configuration with\n``?verbose=true``, and the other histories are returned only to the cli.",
       "properties": {
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiToolConfirmation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The tool call that waits for one of the LLMClient's approvers, if one does. The chat accepts no new message until it is decided, and may cancel it, which denies it."
+        },
         "chat_history": {
           "description": "The session's messages, which restore the chat thread.",
           "items": {
@@ -1413,6 +1578,18 @@
       "deprecated": true,
       "description": "The chat session's history, in version 1.",
       "properties": {
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromptChatApiToolConfirmation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The tool call that waits for one of the LLMClient's approvers, if one does. The chat accepts no new message until it is decided, and may cancel it, which denies it."
+        },
         "chat_history": {
           "description": "The session's messages, which restore the chat thread.",
           "items": {
@@ -1781,7 +1958,7 @@
               "type": "null"
             }
           ],
-          "default": null,
+          "default": true,
           "title": "App File Attachment"
         },
         "app_info_url": {
@@ -1795,6 +1972,19 @@
           ],
           "default": null,
           "title": "App Info Url"
+        },
+        "app_microphone": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether the chat shows a microphone, whose recordings the transcription api turns into text: the LLMClient's spec.config.media.transcription.",
+          "title": "App Microphone"
         },
         "app_name": {
           "anyOf": [
@@ -1954,7 +2144,7 @@
     },
     "PromptChatApiLLMClientExtension": {
       "additionalProperties": false,
-      "description": "An extension of the LLMClient: a :class:`smarter.apps.llmclient.models.LLMClientExtensions`.",
+      "description": "An extension of the LLMClient: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientExtensions`.",
       "properties": {
         "created_at": {
           "anyOf": [
@@ -2113,7 +2303,7 @@
     },
     "PromptChatApiLLMClientPlugin": {
       "additionalProperties": false,
-      "description": "A plugin of the LLMClient: a :class:`smarter.apps.llmclient.models.LLMClientPlugin`.",
+      "description": "A plugin of the LLMClient: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientPlugin`.",
       "properties": {
         "created_at": {
           "anyOf": [
@@ -2223,7 +2413,7 @@
     },
     "PromptChatApiLLMClientRequest": {
       "additionalProperties": false,
-      "description": "A request to the LLMClient's prompt api: a :class:`smarter.apps.llmclient.models.LLMClientRequests`.",
+      "description": "A request to the LLMClient's prompt api: a :class:`smarter.apps.frontoffice.llmclient.models.LLMClientRequests`.",
       "properties": {
         "created_at": {
           "anyOf": [
@@ -2757,7 +2947,7 @@
     },
     "PromptChatApiPluginMeta": {
       "additionalProperties": false,
-      "description": "A plugin's metadata: a :class:`smarter.apps.llmtool.models.PluginMeta`.\n\nIts owner is left out: the configuration never includes a user's profile.",
+      "description": "A plugin's metadata: a :class:`smarter.apps.backoffice.llmtool.models.PluginMeta`.\n\nIts owner is left out: the configuration never includes a user's profile.",
       "properties": {
         "annotations": {
           "anyOf": [
@@ -2816,12 +3006,13 @@
         "plugin_class": {
           "description": "PluginMeta.plugin_class.",
           "enum": [
+            "static",
             "api",
             "skill",
             "sql",
-            "static",
             "websearch",
-            "imagesearch"
+            "imagesearch",
+            "filelibrary"
           ],
           "title": "Plugin Class",
           "type": "string"
@@ -2873,7 +3064,7 @@
     },
     "PromptChatApiPluginSelection": {
       "additionalProperties": false,
-      "description": "A plugin selector's activation: a :class:`smarter.apps.llmtool.models.PluginSelectorHistory`.",
+      "description": "A plugin selector's activation: a :class:`smarter.apps.backoffice.llmtool.models.PluginSelectorHistory`.",
       "properties": {
         "created_at": {
           "anyOf": [
@@ -3029,7 +3220,7 @@
     },
     "PromptChatApiPromptPluginUsage": {
       "additionalProperties": false,
-      "description": "A plugin that the chat session used: a :class:`smarter.apps.prompt.models.PromptPluginUsage`.",
+      "description": "A plugin that the chat session used: a :class:`smarter.apps.backoffice.prompt.models.PromptPluginUsage`.",
       "properties": {
         "created_at": {
           "anyOf": [
@@ -3296,6 +3487,26 @@
           "default": null,
           "description": "How far the person is through the LLMClient's Interview, if it has one and the chat started it."
         },
+        "smarter_provider_request": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/PromptChatApiProviderRequest"
+                },
+                {
+                  "$ref": "#/$defs/PromptChatApiAnthropicRequest"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The conversation, after this prompt, as the request body that Smarter sends to the LLM provider, in the Provider's own api: OpenAI's Chat Completions, or Anthropic's Messages. In the web console's workbench only.",
+          "title": "Smarter Provider Request"
+        },
         "status": {
           "description": "The prompt's http status: 200, or the LLM provider's error status.",
           "title": "Status",
@@ -3318,7 +3529,7 @@
     },
     "PromptChatApiPromptToolCall": {
       "additionalProperties": false,
-      "description": "A tool call of the chat session: a :class:`smarter.apps.prompt.models.PromptToolCall`.",
+      "description": "A tool call of the chat session: a :class:`smarter.apps.backoffice.prompt.models.PromptToolCall`.",
       "properties": {
         "created_at": {
           "anyOf": [
@@ -3471,7 +3682,7 @@
     },
     "PromptChatApiProviderRequest": {
       "additionalProperties": true,
-      "description": "The chat session's conversation, as the request body that Smarter sends to the LLM provider.\n\nIt is a request to an OpenAI-compatible ``v1/chat/completions`` api, without any of Smarter's own\ncontent: no ``smarter`` or ``smarter_error`` messages, no ``smarter_*`` fields, no api url or key.\nIt can be sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole\nconversation, including the latest answer, so that a prompt engineer can add the next user\nmessage. Its model, temperature, token limit and tools are those of the session's latest\nprompt, or the LLMClient's, before its first prompt.\n\nThe provider request api, ``/api/v1/llm-clients/<hashed_id>/provider-request/``, returns it, to\nthe workbench only. Fields without a value are left out.",
+      "description": "The chat session's conversation, as the request body that Smarter sends to the LLM provider.\n\nIt is a request to an OpenAI-compatible ``v1/chat/completions`` api, without any of Smarter's own\ncontent: no ``smarter`` or ``smarter_error`` messages, no ``smarter_*`` fields, no api url or key.\nA Provider of Anthropic's api gets a :class:`PromptChatApiAnthropicRequest` instead.\nIt can be sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole\nconversation, including the latest answer, so that a prompt engineer can add the next user\nmessage. Its model, temperature, token limit and tools are the latest prompt's.\n\nA prompt's result includes it, as ``smarter_provider_request``, in the web console's workbench only, whose\nSmarter Chat saves it as a JSON file. Fields without a value are left out.",
       "properties": {
         "max_completion_tokens": {
           "anyOf": [
@@ -3567,28 +3778,34 @@
       "title": "PromptChatApiProviderRequest",
       "type": "object"
     },
-    "PromptChatApiProviderRequestResponse": {
+    "PromptChatApiRecording": {
       "additionalProperties": true,
-      "description": "The provider request api's response.",
+      "description": "A recording of what a person said into the chat's microphone.",
       "properties": {
-        "api": {
-          "description": "The api version, e.g. \"smarter.sh/v1\".",
-          "title": "Api",
+        "data": {
+          "description": "The recording, base64-encoded: at most about three minutes.",
+          "title": "Data",
           "type": "string"
         },
-        "data": {
-          "$ref": "#/$defs/PromptChatApiProviderRequest"
-        },
-        "metadata": {
-          "$ref": "#/$defs/PromptChatApiJournalMetadata",
-          "description": "The journal's command and thing."
+        "format": {
+          "description": "The recording's format, e.g. webm.",
+          "enum": [
+            "webm",
+            "ogg",
+            "mp4",
+            "m4a",
+            "mp3",
+            "wav"
+          ],
+          "title": "Format",
+          "type": "string"
         }
       },
       "required": [
-        "api",
+        "format",
         "data"
       ],
-      "title": "PromptChatApiProviderRequestResponse",
+      "title": "PromptChatApiRecording",
       "type": "object"
     },
     "PromptChatApiRefusalPart": {
@@ -3686,9 +3903,23 @@
       "title": "PromptChatApiSmarterForgotten",
       "type": "object"
     },
+    "PromptChatApiSmarterTranscript": {
+      "additionalProperties": true,
+      "description": "The transcription api's data.",
+      "properties": {
+        "smarter_transcription": {
+          "$ref": "#/$defs/PromptChatApiTranscript"
+        }
+      },
+      "required": [
+        "smarter_transcription"
+      ],
+      "title": "PromptChatApiSmarterTranscript",
+      "type": "object"
+    },
     "PromptChatApiStyleSection": {
       "additionalProperties": true,
-      "description": "A section of the LLMClient's styles: the colors of one of chatscope's components.\n\nA section has only the settings that its component has, in the manifest's\n``spec.config.styles``. See :mod:`smarter.apps.llmclient.manifest.models.llmclient.styles`.",
+      "description": "A section of the LLMClient's styles: the colors of one of chatscope's components.\n\nA section has only the settings that its component has, in the manifest's\n``spec.config.styles``. See :mod:`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.spec.config.styles`.",
       "properties": {
         "background_color": {
           "anyOf": [
@@ -4079,26 +4310,50 @@
     },
     "PromptChatApiToolConfirmation": {
       "additionalProperties": true,
-      "description": "A tool call that waits for the user to allow or deny it, before it runs.\n\nAn MCPClient's ``requireConfirmation`` and ``confirmDestructive`` say which of its tools wait.\nThe client answers with :class:`PromptChatApiToolDecision`, in the session's next prompt.",
+      "description": "A tool call that waits to be allowed or denied, before it runs.\n\nThe resource that offers a tool says whether its calls wait, e.g. an MCPClient's ``requireConfirmation``,\n``confirmDestructive`` and ``requireApproval``, and an LLMClient's ``approval.tools`` adds tools of any kind.\nA call that waits for the user is answered by the client with :class:`PromptChatApiToolDecision`, in the\nsession's next prompt. A call that waits for an approver is decided by one of the LLMClient's approvers, in the\nweb console; meanwhile the client accepts no new message, and its only answer is a deny, which cancels the\nrequest.",
       "properties": {
         "arguments": {
           "$ref": "#/$defs/JsonValue",
           "default": null,
           "description": "The arguments that the LLM called it with."
         },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When a request for an approver expires, which denies it. Null while it waits for the user.",
+          "title": "Expiresat"
+        },
         "server": {
-          "description": "The name of the MCPClient whose tool the LLM called.",
+          "description": "The name of the resource whose tool the LLM called, e.g. its MCPClient's or plugin's.",
           "title": "Server",
           "type": "string"
         },
         "tool": {
-          "description": "The tool's name, as the MCP server names it.",
+          "description": "The tool's name, as people know it, e.g. as the MCP server names it.",
           "title": "Tool",
           "type": "string"
         },
         "toolCallId": {
           "description": "The id of the LLM's tool call.",
           "title": "Toolcallid",
+          "type": "string"
+        },
+        "waitsFor": {
+          "default": "user",
+          "description": "Who allows or denies the call: the person in the chat, or one of the LLMClient's approvers.",
+          "enum": [
+            "user",
+            "approver"
+          ],
+          "title": "Waitsfor",
           "type": "string"
         }
       },
@@ -4134,6 +4389,73 @@
         "decision"
       ],
       "title": "PromptChatApiToolDecision",
+      "type": "object"
+    },
+    "PromptChatApiTranscript": {
+      "additionalProperties": true,
+      "description": "What a recording says, which the chat puts in the message box for the person to read and change.",
+      "properties": {
+        "text": {
+          "description": "The text.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "PromptChatApiTranscript",
+      "type": "object"
+    },
+    "PromptChatApiTranscriptionRequest": {
+      "additionalProperties": true,
+      "description": "The transcription api's request body: a recording, to turn into text.",
+      "properties": {
+        "session_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The chat session's key, unless the session_key query parameter has it.",
+          "title": "Session Key"
+        },
+        "smarter_transcription": {
+          "$ref": "#/$defs/PromptChatApiRecording"
+        }
+      },
+      "required": [
+        "smarter_transcription"
+      ],
+      "title": "PromptChatApiTranscriptionRequest",
+      "type": "object"
+    },
+    "PromptChatApiTranscriptionResponse": {
+      "additionalProperties": true,
+      "description": "The transcription api's response: the recording's text.",
+      "properties": {
+        "api": {
+          "description": "The api version, e.g. \"smarter.sh/v1\".",
+          "title": "Api",
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/PromptChatApiSmarterTranscript"
+        },
+        "metadata": {
+          "$ref": "#/$defs/PromptChatApiJournalMetadata",
+          "description": "The journal's command and thing."
+        }
+      },
+      "required": [
+        "api",
+        "data"
+      ],
+      "title": "PromptChatApiTranscriptionResponse",
       "type": "object"
     },
     "PromptChatApiUsage": {
@@ -4205,6 +4527,6 @@
   },
   "$id": "https://smarter.sh/schemas/chat-contract.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the Smarter Chat configuration and prompt apis, versions 1 and 2. Generated from smarter.apps.prompt.contract.models; do not edit.",
+  "description": "The requests and responses of the Smarter Chat configuration and prompt apis, versions 1 and 2. Generated from smarter.apps.backoffice.prompt.contract.models; do not edit.",
   "title": "Smarter Chat API contract"
 }

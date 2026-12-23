@@ -14,9 +14,9 @@
  *
  * :example:
  *
- *     <CommunityNews sessionContext={sessionContext} blogPostsApiUrl="/api/web/dashboard/blog-posts/"
- *       blogAnnouncementsApiUrl="/api/web/dashboard/announcements/"
- *       slackActivityApiUrl="/api/web/dashboard/slack-activity/" />
+ *     <CommunityNews sessionContext={sessionContext} blogPostsApiUrl="/api/web/console/blog-posts/"
+ *       blogAnnouncementsApiUrl="/api/web/console/announcements/"
+ *       slackActivityApiUrl="/api/web/console/slack-activity/" />
  */
 import { gettext, interpolateNodes } from "@smarter/common";
 import type { SessionContext } from "@smarter/common";

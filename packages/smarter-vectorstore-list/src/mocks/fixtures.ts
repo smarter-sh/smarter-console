@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.vectorstore.serializers.VectorstoreSerializer.
+ * See smarter.apps.backoffice.vectorstore.serializers.VectorstoreSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Vectorstore> = {}): Ve
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/vectorstore/vectorstores/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Vectorstore/vectorstoremeta-r${id}/`,
+    detailUrl: `/api/web/console/resource/Vectorstore/vectorstoremeta-r${id}/`,
     canDelete: true,
     spec: {},
     backend: "qdrant",
@@ -71,7 +71,7 @@ export function makeObject(id: number, overrides: Partial<Vectorstore> = {}): Ve
 
 /**
  * A document of a vectorstore: what GET /api/v1/vectorstores/<hashed id>/documents/ returns.
- * See smarter.apps.vectorstore.contract.models.VectorstoreApiDocument.
+ * See smarter.apps.backoffice.vectorstore.contract.models.VectorstoreApiDocument.
  */
 export function makeDocument(id: number, overrides: Partial<VectorstoreDocument> = {}): VectorstoreDocument {
   return {

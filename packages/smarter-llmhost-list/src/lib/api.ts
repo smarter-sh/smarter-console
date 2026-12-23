@@ -1,5 +1,5 @@
 /**
- * The LLMHosts report api: smarter.apps.llmhost.api.web.reports in the Smarter backend. Its answers are the contract's
+ * The LLMHosts report api: smarter.apps.backoffice.llmhost.api.web.reports in the Smarter backend. Its answers are the contract's
  * types (src/contract.gen.ts).
  *
  * GET /api/web/llmhost/reports/summary/: the LLMHosts and LLMHostComputes of the users whom the user may see, with the

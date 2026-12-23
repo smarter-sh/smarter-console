@@ -72,7 +72,7 @@ describe("a run's derived values", () => {
   it("drops the manifests from a summary, and builds a run's url", () => {
     expect(summaryOf(finishedRun).manifests).toEqual([]);
     expect(summaryOf(finishedRun).counts).toEqual(finishedRun.counts);
-    expect(runUrl("/api/web/account/repository-apply/", 12)).toBe("/api/web/account/repository-apply/12/");
+    expect(runUrl("/api/web/repository-apply/", 12)).toBe("/api/web/repository-apply/12/");
   });
 });
 

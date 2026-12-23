@@ -2,7 +2,7 @@
  * Reports React Component
  *
  * The Reports tab of the CLI Activity page: reports of how the Smarter api is used through the cli, across every kind
- * of resource. See smarter.apps.api.reports.usage in the Smarter backend, which builds the usage report that each of
+ * of resource. See smarter.apps.backoffice.api.reports.usage in the Smarter backend, which builds the usage report that each of
  * them shows a part of, from the journal's entries.
  *
  * The tab is @smarter/common/reports' UsageReports, which draws the menu, the parameters and the printable document;

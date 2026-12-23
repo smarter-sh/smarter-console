@@ -6,7 +6,7 @@
  * destroyed.
  *
  * Exports:
- *   - LLMHostCompute: the LLMHostCompute objects, as smarter.apps.llmhost.serializers.LLMHostComputeSerializer serializes them.
+ *   - LLMHostCompute: the LLMHostCompute objects, as smarter.apps.backoffice.llmhost.serializers.LLMHostComputeSerializer serializes them.
  *   - NodeGroupStatus: the node group's status, as the cloud reports it, or "absent".
  *   - Component props interfaces.
  *

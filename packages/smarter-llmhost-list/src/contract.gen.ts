@@ -4,7 +4,7 @@
  */
 
 /**
- * The request and response of the LLMHosts report. Generated from smarter.apps.llmhost.api.web.reports.contract; do not edit.
+ * The request and response of the LLMHosts report. Generated from smarter.apps.backoffice.llmhost.api.web.reports.contract; do not edit.
  */
 export interface SmarterLLMHostReportsApiContract {
   [k: string]: unknown;

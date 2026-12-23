@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.guardrail.serializers.GuardrailSerializer.
+ * See smarter.apps.backoffice.guardrail.serializers.GuardrailSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Guardrail> = {}): Guar
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/guardrail/guardrails/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Guardrail/guardrail-r${id}/`,
+    detailUrl: `/api/web/console/resource/Guardrail/guardrail-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

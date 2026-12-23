@@ -1,5 +1,5 @@
 /**
- * The api of the diagram of what an account's sharing settings result in. See smarter.apps.account.api.web.sharing_map.
+ * The api of the diagram of what an account's sharing settings result in. See smarter.apps.core.account.api.web.sharing_map.
  */
 import type { NewAccount, SharingMap } from "@/contract.gen";
 import { ACCOUNT_API } from "@/lib/account";

@@ -1,6 +1,6 @@
 /**
  * The contract between this package and the Smarter backend: contract/llmclient-architecture.schema.json, which the
- * backend generates from its Pydantic models (smarter.apps.prompt.views.detailviews.architecture_contract).
+ * backend generates from its Pydantic models (smarter.apps.backoffice.prompt.views.detailviews.architecture_contract).
  *
  * - src/contract.gen.ts, the TypeScript types, must be generated from the current schema.
  * - The test fixtures, which the stories and tests use as the architectures, must match it, so that the tests can't pass

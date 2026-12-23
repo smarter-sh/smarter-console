@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.orchestrator.serializers.OrchestratorSerializer.
+ * See smarter.apps.backoffice.orchestrator.serializers.OrchestratorSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Orchestrator> = {}): O
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/orchestrator/orchestrators/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Orchestrator/orchestrator-r${id}/`,
+    detailUrl: `/api/web/console/resource/Orchestrator/orchestrator-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

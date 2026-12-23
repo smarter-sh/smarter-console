@@ -1,14 +1,14 @@
 /**
  * Example data for this package's development page, stories and tests: what the Django welcome api
  * returns, and the dialog's context, as the console builds it from its session. See
- * smarter.apps.dashboard.views.views.api.welcome.
+ * smarter.apps.backoffice.console.dashboard.views.welcome.
  */
 import type { SessionContext } from "@smarter/common";
 
 import type { AppContext, WelcomeApiResponse } from "../lib/Types";
 
 export const sessionContext: SessionContext = {
-  ApiUrl: "/api/web/dashboard/welcome/",
+  ApiUrl: "/api/web/console/welcome/",
   csrfCookieName: "csrftoken",
   djangoSessionCookieName: "sessionid",
   cookieDomain: "localhost",
@@ -23,8 +23,8 @@ const STATIC_URL = "http://localhost:9357/static/";
 
 export const appContext: AppContext = {
   sessionContext,
-  apiUrl: "/api/web/dashboard/welcome/",
-  dismissApiUrl: "/api/web/dashboard/welcome/dismiss/",
+  apiUrl: "/api/web/console/welcome/",
+  dismissApiUrl: "/api/web/console/welcome/dismiss/",
   show: true,
   showAtStartup: true,
   firstName: "Ada",

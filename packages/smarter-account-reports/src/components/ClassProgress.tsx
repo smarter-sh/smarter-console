@@ -3,7 +3,7 @@
  *
  * An account as a class: how many of its students have started, sent a prompt, and built and deployed an LLMClient;
  * one row per student, those who haven't started first; and the class's activity by day or week over a range, the last
- * 30 days at first, as a chart and a table. See smarter.apps.account.reports.progress in the Smarter backend.
+ * 30 days at first, as a chart and a table. See smarter.apps.core.account.reports.progress in the Smarter backend.
  *
  * Which class may be read is the backend's decision: a superuser any account, an administrator their own, and anyone
  * else their own account, with only themselves in it. A superuser chooses the class (./ClassPicker), and may include

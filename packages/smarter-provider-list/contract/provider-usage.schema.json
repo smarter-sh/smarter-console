@@ -1274,6 +1274,6 @@
   },
   "$id": "https://smarter.sh/schemas/provider-usage.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of a Provider's usage reports, and of the Model costs reports. Generated from smarter.apps.provider.api.web.reports.usage_contract; do not edit.",
+  "description": "The requests and responses of a Provider's usage reports, and of the Model costs reports. Generated from smarter.apps.backoffice.provider.api.web.reports.usage_contract; do not edit.",
   "title": "Smarter Provider usage api contract"
 }

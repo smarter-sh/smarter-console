@@ -1186,6 +1186,6 @@
   },
   "$id": "https://smarter.sh/schemas/guardrail-reports.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "The requests and responses of the guardrail reports: the summary, a guardrail's detail, the events and their review. Generated from smarter.apps.guardrail.api.web.reports.contract; do not edit.",
+  "description": "The requests and responses of the guardrail reports: the summary, a guardrail's detail, the events and their review. Generated from smarter.apps.backoffice.guardrail.api.web.reports.contract; do not edit.",
   "title": "Smarter guardrail reports api contract"
 }

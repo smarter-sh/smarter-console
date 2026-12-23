@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: a manifest, as the web console's manifest
- * detail page gives it to the editor, from the resource api (smarter.apps.dashboard.resource_detail).
+ * detail page gives it to the editor, from the resource api (smarter.apps.backoffice.console.resource_detail).
  */
 import type { SessionContext } from "@smarter/common";
 
@@ -55,7 +55,7 @@ export const appProps: AppProps = {
 
 /**
  * A Secret's JSON Schema, as the cli api's json-schema command returns it: part of
- * smarter.apps.api.v1.contract's sam/Secret.schema.json.
+ * smarter.apps.backoffice.api.v1.contract's sam/Secret.schema.json.
  */
 export const SECRET_SCHEMA: JsonSchema = {
   $defs: {

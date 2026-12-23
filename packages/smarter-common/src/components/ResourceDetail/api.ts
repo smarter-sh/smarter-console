@@ -1,6 +1,6 @@
 /**
  * A resource's detail, from the url of a list row's detailUrl: its manifest, the resources that it uses, and those
- * that use it. It is the JSON of the backend's smarter.apps.dashboard.resource_detail.ResourceDetail.
+ * that use it. It is the JSON of the backend's smarter.apps.backoffice.console.resource_detail.ResourceDetail.
  */
 import fetchDjangoUrl, { jsonAnswer } from "../../lib/django";
 import type { SessionContext } from "../../lib/Types";

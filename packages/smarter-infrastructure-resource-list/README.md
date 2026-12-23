@@ -12,11 +12,11 @@ The page is for superusers only, and is read-only: the platform writes the ledge
 - Console: `@smarter/console` renders this package's `InfrastructureResourceList` at
   `/infrastructure/` for a superuser, and shows anyone else that the page is not found
   (`smarter-console/src/lib/lists.ts`).
-- Django page: `smarter.apps.infrastructure.views.listview.InfrastructureResourceListView`, a
+- Django page: `smarter.apps.core.infrastructure.views.listview.InfrastructureResourceListView`, a
   `ConsoleAppView` subclass that keeps the page's url name.
-- List api: `smarter.apps.infrastructure.views.listview.InfrastructureResourceListApiView`, at
+- List api: `smarter.apps.core.infrastructure.views.listview.InfrastructureResourceListApiView`, at
   `/api/web/infrastructure/listview/`, returns `{"summary": {...}, "objects": [...]}`.
-- Model: `smarter.apps.infrastructure.models.InfrastructureResource`.
+- Model: `smarter.apps.core.infrastructure.models.InfrastructureResource`.
 
 ## Development
 

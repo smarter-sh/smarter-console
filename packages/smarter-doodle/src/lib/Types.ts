@@ -1,6 +1,6 @@
 /**
  * The doodle of the day, as GET /api/v1/doodles/today/ returns it. See
- * smarter.apps.doodle.contract.models.DoodleApiResponse.
+ * smarter.apps.frontoffice.doodle.contract.models.DoodleApiResponse.
  */
 export interface DoodleApiResponse {
   /** The visitor's local date, e.g. 2026-11-08. */

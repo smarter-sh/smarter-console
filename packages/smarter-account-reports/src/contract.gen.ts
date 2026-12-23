@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, the credentials, the latency, and the errors. Generated from smarter.apps.account.api.web.reports.contract; do not edit.
+ * The requests and responses of the account reports: the user list, the account choices, a user's detail, the account summary, an account's detail, a class's and a student's progress, the budget history, the credentials, the latency, and the errors. Generated from smarter.apps.core.account.api.web.reports.contract; do not edit.
  */
 export interface SmarterAccountReportsApiContract {
   [k: string]: unknown;

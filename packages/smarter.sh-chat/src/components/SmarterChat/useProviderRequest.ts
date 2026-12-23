@@ -1,34 +1,21 @@
-/** The download of the conversation, as Smarter sends it to the LLM provider. */
-import { useState } from "react";
-
-import { loggerPrefix } from "@/const";
-import { fetchProviderRequest } from "@/lib/api";
+/** The download of the conversation, as Smarter sent it to the LLM provider for the latest prompt. */
 import { providerRequestFilename, saveJson } from "@/lib/media";
 import type { Configuration } from "@/components/SmarterChat/useConfiguration";
 import type { Thread } from "@/components/SmarterChat/useThread";
 
-export function useProviderRequest(configuration: Configuration, addError: Thread["addError"]) {
-  const { apiUrl, config, cookies, context, debug } = configuration;
-  // while the provider request downloads, its button is disabled.
-  const [isDownloading, setIsDownloading] = useState(false);
+export function useProviderRequest(configuration: Configuration, thread: Thread) {
+  const { config, debug } = configuration;
+  const { providerRequest } = thread;
 
   /**
-   * Downloads the conversation as the JSON request that Smarter sends to the LLM provider. A failure is displayed in
-   * the thread, as a failed prompt is.
+   * Saves the conversation as the JSON request that Smarter sent to the LLM provider. The workbench's prompts return
+   * it, so there is none before the session's first prompt in this page.
    */
-  async function downloadProviderRequest() {
-    setIsDownloading(true);
-    try {
-      const request = await fetchProviderRequest(apiUrl, cookies, context, config);
-      saveJson(request, providerRequestFilename(config?.llmclient.name));
-      debug("provider request downloaded", request);
-    } catch (error) {
-      console.error(`${loggerPrefix} Provider request failed:`, error);
-      addError(error);
-    } finally {
-      setIsDownloading(false);
-    }
+  function downloadProviderRequest() {
+    if (!providerRequest) return;
+    saveJson(providerRequest, providerRequestFilename(config?.llmclient.name));
+    debug("provider request downloaded", providerRequest);
   }
 
-  return { isDownloading, downloadProviderRequest };
+  return { hasProviderRequest: providerRequest !== null, downloadProviderRequest };
 }

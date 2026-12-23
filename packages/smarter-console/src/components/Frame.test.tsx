@@ -261,10 +261,10 @@ describe("the welcome dialog", () => {
       ...userSession,
       onboarding: { enabled: true, seen: ["sidebar_llmclients", "no-such-hint"] },
     });
-    expect(context?.apiUrl).toBe("/api/web/dashboard/welcome/");
-    expect(context?.dismissApiUrl).toBe("/api/web/dashboard/welcome/dismiss/");
+    expect(context?.apiUrl).toBe("/api/web/console/welcome/");
+    expect(context?.dismissApiUrl).toBe("/api/web/console/welcome/dismiss/");
     expect(context?.firstName).toBe(userSession.user!.firstName);
-    expect(context?.onboarding?.apiUrl).toBe("/api/web/dashboard/onboarding/seen/");
+    expect(context?.onboarding?.apiUrl).toBe("/api/web/console/onboarding/seen/");
     // a hint that the console doesn't know is dropped.
     expect(context?.onboarding?.seen).toEqual(["sidebar_llmclients"]);
     expect(welcomeContext({ ...userSession, welcome: null })).toBeNull();

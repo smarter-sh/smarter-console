@@ -1,5 +1,5 @@
 /**
- * The budgets that the Budget vs Actual chart offers the user, from /api/web/dashboard/budgets/chart/: those that
+ * The budgets that the Budget vs Actual chart offers the user, from /api/web/console/budgets/chart/: those that
  * probably interest them, which the api chooses by the user's role (see smarter's BudgetChartView). A user sees the
  * budgets that they are subject to, which may be none, and then the card isn't shown; a staff user their account's
  * budgets, and those of its users who spent recently; a superuser those of every resource that spent recently.
@@ -58,7 +58,7 @@ export function budgetsBase(apiUrl: string): string {
  * The budgets that the chart offers the user.
  *
  * @param sessionContext - The request's authentication and headers.
- * @param apiUrl - The budgets api's url, e.g. /api/web/dashboard/budgets/.
+ * @param apiUrl - The budgets api's url, e.g. /api/web/console/budgets/.
  * @returns The query: its data is null until the budgets arrive.
  */
 export function useChartedBudgets(sessionContext: SessionContext, apiUrl: string) {

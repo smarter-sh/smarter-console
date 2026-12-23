@@ -137,7 +137,7 @@ export type DetailViewBaseProps<TObject, TSessionContext> = {
 
 /**
  * The fields of a list's object that its resource detail reads, besides those that its DetailView shows. Every list
- * api's serializer sends them (smarter.apps.account.serializers.MetaDataWithOwnershipModelSerializer).
+ * api's serializer sends them (smarter.apps.core.account.serializers.MetaDataWithOwnershipModelSerializer).
  *
  * - name: the title of the detail. An object without a name, e.g. an Extension, is called by its display name,
  *   title or slug.

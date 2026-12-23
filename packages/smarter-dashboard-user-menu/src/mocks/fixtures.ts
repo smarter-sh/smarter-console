@@ -1,8 +1,8 @@
 /**
  * Example data for this package's development page, stories and tests: the menu's context, as the
  * console builds it from its session, and what the console's account api's user profile, profile
- * image and data export endpoints return. See smarter.apps.account.api.web.user_profiles,
- * smarter.apps.account.api.web.profile_image and smarter.apps.account.api.web.data_export.
+ * image and data export endpoints return. See smarter.apps.core.account.api.web.user_profiles,
+ * smarter.apps.core.account.api.web.profile_image and smarter.apps.core.account.api.web.data_export.
  */
 import type { SessionContext } from "@smarter/common";
 

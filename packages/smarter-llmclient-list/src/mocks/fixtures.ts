@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.llmclient.serializers.LLMClientSerializer.
+ * See smarter.apps.frontoffice.llmclient.serializers.LLMClientSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -79,7 +79,7 @@ export function makeObject(id: number, overrides: Partial<LLMClient> = {}): LLMC
     urlChatConfig: `http://localhost:9357/api/v1/llm-clients/hashed${id}/config/`,
     urlChatapp: `http://localhost:9357/workbench/llm-clients/hashed${id}/chat/`,
     manifestUrl: `http://localhost:9357/workbench/llm-clients/hashed${id}/manifest/`,
-    detailUrl: `/api/web/dashboard/resource/LLMClient/llmclient-r${id}/`,
+    detailUrl: `/api/web/console/resource/LLMClient/llmclient-r${id}/`,
     ready: true,
     canDelete: true,
     deployed: false,

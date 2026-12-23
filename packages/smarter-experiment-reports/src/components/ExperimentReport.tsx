@@ -4,7 +4,7 @@
  * An LLMClient's A/B test tab: how each variant of one of its experiments compares with the control, over a range of
  * days (every day at first), which variant won, and the change to the manifest that would promote it, with a button
  * that downloads the experiment's CSV. An LLMClient that ran several experiments has a list to choose one. See
- * smarter.apps.llmclient.experiment_report in the Smarter backend.
+ * smarter.apps.frontoffice.llmclient.experiment_report in the Smarter backend.
  *
  * Props:
  * - sessionContext (SessionContext): Authentication and API context.

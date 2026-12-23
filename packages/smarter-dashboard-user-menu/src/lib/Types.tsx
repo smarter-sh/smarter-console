@@ -1,7 +1,7 @@
 /**
  * Types of the user menu: its context, which the console builds from its session, and what the
- * Django apis return. See smarter.apps.account.api.web.profile_image,
- * smarter.apps.account.api.web.user_profiles and smarter.apps.account.api.web.data_export.
+ * Django apis return. See smarter.apps.core.account.api.web.profile_image,
+ * smarter.apps.core.account.api.web.user_profiles and smarter.apps.core.account.api.web.data_export.
  */
 import type { SessionContext } from "@smarter/common";
 
@@ -62,7 +62,7 @@ export interface AppContext {
   urls: MenuUrls;
 }
 
-/** One of the user's profiles. See UserProfileChoice in smarter.apps.account.api.web.user_profiles. */
+/** One of the user's profiles. See UserProfileChoice in smarter.apps.core.account.api.web.user_profiles. */
 export interface UserProfileChoice {
   id: number;
   accountNumber: string;
@@ -85,13 +85,13 @@ export interface ProfileImageApiResponse {
   error?: string;
 }
 
-/** Where a data export is. See DataExportStatus in smarter.apps.account.models. */
+/** Where a data export is. See DataExportStatus in smarter.apps.core.account.models. */
 export type DataExportState = "queued" | "running" | "succeeded" | "failed";
 
-/** The step that a data export is on, in order. See DataExportStep in smarter.apps.account.models. */
+/** The step that a data export is on, in order. See DataExportStep in smarter.apps.core.account.models. */
 export type DataExportStepName = "queued" | "inventory" | "manifests" | "archive" | "upload" | "email" | "done";
 
-/** A data export's progress. See DataExportStatusResponse in smarter.apps.account.data_export. */
+/** A data export's progress. See DataExportStatusResponse in smarter.apps.core.account.data_export. */
 export interface DataExportProgress {
   id: number;
   status: DataExportState;
@@ -114,7 +114,7 @@ export interface DataExportProgress {
   error: string;
 }
 
-/** What the dialog says before the user starts. See DataExportOverviewResponse in smarter.apps.account.data_export. */
+/** What the dialog says before the user starts. See DataExportOverviewResponse in smarter.apps.core.account.data_export. */
 export interface DataExportOverview {
   /** The address that the link is emailed to, or an empty string. */
   email: string;

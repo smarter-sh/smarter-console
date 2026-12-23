@@ -143,7 +143,7 @@ describe("the manifest pages", () => {
   it("make each resource's record locator from its model's prefix and the page's id", () => {
     const secret = MANIFEST_PAGES.find((page) => page.prefix === "secret")!;
     expect(recordLocator(secret, "rMTAwx")).toBe("secret-rMTAwx");
-    expect(resourceUrl("secret-rMTAwx")).toBe("/api/web/dashboard/resource/secret-rMTAwx/");
+    expect(resourceUrl("secret-rMTAwx")).toBe("/api/web/console/resource/secret-rMTAwx/");
     // an LLMClient's page is its workbench's manifest/, beside its prompt/.
     const llmclient = MANIFEST_PAGES.find((page) => page.prefix === "llmclient")!;
     expect(llmclient.path).toBe("/workbench/llm-clients/:id/manifest");

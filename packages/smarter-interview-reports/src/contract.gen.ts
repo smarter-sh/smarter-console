@@ -4,7 +4,7 @@
  */
 
 /**
- * The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.interview.api.web.reports.contract; do not edit.
+ * The requests and responses of the Interview reports: an Interview's report and a page of its runs. Generated from smarter.apps.frontoffice.interview.api.web.reports.contract; do not edit.
  */
 export interface SmarterInterviewReportsApiContract {
   [k: string]: unknown;
@@ -300,6 +300,10 @@ export interface InterviewRunAnswer {
    */
   question: string;
   step: string;
+  /**
+   * A field's typed value, as text: an address on one line, sorted into its parts by the LLM, or a date and time as ISO 8601 with its offset from UTC. Empty for any other answer.
+   */
+  value: string;
 }
 /**
  * A page of an Interview's runs, newest first.

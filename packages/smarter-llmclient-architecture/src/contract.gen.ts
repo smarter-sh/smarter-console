@@ -4,7 +4,7 @@
  */
 
 /**
- * An LLMClient's architecture, which the Prompt Engineer's Workbench draws in its Architecture tab: the tree of the SAM resources that it is built from, whether its chat is styled, and the web console pages of the resources that it could add. Generated from smarter.apps.prompt.views.detailviews.architecture_contract; do not edit.
+ * An LLMClient's architecture, which the Prompt Engineer's Workbench draws in its Architecture tab: the tree of the SAM resources that it is built from, whether its chat is styled, and the web console pages of the resources that it could add. Generated from smarter.apps.backoffice.prompt.views.detailviews.architecture_contract; do not edit.
  */
 export interface SmarterLLMClientArchitectureContract {
   [k: string]: unknown;
@@ -57,9 +57,9 @@ export interface LLMClientArchitectureLinks {
 /**
  * A resource in a dependency tree: the resource, and, recursively, every resource that it uses.
  *
- * It is the opposite direction of :class:`SAMDependency`, which lists the resources that depend
- * on a resource. An LLMClient's tree has its Provider, its plugins, their Connections, and those
- * Connections' Secrets. See :meth:`smarter.lib.manifest.broker.AbstractBroker.dependency_tree`.
+ * It is the opposite direction of :class:`smarter.lib.manifest.models.SAMDependency`, which lists the resources
+ * that depend on a resource. An LLMClient's tree has its Provider, its plugins, their Connections, and those
+ * Connections' Secrets. See :func:`smarter.apps.backoffice.console.dependency_tree.dependency_tree`.
  *
  * A resource that the user may not read keeps its kind and record locator, so that the tree still
  * shows that something is there, but not its name, owner or urls, or what it uses in turn.
@@ -79,7 +79,7 @@ export interface LLMClientArchitectureLinks {
  *       "owner": "Ada Lovelace (ada)",
  *       "recordLocator": "llmclient-rMTAwMDAxMwx",
  *       "url": "/workbench/llm-clients/rMTAwMDAxMwx/manifest/",
- *       "detailUrl": "/api/web/dashboard/resource/LLMClient/llmclient-rMTAwMDAxMwx/",
+ *       "detailUrl": "/api/web/console/resource/LLMClient/llmclient-rMTAwMDAxMwx/",
  *       "readable": true,
  *       "children": [
  *         {
@@ -89,7 +89,7 @@ export interface LLMClientArchitectureLinks {
  *           "owner": "Ada Lovelace (ada)",
  *           "recordLocator": "pluginmeta-rMTEx",
  *           "url": "/llm-tools/plugins/rMTEx/",
- *           "detailUrl": "/api/web/dashboard/resource/SqlPlugin/pluginmeta-rMTEx/",
+ *           "detailUrl": "/api/web/console/resource/SqlPlugin/pluginmeta-rMTEx/",
  *           "readable": true,
  *           "children": []
  *         }
@@ -105,7 +105,7 @@ export interface SAMDependencyTreeNode {
    */
   children: SAMDependencyTreeNode[];
   /**
-   * detailUrl[String]: The path of the api of the resource's detail in the web console: its manifest, the resources that it uses and those that use it. See smarter.apps.dashboard.resource_detail.resource_detail_url(). None if the user may not read it, or on a public page. Read only.
+   * detailUrl[String]: The path of the api of the resource's detail in the web console: its manifest, the resources that it uses and those that use it. See smarter.apps.backoffice.console.console_pages.resource_detail_url(). None if the user may not read it, or on a public page. Read only.
    */
   detailUrl: string | null;
   /**

@@ -3,7 +3,7 @@
  *
  * The LLMHosts report: the LLMHosts of the users whom the user may see, as they are now, what each did over a range of
  * days, the last 30 at first, what the nodes of their LLMHostComputes cost, and the range's latest events. See
- * smarter.apps.llmhost.reports.hosts in the Smarter backend. The console's Reports page renders it for its LLMHosts
+ * smarter.apps.backoffice.llmhost.reports.hosts in the Smarter backend. The console's Reports page renders it for its LLMHosts
  * subject.
  *
  * Props:

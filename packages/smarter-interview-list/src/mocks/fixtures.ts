@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.interview.serializers.InterviewSerializer.
+ * See smarter.apps.frontoffice.interview.serializers.InterviewSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -40,7 +40,7 @@ export function makeObject(id: number, overrides: Partial<Interview> = {}): Inte
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/interview/interviews/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Interview/interview-r${id}/`,
+    detailUrl: `/api/web/console/resource/Interview/interview-r${id}/`,
     canDelete: true,
     ready: true,
     rfc1034CompliantName: `example-${id}`,

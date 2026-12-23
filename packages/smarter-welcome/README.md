@@ -12,7 +12,7 @@ session's onboarding state for the sidebar hint, which points at the console sid
 The package has no build of its own: its `index.html` and `src/main.tsx` are a development page only
 (`npm run dev`), which renders the example context of `src/mocks/fixtures.ts`. See also:
 
-- [smarter.apps.dashboard.views.views.api.welcome](../../../smarter/apps/dashboard/views/views/api/welcome.py),
+- [smarter.apps.backoffice.console.dashboard.views.welcome](../../../smarter/apps/backoffice/console/dashboard/views/welcome.py),
   the api that returns the dialog's links and records that the user has been welcomed, in
   `UserProfile.welcomed_at`
 

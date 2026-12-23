@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.proxy.serializers.ProxySerializer.
+ * See smarter.apps.backoffice.proxy.serializers.ProxySerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -41,7 +41,7 @@ export function makeObject(id: number, overrides: Partial<Proxy> = {}): Proxy {
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/proxy/proxies/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/Proxy/proxy-r${id}/`,
+    detailUrl: `/api/web/console/resource/Proxy/proxy-r${id}/`,
     canDelete: true,
     provider: 1,
     providerName: "openai",
@@ -87,7 +87,7 @@ export const sharedObjects: Proxy[] = [
 
 /**
  * A Proxy's usage report, as an account admin sees it: seven days, two users and two API keys, one of them the
- * requests without a key. See smarter.apps.proxy.reports.usage.
+ * requests without a key. See smarter.apps.backoffice.proxy.reports.usage.
  */
 export function makeUsageReport(overrides: Partial<ProxyUsageReport> = {}): ProxyUsageReport {
   const counts = [0, 4, 10, 2, 0, 6, 8];

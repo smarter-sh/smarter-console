@@ -2,7 +2,7 @@
  * Usage React Component
  *
  * The Reports tab of a Proxy's detail (see TabbedListView and ResourceDetail in @smarter/common): reports of the
- * requests that the Proxy forwarded, their tokens, cost and errors. See smarter.apps.proxy.api.web.reports.usage in
+ * requests that the Proxy forwarded, their tokens, cost and errors. See smarter.apps.backoffice.proxy.api.web.reports.usage in
  * the Smarter backend, which builds the usage report that each of them shows a part of.
  *
  * The tab is @smarter/common/reports' UsageReports, which draws the menu, the parameters and the printable document;

@@ -4,7 +4,7 @@
  * The account summary: one row per account, by company name, with when it was created, when it was last active (its
  * last LLM call, or its users' last sign-in, whichever is later), its users, and its requests, tokens and cost in one
  * month, this month at first. The Account filter keeps the accounts whose company name contains its text, and
- * suggests them as the user types. See smarter.apps.account.reports.accounts in the Smarter backend.
+ * suggests them as the user types. See smarter.apps.core.account.reports.accounts in the Smarter backend.
  *
  * A superuser sees every account, an account's administrator their own; anyone else sees none, since an account's
  * usage is every one of its users'.

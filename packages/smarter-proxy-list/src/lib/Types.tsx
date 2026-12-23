@@ -6,7 +6,7 @@
  * SDK, with the Proxy's URL as its base URL, and a Smarter API key in place of the provider's.
  *
  * Exports:
- *   - Proxy: the Proxy objects, as smarter.apps.proxy.serializers.ProxySerializer serializes them.
+ *   - Proxy: the Proxy objects, as smarter.apps.backoffice.proxy.serializers.ProxySerializer serializes them.
  *   - Component props interfaces.
  *
  * Usage:

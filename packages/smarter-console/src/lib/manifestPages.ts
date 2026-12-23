@@ -2,7 +2,7 @@
  * The manifest pages that have moved into the console: each resource's page, where its manifest can be edited, at
  * the path that Django served it at. A page's id is the resource's hashed id, or an api key's key id; with the
  * prefix of its model's record locators, it makes the resource's record locator, e.g. guardrail-rMTAwx, by which
- * the resource api, /api/web/dashboard/resource/<record locator>/, finds it and its kind. See
+ * the resource api, /api/web/console/resource/<record locator>/, finds it and its kind. See
  * smarter.lib.manifest.record_locator.console_paths, which builds the same paths.
  */
 import type { ConsoleSession } from "@/contract.gen";

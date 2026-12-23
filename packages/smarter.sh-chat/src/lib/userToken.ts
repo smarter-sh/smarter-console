@@ -9,7 +9,7 @@
  */
 import type { UserTokenGetter } from "../types";
 
-/** The request header of the user's token. See smarter.apps.llmclient.end_users on the platform. */
+/** The request header of the user's token. See smarter.apps.frontoffice.llmclient.end_users on the platform. */
 export const USER_TOKEN_HEADER = "X-Smarter-User-Token";
 
 /** The errorClass of the platform's answer to a token that is missing, has expired or isn't valid. */

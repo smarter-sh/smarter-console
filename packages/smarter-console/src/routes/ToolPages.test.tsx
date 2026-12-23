@@ -61,7 +61,7 @@ describe("Apply Manifest", () => {
     mountAt("/dashboard/dropzone/", { manifestDropZone: true });
     expect(
       await screen.findByText(
-        `apply manifest at /api/v1/cli/apply/, kinds ${userSession.samKinds.join(",")}, schemas at /api/v1/cli/json-schema/__kind__/, repositories at /api/web/account/repository-apply/`,
+        `apply manifest at /api/v1/cli/apply/, kinds ${userSession.samKinds.join(",")}, schemas at /api/v1/cli/json-schema/__kind__/, repositories at /api/web/repository-apply/`,
       ),
     ).toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe("the Prompt Passthrough", () => {
     mountAt("/proxy/passthrough/", { passthrough: true, serverLogs: true });
     expect(
       await screen.findByText(
-        "passthrough at /api/web/proxy/passthrough/, proxies at /api/web/proxy/listview/, logs at [/api/web/dashboard/logs/stream/]",
+        "passthrough at /api/web/proxy/passthrough/, proxies at /api/web/proxy/listview/, logs at [/api/web/console/logs/stream/]",
       ),
     ).toBeInTheDocument();
   });
@@ -96,7 +96,7 @@ describe("the Prompt Passthrough", () => {
 describe("the Terminal", () => {
   it("opens with the ticket api for a superuser while it is on", async () => {
     mountAt("/dashboard/terminal/", { terminal: true });
-    expect(await screen.findByText("terminal at /api/web/dashboard/terminal/ticket/")).toBeInTheDocument();
+    expect(await screen.findByText("terminal at /api/web/console/terminal/ticket/")).toBeInTheDocument();
   });
 
   it("is not found while it is off, as it is for everyone but a superuser", async () => {

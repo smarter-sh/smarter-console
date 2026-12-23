@@ -4,7 +4,7 @@
  * The roles are those of the OpenAI chat completion api, plus Smarter's own: "smarter" messages
  * describe what the Smarter backend did, e.g. which plugins it selected, and "smarter_error"
  * messages describe a failed prompt. See OpenAIMessageKeys in
- * smarter.apps.provider.services.text_completion.const.
+ * smarter.apps.backoffice.provider.services.text_completion.const.
  */
 export const MessageDirectionEnum = {
   INCOMING: "incoming",

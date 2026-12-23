@@ -357,9 +357,41 @@ msgstr "Chat"
 msgid "Attach a file"
 msgstr "Adjuntar un archivo"
 
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Say your message"
+msgstr "Di tu mensaje"
+
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Stop recording"
+msgstr "Detener la grabación"
+
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Writing down what you said"
+msgstr "Escribiendo lo que dijiste"
+
 #: src/components/SmarterChat/useChatElement.ts
 msgid "Message"
 msgstr "Mensaje"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Arguments"
+msgstr "Argumentos"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Waiting for approval"
+msgstr "Esperando aprobación"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Waiting for an approver to allow %(tool)s of %(server)s to run."
+msgstr "Esperando a que un aprobador permita que se ejecute %(tool)s de %(server)s."
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "If nobody decides by %(time)s, the request is denied."
+msgstr "Si nadie decide antes de %(time)s, la solicitud se deniega."
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Cancel the request"
+msgstr "Cancelar la solicitud"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Tool call confirmation"
@@ -368,10 +400,6 @@ msgstr "Confirmación de la llamada a la herramienta"
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Allow %(tool)s of the %(server)s MCP server to run?"
 msgstr "¿Permitir que se ejecute %(tool)s del servidor MCP %(server)s?"
-
-#: src/components/ToolConfirmation/Component.tsx
-msgid "Arguments"
-msgstr "Argumentos"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Allow"
@@ -445,10 +473,6 @@ msgstr "El LLM alcanzó el máximo de tokens de este LLMClient, así que su resp
 #: src/lib/api.ts
 msgid "Raise defaultMaxTokens in the LLMClient's manifest."
 msgstr "Aumenta defaultMaxTokens en el manifiesto del LLMClient."
-
-#: src/lib/api.ts
-msgid "The Smarter api returned an incomplete provider request."
-msgstr "La api de Smarter devolvió una solicitud al proveedor incompleta."
 
 #: src/lib/api.ts
 msgid "The Smarter api returned an incomplete answer."

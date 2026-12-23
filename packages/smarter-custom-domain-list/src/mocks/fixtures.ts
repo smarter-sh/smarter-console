@@ -1,6 +1,6 @@
 /**
  * Example data for this package's stories and tests: what the Django api returns.
- * See smarter.apps.llmclient.serializers.LLMClientCustomDomainListSerializer.
+ * See smarter.apps.frontoffice.llmclient.serializers.LLMClientCustomDomainListSerializer.
  */
 import type { SessionContext, UserProfile } from "@smarter/common";
 
@@ -39,7 +39,7 @@ export function makeObject(id: number, overrides: Partial<CustomDomain> = {}): C
     annotations: {},
     userProfile: USER_PROFILE,
     manifestUrl: `/customdomain/custom-domains/hashed${id}/`,
-    detailUrl: `/api/web/dashboard/resource/CustomDomain/customdomain-r${id}/`,
+    detailUrl: `/api/web/console/resource/CustomDomain/customdomain-r${id}/`,
     canDelete: true,
     domainName: `example-${id}.example.com`,
     awsHostedZoneId: `Z0000000000000${id}`,
