@@ -16,6 +16,79 @@ export interface SmarterChatAPIContract {
   [k: string]: unknown;
 }
 /**
+ * A turn of a conversation, in the format of Anthropic's Messages api.
+ *
+ * The api has no system or tool messages: the system prompt is the request's ``system``, an assistant's tool calls
+ * are its ``tool_use`` blocks, and the tools' results are ``tool_result`` blocks of the user's turn that follows.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAnthropicMessage".
+ */
+export interface PromptChatApiAnthropicMessage {
+  /**
+   * The turn's text, or its blocks: text, image, tool_use and tool_result blocks.
+   */
+  content:
+    | string
+    | {
+        [k: string]: JsonValue;
+      }[];
+  /**
+   * Whose turn it is.
+   */
+  role: "user" | "assistant";
+  [k: string]: unknown;
+}
+/**
+ * The chat session's conversation, as the body of a request to Anthropic's ``v1/messages`` api.
+ *
+ * It is what Smarter sends a Provider whose ``api`` is ``anthropic-messages`` (ADR-045): the conversation of
+ * :class:`PromptChatApiProviderRequest`, translated, without any of Smarter's own content. It can be sent with curl,
+ * with the Provider's api key and the ``anthropic-version`` header. Fields without a value are left out.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAnthropicRequest".
+ */
+export interface PromptChatApiAnthropicRequest {
+  /**
+   * The most tokens that the answer may have, which the api requires.
+   */
+  max_tokens: number;
+  /**
+   * The conversation's turns, the user's and the assistant's in turn.
+   */
+  messages?: PromptChatApiAnthropicMessage[];
+  /**
+   * The LLM's model, e.g. claude-opus-5-5.
+   */
+  model?: string | null;
+  /**
+   * The effort of the answer, e.g. {"effort": "low"}.
+   */
+  output_config?: {
+    [k: string]: JsonValue;
+  } | null;
+  /**
+   * The system prompt.
+   */
+  system?: string | null;
+  /**
+   * {"type": "auto"}, when the request has tools.
+   */
+  tool_choice?: {
+    [k: string]: JsonValue;
+  } | null;
+  /**
+   * The tools that the LLM may call: a name, a description and an input_schema each.
+   */
+  tools?:
+    | {
+        [k: string]: JsonValue;
+      }[]
+    | null;
+  [k: string]: unknown;
+}
+/**
  * A message's audio part.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
@@ -161,7 +234,7 @@ export interface PromptChatApiFeedbackSettings {
    */
   buttons?: boolean;
   /**
-   * The LLMClient profiles the tastes of the visitors who agree to it, from their likes and dislikes: the manifest's spec.config.profile. The chat then offers to forget the visitor.
+   * The LLMClient keeps something about the visitors who agree to it: a profile of their tastes, from their likes and dislikes (the manifest's spec.config.profile), or facts that they told it (spec.config.memory). The chat then offers to forget the visitor.
    */
   profile?: boolean;
   /**
@@ -553,6 +626,10 @@ export interface PromptChatApiListMetaData {
  */
 export interface PromptChatApiHistory {
   /**
+   * The tool call that waits for one of the LLMClient's approvers, if one does. The chat accepts no new message until it is decided, and may cancel it, which denies it.
+   */
+  approval?: PromptChatApiToolConfirmation | null;
+  /**
    * The session's messages, which restore the chat thread.
    */
   chat_history?: PromptChatApiMessage[];
@@ -572,6 +649,48 @@ export interface PromptChatApiHistory {
   plugin_selector_history?: PromptChatApiPluginSelection[] | null;
   prompt_plugin_usage_history?: PromptChatApiPromptPluginUsage[] | null;
   prompt_tool_call_history?: PromptChatApiPromptToolCall[] | null;
+}
+/**
+ * A tool call that waits to be allowed or denied, before it runs.
+ *
+ * The resource that offers a tool says whether its calls wait, e.g. an MCPClient's ``requireConfirmation``,
+ * ``confirmDestructive`` and ``requireApproval``, and an LLMClient's ``approval.tools`` adds tools of any kind.
+ * A call that waits for the user is answered by the client with :class:`PromptChatApiToolDecision`, in the
+ * session's next prompt. A call that waits for an approver is decided by one of the LLMClient's approvers, in the
+ * web console; meanwhile the client accepts no new message, and its only answer is a deny, which cancels the
+ * request.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiToolConfirmation".
+ */
+export interface PromptChatApiToolConfirmation {
+  /**
+   * The arguments that the LLM called it with.
+   */
+  arguments?: {
+    [k: string]: unknown;
+  };
+  /**
+   * When a request for an approver expires, which denies it. Null while it waits for the user.
+   */
+  expiresAt?: string | null;
+  /**
+   * The name of the resource whose tool the LLM called, e.g. its MCPClient's or plugin's.
+   */
+  server: string;
+  /**
+   * The tool's name, as people know it, e.g. as the MCP server names it.
+   */
+  tool: string;
+  /**
+   * The id of the LLM's tool call.
+   */
+  toolCallId: string;
+  /**
+   * Who allows or denies the call: the person in the chat, or one of the LLMClient's approvers.
+   */
+  waitsFor?: "user" | "approver";
+  [k: string]: unknown;
 }
 /**
  * One of the questions in the session's history, whose ``smarter_content_choice`` key says what it is.
@@ -1247,6 +1366,10 @@ export interface PromptChatApiLLMClientExtensionV1 {
  */
 export interface PromptChatApiHistoryV1 {
   /**
+   * The tool call that waits for one of the LLMClient's approvers, if one does. The chat accepts no new message until it is decided, and may cancel it, which denies it.
+   */
+  approval?: PromptChatApiToolConfirmation | null;
+  /**
    * The session's messages, which restore the chat thread.
    */
   chat_history?: PromptChatApiMessage[];
@@ -1558,7 +1681,9 @@ export interface PromptChatApiJournalMetadata3 {
   [k: string]: unknown;
 }
 /**
- * The feedback api's request body that asks the LLMClient to forget the visitor: to delete their profile.
+ * The feedback api's request body that asks the LLMClient to forget the visitor.
+ *
+ * It deletes the visitor's profile, and the facts that the LLMClient remembers about them.
  *
  * The visitor is the one whom the request's ``X-Smarter-Visitor`` header, or its user's token, names. Their chat
  * sessions and votes stay, and no longer name them.
@@ -1730,9 +1855,9 @@ export interface PromptChatApiPromptResult {
    */
   smarter_interview?: PromptChatApiInterviewProgress | null;
   /**
-   * The conversation, after this prompt, as the request body that Smarter sends to the LLM provider. In the web console's workbench only.
+   * The conversation, after this prompt, as the request body that Smarter sends to the LLM provider, in the Provider's own api: OpenAI's Chat Completions, or Anthropic's Messages. In the web console's workbench only.
    */
-  smarter_provider_request?: PromptChatApiProviderRequest | null;
+  smarter_provider_request?: (PromptChatApiProviderRequest | PromptChatApiAnthropicRequest) | null;
   /**
    * The prompt's http status: 200, or the LLM provider's error status.
    */
@@ -1744,40 +1869,11 @@ export interface PromptChatApiPromptResult {
   [k: string]: unknown;
 }
 /**
- * A tool call that waits for the user to allow or deny it, before it runs.
- *
- * An MCPClient's ``requireConfirmation`` and ``confirmDestructive`` say which of its tools wait.
- * The client answers with :class:`PromptChatApiToolDecision`, in the session's next prompt.
- *
- * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
- * via the `definition` "PromptChatApiToolConfirmation".
- */
-export interface PromptChatApiToolConfirmation {
-  /**
-   * The arguments that the LLM called it with.
-   */
-  arguments?: {
-    [k: string]: unknown;
-  };
-  /**
-   * The name of the MCPClient whose tool the LLM called.
-   */
-  server: string;
-  /**
-   * The tool's name, as the MCP server names it.
-   */
-  tool: string;
-  /**
-   * The id of the LLM's tool call.
-   */
-  toolCallId: string;
-  [k: string]: unknown;
-}
-/**
  * The chat session's conversation, as the request body that Smarter sends to the LLM provider.
  *
  * It is a request to an OpenAI-compatible ``v1/chat/completions`` api, without any of Smarter's own
  * content: no ``smarter`` or ``smarter_error`` messages, no ``smarter_*`` fields, no api url or key.
+ * A Provider of Anthropic's api gets a :class:`PromptChatApiAnthropicRequest` instead.
  * It can be sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole
  * conversation, including the latest answer, so that a prompt engineer can add the next user
  * message. Its model, temperature, token limit and tools are the latest prompt's.

@@ -22,6 +22,7 @@ import {
   ACCOUNT_PATH,
   ADD_ACCOUNTS_PATH,
   ADD_USERS_PATH,
+  APPROVALS_PATH,
   CLI_ACTIVITY_PATH,
   DASHBOARD_PATH,
   DOODLES_PATH,
@@ -153,6 +154,11 @@ const consoleRoutes: RouteObject[] = [
       {
         path: ADD_USERS_PATH,
         lazy: async () => ({ Component: (await import("@/routes/AddUsersPage")).AddUsersPage }),
+      },
+      // the Approvals page, of the tool calls that wait for an approver, in a chunk of its own.
+      {
+        path: APPROVALS_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/ApprovalsPage")).ApprovalsPage }),
       },
       ...LIST_PAGES.map(listRoute),
       ...MANIFEST_PAGES.map(manifestRoute),

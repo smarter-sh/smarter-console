@@ -576,6 +576,10 @@ export interface ConsoleSidebar {
    */
   apiKeys: string;
   /**
+   * The Approvals page, where an approver allows or denies a tool call, while LLMTools are enabled.
+   */
+  approvals: string | null;
+  /**
    * The Budgets list.
    */
   budgets: string;

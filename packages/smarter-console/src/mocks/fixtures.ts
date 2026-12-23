@@ -61,6 +61,7 @@ export const userSidebar: ConsoleSidebar = {
   customDomains: "/customdomain/",
   extensions: "/extensions/",
   plugins: "/llm-tools/",
+  approvals: "/llm-tools/approvals/",
   mcpclients: "/mcpclient/",
   connections: "/connection/",
   vectorsearches: "/vectorsearch/",

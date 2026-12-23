@@ -8,6 +8,7 @@ import { gettext, interpolate } from "@smarter/common";
 import type { ConsoleBranding, ConsoleSidebar } from "@/contract.gen";
 import {
   ACCOUNT_PATH,
+  APPROVALS_PATH,
   CLI_ACTIVITY_PATH,
   DASHBOARD_PATH,
   EXTENSIONS_PATH,
@@ -29,6 +30,7 @@ export const CONSOLE_PAGE_PATHS = [
   ACCOUNT_PATH,
   USERS_PATH,
   EXTENSIONS_PATH,
+  APPROVALS_PATH,
   DROPZONE_PATH,
   PASSTHROUGH_PATH,
   TERMINAL_PATH,
@@ -117,6 +119,7 @@ export function sidebarSections(branding: ConsoleBranding, version: string): Sid
         { key: "plugins", label: gettext("LLM Tools"), icon: "ki-cube-2" },
         { key: "mcpclients", label: gettext("MCP Clients"), icon: "ki-message-programming" },
         { key: "connections", label: gettext("Connections"), icon: "ki-password-check" },
+        { key: "approvals", label: gettext("Approvals"), icon: "ki-shield-tick" },
       ],
     },
     {

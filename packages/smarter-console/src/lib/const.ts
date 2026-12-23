@@ -49,6 +49,13 @@ export const ADD_ACCOUNTS_PATH = "/account/add";
 export const EXTENSIONS_PATH = "/extensions";
 export const EXTENSIONS_API_URL = "/api/web/llmtool/extensions/";
 
+/**
+ * The Approvals page, of the tool calls that wait for an approver, and its api. See
+ * smarter.apps.backoffice.llmtool.views.approvals and smarter.apps.backoffice.llmtool.api.web.approvals.
+ */
+export const APPROVALS_PATH = "/llm-tools/approvals";
+export const APPROVALS_API_URL = "/api/web/llmtool/approvals/";
+
 /** The query parameter that carries the route to return to after signing in. */
 export const NEXT_PARAMETER = "next";
 
