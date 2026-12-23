@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.14.0](https://github.com/smarter-sh/smarter-console/compare/v1.13.1...v1.14.0) (2026-12-23)
+
+### Features
+
+* **console:** add the tool call approvals page ([64bf4c9](https://github.com/smarter-sh/smarter-console/commit/64bf4c9967016573b2699b7233f7bac269918b19))
+* **website:** let the study tutor remember each student ([9328649](https://github.com/smarter-sh/smarter-console/commit/932864948093b6167a562dee50b070f6644601f8))
+
+### Bug Fixes
+
+* **apply-manifest:** call repository apply at its new url ([09b9a15](https://github.com/smarter-sh/smarter-console/commit/09b9a1534bfb4e44208c09e7086f0efd329f9690))
+* **chat:** show a request that waits for an approver, and follow it ([63d04fc](https://github.com/smarter-sh/smarter-console/commit/63d04fc6eed34fa5be3d7af5997daf67e8774731))
+* **chat:** take the provider request from the prompt's response ([81d3d9e](https://github.com/smarter-sh/smarter-console/commit/81d3d9e965f095f71348dddae61574746eb47b45))
+* **common:** sync the backend's contracts, with FileLibraryPlugin ([ddac1c0](https://github.com/smarter-sh/smarter-console/commit/ddac1c0de715807ba004d3e488b12917149a5193))
+
+### Refactoring
+
+* **console:** call the console app's api at /api/web/console/ ([3bd1ea4](https://github.com/smarter-sh/smarter-console/commit/3bd1ea4da496e511f2909e470b73318e5682c1e6))
+* **console:** name the backend's reorganized module paths ([56b3ac2](https://github.com/smarter-sh/smarter-console/commit/56b3ac25d8f67f650d2f4ecb406eab92cca860be))
+
 ## [1.13.1](https://github.com/smarter-sh/smarter-console/compare/v1.13.0...v1.13.1) (2026-12-21)
 
 ### Bug Fixes
