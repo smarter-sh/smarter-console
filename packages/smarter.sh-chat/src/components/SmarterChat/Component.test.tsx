@@ -34,6 +34,10 @@ import {
   promptEventStream,
   promptMaxTokensResponse,
   promptConfirmationResponse,
+  promptApprovalResponse,
+  configWaitingForApproval,
+  configApprovalDecided,
+  APPROVED_REPLY,
   apiErrorResponse,
   promptResponse,
   props,
@@ -58,6 +62,7 @@ import { VISITOR_HEADER, VISITOR_ID_PATTERN } from "@/lib/visitor";
 import { VISITOR_COOKIE_NAME } from "@/const";
 import { server } from "@test/server";
 import { BANTER_DELAY_MS, BANTER_INTERVAL_MS } from "@/lib/banter";
+import { APPROVAL_FINISH_POLLS, APPROVAL_POLL_MS } from "@/components/SmarterChat/useApprovalWait";
 
 import SmarterChat from "@/components/SmarterChat/Component";
 import HeaderButton from "@/components/SmarterChat/HeaderButton";
@@ -386,6 +391,108 @@ describe("SmarterChat", () => {
     expect(bodies[1].confirmation).toBeUndefined();
     expect(bodies[1].messages.at(-1)?.content).toBe("Never mind.");
     expect(screen.queryByRole("group", { name: "Tool call confirmation" })).not.toBeInTheDocument();
+  });
+
+  it("waits for an approver, accepts no new message, and displays the worker's reply once the call is decided", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      // the session's configuration: before the prompt, while the call waits, and once the approver decided it.
+      let state: "before" | "waiting" | "decided" = "before";
+      const configs = { before: config, waiting: configWaitingForApproval, decided: configApprovalDecided };
+      server.use(
+        http.post(CONFIG_URL, () => HttpResponse.json({ data: configs[state] })),
+        http.post(PROMPT_URL, () => {
+          state = "waiting";
+          return HttpResponse.json(promptApprovalResponse());
+        }),
+      );
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<SmarterChat {...props} />);
+      await screen.findByText(WELCOME);
+      await send(user, "Book two seats in Python 101.");
+
+      const group = await screen.findByRole("group", { name: "Waiting for approval" });
+      expect(group).toHaveTextContent("Waiting for an approver to allow stackademy_sql of stackademy_sql to run.");
+      expect(group).toHaveTextContent("If nobody decides by");
+      expect(screen.queryByRole("button", { name: "Allow" })).not.toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Message" })).toHaveAttribute("contenteditable", "false");
+
+      // still waiting: nothing changes.
+      await act(() => vi.advanceTimersByTimeAsync(APPROVAL_POLL_MS));
+      expect(screen.getByRole("group", { name: "Waiting for approval" })).toBeInTheDocument();
+
+      state = "decided";
+      await act(() => vi.advanceTimersByTimeAsync(APPROVAL_POLL_MS));
+      expect(await screen.findByText(APPROVED_REPLY)).toBeInTheDocument();
+      expect(screen.queryByRole("group", { name: "Waiting for approval" })).not.toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Message" })).toHaveAttribute("contenteditable", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("cancels a request for approval with a deny, then displays the worker's reply", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const bodies: { confirmation?: { toolCallId: string; decision: string } }[] = [];
+      let decided = false;
+      server.use(
+        http.post(CONFIG_URL, () =>
+          HttpResponse.json({ data: decided ? configApprovalDecided : configWaitingForApproval }),
+        ),
+        http.post(PROMPT_URL, async ({ request }) => {
+          bodies.push((await request.json()) as (typeof bodies)[number]);
+          decided = true;
+          return HttpResponse.json(
+            promptResponse([{ role: "smarter", content: "You cancelled the request to run stackademy_sql." }]),
+          );
+        }),
+      );
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<SmarterChat {...props} />);
+
+      // a reloaded chat shows the call that still waits.
+      await user.click(await screen.findByRole("button", { name: "Cancel the request" }));
+
+      expect(bodies[0].confirmation).toEqual({ toolCallId: "call_Ap7q2", decision: "deny" });
+      await act(() => vi.advanceTimersByTimeAsync(APPROVAL_POLL_MS));
+      expect(await screen.findByText(APPROVED_REPLY)).toBeInTheDocument();
+      expect(screen.queryByRole("group", { name: "Waiting for approval" })).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("displays the thread as it is when a decided call's prompt adds no reply", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let decided = false;
+      let configRequests = 0;
+      // the request is decided, but its prompt failed to finish, so the history has no reply.
+      const failed = { ...configWaitingForApproval, history: { ...configWaitingForApproval.history, approval: null } };
+      server.use(
+        http.post(CONFIG_URL, () => {
+          configRequests += 1;
+          return HttpResponse.json({ data: decided ? failed : configWaitingForApproval });
+        }),
+      );
+      render(<SmarterChat {...props} />);
+      await screen.findByRole("group", { name: "Waiting for approval" });
+      // the chat's load, then its first poll, at once, while the call still waits.
+      await waitFor(() => expect(configRequests).toBe(2));
+
+      decided = true;
+      for (let poll = 1; poll < APPROVAL_FINISH_POLLS; poll += 1) {
+        await act(() => vi.advanceTimersByTimeAsync(APPROVAL_POLL_MS));
+        expect(screen.getByRole("group", { name: "Waiting for approval" })).toBeInTheDocument();
+      }
+      await act(() => vi.advanceTimersByTimeAsync(APPROVAL_POLL_MS));
+      await waitFor(() =>
+        expect(screen.queryByRole("group", { name: "Waiting for approval" })).not.toBeInTheDocument(),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("displays the LLM's question, and sends the person's answer as their next message", async () => {

@@ -582,6 +582,56 @@ export const toolConfirmation: Contract.PromptChatApiToolConfirmation = {
   arguments: { title: "Fix the login page", labels: ["bug"] },
 };
 
+/**
+ * A tool call that waits for one of the LLMClient's approvers, as the platform's confirmation_of() builds it: the
+ * resource's name as its server, and when the request expires.
+ */
+export const approvalConfirmation: Contract.PromptChatApiToolConfirmation = {
+  toolCallId: "call_Ap7q2",
+  server: "stackademy_sql",
+  tool: "stackademy_sql",
+  arguments: { course: "Python 101", seats: 2 },
+  waitsFor: "approver",
+  expiresAt: "2026-12-24T09:30:00Z",
+};
+
+/** The response of a prompt that paused for one of the LLMClient's approvers. */
+export function promptApprovalResponse(confirmation: Contract.PromptChatApiToolConfirmation = approvalConfirmation) {
+  const messages: ApiMessage[] = [
+    {
+      role: "smarter",
+      content: `Waiting for an approver to allow ${confirmation.tool} of ${confirmation.server} to run. You may cancel the request, which denies it.`,
+    },
+  ];
+  const response = promptResponse(messages, 200, {
+    choices: [{ index: 0, finish_reason: "tool_calls", message: { role: "assistant", content: null } }],
+  });
+  return { ...response, data: { ...response.data, confirmation } };
+}
+
+const APPROVAL_QUESTION: ApiMessage = { role: "user", content: "Book two seats in Python 101." };
+
+/** A session whose tool call waits for one of the LLMClient's approvers, as the config api returns it. */
+export const configWaitingForApproval = makeConfig({
+  history: {
+    ...config.history,
+    chat_history: [chatHistory[0], chatHistory[1], APPROVAL_QUESTION],
+    approval: approvalConfirmation,
+  },
+});
+
+/** The reply that the worker added to the session once the approver allowed the call. */
+export const APPROVED_REPLY = "Done: two seats in Python 101 are booked for you.";
+
+/** The same session once an approver decided the call, and the worker finished the prompt. */
+export const configApprovalDecided = makeConfig({
+  history: {
+    ...config.history,
+    chat_history: [chatHistory[0], chatHistory[1], APPROVAL_QUESTION, { role: "assistant", content: APPROVED_REPLY }],
+    approval: null,
+  },
+});
+
 const CONFIRMATION_MESSAGES: ApiMessage[] = [
   {
     role: "smarter",

@@ -362,16 +362,32 @@ msgid "Message"
 msgstr "Mensagem"
 
 #: src/components/ToolConfirmation/Component.tsx
+msgid "Arguments"
+msgstr "Argumentos"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Waiting for approval"
+msgstr "Aguardando aprovação"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Waiting for an approver to allow %(tool)s of %(server)s to run."
+msgstr "Aguardando um aprovador permitir que %(tool)s de %(server)s seja executada."
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "If nobody decides by %(time)s, the request is denied."
+msgstr "Se ninguém decidir até %(time)s, a solicitação será negada."
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Cancel the request"
+msgstr "Cancelar a solicitação"
+
+#: src/components/ToolConfirmation/Component.tsx
 msgid "Tool call confirmation"
 msgstr "Confirmação da chamada da ferramenta"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Allow %(tool)s of the %(server)s MCP server to run?"
 msgstr "Permitir que %(tool)s do servidor MCP %(server)s seja executada?"
-
-#: src/components/ToolConfirmation/Component.tsx
-msgid "Arguments"
-msgstr "Argumentos"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Allow"

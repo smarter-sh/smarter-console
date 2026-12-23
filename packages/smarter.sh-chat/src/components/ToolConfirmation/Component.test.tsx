@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { toolConfirmation } from "@/mocks/fixtures";
+import { approvalConfirmation, toolConfirmation } from "@/mocks/fixtures";
 import type { ToolConfirmation as ToolConfirmationType } from "@/types";
 import ToolConfirmation from "@/components/ToolConfirmation/Component";
 
@@ -51,5 +51,45 @@ describe("ToolConfirmation", () => {
     render(<ToolConfirmation confirmation={toolConfirmation} onDecision={() => {}} disabled />);
     expect(screen.getByRole("button", { name: "Allow" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Deny" })).toBeDisabled();
+  });
+
+  describe("a call that waits for an approver", () => {
+    it("says that it waits, with the arguments and when the request expires, and offers only a cancel", () => {
+      render(<ToolConfirmation confirmation={approvalConfirmation} onDecision={() => {}} />);
+      const group = screen.getByRole("group", { name: "Waiting for approval" });
+      expect(group).toHaveTextContent("Waiting for an approver to allow stackademy_sql of stackademy_sql to run.");
+      expect(screen.getByLabelText("Arguments")).toHaveTextContent("Python 101");
+      const expiry = new Date("2026-12-24T09:30:00Z").toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      expect(group).toHaveTextContent(`If nobody decides by ${expiry}, the request is denied.`);
+      expect(screen.queryByRole("button", { name: "Allow" })).not.toBeInTheDocument();
+      expect(screen.queryByText("Or send a new message to decline it.")).not.toBeInTheDocument();
+    });
+
+    it("cancels the request with a deny", async () => {
+      const onDecision = vi.fn();
+      const user = userEvent.setup();
+      render(<ToolConfirmation confirmation={approvalConfirmation} onDecision={onDecision} />);
+      await user.click(screen.getByRole("button", { name: "Cancel the request" }));
+      expect(onDecision).toHaveBeenCalledWith({ toolCallId: "call_Ap7q2", decision: "deny" });
+    });
+
+    it("leaves out an expiry that is missing or not a time", () => {
+      const { rerender } = render(
+        <ToolConfirmation confirmation={{ ...approvalConfirmation, expiresAt: null }} onDecision={() => {}} />,
+      );
+      expect(screen.queryByText(/If nobody decides by/)).not.toBeInTheDocument();
+      rerender(
+        <ToolConfirmation confirmation={{ ...approvalConfirmation, expiresAt: "soon" }} onDecision={() => {}} />,
+      );
+      expect(screen.queryByText(/If nobody decides by/)).not.toBeInTheDocument();
+    });
+
+    it("disables its cancel", () => {
+      render(<ToolConfirmation confirmation={approvalConfirmation} onDecision={() => {}} disabled />);
+      expect(screen.getByRole("button", { name: "Cancel the request" })).toBeDisabled();
+    });
   });
 });

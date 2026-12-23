@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { toolConfirmation } from "@/mocks/fixtures";
+import { approvalConfirmation, toolConfirmation } from "@/mocks/fixtures";
 import ToolConfirmation from "@/components/ToolConfirmation/Component";
 
-/** An MCP tool call that waits for the user to allow or deny it. */
+/** A tool call that waits for the user to allow or deny it, or for one of the LLMClient's approvers. */
 const meta = {
   title: "Smarter Chat/ToolConfirmation",
   component: ToolConfirmation,
@@ -23,4 +23,9 @@ export const WithoutArguments: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+/** A call that waits for one of the LLMClient's approvers, which the person may only cancel. */
+export const WaitsForApprover: Story = {
+  args: { confirmation: approvalConfirmation },
 };

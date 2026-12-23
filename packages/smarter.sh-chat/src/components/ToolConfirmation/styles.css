@@ -1,4 +1,4 @@
-/* An MCP tool call that waits for the user to allow or deny it. */
+/* A tool call that waits for the user to allow or deny it, or for one of the LLMClient's approvers. */
 .smarter-chat-confirmation {
   display: flex;
   flex-direction: column;
