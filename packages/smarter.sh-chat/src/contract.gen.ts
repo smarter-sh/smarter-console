@@ -191,6 +191,10 @@ export interface PromptChatApiChatbotV1 {
   app_example_prompts?: string[] | null;
   app_file_attachment?: boolean | null;
   app_info_url?: string | null;
+  /**
+   * Whether the chat shows a microphone, whose recordings the transcription api turns into text: the LLMClient's spec.config.media.transcription.
+   */
+  app_microphone?: boolean | null;
   app_name?: string | null;
   app_placeholder?: string | null;
   app_welcome_message?: string | null;
@@ -276,7 +280,7 @@ export interface PromptChatApiStyles {
  * A section of the LLMClient's styles: the colors of one of chatscope's components.
  *
  * A section has only the settings that its component has, in the manifest's
- * ``spec.config.styles``. See :mod:`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.styles`.
+ * ``spec.config.styles``. See :mod:`smarter.apps.frontoffice.llmclient.manifest.models.llmclient.spec.config.styles`.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiStyleSection".
@@ -1093,6 +1097,10 @@ export interface PromptChatApiLLMClient {
   app_example_prompts?: string[] | null;
   app_file_attachment?: boolean | null;
   app_info_url?: string | null;
+  /**
+   * Whether the chat shows a microphone, whose recordings the transcription api turns into text: the LLMClient's spec.config.media.transcription.
+   */
+  app_microphone?: boolean | null;
   app_name?: string | null;
   app_placeholder?: string | null;
   app_welcome_message?: string | null;
@@ -1947,6 +1955,89 @@ export interface PromptChatApiPromptResponseV1 {
  * The journal's record of a request, which every journaled response carries.
  */
 export interface PromptChatApiJournalMetadata5 {
+  /**
+   * The journal's command, e.g. prompt.
+   */
+  command?: string | null;
+  /**
+   * The journal's thing, e.g. LLMClient.
+   */
+  thing?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * A recording of what a person said into the chat's microphone.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiRecording".
+ */
+export interface PromptChatApiRecording {
+  /**
+   * The recording, base64-encoded: at most about three minutes.
+   */
+  data: string;
+  /**
+   * The recording's format, e.g. webm.
+   */
+  format: "webm" | "ogg" | "mp4" | "m4a" | "mp3" | "wav";
+  [k: string]: unknown;
+}
+/**
+ * The transcription api's data.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterTranscript".
+ */
+export interface PromptChatApiSmarterTranscript {
+  smarter_transcription: PromptChatApiTranscript;
+  [k: string]: unknown;
+}
+/**
+ * What a recording says, which the chat puts in the message box for the person to read and change.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiTranscript".
+ */
+export interface PromptChatApiTranscript {
+  /**
+   * The text.
+   */
+  text: string;
+  [k: string]: unknown;
+}
+/**
+ * The transcription api's request body: a recording, to turn into text.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiTranscriptionRequest".
+ */
+export interface PromptChatApiTranscriptionRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  smarter_transcription: PromptChatApiRecording;
+  [k: string]: unknown;
+}
+/**
+ * The transcription api's response: the recording's text.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiTranscriptionResponse".
+ */
+export interface PromptChatApiTranscriptionResponse {
+  /**
+   * The api version, e.g. "smarter.sh/v1".
+   */
+  api: string;
+  data: PromptChatApiSmarterTranscript;
+  metadata?: PromptChatApiJournalMetadata6;
+  [k: string]: unknown;
+}
+/**
+ * The journal's record of a request, which every journaled response carries.
+ */
+export interface PromptChatApiJournalMetadata6 {
   /**
    * The journal's command, e.g. prompt.
    */

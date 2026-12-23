@@ -6,6 +6,7 @@ import {
   API_URL,
   CONFIG_URL,
   FEEDBACK_URL,
+  TRANSCRIPTION_URL,
   PROMPT_URL,
   SESSION_KEY,
   apiErrorResponse,
@@ -41,6 +42,7 @@ import {
   requestHeadersFactory,
   saveConfigCookies,
   sendForgetMe,
+  sendRecording,
   urlFactory,
   type PromptProgressEvent,
 } from "./api";
@@ -130,6 +132,30 @@ describe("sendForgetMe", () => {
     await expect(sendForgetMe(API_URL, cookies, { ...context, visitorId }, config)).rejects.toBeInstanceOf(
       SmarterApiError,
     );
+  });
+});
+
+describe("sendRecording", () => {
+  const recording = { format: "webm" as const, data: "AAEC" };
+
+  it("sends the recording in the session, and returns its text", async () => {
+    let body: unknown;
+    server.use(
+      http.post(TRANSCRIPTION_URL, async ({ request }) => {
+        expect(new URL(request.url).searchParams.get("session_key")).toBe(SESSION_KEY);
+        body = await request.json();
+        return HttpResponse.json({ data: { smarter_transcription: { text: "hello there" } } });
+      }),
+    );
+    expect(await sendRecording(API_URL, cookies, context, config, recording)).toBe("hello there");
+    expect(body).toEqual({ session_key: SESSION_KEY, smarter_transcription: recording });
+  });
+
+  it("throws the platform's error, and an incomplete answer", async () => {
+    server.use(http.post(TRANSCRIPTION_URL, () => HttpResponse.json(apiErrorResponse(), { status: 403 })));
+    await expect(sendRecording(API_URL, cookies, context, config, recording)).rejects.toBeInstanceOf(SmarterApiError);
+    server.use(http.post(TRANSCRIPTION_URL, () => HttpResponse.json({ data: {} })));
+    await expect(sendRecording(API_URL, cookies, context, config, recording)).rejects.toBeInstanceOf(SmarterApiError);
   });
 });
 

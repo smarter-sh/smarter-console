@@ -357,6 +357,18 @@ msgstr "Chat"
 msgid "Attach a file"
 msgstr "Adjuntar un archivo"
 
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Say your message"
+msgstr "Di tu mensaje"
+
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Stop recording"
+msgstr "Detener la grabación"
+
+#: src/components/SmarterChat/MessageBox.tsx
+msgid "Writing down what you said"
+msgstr "Escribiendo lo que dijiste"
+
 #: src/components/SmarterChat/useChatElement.ts
 msgid "Message"
 msgstr "Mensaje"

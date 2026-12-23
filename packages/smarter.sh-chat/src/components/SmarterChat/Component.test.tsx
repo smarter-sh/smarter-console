@@ -906,6 +906,15 @@ describe("SmarterChat", () => {
     expect(screen.getByText("Configuring workbench...")).toBeInTheDocument();
   });
 
+  it("shows the attach button unless the LLMClient turns it off", async () => {
+    const llmclient: Partial<typeof config.llmclient> = { ...config.llmclient };
+    delete llmclient.app_file_attachment;
+    server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: { ...config, llmclient } })));
+    render(<SmarterChat {...props} />);
+    await screen.findByText(WELCOME);
+    expect(screen.getByLabelText("Attach a file")).toBeInTheDocument();
+  });
+
   it("sends an attached file's text", async () => {
     let lastMessage = "";
     server.use(

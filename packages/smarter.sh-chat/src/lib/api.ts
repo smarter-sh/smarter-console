@@ -8,6 +8,8 @@
  * - smarter.apps.frontoffice.llmclient.api.v1.views.base: the LLMClient's prompt api, llmclient.url_llmclient.
  * - smarter.apps.backoffice.prompt.views.detailviews.prompt_feedback_view.PromptFeedbackView: <apiUrl>feedback/, a person's like
  *   or dislike of one of the LLM's messages.
+ * - smarter.apps.backoffice.prompt.views.detailviews.prompt_transcription_view.PromptTranscriptionView: <apiUrl>transcription/,
+ *   a recording from the microphone, turned into text.
  *
  * The contract is versioned (see smarter.apps.backoffice.prompt.contract). Smarter Chat asks for version 2 with
  * "X-Smarter-Capabilities: chat-contract-v2", and reads version 1 from older platforms, which ignore
@@ -665,4 +667,38 @@ export async function sendForgetMe(
   }
   const data = json.data as Partial<Contract.PromptChatApiSmarterForgotten> | undefined;
   return data?.smarter_forgotten === true;
+}
+
+/**
+ * Turns a recording of what the person said into text, which the chat puts in the message box for them to read,
+ * change and send. data is the recording, base64-encoded.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is.
+ */
+export async function sendRecording(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  recording: Contract.PromptChatApiRecording,
+  user: string | null = null,
+): Promise<string> {
+  const sessionKey = config.session_key;
+  const headers = requestHeadersFactory(cookies, context);
+  const body: Contract.PromptChatApiTranscriptionRequest = {
+    session_key: sessionKey,
+    smarter_transcription: recording,
+  };
+  const init = requestInitFactory(headers, body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "transcription/", sessionKey), init, context, user);
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
+  const data = json.data as Partial<Contract.PromptChatApiSmarterTranscript> | undefined;
+  const text = data?.smarter_transcription?.text;
+  if (typeof text !== "string") {
+    throw new SmarterApiError(gettext("The Smarter api returned an incomplete answer."), response.status);
+  }
+  return text;
 }

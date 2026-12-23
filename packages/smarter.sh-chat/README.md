@@ -303,7 +303,8 @@ LLM, what the chat displays, and who may use it.
 | `appWelcomeMessage`                      | The first assistant message of a new session.                                                                                |
 | `appExamplePrompts`                      | A second assistant message that lists them: "Some example prompts to get you started".                                       |
 | `appPlaceholder`                         | The hint in the empty message box.                                                                                           |
-| `appFileAttachment`                      | Shows the attach button in the message box.                                                                                  |
+| `appFileAttachment`                      | Shows the attach button in the message box, unless it is false.                                                              |
+| `media.transcription`                    | Shows a microphone beside the message box, which writes what the person says into the box.                                   |
 | `deployed`, `subdomain`, `customDomain`  | Whether the LLMClient has a public url, and what that url is, which you pass as `apiUrl`.                                    |
 | `allowedOrigins`                         | The websites that may embed the chat.                                                                                        |
 
