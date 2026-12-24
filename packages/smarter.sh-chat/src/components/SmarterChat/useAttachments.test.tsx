@@ -28,13 +28,27 @@ const table = () => new File(["id,name"], "people.csv", { type: "text/csv" });
 /** What the worker makes of a file. */
 let prepared: Partial<Attachment>;
 
+/** The files that were uploaded, in order, which the attachment api hasn't answered yet. */
+let uploads: File[];
+
+/**
+ * Records each uploaded file from the request that the chat makes. Node's fetch sends the form of jsdom, the simulated
+ * browser, but from Node 24 a handler's request.formData() can't read it back.
+ */
+function recordUploads() {
+  const send = globalThis.fetch;
+  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+    if (init?.body instanceof FormData) uploads.push(init.body.get("file") as File);
+    return send(input, init);
+  });
+}
+
 const attachmentHandler = http.post(ATTACHMENTS_URL, async ({ request }) => {
   if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
-    const file = (await request.formData()).get("file") as File;
+    const file = uploads.shift();
+    if (!file) return HttpResponse.json({ error: { description: "There is no file." } }, { status: 400 });
     const token = `token-${files.size + 1}`;
-    // jsdom's form data loses the file's name, and keeps its type.
-    const name = file.type === "image/png" ? "logo.png" : "people.csv";
-    const attachment: Attachment = { token, name, status: "processing", size: 7 };
+    const attachment: Attachment = { token, name: file.name, status: "processing", size: 7 };
     files.set(token, attachment);
     return HttpResponse.json({ data: { smarter_attachments: [attachment] } });
   }
@@ -66,6 +80,8 @@ describe("attachments", () => {
     files = new Map();
     removed = [];
     prompts = [];
+    uploads = [];
+    recordUploads();
     prepared = { status: "ready", kind: "document", url: "https://example.com/chat-media/a.csv" };
     vi.spyOn(console, "error").mockImplementation(() => {});
     // jsdom has no object urls.
