@@ -937,3 +937,100 @@ section.system-message .cs-message__content {
     animation: none;
   }
 }
+
+/* attached files, in the message box and in the conversation. See AttachmentChips.tsx. */
+.SmarterChat .smarter-chat-message-box {
+  flex-wrap: wrap;
+}
+
+.SmarterChat .smarter-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.SmarterChat .smarter-chat-chips-draft {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  max-height: 9em;
+  padding: 0.6em 0.8em 0;
+  overflow-y: auto;
+}
+
+.SmarterChat .smarter-chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  max-width: 100%;
+  padding: 0.2em 0.5em;
+  color: inherit;
+  font-size: 0.85em;
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
+  border-radius: 6px;
+}
+
+.SmarterChat a.smarter-chat-chip:hover {
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+.SmarterChat .smarter-chat-chip-image {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.SmarterChat .smarter-chat-chip-icon {
+  display: inline-flex;
+  opacity: 0.7;
+}
+
+.SmarterChat .smarter-chat-chip-name {
+  max-width: 18em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.SmarterChat .smarter-chat-chip-detail {
+  opacity: 0.7;
+}
+
+.SmarterChat .smarter-chat-chip-pending .smarter-chat-chip-detail {
+  animation: smarter-chat-recording 1.2s ease-in-out infinite;
+}
+
+.SmarterChat .smarter-chat-chip-failed {
+  border-color: #d32f2f;
+}
+
+.SmarterChat .smarter-chat-chip-failed .smarter-chat-chip-detail {
+  color: #d32f2f;
+  opacity: 1;
+}
+
+.SmarterChat .smarter-chat-chip button {
+  padding: 0 0.2em;
+  color: inherit;
+  font-size: 1.1em;
+  line-height: 1;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* files that are being dragged over the chat can be dropped on it. */
+.SmarterChat .smarter-chat-dropping {
+  outline: 2px dashed var(--smarter-chat-button-color, #6ea9d7);
+  outline-offset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SmarterChat .smarter-chat-chip-pending .smarter-chat-chip-detail {
+    animation: none;
+  }
+}

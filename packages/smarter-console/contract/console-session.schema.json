@@ -722,6 +722,19 @@
           "title": "Apikeys",
           "type": "string"
         },
+        "appBuilder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Smarter App Builder, while the platform has it enabled.",
+          "title": "Appbuilder"
+        },
         "approvals": {
           "anyOf": [
             {
@@ -1057,6 +1070,7 @@
         "secrets",
         "interviews",
         "catalogs",
+        "appBuilder",
         "exampleManifests",
         "openapi",
         "jsonSchemas",

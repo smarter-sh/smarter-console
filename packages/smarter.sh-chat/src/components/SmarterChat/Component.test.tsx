@@ -1011,6 +1011,26 @@ describe("SmarterChat", () => {
     }
   });
 
+  it("only shows that it is typing on a page that turned the banter off", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      server.use(
+        http.post(CONFIG_URL, () => HttpResponse.json({ data: config })),
+        http.post(PROMPT_URL, () => new Promise<Response>(() => {})),
+      );
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { container } = render(<SmarterChat {...props} banter={false} />);
+      await screen.findByText(WELCOME);
+      await send(user, "Any courses on AI?");
+      expect(await screen.findByText("Stanley is typing")).toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(BANTER_DELAY_MS + BANTER_INTERVAL_MS));
+      expect(container.innerHTML).not.toContain("smarter-chat-banter");
+      expect(screen.getByText("Stanley is typing")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("replies with idle banter soon after a prompt is sent, whatever its progress, until it finishes", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.spyOn(Math, "random").mockReturnValue(0);
@@ -1230,6 +1250,22 @@ describe("SmarterChat", () => {
     expect(ref.current).toBe(help);
     expect(screen.getByText("Help")).toHaveClass("smarter-chat-toolbar-label");
     expect(screen.getByRole("button", { name: "Icon only" })).not.toHaveClass("smarter-chat-toolbar-button-labeled");
+  });
+
+  it("stays in the session that the page chose, without a cookie or a new chat button", async () => {
+    const keys: string[] = [];
+    server.use(
+      http.post("*/config/", async ({ request }) => {
+        const body = (await request.clone().json()) as { session_key: string };
+        keys.push(body.session_key);
+      }),
+      ...chatHandlers,
+    );
+    render(<SmarterChat {...props} sessionKey={SESSION_KEY} sessionCookieName="chosen_session" />);
+    await screen.findByText(WELCOME);
+    expect(new Set(keys)).toEqual(new Set([SESSION_KEY]));
+    expect(document.cookie).not.toContain("chosen_session=");
+    expect(screen.queryByRole("button", { name: "Start a new chat" })).not.toBeInTheDocument();
   });
 
   it("passes the configuration, the mode and new chats to the page", async () => {
@@ -1469,6 +1505,21 @@ describe("SmarterChat", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("SmarterChat as a thread", () => {
+  it("shows the messages, and each tool call as a step that opens", async () => {
+    server.use(...historyHandlers);
+    render(<SmarterChat {...props} layout="thread" headerInfo="openai (admin) gpt-test" />);
+    expect(await screen.findByText("openai (admin) gpt-test")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "the catalogue" })).toBeInTheDocument();
+    expect(screen.getByText("Do you offer any courses on AI?")).toBeInTheDocument();
+    expect(screen.getAllByRole("img", { name: "Done" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("OUT").length).toBeGreaterThan(0);
+    const step = screen.getAllByRole("button", { expanded: false })[0];
+    await userEvent.click(step);
+    expect(step).toHaveAttribute("aria-expanded", "true");
   });
 });
 

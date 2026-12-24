@@ -264,6 +264,22 @@ msgstr ""
 msgid "Your feedback wasn't saved. Please try again."
 msgstr ""
 
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Uploading…"
+msgstr ""
+
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Reading…"
+msgstr ""
+
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Attached files"
+msgstr ""
+
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Remove %(name)s"
+msgstr ""
+
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "Delete what this assistant has learned about what you like? Your conversations stay, and it starts learning again from your next like or dislike."
 msgstr ""
@@ -335,6 +351,77 @@ msgstr ""
 msgid "You"
 msgstr ""
 
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Running"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Failed"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Done"
+msgstr ""
+
+#. Translators: what went into a step of the assistant's, e.g. a tool's arguments. Very short.
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "IN"
+msgstr ""
+
+#. Translators: what came out of a step of the assistant's, a tool's result. Very short.
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "OUT"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Thought for %(seconds)ss"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Show less"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Show more"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Thinking…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Considering…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Sketching…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Weighing…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Composing…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Assembling…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Polishing…"
+msgstr ""
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Working…"
+msgstr ""
+
+#. Translators: what the person's message says when they send files without writing anything.
+#: src/components/SmarterChat/Component.tsx
+msgid "Please look at what I attached."
+msgstr ""
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Assistant"
 msgstr ""
@@ -369,6 +456,18 @@ msgstr ""
 msgid "Writing down what you said"
 msgstr ""
 
+#: src/components/SmarterChat/useAttachments.ts
+msgid "The file could not be uploaded."
+msgstr ""
+
+#: src/components/SmarterChat/useAttachments.ts
+msgid "The file can't be read."
+msgstr ""
+
+#: src/components/SmarterChat/useAttachments.ts
+msgid "The file took too long to read."
+msgstr ""
+
 #: src/components/SmarterChat/useChatElement.ts
 msgid "Message"
 msgstr ""
@@ -394,7 +493,7 @@ msgid "Cancel the request"
 msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx
-msgid "Tool call confirmation"
+msgid "Allow %(server)s to do this: %(tool)s?"
 msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx
@@ -402,7 +501,15 @@ msgid "Allow %(tool)s of the %(server)s MCP server to run?"
 msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx
+msgid "Tool call confirmation"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
 msgid "Allow"
+msgstr ""
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Always allow"
 msgstr ""
 
 #: src/components/ToolConfirmation/Component.tsx

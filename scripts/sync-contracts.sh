@@ -30,6 +30,7 @@
 # - an LLMClient's A/B test tab                                 -> packages/smarter-experiment-reports
 # - the Reports page's LLMHosts report                          -> packages/smarter-llmhost-list
 # - the Approvals page, of tool calls that wait for an approver -> packages/smarter-tool-call-approvals
+# - App Builder's projects                                      -> packages/smarter-app-builder
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -63,6 +64,7 @@ CONTRACTS=(
   "smarter/smarter/apps/frontoffice/llmclient/api/web/experiments/experiment-report.schema.json smarter-experiment-reports experiment-report.schema.json"
   "smarter/smarter/apps/backoffice/llmhost/api/web/reports/llmhost-reports.schema.json smarter-llmhost-list llmhost-reports.schema.json"
   "smarter/smarter/apps/backoffice/llmtool/approvals/tool-call-approvals.schema.json smarter-tool-call-approvals tool-call-approvals.schema.json"
+  "smarter/smarter/apps/frontoffice/appbuilder/api/web/app-builder.schema.json smarter-app-builder app-builder.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then

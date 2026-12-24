@@ -15,6 +15,8 @@ export interface OnboardingContext {
   seen: OnboardingHint[];
   csrfCookieName: string;
   cookieDomain: string;
+  /** Told about each hint that is recorded, so that the next page of a single-page app knows it too. */
+  onSeen?: (hint: OnboardingHint) => void;
 }
 
 const HINTS = new Set<string>(Object.values(OnboardingHints));

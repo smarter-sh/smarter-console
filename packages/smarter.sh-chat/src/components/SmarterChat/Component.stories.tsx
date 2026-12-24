@@ -55,6 +55,12 @@ export const WithHistory: Story = {
   parameters: { msw: { handlers: historyHandlers } },
 };
 
+/** The same history as a thread, whose steps open, as App Builder shows it. */
+export const Thread: Story = {
+  args: { layout: "thread" },
+  parameters: { msw: { handlers: historyHandlers } },
+};
+
 /** The user sends a prompt, and the response's messages are added to the thread. */
 export const SendPrompt: Story = {
   play: async ({ canvasElement }) => {

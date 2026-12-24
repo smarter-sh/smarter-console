@@ -576,6 +576,10 @@ export interface ConsoleSidebar {
    */
   apiKeys: string;
   /**
+   * Smarter App Builder, while the platform has it enabled.
+   */
+  appBuilder: string | null;
+  /**
    * The Approvals page, where an approver allows or denies a tool call, while LLMTools are enabled.
    */
   approvals: string | null;

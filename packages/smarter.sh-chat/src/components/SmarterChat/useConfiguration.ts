@@ -31,6 +31,7 @@ export function useConfiguration({
   debugMode = false,
   sessionCookieName = "session_key",
   sessionCookieExpiration = DEFAULT_COOKIE_EXPIRATION,
+  sessionKey: pageSessionKey = null,
   cookiePath = null,
   cookieDomain = "",
   smarterRequestId = "",
@@ -62,11 +63,12 @@ export function useConfiguration({
       // Django's CSRF cookie. Read, never set.
       csrfCookie: cookieMetaFactory(csrfCookieName, null, cookieDomain, csrftoken),
       // the chat session's key, per page path (or cookiePath), so that each LLMClient has its own chat session.
+      // A session that the page chose is the cookie's preset value.
       sessionCookie: cookieMetaFactory(
         sessionCookieName,
         sessionCookieExpiration,
         cookieDomain,
-        null,
+        pageSessionKey,
         sessionCookiePath,
       ),
       debugCookie: cookieMetaFactory(debugCookieName, debugCookieExpiration, cookieDomain, null, sessionCookiePath),
@@ -79,6 +81,7 @@ export function useConfiguration({
       cookieDomain,
       sessionCookieName,
       sessionCookieExpiration,
+      pageSessionKey,
       sessionCookiePath,
       debugCookieName,
       debugCookieExpiration,

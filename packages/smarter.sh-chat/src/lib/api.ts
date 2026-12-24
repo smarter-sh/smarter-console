@@ -10,6 +10,8 @@
  *   or dislike of one of the LLM's messages.
  * - smarter.apps.backoffice.prompt.views.detailviews.prompt_transcription_view.PromptTranscriptionView: <apiUrl>transcription/,
  *   a recording from the microphone, turned into text.
+ * - smarter.apps.backoffice.prompt.views.detailviews.prompt_attachment_view.PromptAttachmentView: <apiUrl>attachments/, the
+ *   files that the person attaches to a message.
  *
  * The contract is versioned (see smarter.apps.backoffice.prompt.contract). Smarter Chat asks for version 2 with
  * "X-Smarter-Capabilities: chat-contract-v2", and reads version 1 from older platforms, which ignore
@@ -31,6 +33,7 @@
  */
 import type {
   ApiMessage,
+  Attachment,
   ChatConfig,
   ChatCookies,
   ClientContext,
@@ -311,9 +314,12 @@ export async function fetchConfig(
   return { config, user };
 }
 
-/** Saves a configuration's session key and debug mode in their cookies, for the next page load. */
+/**
+ * Saves a configuration's session key and debug mode in their cookies, for the next page load. A session that the page
+ * chose, which is the cookie's preset value, isn't saved: the page names it again.
+ */
 export function saveConfigCookies(cookies: ChatCookies, config: ChatConfig): void {
-  setCookie(cookies.sessionCookie, config.session_key);
+  if (!cookies.sessionCookie.value) setCookie(cookies.sessionCookie, config.session_key);
   setCookie(cookies.debugCookie, config.debug_mode);
 }
 
@@ -552,6 +558,8 @@ function promptResult(json: Record<string, unknown>, response: ResponseStatus): 
  *
  * With an answer, the prompt's message answers the question that the session's last prompt ended with.
  *
+ * attachments are the tokens of the files that the message is sent with, which uploadAttachment() uploaded.
+ *
  * user is the user whose chat session it is, as fetchConfig() resolved it. If the page's user is another one by now, it
  * rejects with a UserChangedError, and sends nothing.
  */
@@ -564,6 +572,7 @@ export async function fetchPrompt(
   decision?: ToolDecision,
   user: string | null = null,
   answer?: ContentChoiceAnswer,
+  attachments: string[] = [],
 ): Promise<PromptResult> {
   // the configuration's session, which the platform chose, rather than the cookie's: the page can read another
   // LLMClient's session key from a cookie of a shorter path, which would start a new session on every prompt.
@@ -575,6 +584,7 @@ export async function fetchPrompt(
   const body: Contract.PromptChatApiPromptRequest = { session_key: sessionKey, messages };
   if (decision) body.confirmation = decision;
   if (answer) body.smarter_content_choice_answer = answer;
+  if (attachments.length > 0) body.smarter_attachments = attachments;
   const init = requestInitFactory(headers, body);
   const url = urlFactory(config.llmclient.url_llmclient, null, sessionKey);
   const { response } = await fetchAsUser(url, init, context, user);
@@ -701,4 +711,80 @@ export async function sendRecording(
     throw new SmarterApiError(gettext("The Smarter api returned an incomplete answer."), response.status);
   }
   return text;
+}
+
+/** The files of the attachment api's response. */
+async function attachmentsFrom(response: Response): Promise<Attachment[]> {
+  const json = await getJson(response);
+  if (!response.ok) {
+    throw new SmarterApiError(errorMessage(json, response), response.status);
+  }
+  const data = json.data as Partial<Contract.PromptChatApiSmarterAttachments> | undefined;
+  return data?.smarter_attachments ?? [];
+}
+
+/**
+ * Uploads a file, which a worker of the platform's prepares for the LLM. Resolves to the file, which is being processed.
+ *
+ * user is the user whose chat session it is, as fetchPrompt()'s is.
+ */
+export async function uploadAttachment(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  file: File,
+  user: string | null = null,
+): Promise<Attachment> {
+  const headers = requestHeadersFactory(cookies, context);
+  // the browser sets a form's Content-Type itself, with the boundary between its fields.
+  delete headers["Content-Type"];
+  const body = new FormData();
+  body.append("file", file, file.name);
+  const init = { ...requestInitFactory(headers, {}), body };
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "attachments/", config.session_key), init, context, user);
+  const [attachment] = await attachmentsFrom(response);
+  if (!attachment) {
+    throw new SmarterApiError(gettext("The Smarter api returned an incomplete answer."), response.status);
+  }
+  return attachment;
+}
+
+/** Sends a question about uploaded files to the attachment api. */
+async function askAttachments(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  question: Omit<Contract.PromptChatApiAttachmentRequest, "session_key">,
+  user: string | null,
+): Promise<Attachment[]> {
+  const body: Contract.PromptChatApiAttachmentRequest = { session_key: config.session_key, ...question };
+  const init = requestInitFactory(requestHeadersFactory(cookies, context), body);
+  const { response } = await fetchAsUser(urlFactory(apiUrl, "attachments/", config.session_key), init, context, user);
+  return attachmentsFrom(response);
+}
+
+/** Asks whether uploaded files are ready. */
+export async function fetchAttachments(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  tokens: string[],
+  user: string | null = null,
+): Promise<Attachment[]> {
+  return askAttachments(apiUrl, cookies, context, config, { smarter_attachments: tokens }, user);
+}
+
+/** Deletes an uploaded file that the person took out of their message. */
+export async function removeAttachment(
+  apiUrl: string,
+  cookies: ChatCookies,
+  context: ClientContext,
+  config: ChatConfig,
+  token: string,
+  user: string | null = null,
+): Promise<void> {
+  await askAttachments(apiUrl, cookies, context, config, { smarter_remove_attachment: token }, user);
 }

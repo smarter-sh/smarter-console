@@ -21,7 +21,7 @@
  * :param didYouKnow: The step and the fact of the Did you know? note. Picked at random when omitted.
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { gettext, interpolate, interpolateNodes } from "@smarter/common";
+import { gettext, interpolate, interpolateNodes, keepFocusInside } from "@smarter/common";
 import { DidYouKnow as DidYouKnowNote } from "@smarter/didyouknow";
 
 import { pickDidYouKnow, type DidYouKnow } from "./didYouKnow";
@@ -88,8 +88,6 @@ function welcomeLinks(urls: WelcomeUrls): WelcomeLink[] {
   return links;
 }
 
-const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])";
-
 function WelcomeDialog({
   firstName,
   logoUrl,
@@ -143,19 +141,8 @@ function WelcomeDialog({
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       goTo(index - 1);
-    } else if (event.key === "Tab") {
-      // keep the focus inside the dialog.
-      const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const end = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        end.focus();
-      } else if (!event.shiftKey && document.activeElement === end) {
-        event.preventDefault();
-        first.focus();
-      }
+    } else {
+      keepFocusInside(event, dialogRef.current);
     }
   };
 

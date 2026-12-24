@@ -21,7 +21,7 @@ gettext("With periods over the limit");
 gettext("Never");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-console/src/components/AccountForm.tsx
 gettext("Account number");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/BudgetDetail.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-interview-reports/src/components/RunsList.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/lib/reports.ts, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-tool-call-approvals/src/components/ApprovalsTable.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/BudgetDetail.tsx, packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/budgets.ts, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-dashboard/src/components/RecentActivity/EntryDetail.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-reports/src/components/GuardrailDetail.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-interview-reports/src/components/RunsList.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/lib/reports.ts, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/Usage/reports.ts, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-tool-call-approvals/src/components/ApprovalsTable.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
 gettext("Status");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/components/ClassProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/DetailView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/UserAccounts.tsx, packages/smarter-guardrail-list/src/components/DetailView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/lib/status.ts, packages/smarter-llmhost-list/src/LLMHostReports.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/DetailView/Component.tsx, packages/smarter-vectorstore-list/src/components/DetailView/Component.tsx
 gettext("Active");
@@ -35,7 +35,7 @@ gettext("Yes");
 gettext("No");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Parent");
-// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-console/src/components/AccountForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx
 gettext("Created");
 // Translators: used in packages/smarter-account-reports/src/components/AccountDetail.tsx
 gettext("Last changed");
@@ -161,7 +161,7 @@ gettext("Reason");
 gettext("Load more");
 // Translators: used in packages/smarter-account-reports/src/components/JournalOff.tsx
 gettext("The journal is off, so requests aren't being recorded. Nothing new is counted here, and a student of whom nothing is known is shown as Unknown, not as Not started.");
-// Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/DetailView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
+// Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/credentials.ts, packages/smarter-account-reports/src/lib/progress.ts, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-app-builder/src/components/dialogs.tsx, packages/smarter-apply-manifest/src/components/RepositoryApply/ManifestTable.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/reports/resource/ResourceSummary.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/DetailView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-deployment/src/components/Hero.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/DetailView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionDetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
 gettext("Name");
 // Translators: used in packages/smarter-account-reports/src/components/StudentProgress.tsx, packages/smarter-account-reports/src/components/UserDetail.tsx, packages/smarter-account-reports/src/lib/reports.ts, packages/smarter-console/src/components/EditUserForm.tsx, packages/smarter-console/src/components/NewUserForm.tsx, packages/smarter-console/src/components/SignInForm.tsx, packages/smarter-console/src/routes/InactivePage.tsx, packages/smarter-console/src/routes/PasswordResetRequestPage.tsx, packages/smarter-console/src/routes/RegisterPage.tsx
 gettext("Email");
@@ -343,7 +343,7 @@ gettext("Used by resources");
 gettext("No credentials.");
 // Translators: used in packages/smarter-account-reports/src/lib/errors.ts
 gettext("All requests");
-// Translators: used in packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts
+// Translators: used in packages/smarter-account-reports/src/lib/errors.ts, packages/smarter-account-reports/src/lib/latency.ts, packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-cli-reports/src/components/Reports.tsx, packages/smarter-cli-reports/src/lib/reports.ts
 gettext("Commands");
 // Translators: used in packages/smarter-account-reports/src/lib/errors.ts
 gettext("Sign-in");
@@ -518,6 +518,651 @@ gettext("Anonymous");
 gettext("No recent activity.");
 // Translators: used in packages/smarter-account-reports/src/lib/reports.ts
 gettext("The journal is off, so there is no recent activity to show.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("The smarter command works in one folder on your computer, and calls %(host)s over an encrypted connection.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("Your app's folder");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("this one, and no other");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("The smarter command");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("while its window is open");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("encrypted, and always called from your side");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("What you are about to install, and why");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("It is reasonable to be careful with software that somebody asks you to install, so here is what this program does. It is called the Smarter command-line interface, or CLI for short: a small program without windows or buttons, which you use by typing its name, smarter, in a terminal.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("Most services of this kind have one. Amazon Web Services is the best known example: you can manage everything on its web pages, and you can also install its AWS CLI, which lets your own computer work with your AWS account. Microsoft Azure, Google Cloud and GitHub each have one too. The Smarter CLI does the same for Smarter.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("It is useful well beyond App Builder. What you manage on the pages of the web console, you can also manage with the CLI: create, change, deploy and delete assistants and everything that they are made of, talk with them, and read their logs. This is how power users work with Smarter, because a command is quicker than a page, and can be repeated or made part of a script. You don't need to learn any of that now.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("Why App Builder needs it");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("This page can't open the files on your computer, and that is a good thing: your browser keeps every web page away from them. To work in a folder with you, App Builder needs a helper on your side of that wall, one that you start, that you can watch, and that you can stop. The CLI is that helper.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("You can also do without it. App Builder designs, writes and applies your app without a folder, and your app is kept here. You need the folder only to have the files on your computer, and for Commit, Push and Pull.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("What it connects to");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("One address: %(host)s, the Smarter that you are using now. It reports to nobody else, and sends no statistics about you. When you click Push or Pull, git, a separate program, connects to GitHub.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("It always makes the call itself, over the same encrypted kind of connection as your bank's website. It opens no way into your computer, so nobody can connect to it from outside, and your firewall stays as it is.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("It proves who you are with an API key, which it keeps in a file in your own user folder. You can cancel the key here at any time.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("What it sends");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("The text files in your app's folder, and their names, so that App Builder sees what you see. It also sends the state of git there, the folder's name and your computer's name, and the results of the commands that you allow.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("Smarter keeps those files with your app, as it does now. What App Builder reads of them also goes to the AI service that answers you, just as your messages in the chat do.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("By itself, it never reads or sends a file outside of that folder. Inside it, it leaves out .env files and files whose names end in .private.yaml, which are where passwords belong, and whatever you tell git to ignore. Don't put anything else in the folder that you wouldn't show App Builder.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("What it can do on your computer");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("By itself, it creates and changes files in your app's folder only. A file that you changed in the meantime isn't overwritten: App Builder asks you what to do.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("It can run commands there. A short list of everyday ones, such as git status, runs without asking. App Builder shows you any other one in the chat first, and it runs only if you agree. Some, such as those that act as your computer's administrator, never run.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("You decide which is which: the rules are a file in your folder, .claude/settings.local.json, and App Builder can't change it.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("A command that you agree to can do whatever you can do on your computer, so read it first. If it isn't clear, say no, and ask App Builder what it is for.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("Your answers reach it through this website, so connect your computer only to a Smarter that is run by people you trust.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("How to stop it, and how to remove it");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("It works only while its window is open, and lists there each file that it changes and each command that it runs. Close the window, and it stops. It doesn't start by itself, with your computer or otherwise.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("To remove it from your computer, run this:");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("To cancel its key, even from another computer:");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("Your API keys");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx
+gettext("You don't have to take our word for any of this. The CLI is free and open source, so anyone can read exactly what it does, and your IT department is welcome to.");
+// Translators: used in packages/smarter-app-builder/src/components/AboutCli.tsx, packages/smarter-didyouknow/src/lib/facts.ts
+gettext("Read its source code");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-manifest-editor/src/App.tsx
+gettext("Applied");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-custom-domain-list/src/components/StatusBar/VerificationBadge.tsx, packages/smarter-dashboard/src/components/SlackActivity/Component.tsx, packages/smarter-interview-reports/src/components/InterviewReport.tsx, packages/smarter-interview-reports/src/lib/labels.ts, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-tool-call-approvals/src/lib/status.ts, packages/smarter-vectorstore-list/src/lib/format.tsx
+gettext("Failed");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Not applied");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("There was nothing left to apply.");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Your app is on the platform.");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Some of your app could not be applied.");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Try it in the workbench");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Tell App Builder in the chat, and it will help you to put this right.");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Smarter creates or updates these on the platform, in your account:");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-dashboard/src/components/BlogPosts/Component.tsx
+gettext("New");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Changed");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+ngettext("Your app needs %(count)s password or key that you haven't entered yet. Enter it first, under Passwords and keys.", "Your app needs %(count)s passwords or keys that you haven't entered yet. Enter them first, under Passwords and keys.", 1);
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Apply this app");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Everything in your app is on the platform already, as it is here.");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("There is nothing to apply yet. App Builder writes your app's parts once the design is agreed.");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Applying…");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("Designing");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("Not applied yet");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("Changes to apply");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("Your apps");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("Last worked on");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/DetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx
+gettext("Description");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-console/src/routes/DocsLayout.tsx
+gettext("Manifests");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
+gettext("Operations");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("You have no apps yet.");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("No app matches your search.");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-app-builder/src/components/StatusBar.tsx
+gettext("%(applied)s of %(total)s applied");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-common/src/components/ResourceToolbar/Component.tsx, packages/smarter-custom-domain-list/src/components/Toolbar/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmhost-compute-list/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/Toolbar/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx
+gettext("Actions");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx
+gettext("Open this app");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("Rename this app");
+// Translators: used in packages/smarter-app-builder/src/components/AppsTable.tsx, packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Delete this app and everything in it");
+// Translators: used in packages/smarter-app-builder/src/components/ChatHint.tsx
+gettext("Two quicker ways to explain");
+// Translators: used in packages/smarter-app-builder/src/components/ChatHint.tsx
+gettext("Prefer to talk? Press the microphone, say what you have in mind, and read it over before you send it.");
+// Translators: used in packages/smarter-app-builder/src/components/ChatHint.tsx
+gettext("Show App Builder what you work with. Press the plus, or drop files here: documents, spreadsheets, pictures, emails, recordings, code or database scripts.");
+// Translators: used in packages/smarter-app-builder/src/components/ChatHint.tsx
+gettext("Close the hint");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/Projects.tsx
+gettext("Tour");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("What App Builder is, and how to use it");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/components/FolderGuide.tsx, packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Connect a folder");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Your app's folder on your computer is connected");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Keep your app in a folder on your own computer too");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Pull");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Get the changes that are on GitHub");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Commit");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Save a version of the app's files in git");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Push");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Send your commits to GitHub");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Rename");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Forget");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Delete this conversation for good, and keep the app");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx
+gettext("Delete");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx
+gettext("Apply");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx
+gettext("Create your app on the platform, or update it there");
+// Translators: used in packages/smarter-app-builder/src/components/CommandBar.tsx, packages/smarter-app-builder/src/Project.tsx
+gettext("All apps");
+// Translators: used in packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("Delete this app?");
+// Translators: used in packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("%(name)s, its conversation, its files, its design, and its requirements and decisions are deleted for good.");
+// Translators: used in packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("Forget this conversation?");
+// Translators: used in packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("Everything that you and App Builder said in this session is deleted for good, with the notes that it made, and a new one starts.");
+// Translators: used in packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("The app stays as it is: its files, its design, its requirements and decisions.");
+// Translators: used in packages/smarter-app-builder/src/components/dialogs.tsx
+gettext("The platform's audit journal keeps its own record, which only administrators read.");
+// Translators: used in packages/smarter-app-builder/src/components/Editor.tsx
+gettext("Your folder");
+// Translators: used in packages/smarter-app-builder/src/components/Editor.tsx, packages/smarter-app-builder/src/components/GitGuide.tsx, packages/smarter-app-builder/src/components/SideBar.tsx
+gettext("Git and GitHub");
+// Translators: used in packages/smarter-app-builder/src/components/Editor.tsx
+gettext("Open the design");
+// Translators: used in packages/smarter-app-builder/src/components/Editor.tsx
+gettext("Editor");
+// Translators: used in packages/smarter-app-builder/src/components/Editor.tsx
+gettext("Open files");
+// Translators: used in packages/smarter-app-builder/src/components/Editor.tsx
+gettext("Close %(name)s");
+// Translators: the letters are those of a code editor: new, modified, deleted.
+// Translators: used in packages/smarter-app-builder/src/components/FileTree.tsx
+gettext("New: not on the platform yet");
+// Translators: used in packages/smarter-app-builder/src/components/FileTree.tsx
+gettext("Modified since it was applied to the platform");
+// Translators: used in packages/smarter-app-builder/src/components/FileTree.tsx
+gettext("Deleted here, and still on the platform");
+// Translators: used in packages/smarter-app-builder/src/components/FileTree.tsx
+gettext("Files");
+// Translators: used in packages/smarter-app-builder/src/components/FileTree.tsx
+gettext("The app's files appear here as soon as App Builder has prepared them.");
+// Translators: used in packages/smarter-app-builder/src/components/FileView.tsx
+gettext("It could not be applied: %(error)s");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Open PowerShell as an administrator");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("PowerShell is a window in which you type commands, and every Windows computer has it. Press the Windows key and type PowerShell. Right-click Windows PowerShell in the list, choose Run as administrator, and answer Yes.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("To run a command from this page, click its Copy button, click in the PowerShell window, press Ctrl and V together, and then press Enter. Run one at a time.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("The window shows a line that ends in >. That line means that it is waiting for you. When it comes back after a command, the command is done.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Open Terminal");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Terminal is a window in which you type commands, and every Mac has it. Press Command and the space bar together, type Terminal, and press Return.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("To run a command from this page, click its Copy button, click in the Terminal window, press Command and V together, and then press Return. Run one at a time.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("The window shows a line that ends in %. That line means that it is waiting for you. When it comes back after a command, the command is done.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Install %(manager)s");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("%(manager)s is a free program that installs other programs. You may have it already. To find out, run this. If the answer is a number, go on to step 3:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that looks for it");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("If the answer is an error, install it with this:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that installs it");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It asks for the password that you sign in to your Mac with. Nothing appears while you type it, which is normal: type it, and press Return. When it asks you to press Return to continue, do. It can take several minutes.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It says Installation successful! If it then lists Next steps, copy the commands under them into the window and run them too. Then close Terminal, and open it again.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("After a minute or two, the line that ends in > is back. Close PowerShell, and open it as an administrator again.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Install the smarter command");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("This installs the Smarter CLI that is described above. It works with git, the program that keeps every version of your files, and you get that along with it.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that installs the smarter command");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Now close PowerShell, and open it again the ordinary way: press the Windows key, type PowerShell, and press Enter.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("The remaining steps don't need an administrator, and an administrator's window would put your folder among Windows' own files.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Then check that it is there:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that checks the installation");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It answers with a list of commands. One of them is app.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Save your API key");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("An API key is a long password that lets the smarter command work as you. Click the button, name the key after this computer, e.g. My laptop, and click OK. Your new key appears, and below it a command with the key already in it. Copy that whole command, and run it.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It repeats each value that it saves, and shows ******** in place of the key.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Smarter shows a key only once. Treat it like a password: don't share it, and never paste it into the chat. If you lose it, make a new one here.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("I have an API key already, e.g. from an email");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Run this command, with your own key in place of %(placeholder)s:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that saves your API key");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Check that Smarter knows you");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that checks your API key");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It answers with your own name and account.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It makes the folder for you, inside your own user folder. To see it, open File Explorer, type %USERPROFILE% in the address bar, and press Enter.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It makes the folder for you, inside your home folder. To see it, open Finder, and choose Home in the Go menu.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that connects the folder");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It says Connected, and this page changes by itself. Leave the window open for as long as you work: the folder is connected until you close it.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("If something goes wrong");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It says that smarter, git or choco is not recognized");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It says command not found");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("A window knows only the programs that were there when it opened. Close it, open a new one, and try again. If that doesn't help, repeat the step that installs the program.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It says unknown command \"app\"");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your smarter command is an older one. Update it, in a PowerShell window opened as an administrator:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your smarter command is an older one. Update it:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Copy the command that updates the smarter command");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It says that your API key is invalid, or that you aren't authorized");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Part of the key was probably left out. Make a new key in step 4, and copy the whole command with its Copy button.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your computer doesn't let you install programs");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("It may be managed by your employer or school. Ask the people who look after it to install git and the smarter command, and send them this page: %(url)s");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Anything else");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Tell App Builder in the chat which step you are at, and paste what the window says, without your API key. It helps you from there. Your app is safe here meanwhile.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Connect the folder");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("This is the command that you come back to. Run it each time you want to work with your folder:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your app is kept here, and it can live in a folder on your own computer too. App Builder then works in that folder with you: you can open the files in any program, and Commit, Push and Pull work.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your computer");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Linux, and other ways to install");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Connect %(name)s again");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Press the Windows key, type PowerShell, and press Enter. Then run this in the window that opens:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Press Command and the space bar together, type Terminal, and press Return. Then run this in the window that opens:");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("What the smarter command does, and what it connects to");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Set up another computer");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("How to set it up");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("There are six steps, and you need no experience with any of this. The first five are needed only once on each computer, and take about fifteen minutes. After that, connecting your folder is one command.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Waiting for your folder. This page notices when it is connected.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your app is in the folder %(name)s on %(computer)s.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your app is in the folder %(name)s.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("Your folder is connected");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("What App Builder writes appears there at once, and what you change there reaches App Builder. It asks you in the chat before it runs a command that you haven't allowed.");
+// Translators: used in packages/smarter-app-builder/src/components/FolderGuide.tsx
+gettext("To disconnect it, press Ctrl and C together in the window in which the command runs, or close that window. Your files stay. To connect it again, open a new window and run the same command:");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("A commit saves a version of your app's files in git, with a note that says what changed and why. You can always go back to it.");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("A push sends your commits to GitHub, so that they are safe there, and your colleagues can see them.");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("A pull gets the commits that are on GitHub and not yet on your computer, e.g. a colleague's.");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Nothing changed since the last commit.");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Changed files");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Done.");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("This command works on the copy of your app that is on your own computer, so connect a folder there first.");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("What did you change, and why?");
+// Translators: used in packages/smarter-app-builder/src/components/GitDialog.tsx
+gettext("Running git on your computer…");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Create a GitHub account");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("A free account is enough. If your organization uses GitHub already, ask for access to it instead.");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Sign up at github.com");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Install git on your computer");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Accept the installer's suggestions. On a Mac, git may be there already.");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Download git");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Create an empty repository for this app");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Name it, for example, %(name)s, and choose Private unless you want everyone to read it. Leave the README, .gitignore and license options off, because your app brings its own files.");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("New repository");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Tell App Builder where it is");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Paste the repository's address into the chat, and App Builder notes it with your decisions. Ask it about anything here that isn't clear.");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Your app is a folder of files, and the folder is a git repository. Git remembers every version of every file, so you can always see what changed, when and why, and go back. GitHub keeps a copy of the repository online, where it is safe, and where colleagues can work on it with you.");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("This is how professional software is kept, and setting it up is part of making an app. You do it once, in about fifteen minutes.");
+// Translators: used in packages/smarter-app-builder/src/components/GitGuide.tsx
+gettext("Watch the video");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("The administrator of this Smarter chooses it for everybody who uses App Builder, so you can't change it yourself. If you think that another one would suit your work better, ask them:");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("You may change it. The change is for everybody who uses App Builder here, not only for you. A more capable model asks better questions and writes better designs, and each person's messages then cost more. It must be a model that can call tools, because App Builder does all of its work with them.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Change it now");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Choose a provider in the list, and note its name exactly as it is written there. Click it to see the name of its default model. The provider's own website lists its other models.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("The providers");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Open App Builder's own manifest, the text that describes it.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("App Builder's manifest");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Find these two lines, and replace what comes after each colon. Both are in the section named prompt, with App Builder's long instructions between them. Leave the other provider line, in the section named media, as it is: it is for the microphone. A model belongs to one provider, so if you change the provider, change the model too:");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Click Save, at the top of the editor. If it refuses, it says why, and nothing has changed.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Come back here. The new names appear in the title in a few seconds, and your next message goes to the new model.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Make it last");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Each time Smarter is updated, it sets App Builder up again from the platform's settings, which undoes the change above. To keep it, ask whoever installs Smarter to set these two, with your new values: in the env section of the Helm chart's values, or in the .env file on a developer's computer.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("Copy the settings");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("The LLM provider, its owner, and the model that answers you. Click to see how to change them.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("The model that answers you");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("App Builder uses the model %(model)s of the provider %(provider)s.");
+// Translators: used in packages/smarter-app-builder/src/components/ModelButton.tsx
+gettext("The provider is set up on this Smarter by its owner, %(owner)s.");
+// Translators: used in packages/smarter-app-builder/src/components/RecordsPanel.tsx
+gettext("Nothing has been recorded yet.");
+// Translators: used in packages/smarter-app-builder/src/components/RecordsPanel.tsx
+gettext("Requirements");
+// Translators: used in packages/smarter-app-builder/src/components/RecordsPanel.tsx
+gettext("Decisions");
+// Translators: used in packages/smarter-app-builder/src/components/RecordsPanel.tsx
+gettext("App Builder's notes");
+// Translators: used in packages/smarter-app-builder/src/components/SecretsPanel.tsx, packages/smarter-manifest-editor/src/App.tsx
+gettext("Saved");
+// Translators: used in packages/smarter-app-builder/src/components/SecretsPanel.tsx
+gettext("Enter a new value to replace it");
+// Translators: used in packages/smarter-app-builder/src/components/SecretsPanel.tsx, packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
+gettext("Save");
+// Translators: used in packages/smarter-app-builder/src/components/SecretsPanel.tsx
+gettext("It could not be saved: %(error)s");
+// Translators: used in packages/smarter-app-builder/src/components/SecretsPanel.tsx
+gettext("Your app needs these passwords or keys. Enter each one here, and never in the chat. Smarter saves it encrypted, and App Builder never sees it.");
+// Translators: used in packages/smarter-app-builder/src/components/SideBar.tsx
+gettext("Views");
+// Translators: used in packages/smarter-app-builder/src/components/SideBar.tsx
+gettext("%(view)s: %(count)s to enter");
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+gettext("No folder connected");
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+ngettext("%(count)s file to commit", "%(count)s files to commit", 1);
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+gettext("%(count)s to push");
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+gettext("%(count)s to pull");
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+ngettext("%(count)s file changed both here and in your folder: ask App Builder", "%(count)s files changed both here and in your folder: ask App Builder", 1);
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx, packages/smarter-apply-manifest/src/components/RepositoryApply/RecentRuns.tsx
+gettext("%(count)s failed");
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+gettext("%(count)s requirements and decisions");
+// Translators: used in packages/smarter-app-builder/src/components/StatusBar.tsx
+gettext("Last worked on %(when)s");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("People call our clinic all night.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("What should it never answer?");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("Doses. That takes a vet.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx
+gettext("Assistant");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("Knowledge");
+// Translators: the tab of the Console that shows what the LLMClient's guardrails do to a prompt.
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx, packages/smarter-console/src/lib/reports.ts, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-guardrail-list/src/App.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-llmclient-architecture/src/components/GettingStarted.tsx, packages/smarter-llmclient-deployment/src/components/SmarterProject.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/App.tsx, packages/smarter-workbench/src/components/Console/Component.tsx, packages/smarter-workbench/src/components/WorkbenchTour/steps.ts
+gettext("Guardrails");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("Web page");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("A conversation flows through Smarter, and comes out as a complete application.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("Your words");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx, packages/smarter-app-builder/src/Projects.tsx, packages/smarter-console/src/lib/sidebar.ts
+gettext("App Builder");
+// Translators: used in packages/smarter-app-builder/src/components/tour/Hero.tsx
+gettext("Your app");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("You know the work. App Builder knows how to build it.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("App Builder is a chat with a solution architect. Describe the AI application that you need, as you would to a consultant, and the two of you design it together. You bring what no software can know: your field, your clients, and what a good answer sounds like. App Builder brings the engineering, and writes a complete application, ready for real use, without a line of programming from you.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("One conversation, from an idea to a working app");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("It works the way a good first meeting with an architect does. The conversation never closes, so you can come back next month, say what should change, and carry on from there.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("You talk");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("App Builder asks one question at a time: who will use the app, what they will ask, which information it needs, and what it must never do.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("It writes the design");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Your requirements, your decisions and their reasons become a design document in plain language, which grows beside the chat as you speak.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("It builds the app");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Once you agree with the design, App Builder writes every part of the application, and Smarter checks each one as it is saved.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("You try it");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("With your permission it goes live on this Smarter platform, for you to try. Then say what you would like to be different.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("What you say becomes a real part of the app");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Smarter apps are assembled from ready-made parts, called resources, and each is described in a short text file, its manifest. App Builder chooses the parts and writes the manifests. They are the same ones that professional developers use, so nothing has to be built again when your app grows.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("“Answer pet owners after we close.”");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("An LLMClient: the assistant itself, with its knowledge, its manner and its instructions.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("“Look it up in our own records.”");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Plugins and Connections, which reach your databases, documents, web services and the web.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("“Never recommend a dose.”");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Guardrails, which check every question and every answer before anyone sees it.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("“Billing questions are a different job.”");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Several assistants, each with a specialty, and an Orchestrator that brings in the right one.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Your app lives in git and GitHub");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("An app is a folder of files, kept the way professional software is: in a git repository, with a copy on GitHub. Creating and setting up that repository is part of making an app. If you have never done it, App Builder takes you through it.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Git remembers");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Every version of every file, with who changed it and why, so that you can always go back.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("GitHub keeps it safe");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("A private copy online, which outlives any laptop, and which you share only with whom you choose.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Others can join");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("A colleague, or a developer whom you hire one day, finds everything where they expect it.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("There is a guide");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("The git icon at the left edge of the page opens it: four steps, about fifteen minutes, once.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("The decisions stay yours");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("App Builder explains the choices, with the advantages and drawbacks of each, and tells you which one it recommends. Then it waits for you.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Nothing runs without your permission");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Before it puts anything on the platform, App Builder says what will change, and asks.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Your apps are your own");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Other people who use this console, your account's administrators included, don't see them.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Passwords have their own place");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Enter them in the form that App Builder prepares, never in the chat.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Everything is open to you");
+// Translators: used in packages/smarter-app-builder/src/components/tour/pages.ts
+gettext("Each file that App Builder writes is on the page, for you, or a colleague, to read.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx, packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-common/src/lib/modalDialogue.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx, packages/smarter-workbench/src/components/DocsDialog/Component.tsx
+gettext("Close");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx
+gettext("Welcome to App Builder");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx, packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
+gettext("Step %(step)s of %(steps)s");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
+gettext("Go to step %(step)s");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx
+gettext("Skip");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx, packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
+gettext("Back");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx
+gettext("Start designing");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx, packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
+gettext("Next");
+// Translators: used in packages/smarter-app-builder/src/components/tour/TourDialog.tsx
+gettext("Show me around");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("The conversation");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("This is where the work happens. App Builder's answers have a dot, which is green for a step that it completed. The newest message is at the bottom.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("Your message");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("Write as you would to a colleague, and press Enter to send. The microphone writes down what you say. The plus attaches your files, such as a price list, a policy, a screenshot or a database script, and App Builder reads them. You can also paste or drop them here.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("The files of your app");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("Everything that your app consists of. The name of the app is at the top. You never have to open any of them, but nothing is hidden from you.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("The file that you are reading");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("The design opens here as soon as App Builder has written it. Read it now and then, and say in the chat what isn't right.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("Files, decisions and passwords");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("These icons switch between the files, your requirements and decisions with their reasons, and, when your app needs any, its passwords and keys.");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("The commands");
+// Translators: used in packages/smarter-app-builder/src/components/tour/windows.ts
+gettext("Apply puts your app on the platform, once you have read what it will do. The others keep versions of your app in git, rename or delete it, and forget this conversation. Tour brings this introduction back at any time.");
+// Translators: used in packages/smarter-app-builder/src/components/Workspace.tsx
+gettext("Resize the side bar");
+// Translators: used in packages/smarter-app-builder/src/lib/views.ts
+gettext("Requirements and decisions");
+// Translators: used in packages/smarter-app-builder/src/lib/views.ts
+gettext("Passwords and keys");
+// Translators: the view of the app's files, as VS Code calls it.
+// Translators: used in packages/smarter-app-builder/src/lib/views.ts
+gettext("Explorer");
+// Translators: used in packages/smarter-app-builder/src/Project.tsx
+gettext("Resize the chat");
+// Translators: used in packages/smarter-app-builder/src/Project.tsx
+gettext("The app failed to load: %(error)s");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx
+gettext("Describe the AI application that you need, in your own words. App Builder asks about what matters, explains your choices, and writes the design with you. Your apps and their conversations are private to you.");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx
+gettext("The app could not be created: %(error)s");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx
+gettext("Your apps failed to load: %(error)s");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx
+gettext("Search your apps");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-common/src/components/TabbedListView/Component.tsx
+gettext("Load the list again, with the latest changes");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/components/TabbedListView/Component.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-tool-call-approvals/src/App.tsx
+gettext("Refresh");
+// Translators: used in packages/smarter-app-builder/src/Projects.tsx
+gettext("New app");
 // Translators: used in packages/smarter-apply-manifest/src/App.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx
 gettext("Manifest editor");
 // Translators: used in packages/smarter-apply-manifest/src/App.tsx
@@ -574,12 +1219,8 @@ gettext("A repository is being applied. You can apply another one when it's done
 gettext("Loading the run…");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/Component.tsx
 gettext("Loading your recent runs…");
-// Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-manifest-editor/src/App.tsx
-gettext("Applied");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx
 gettext("Skipped");
-// Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-custom-domain-list/src/components/StatusBar/VerificationBadge.tsx, packages/smarter-dashboard/src/components/SlackActivity/Component.tsx, packages/smarter-interview-reports/src/components/InterviewReport.tsx, packages/smarter-interview-reports/src/lib/labels.ts, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-tool-call-approvals/src/lib/status.ts, packages/smarter-vectorstore-list/src/lib/format.tsx
-gettext("Failed");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-llmhost-list/src/lib/status.ts, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx, packages/smarter-vectorstore-list/src/lib/format.tsx
 gettext("Pending");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/labels.ts, packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx
@@ -615,8 +1256,6 @@ gettext("%(count)s applied");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RecentRuns.tsx
 gettext("%(count)s skipped");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RecentRuns.tsx
-gettext("%(count)s failed");
-// Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RecentRuns.tsx
 gettext("%(count)s pending");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RecentRuns.tsx
 gettext("Recent runs");
@@ -624,8 +1263,6 @@ gettext("Recent runs");
 gettext("You haven't applied a repository yet.");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx, packages/smarter-llmclient-deployment/src/components/NextSteps.tsx
 gettext("Clone");
-// Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx
-gettext("Apply");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx
 gettext("Waiting to start…");
 // Translators: used in packages/smarter-apply-manifest/src/components/RepositoryApply/RunView.tsx
@@ -700,16 +1337,12 @@ gettext("Key");
 gettext("Shown only once, when the key is created.");
 // Translators: used in packages/smarter-authtoken-list/src/components/DetailView/Component.tsx
 gettext("Smarter keeps only a hash of the key, so it can't be shown again. Its ID is its public identifier.");
-// Translators: used in packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/DetailView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx
-gettext("Description");
 // Translators: used in packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/CreateKey.tsx, packages/smarter-common/src/components/MetadataChips/Component.tsx, packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx
 gettext("Tags");
 // Translators: used in packages/smarter-authtoken-list/src/components/ListView/Component.tsx
 gettext("Scope");
 // Translators: used in packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ExtensionListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
 gettext("Updated");
-// Translators: used in packages/smarter-authtoken-list/src/components/ListView/Component.tsx, packages/smarter-catalog-list/src/components/ListView/Component.tsx, packages/smarter-connection-list/src/components/ListView/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-guardrail-list/src/components/ListView/Component.tsx, packages/smarter-interview-list/src/components/ListView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-compute-list/src/components/ListView/Component.tsx, packages/smarter-llmhost-list/src/components/ListView/Component.tsx, packages/smarter-llmtool-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/ListView/Component.tsx, packages/smarter-orchestrator-list/src/components/ListView/Component.tsx, packages/smarter-provider-list/src/components/ListView/Component.tsx, packages/smarter-proxy-list/src/components/ListView/Component.tsx, packages/smarter-secret-list/src/components/ListView/Component.tsx, packages/smarter-vectorsearch-list/src/components/ListView/Component.tsx, packages/smarter-vectorstore-list/src/components/ListView/Component.tsx
-gettext("Operations");
 // Translators: used in packages/smarter-authtoken-list/src/components/ListView/Component.tsx
 gettext("Whole api");
 // Translators: used in packages/smarter-authtoken-list/src/components/StatusBar/Component.tsx
@@ -794,8 +1427,6 @@ gettext("Show resources");
 gettext("%(locked)s blocked");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-custom-domain-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx, packages/smarter-proxy-list/src/lib/format.tsx
 gettext("None");
-// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-common/src/components/ApiKeyManager/Component.tsx
-gettext("Delete");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("This budget is not attached to any resource that you may see.");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-dashboard/src/components/BudgetVsActual/Chart.tsx
@@ -806,10 +1437,6 @@ gettext("Failed to load budgets (%(status)s).");
 ngettext("Delete the budget %(name)s? It will no longer be enforced on its %(count)s resource.", "Delete the budget %(name)s? It will no longer be enforced on its %(count)s resources.", 1);
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("Failed to delete the budget (%(status)s).");
-// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-common/src/components/TabbedListView/Component.tsx
-gettext("Load the list again, with the latest changes");
-// Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx, packages/smarter-cli-reports/src/components/History.tsx, packages/smarter-common/src/components/TabbedListView/Component.tsx, packages/smarter-common/src/reports/resource/ResourceHistory.tsx, packages/smarter-extension-console/src/components/ExtensionList.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-proxy-list/src/components/History/Component.tsx, packages/smarter-tool-call-approvals/src/App.tsx
-gettext("Refresh");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
 gettext("There are no budgets. Create one with a Budget manifest: smarter apply -f budget.yaml");
 // Translators: used in packages/smarter-budget-list/src/components/BudgetList/Component.tsx
@@ -1387,12 +2014,8 @@ gettext("Previous");
 gettext("%(index)s of %(count)s");
 // Translators: used in packages/smarter-common/src/components/ResourceDetail/Component.tsx
 gettext("Next (→)");
-// Translators: used in packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-infrastructure-resource-list/src/components/InfrastructureResourceList/Component.tsx, packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
-gettext("Next");
 // Translators: used in packages/smarter-common/src/components/ResourceDetail/Component.tsx
 gettext("Close (Esc)");
-// Translators: used in packages/smarter-common/src/components/ResourceDetail/Component.tsx, packages/smarter-common/src/lib/modalDialogue.tsx, packages/smarter-dashboard-user-menu/src/components/DataExport/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx, packages/smarter-workbench/src/components/DocsDialog/Component.tsx
-gettext("Close");
 // Translators: used in packages/smarter-common/src/components/ResourceDetail/Component.tsx
 gettext("Detail");
 // Translators: used in packages/smarter-common/src/components/ResourceDetail/DetailFields.tsx
@@ -1439,8 +2062,6 @@ gettext("Nothing depends on it, so deleting it breaks nothing.");
 ngettext("%(count)s resource uses %(name)s. It can't be deleted until that resource stops using it.", "%(count)s resources use %(name)s. It can't be deleted until they stop using it.", 1);
 // Translators: used in packages/smarter-common/src/components/ResourceDetail/tabs.tsx
 gettext("What uses %(name)s");
-// Translators: used in packages/smarter-common/src/components/ResourceToolbar/Component.tsx, packages/smarter-custom-domain-list/src/components/Toolbar/Component.tsx, packages/smarter-llmclient-deployment/src/components/ApiKeys.tsx, packages/smarter-llmhost-compute-list/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/Toolbar/Component.tsx, packages/smarter-vectorstore-list/src/components/DocumentsSection/Component.tsx
-gettext("Actions");
 // Translators: used in packages/smarter-common/src/components/ResourceToolbar/Component.tsx, packages/smarter-custom-domain-list/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/Toolbar/Component.tsx
 gettext("Data is not recoverable.");
 // Translators: used in packages/smarter-common/src/components/ResourceToolbar/Component.tsx, packages/smarter-custom-domain-list/src/components/Toolbar/Component.tsx, packages/smarter-llmhost-compute-list/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/Toolbar/Component.tsx
@@ -1928,8 +2549,6 @@ gettext("Discard changes");
 gettext("Your changes aren't saved yet.");
 // Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
 gettext("Saved.");
-// Translators: used in packages/smarter-console/src/components/EditorParts.tsx, packages/smarter-manifest-editor/src/components/Toolbar/Component.tsx, packages/smarter-proxy-list/src/components/CustomDomain/Component.tsx
-gettext("Save");
 // Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
 gettext("Adding or removing an account is saved at once. A user who is added is sent the account's welcome email, and the console opens in that account the next time that they sign in. Removing one deletes what the user owns there.");
 // Translators: used in packages/smarter-console/src/components/EditUserForm.tsx
@@ -2319,9 +2938,6 @@ gettext("API Keys");
 gettext("What is each API key used for?");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
 gettext("token access authentication unused");
-// Translators: the tab of the Console that shows what the LLMClient's guardrails do to a prompt.
-// Translators: used in packages/smarter-console/src/lib/reports.ts, packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-guardrail-list/src/App.tsx, packages/smarter-guardrail-reports/src/components/GuardrailSummary.tsx, packages/smarter-guardrail-reports/src/lib/reports.ts, packages/smarter-llmclient-architecture/src/components/GettingStarted.tsx, packages/smarter-llmclient-deployment/src/components/SmarterProject.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter-proxy-list/src/App.tsx, packages/smarter-workbench/src/components/Console/Component.tsx, packages/smarter-workbench/src/components/WorkbenchTour/steps.ts
-gettext("Guardrails");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
 gettext("What did each guardrail catch, and what awaits review?");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
@@ -2411,6 +3027,12 @@ gettext("Failed to list the resources: %(status)s");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-dashboard/src/components/Dashboard/Component.tsx
 gettext("Dashboard");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Prompt Passthrough");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Apply Manifest");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-terminal-emulator/src/components/Hero/Component.tsx, packages/smarter-terminal-emulator/src/components/Terminal/Component.tsx
+gettext("Terminal");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Front Office");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx
 gettext("Harnesses");
@@ -2424,14 +3046,6 @@ gettext("Interviews");
 gettext("Publishing");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Back Office");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-llmclient-list/src/components/ListView/Component.tsx
-gettext("Workbench");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts
-gettext("Prompt Passthrough");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts
-gettext("Apply Manifest");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-terminal-emulator/src/components/Hero/Component.tsx, packages/smarter-terminal-emulator/src/components/Terminal/Component.tsx
-gettext("Terminal");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Models");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-llmhost-list/src/App.tsx
@@ -2512,8 +3126,6 @@ gettext("Add people to an account, so that they can sign in and use its resource
 gettext("Social Account Already Associated");
 // Translators: used in packages/smarter-console/src/routes/AlreadyAssociatedPage.tsx
 gettext("The social account you tried to associate is already linked to another user on this platform.");
-// Translators: used in packages/smarter-console/src/routes/DocsLayout.tsx
-gettext("Manifests");
 // Translators: used in packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-console/src/routes/DocsPages.tsx
 gettext("JSON Schemas");
 // Translators: used in packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter.sh-widgets/src/components/VSCodeExtension/Component.tsx
@@ -2776,8 +3388,6 @@ gettext("Latest Blog Posts");
 gettext("Tutorials and articles from the Smarter blog");
 // Translators: used in packages/smarter-dashboard/src/components/BlogPosts/Component.tsx
 gettext("Failed to load the latest blog posts: %(error)s");
-// Translators: used in packages/smarter-dashboard/src/components/BlogPosts/Component.tsx
-gettext("New");
 // Translators: used in packages/smarter-dashboard/src/components/BlogPosts/Component.tsx
 gettext("Read the blog");
 // Translators: used in packages/smarter-dashboard/src/components/BudgetAlerts/Component.tsx
@@ -3216,8 +3826,6 @@ gettext("Smarter's authors invented their own object caching system, the @cache_
 gettext("Read about @cache_results()");
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
 gettext("Smarter's authors created their own Django base model, MetaDataWithOwnershipModel, which gives each AI resource its name, description, version, tags and owner.");
-// Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
-gettext("Read its source code");
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
 gettext("Smarter's version numbers and changelogs are generated from its commit messages, by semantic-release.");
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
@@ -4486,8 +5094,6 @@ gettext("Chat app");
 // Translators: used in packages/smarter-llmclient-list/src/components/DetailView/Component.tsx
 gettext("App name");
 // Translators: used in packages/smarter-llmclient-list/src/components/DetailView/Component.tsx
-gettext("Assistant");
-// Translators: used in packages/smarter-llmclient-list/src/components/DetailView/Component.tsx
 gettext("Placeholder");
 // Translators: used in packages/smarter-llmclient-list/src/components/DetailView/Component.tsx
 gettext("File attachments");
@@ -4577,6 +5183,8 @@ gettext("Custom domains");
 gettext("RFC 1034 compliant name derived from the llmclient name, used for subdomain generation.");
 // Translators: used in packages/smarter-llmclient-list/src/components/ListView/Component.tsx
 gettext("Open the prompt workbench of %(name)s");
+// Translators: used in packages/smarter-llmclient-list/src/components/ListView/Component.tsx
+gettext("Workbench");
 // Translators: used in packages/smarter-llmclient-list/src/components/StatusBar/Component.tsx
 gettext("Ready: LLMClient is ready to serve requests");
 // Translators: used in packages/smarter-llmclient-list/src/components/StatusBar/Component.tsx
@@ -5125,8 +5733,6 @@ gettext("%(kind)s %(name)s applied");
 // Translators: used in packages/smarter-manifest-editor/src/App.tsx
 gettext("%(kind)s %(name)s saved");
 // Translators: used in packages/smarter-manifest-editor/src/App.tsx
-gettext("Saved");
-// Translators: used in packages/smarter-manifest-editor/src/App.tsx
 gettext("%(kind)s %(name)s created");
 // Translators: used in packages/smarter-manifest-editor/src/App.tsx
 gettext("Cloned");
@@ -5417,11 +6023,7 @@ gettext("The server's instructions");
 // Translators: used in packages/smarter-onboarding/src/components/Spotlight/Component.tsx
 gettext("Got it");
 // Translators: used in packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
-gettext("Step %(step)s of %(steps)s");
-// Translators: used in packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
 gettext("Skip tour");
-// Translators: used in packages/smarter-onboarding/src/components/Tour/Component.tsx, packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
-gettext("Back");
 // Translators: used in packages/smarter-orchestrator-list/src/App.tsx
 gettext("Your Orchestrators");
 // Translators: used in packages/smarter-orchestrator-list/src/App.tsx
@@ -6551,8 +7153,6 @@ gettext("The open source project, its source code and its community, at smarter.
 gettext("Failed to load the links: %(error)s");
 // Translators: used in packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
 gettext("You can take this tour again at any time from the user menu.");
-// Translators: used in packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
-gettext("Go to step %(step)s");
 // Translators: used in packages/smarter-welcome/src/components/WelcomeDialog/Component.tsx
 gettext("Show at startup");
 // Translators: used in packages/smarter-welcome/src/components/WelcomeDialog/steps.tsx

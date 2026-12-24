@@ -31,10 +31,13 @@ interface ChatHeaderProps {
   toggleMetadata: boolean;
   /** true in sandbox mode. */
   showMetadata: boolean;
+  /** What the page shows beside the name. */
+  headerInfo?: ReactNode;
   onMode: (showMetadata: boolean) => void;
   canDownload: boolean;
   onDownload: () => void;
-  onNewChat: () => void;
+  /** Starts a new chat, or null for a chat that stays in the session that the page chose, which has no button. */
+  onNewChat: (() => void) | null;
   /** The page's own buttons. */
   headerActions: ReactNode;
   /** How far the person is through the LLMClient's Interview, if the session started one. */
@@ -56,6 +59,7 @@ function ChatHeader({
   logoUrl,
   toggleMetadata,
   showMetadata,
+  headerInfo = null,
   onMode,
   canDownload,
   onDownload,
@@ -96,6 +100,14 @@ function ChatHeader({
     headerName = <AppTitle title={title} isReady={isReady} isValid={isValid} isDeployed={isDeployed} />;
   } else {
     headerName = gettext("Configuring workbench...");
+  }
+
+  if (isReady && headerInfo) {
+    headerName = (
+      <>
+        {headerName} <span className="smarter-chat-title-info">{headerInfo}</span>
+      </>
+    );
   }
 
   return (
@@ -161,13 +173,15 @@ function ChatHeader({
               {gettext("Forgotten")}
             </span>
           )}
-          <Button
-            className="smarter-chat-toolbar-button"
-            icon={<NewChatIcon />}
-            onClick={onNewChat}
-            title={gettext("Start a new chat")}
-            aria-label={gettext("Start a new chat")}
-          />
+          {onNewChat && (
+            <Button
+              className="smarter-chat-toolbar-button"
+              icon={<NewChatIcon />}
+              onClick={onNewChat}
+              title={gettext("Start a new chat")}
+              aria-label={gettext("Start a new chat")}
+            />
+          )}
           {headerActions}
         </ConversationHeader.Actions>
       </ConversationHeader>

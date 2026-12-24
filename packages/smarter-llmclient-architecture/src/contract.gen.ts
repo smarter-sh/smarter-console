@@ -57,7 +57,7 @@ export interface LLMClientArchitectureLinks {
 /**
  * A resource in a dependency tree: the resource, and, recursively, every resource that it uses.
  *
- * It is the opposite direction of :class:`smarter.lib.manifest.models.SAMDependency`, which lists the resources
+ * It is the opposite direction of :class:`smarter.apps.core.manifest.models.SAMDependency`, which lists the resources
  * that depend on a resource. An LLMClient's tree has its Provider, its plugins, their Connections, and those
  * Connections' Secrets. See :func:`smarter.apps.backoffice.console.dependency_tree.dependency_tree`.
  *

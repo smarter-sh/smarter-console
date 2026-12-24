@@ -11,7 +11,7 @@ import { answerText, settleChoices, waitingText } from "@/lib/contentChoice";
 import { MetadataRolesEnum, SenderRoleEnum } from "@/lib/enums";
 import { chatMessages2RequestMessages, isMetadataMessage, messageFactory } from "@/lib/messages";
 import { UserChangedError } from "@/lib/userToken";
-import type { ChatConfig, ChatMessage, ContentChoice, ContentChoiceAnswer, ToolDecision } from "@/types";
+import type { Attachment, ChatConfig, ChatMessage, ContentChoice, ContentChoiceAnswer, ToolDecision } from "@/types";
 import type { ChatSession } from "@/components/SmarterChat/useChatSession";
 import type { Configuration } from "@/components/SmarterChat/useConfiguration";
 import { choicesOf, type Thread } from "@/components/SmarterChat/useThread";
@@ -22,11 +22,13 @@ interface PromptOptions {
   startChat: ChatSession["startChat"];
   /** Whether to display the prompt's progress as it runs. */
   streamProgress: boolean;
+  /** Whether the assistant replies with idle banter while a slow prompt runs. */
+  hasBanter: boolean;
   /** Whether the page asks for the configuration's diagnostic parts, which every prompt changes. */
   verbose: boolean;
 }
 
-export function usePrompt({ configuration, thread, startChat, streamProgress, verbose }: PromptOptions) {
+export function usePrompt({ configuration, thread, startChat, streamProgress, hasBanter, verbose }: PromptOptions) {
   const { config, cookies, context, debug, refreshConfig, sessionUser, leaveSession, markStale } = configuration;
   const { messages, choices, showMetadata, isTyping, setMessages, setIsTyping, setConfirmation, setChoices } = thread;
   const { setInterview, setProviderRequest, addError } = thread;
@@ -38,7 +40,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
   // while a prompt runs, its first line of banter after BANTER_DELAY_MS, then a new one every BANTER_INTERVAL_MS,
   // whatever its progress events. runPrompt() removes the bubble when the prompt finishes.
   useEffect(() => {
-    if (!isTyping) return undefined;
+    if (!isTyping || !hasBanter) return undefined;
     let interval: ReturnType<typeof setInterval> | undefined;
     const delay = setTimeout(() => {
       setBanter(idleBanter());
@@ -48,7 +50,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
       clearTimeout(delay);
       clearInterval(interval);
     };
-  }, [isTyping]);
+  }, [isTyping, hasBanter]);
 
   /**
    * The page's user has changed: leaves the last user's chat, and starts, or restores, this one's. A message that the
@@ -78,6 +80,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
    * @param options.decision The user's answer to the tool call that the last prompt paused for.
    * @param options.answer The user's answer to the question that the last prompt ended with, which their message says too.
    * @param options.text The new message, which is sent again in their own chat if the page's user has changed.
+   * @param options.attachments The files that the message is sent with.
    * @param options.chatConfig The chat's configuration, if it has only just loaded.
    */
   async function runPrompt(
@@ -86,8 +89,15 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
       decision,
       answer,
       text,
+      attachments = [],
       chatConfig = config,
-    }: { decision?: ToolDecision; answer?: ContentChoiceAnswer; text?: string; chatConfig?: ChatConfig | null },
+    }: {
+      decision?: ToolDecision;
+      answer?: ContentChoiceAnswer;
+      text?: string;
+      attachments?: Attachment[];
+      chatConfig?: ChatConfig | null;
+    },
   ) {
     if (!chatConfig) return;
     setMessages(newThread);
@@ -115,6 +125,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
         decision,
         user,
         answer,
+        attachments.map(({ token }) => token),
       );
       const responseMessages = result.messages.map((message) => {
         const chatMessage = messageFactory(message.content, message.role, message);
@@ -156,15 +167,15 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ve
   /**
    * Adds the user's new message to the thread, and sends it to the prompt api. A tool call that waits is declined. If a text
    * question waits, e.g. a step of the LLMClient's Interview, the message is its answer, and any other question is
-   * skipped.
+   * skipped. The message may come with files.
    */
-  async function sendMessage(text: string) {
-    const newThread = [...messages, messageFactory(text, SenderRoleEnum.USER)];
+  async function sendMessage(text: string, attachments: Attachment[] = []) {
+    const newThread = [...messages, { ...messageFactory(text, SenderRoleEnum.USER), attachments }];
     const textChoice = waitingText(choices);
     const answer = textChoice
       ? { smarter_message_id: textChoice.smarter_message_id, picks: [], other: text }
       : undefined;
-    await runPrompt(newThread, { text, answer });
+    await runPrompt(newThread, { text, answer, attachments });
   }
 
   /** Answers the tool call that the last prompt paused for, which continues that prompt. */

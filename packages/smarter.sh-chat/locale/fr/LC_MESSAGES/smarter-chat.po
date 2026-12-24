@@ -264,6 +264,22 @@ msgstr "Je n'aime pas ceci"
 msgid "Your feedback wasn't saved. Please try again."
 msgstr "Votre avis n'a pas été enregistré. Veuillez réessayer."
 
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Uploading…"
+msgstr "Envoi en cours…"
+
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Reading…"
+msgstr "Lecture en cours…"
+
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Attached files"
+msgstr "Fichiers joints"
+
+#: src/components/SmarterChat/AttachmentChips.tsx
+msgid "Remove %(name)s"
+msgstr "Retirer %(name)s"
+
 #: src/components/SmarterChat/ChatHeader.tsx
 msgid "Delete what this assistant has learned about what you like? Your conversations stay, and it starts learning again from your next like or dislike."
 msgstr "Effacer ce que cet assistant a appris de vos goûts ? Vos conversations sont conservées, et il recommence à apprendre dès votre prochain « j'aime » ou « je n'aime pas »."
@@ -335,6 +351,77 @@ msgstr "Démarrer un nouveau chat"
 msgid "You"
 msgstr "Vous"
 
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Running"
+msgstr "En cours"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Failed"
+msgstr "Échec"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Done"
+msgstr "Terminé"
+
+#. Translators: what went into a step of the assistant's, e.g. a tool's arguments. Very short.
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "IN"
+msgstr "ENTRÉE"
+
+#. Translators: what came out of a step of the assistant's, a tool's result. Very short.
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "OUT"
+msgstr "SORTIE"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Thought for %(seconds)ss"
+msgstr "Réflexion de %(seconds)s s"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Show less"
+msgstr "Afficher moins"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Show more"
+msgstr "Afficher plus"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Thinking…"
+msgstr "Réflexion…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Considering…"
+msgstr "Examen…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Sketching…"
+msgstr "Esquisse…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Weighing…"
+msgstr "Mise en balance…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Composing…"
+msgstr "Rédaction…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Assembling…"
+msgstr "Assemblage…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Polishing…"
+msgstr "Peaufinage…"
+
+#: src/components/SmarterChat/ChatTranscript.tsx
+msgid "Working…"
+msgstr "En cours…"
+
+#. Translators: what the person's message says when they send files without writing anything.
+#: src/components/SmarterChat/Component.tsx
+msgid "Please look at what I attached."
+msgstr "Veuillez regarder ce que j’ai joint."
+
 #: src/components/SmarterChat/Component.tsx
 msgid "Assistant"
 msgstr "Assistant"
@@ -369,6 +456,18 @@ msgstr "Arrêter l'enregistrement"
 msgid "Writing down what you said"
 msgstr "Transcription de ce que vous avez dit"
 
+#: src/components/SmarterChat/useAttachments.ts
+msgid "The file could not be uploaded."
+msgstr "Le fichier n’a pas pu être envoyé."
+
+#: src/components/SmarterChat/useAttachments.ts
+msgid "The file can't be read."
+msgstr "Le fichier ne peut pas être lu."
+
+#: src/components/SmarterChat/useAttachments.ts
+msgid "The file took too long to read."
+msgstr "La lecture du fichier a pris trop de temps."
+
 #: src/components/SmarterChat/useChatElement.ts
 msgid "Message"
 msgstr "Message"
@@ -394,16 +493,24 @@ msgid "Cancel the request"
 msgstr "Annuler la demande"
 
 #: src/components/ToolConfirmation/Component.tsx
-msgid "Tool call confirmation"
-msgstr "Confirmation de l'appel de l'outil"
+msgid "Allow %(server)s to do this: %(tool)s?"
+msgstr "Autoriser %(server)s à faire ceci : %(tool)s ?"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Allow %(tool)s of the %(server)s MCP server to run?"
 msgstr "Autoriser l'exécution de %(tool)s du serveur MCP %(server)s ?"
 
 #: src/components/ToolConfirmation/Component.tsx
+msgid "Tool call confirmation"
+msgstr "Confirmation de l'appel de l'outil"
+
+#: src/components/ToolConfirmation/Component.tsx
 msgid "Allow"
 msgstr "Autoriser"
+
+#: src/components/ToolConfirmation/Component.tsx
+msgid "Always allow"
+msgstr "Toujours autoriser"
 
 #: src/components/ToolConfirmation/Component.tsx
 msgid "Deny"

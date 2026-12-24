@@ -15,6 +15,9 @@ export type { Contract };
 /** A message in the format of the OpenAI chat completion api, as the backend stores and returns them. */
 export type ApiMessage = Contract.PromptChatApiMessage;
 
+/** A file that the person attached to a message. */
+export type Attachment = Contract.PromptChatApiAttachment;
+
 /** A message in the chat thread. */
 export interface ChatMessage {
   /** The message's text, as html, for display. */
@@ -24,15 +27,21 @@ export interface ChatMessage {
   direction: MessageDirection;
   sender: SenderRole | string;
   sentTime: string;
+  /** When the message was added to the conversation, in ISO 8601, if that is known: see lib/transcript.ts. */
+  sentAt?: string;
   /** false for messages that are part of the thread, but not displayed, e.g. the backend's in production mode. */
   display: boolean;
   /** The api's original message, whose other fields (e.g. tool_calls) are sent back to the api. */
   originalMessage?: ApiMessage;
+  /** The files that the person has just sent the message with. A restored message's are in its originalMessage. */
+  attachments?: Attachment[];
   /**
    * true for a message that is displayed only in sandbox mode, as the backend's own messages are,
    * although its sender isn't the backend, e.g. an assistant's tool calls.
    */
   metadata?: boolean;
+  /** true for a message that introduces a new session: the welcome, and the example prompts. */
+  isWelcome?: boolean;
 }
 
 /** The LLMClient, in the configuration. */
@@ -171,6 +180,14 @@ export interface SmarterChatProps {
    * system, tool and meta data messages), and start in sandbox mode.
    */
   toggleMetadata?: boolean;
+  /**
+   * How the conversation looks: chat bubbles, or a thread, for an assistant that works with tools. A thread is one column
+   * with the time of each message, and lists each of the assistant's steps, i.e. its tool calls, which open to show what
+   * went in and what came out. It takes the page's colors.
+   */
+  layout?: "bubbles" | "thread";
+  /** What the page shows beside the chat's name, e.g. the model that answers. */
+  headerInfo?: ReactNode;
   /** The name of Django's CSRF cookie. */
   csrfCookieName?: string;
   /** Django's CSRF token, when the page cannot read the CSRF cookie. */
@@ -183,6 +200,12 @@ export interface SmarterChatProps {
   /** The name of the cookie in which Smarter Chat saves the chat session's key. */
   sessionCookieName?: string;
   sessionCookieExpiration?: number;
+  /**
+   * The key of the chat session to show, for a page that keeps its own list of conversations, e.g. one for each
+   * project. The chat stays in that session: it neither reads nor saves the session's cookie, and it has no "Start a new
+   * chat" button. To show another session, remount the chat, e.g. with key={sessionKey}.
+   */
+  sessionKey?: string | null;
   /**
    * The path of the session and debug cookies. By default, the page's path, so that each page has its own chat
    * session. "/" keeps one chat session as the visitor moves from page to page of a website.
@@ -200,6 +223,11 @@ export interface SmarterChatProps {
    */
   streamProgress?: boolean;
   /**
+   * While a prompt takes more than a few seconds, reply with a bubble of silly banter, e.g. "Hang on while I
+   * flabberjabber the doohickey…", until the answer arrives. True by default. The typing indicator shows either way.
+   */
+  banter?: boolean;
+  /**
    * The language of the chat's own text, e.g. its buttons' labels, as a language tag: "en", "es" or "fr", or a
    * regional variant of one, e.g. "es-MX", which gets its generic language. By default, the page's (the lang
    * attribute of its <html> element), or else the browser's. Other languages get English.
@@ -215,6 +243,8 @@ export interface SmarterChatProps {
   reloadKey?: number | string;
   /** Buttons that the page adds to the chat's header, after its own. See HeaderButton. */
   headerActions?: ReactNode;
+  /** What the page says above the message box, e.g. a hint for a new user. */
+  messageNotice?: ReactNode;
   /** Called with the configuration each time it loads: at the start of a chat, and with verbose, after each prompt. */
   onConfig?: (config: ChatConfig) => void;
   /** Called when the user starts a new chat, whose session has a new key. */

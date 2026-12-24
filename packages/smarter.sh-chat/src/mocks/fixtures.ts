@@ -13,6 +13,7 @@ export const API_URL = "http://localhost:9357/workbench/llm-clients/rMTAwMDAwMQx
 export const CONFIG_URL = `${API_URL}config/`;
 export const PROMPT_URL = "http://localhost:9357/api/v1/llm-clients/rMTAwMDAwMQx/prompt/";
 export const FEEDBACK_URL = `${API_URL}feedback/`;
+export const ATTACHMENTS_URL = `${API_URL}attachments/`;
 export const TRANSCRIPTION_URL = `${API_URL}transcription/`;
 export const SESSION_KEY = "e019a5c1cb2c1cb87992d2d03bccaf44c9d98406b46de5516a4fa03650038ac8";
 

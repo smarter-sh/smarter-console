@@ -1,0 +1,1036 @@
+/*
+A project's page looks like VS Code, in its dark theme: a title bar, an activity bar, and rounded panels with gaps between
+them, which resize the panels when they are dragged, and a status bar. Each panel scrolls by itself. On a narrow screen the
+panels are stacked, the chat first, and the page scrolls.
+*/
+
+.smarter-app-builder[data-bs-theme="dark"] {
+  --bs-body-bg: #191a1b;
+  --bs-body-color: #cccccc;
+  --smarter-app-builder-backdrop: #121314;
+  --smarter-app-builder-line: #2a2b2c;
+  --smarter-app-builder-hover: #242526;
+  --smarter-app-builder-selected: #2c2d2e;
+  --smarter-app-builder-muted: #9d9d9d;
+  --smarter-app-builder-new: #73c991;
+  --smarter-app-builder-modified: #e2c08d;
+  --smarter-app-builder-deleted: #f48771;
+  --smarter-app-builder-accent: #3994bc;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--bs-body-color);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color-scheme: dark;
+  background-color: var(--smarter-app-builder-backdrop);
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.smarter-app-builder button:focus-visible {
+  outline: 1px solid var(--smarter-app-builder-accent);
+  outline-offset: -1px;
+}
+
+.smarter-app-builder-empty {
+  color: var(--smarter-app-builder-muted);
+}
+
+.smarter-app-builder-markdown a {
+  color: #4daafc;
+}
+
+/* ------------------------- the title bar ------------------------- */
+
+.smarter-app-builder-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+}
+
+/* the app's name, in the box in which VS Code shows the workspace's. */
+.smarter-app-builder-bar h1 {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.smarter-app-builder-bar h1 span {
+  display: inline-block;
+  width: min(100%, 480px);
+  padding: 4px 12px;
+  overflow: hidden;
+  color: var(--bs-body-color);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  background-color: var(--bs-body-bg);
+  border: 1px solid #3a3b3c;
+  border-radius: 6px;
+}
+
+.smarter-app-builder-bar [role="toolbar"],
+.smarter-app-builder-commands {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* a line between two groups of commands. */
+.smarter-app-builder-commands + .smarter-app-builder-commands::before {
+  content: "";
+  align-self: stretch;
+  margin: 4px;
+  border-left: 1px solid #5a5b5c;
+}
+
+.smarter-app-builder-bar > button,
+.smarter-app-builder-bar [role="toolbar"] button {
+  padding: 4px 10px;
+  color: #ffffff;
+  font-size: 13px;
+  white-space: nowrap;
+  background-color: #313233;
+  border: 1px solid #4b4c4d;
+  border-radius: 6px;
+}
+
+.smarter-app-builder-bar button i {
+  margin-right: 4px;
+  color: inherit;
+  font-size: 12px;
+}
+
+.smarter-app-builder-bar > button:hover,
+.smarter-app-builder-bar [role="toolbar"] button:hover {
+  background-color: #454647;
+}
+
+/* a deletion is red, but only once the pointer is on it, so that Apply is the one that stands out. */
+.smarter-app-builder-bar [role="toolbar"] button.smarter-app-builder-command-delete {
+  color: #ff9b94;
+}
+
+.smarter-app-builder-bar [role="toolbar"] button.smarter-app-builder-command-delete:hover {
+  color: #ffffff;
+  background-color: #b62324;
+  border-color: #da3633;
+}
+
+/* the command that the whole page leads to. */
+.smarter-app-builder-bar [role="toolbar"] button.smarter-app-builder-command-apply {
+  padding: 4px 16px;
+  font-weight: 600;
+  background-color: #0e7a3b;
+  border-color: #2ea05f;
+}
+
+.smarter-app-builder-bar [role="toolbar"] button.smarter-app-builder-command-apply:hover {
+  background-color: #12914a;
+}
+
+/* the invitation to connect a folder, in blue, so that it isn't taken for Apply, which is green. */
+.smarter-app-builder-bar [role="toolbar"] button.smarter-app-builder-command-connect {
+  padding: 4px 14px;
+  font-weight: 600;
+  background-color: #0b62b8;
+  border-color: #3794ff;
+}
+
+.smarter-app-builder-bar [role="toolbar"] button.smarter-app-builder-command-connect:hover {
+  background-color: #0d74d9;
+}
+
+/* how many of the app's parts wait to be applied. */
+.smarter-app-builder-count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  color: #0b5c2d;
+  font-size: 11px;
+  text-align: center;
+  background-color: #ffffff;
+  border-radius: 9px;
+}
+
+.smarter-app-builder-apply {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 6px;
+}
+
+.smarter-app-builder-apply li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.smarter-app-builder-apply li + li {
+  border-top: 1px solid var(--smarter-app-builder-line);
+}
+
+.smarter-app-builder-apply small,
+.smarter-app-builder-apply a {
+  display: block;
+}
+
+.smarter-app-builder-apply a {
+  color: #4daafc;
+}
+
+.smarter-app-builder-apply em {
+  flex: none;
+  color: var(--smarter-app-builder-muted);
+  font-style: normal;
+}
+
+.smarter-app-builder-apply em.smarter-app-builder-apply-applied {
+  color: var(--smarter-app-builder-new);
+}
+
+.smarter-app-builder-apply em.smarter-app-builder-apply-failed {
+  color: var(--smarter-app-builder-deleted);
+}
+
+/* ------------------------- the windows ------------------------- */
+
+.smarter-app-builder-panes {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  padding-right: 6px;
+}
+
+.smarter-app-builder-panel {
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* the documents' width is a share of the panes', of which the activity bar is a part. */
+.smarter-app-builder-workspace {
+  flex: 0 0 calc(var(--smarter-app-builder-documents, 62%) - 44px);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.smarter-app-builder-chat {
+  flex: 1 1 0;
+}
+
+/* the gap between two windows, which shows a line while it is dragged, or has the focus. */
+.smarter-app-builder-separator {
+  flex: 0 0 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.smarter-app-builder-separator:hover,
+.smarter-app-builder-separator:focus-visible {
+  background: linear-gradient(var(--smarter-app-builder-accent), var(--smarter-app-builder-accent)) center / 2px 100%
+    no-repeat;
+  outline: none;
+}
+
+/* ------------------------- the activity bar ------------------------- */
+
+.smarter-app-builder-activities {
+  flex: 0 0 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.smarter-app-builder-activities button {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: #868686;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.smarter-app-builder-activities button i {
+  color: inherit;
+  font-size: 20px;
+}
+
+.smarter-app-builder-activities button:hover,
+.smarter-app-builder-activities button[aria-pressed="true"] {
+  color: #ffffff;
+}
+
+.smarter-app-builder-activities button[aria-pressed="true"] {
+  background-color: var(--smarter-app-builder-selected);
+}
+
+.smarter-app-builder-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 15px;
+  padding: 0 4px;
+  color: #ffffff;
+  font-size: 9px;
+  line-height: 15px;
+  background-color: #297aa0;
+  border-radius: 8px;
+}
+
+/* ------------------------- the side bar ------------------------- */
+
+.smarter-app-builder-side {
+  flex: 0 0 var(--smarter-app-builder-side-width, 30%);
+  display: flex;
+  flex-direction: column;
+}
+
+.smarter-app-builder-side > h2 {
+  margin: 0;
+  padding: 10px 14px 6px;
+  color: var(--bs-body-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.smarter-app-builder-side-view {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0 4px 8px;
+  overflow: auto;
+}
+
+.smarter-app-builder-side-view:focus-visible,
+.smarter-app-builder-document:focus-visible {
+  outline: none;
+}
+
+.smarter-app-builder-side-text {
+  padding: 6px 10px;
+}
+
+.smarter-app-builder-side-text h2 {
+  color: var(--bs-body-color);
+  font-size: 13px !important;
+}
+
+.smarter-app-builder-side-text ul {
+  padding-left: 18px;
+}
+
+.smarter-app-builder-side-text input {
+  color: var(--bs-body-color);
+  background-color: var(--smarter-app-builder-backdrop);
+  border-color: #3a3b3c;
+}
+
+/* ------------------------- the file tree ------------------------- */
+
+.smarter-app-builder-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-app-builder-tree ul ul {
+  padding-left: 8px;
+}
+
+/* the line down a folder's contents. */
+.smarter-app-builder-tree ul ul ul {
+  margin-left: 7px;
+  padding-left: 1px;
+  border-left: 1px solid transparent;
+}
+
+.smarter-app-builder-tree:hover ul ul ul {
+  border-left-color: #3a3b3c;
+}
+
+.smarter-app-builder-tree > .smarter-app-builder-empty {
+  padding: 4px 12px;
+}
+
+.smarter-app-builder-tree button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 22px;
+  padding: 0 10px 0 6px;
+  color: var(--bs-body-color);
+  font-size: 13px;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+.smarter-app-builder-tree button:hover {
+  background-color: var(--smarter-app-builder-hover);
+}
+
+.smarter-app-builder-tree button[aria-current] {
+  background-color: var(--smarter-app-builder-selected);
+}
+
+.smarter-app-builder-tree button i {
+  flex: none;
+  width: 14px;
+  color: #c5c5c5;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.smarter-app-builder-tree button .smarter-app-builder-folder-icon {
+  font-size: 14px;
+}
+
+.smarter-app-builder .smarter-app-builder-file-icon {
+  color: #519aba;
+  font-size: 14px;
+}
+
+/* a file has no chevron, so its icon is below its folder's siblings' icons. */
+.smarter-app-builder-tree button > .smarter-app-builder-file-icon {
+  margin-left: 20px;
+}
+
+.smarter-app-builder-tree button[data-change="new"],
+.smarter-app-builder-tree button[data-change="new"] .smarter-app-builder-folder-icon {
+  color: var(--smarter-app-builder-new);
+}
+
+.smarter-app-builder-tree button[data-change="modified"],
+.smarter-app-builder-tree button[data-change="modified"] .smarter-app-builder-folder-icon {
+  color: var(--smarter-app-builder-modified);
+}
+
+.smarter-app-builder-tree button[data-change="deleted"],
+.smarter-app-builder-tree button[data-change="deleted"] .smarter-app-builder-folder-icon {
+  color: var(--smarter-app-builder-deleted);
+}
+
+.smarter-app-builder-tree button[data-change="deleted"]:disabled .smarter-app-builder-file-name {
+  text-decoration: line-through;
+}
+
+.smarter-app-builder-file-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.smarter-app-builder-file-mark {
+  font-size: 12px;
+}
+
+.smarter-app-builder-change-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background-color: currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+/* ------------------------- the editor ------------------------- */
+
+.smarter-app-builder-editor {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--smarter-app-builder-backdrop);
+}
+
+.smarter-app-builder-tabs {
+  flex: none;
+  display: flex;
+  overflow-x: auto;
+  background-color: var(--bs-body-bg);
+  border-bottom: 1px solid var(--smarter-app-builder-line);
+}
+
+.smarter-app-builder-tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--smarter-app-builder-line);
+}
+
+.smarter-app-builder-tab[data-selected="true"] {
+  background-color: var(--smarter-app-builder-backdrop);
+  box-shadow: inset 0 1px 0 var(--smarter-app-builder-accent);
+}
+
+.smarter-app-builder-tab button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  color: var(--smarter-app-builder-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+.smarter-app-builder-tab button:hover,
+.smarter-app-builder-tab button[aria-selected="true"] {
+  color: #ffffff;
+}
+
+.smarter-app-builder-tab .smarter-app-builder-tab-close {
+  padding: 0 10px 0 2px;
+}
+
+.smarter-app-builder-tab-close i {
+  color: inherit;
+  font-size: 10px;
+}
+
+.smarter-app-builder-breadcrumbs {
+  flex: none;
+  margin: 0;
+  padding: 4px 14px;
+  overflow: hidden;
+  color: var(--smarter-app-builder-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.smarter-app-builder-document {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 8px 20px 20px;
+  overflow: auto;
+}
+
+.smarter-app-builder-document .smarter-app-builder-code {
+  max-height: none;
+  margin: 0 -20px;
+  background-color: transparent;
+  border: 0;
+}
+
+/* no file is open: the mark, and what can be opened. */
+.smarter-app-builder-welcome {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.smarter-app-builder-welcome > i {
+  color: #1f2021;
+  font-size: 220px;
+  line-height: 1;
+}
+
+.smarter-app-builder-welcome ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-app-builder-welcome button {
+  padding: 5px 0;
+  color: var(--bs-body-color);
+  font-size: 13px;
+  background: none;
+  border: 0;
+}
+
+.smarter-app-builder-welcome button:hover {
+  color: #ffffff;
+}
+
+.smarter-app-builder-welcome button i {
+  margin-right: 8px;
+  color: var(--smarter-app-builder-muted);
+}
+
+/* ------------------------- a markdown page ------------------------- */
+
+.smarter-app-builder-markdown {
+  max-width: 860px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.smarter-app-builder-markdown :is(h1, h2, h3, h4, strong) {
+  color: #ffffff;
+}
+
+.smarter-app-builder-markdown h1 {
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  font-size: 24px;
+  border-bottom: 1px solid var(--smarter-app-builder-line);
+}
+
+.smarter-app-builder-markdown h2 {
+  margin: 24px 0 8px;
+  font-size: 19px;
+}
+
+.smarter-app-builder-markdown h3 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+}
+
+.smarter-app-builder-markdown table {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.smarter-app-builder-markdown :is(th, td) {
+  padding: 6px 10px;
+  border: 1px solid #3a3b3c;
+}
+
+/* ------------------------- the status bar ------------------------- */
+
+.smarter-app-builder-status {
+  display: flex;
+  gap: 16px;
+  padding: 4px 14px;
+  overflow: hidden;
+  color: #a8a8a8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.smarter-app-builder-status i {
+  color: inherit;
+  font-size: 12px;
+}
+
+/* ------------------------- a narrow screen ------------------------- */
+
+/* ------------------------- the guide to git and GitHub ------------------------- */
+
+.smarter-app-builder-guide {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 0.5rem 3rem;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.smarter-app-builder-guide h2 {
+  margin: 0 0 1rem;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.smarter-app-builder-guide h3 {
+  margin: 0 0 0.25rem;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.smarter-app-builder-guide a {
+  color: #4daafc;
+}
+
+.smarter-app-builder-guide a i {
+  color: inherit;
+  font-size: 0.8em;
+}
+
+.smarter-app-builder-guide .smarter-app-builder-guide-video {
+  display: inline-block;
+  margin: 0.5rem 0;
+  padding: 0.6rem 1.1rem;
+  color: #ffffff;
+  font-weight: 500;
+  background-color: #c93a1a;
+  border-radius: 8px;
+}
+
+/* the steps, each with its number in a circle. */
+.smarter-app-builder-guide ol {
+  counter-reset: step;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-app-builder-guide li {
+  position: relative;
+  margin: 0 0 1rem;
+  padding: 1.1rem 1.25rem 1.1rem 4rem;
+  background-color: #1f2021;
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 10px;
+}
+
+.smarter-app-builder-guide li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  top: 1.05rem;
+  left: 1.1rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1.9rem;
+  text-align: center;
+  background-color: #c93a1a;
+  border-radius: 50%;
+}
+
+.smarter-app-builder-guide li p {
+  margin: 0 0 0.35rem;
+}
+
+@media (max-width: 991.98px) {
+  .smarter-app-builder[data-bs-theme="dark"] {
+    height: auto;
+  }
+
+  .smarter-app-builder-bar,
+  .smarter-app-builder-status {
+    flex-wrap: wrap;
+  }
+
+  .smarter-app-builder-panes {
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 6px;
+  }
+
+  .smarter-app-builder-chat {
+    order: -1;
+    flex: none;
+    height: 75vh;
+  }
+
+  .smarter-app-builder-activities {
+    flex: none;
+    flex-direction: row;
+  }
+
+  .smarter-app-builder-separator {
+    display: none;
+  }
+
+  .smarter-app-builder-workspace {
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .smarter-app-builder-side,
+  .smarter-app-builder-editor {
+    flex: none;
+    min-height: 40vh;
+  }
+}
+
+/* the hint above the message box, for a new user. */
+.smarter-app-builder-hint {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 0 1rem 0.75rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+  background-color: rgb(0 122 204 / 15%);
+  border: 1px solid rgb(0 122 204 / 45%);
+  border-radius: 8px;
+}
+
+.smarter-app-builder-hint ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-app-builder-hint li + li {
+  margin-top: 0.4rem;
+}
+
+.smarter-app-builder-hint .btn-close {
+  flex: none;
+  font-size: 0.6rem;
+}
+
+/* a command to run in a terminal, with its copy button. */
+.smarter-app-builder-shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 12px;
+  padding: 8px 12px;
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 6px;
+}
+
+.smarter-app-builder-shell code {
+  overflow-wrap: anywhere;
+}
+
+.smarter-app-builder-guide .smarter-app-builder-shell {
+  align-items: flex-start;
+  background-color: #0f1010;
+}
+
+.smarter-app-builder-guide .smarter-app-builder-shell code {
+  color: #d7e9ff;
+}
+
+.smarter-app-builder-guide .smarter-app-builder-about code {
+  color: #d7e9ff;
+  white-space: nowrap;
+  background: none;
+}
+
+/* what the person sees when a step worked. */
+.smarter-app-builder-expected {
+  display: flex;
+  gap: 0.5rem;
+  color: #9fdcb5;
+}
+
+.smarter-app-builder-expected i {
+  color: inherit;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+.smarter-app-builder-guide li > .btn {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.smarter-app-builder-guide details {
+  margin: 0.75rem 0;
+}
+
+.smarter-app-builder-guide summary {
+  margin-bottom: 0.5rem;
+  color: #4daafc;
+  cursor: pointer;
+}
+
+/* the choice of the person's operating system. */
+.smarter-app-builder-systems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 1.25rem 0;
+}
+
+.smarter-app-builder-systems button {
+  padding: 6px 16px;
+  color: #ffffff;
+  background-color: #313233;
+  border: 1px solid #4b4c4d;
+  border-radius: 6px;
+}
+
+.smarter-app-builder-systems button[aria-pressed="true"] {
+  background-color: #0b62b8;
+  border-color: #3794ff;
+}
+
+.smarter-app-builder-systems button i {
+  color: inherit;
+}
+
+.smarter-app-builder-systems a {
+  margin-left: 8px;
+  font-size: 13px;
+}
+
+/* what the smarter command is. Its lists are plain ones, not the numbered steps. */
+.smarter-app-builder-about {
+  margin: 0 0 2rem;
+  padding: 1.25rem 1.5rem;
+  background-color: #1f2021;
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 10px;
+}
+
+.smarter-app-builder-about h3 {
+  margin-bottom: 0.75rem;
+}
+
+.smarter-app-builder-about h4 {
+  margin: 1.25rem 0 0.4rem;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.smarter-app-builder-about ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.smarter-app-builder-guide .smarter-app-builder-about li {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.smarter-app-builder-guide .smarter-app-builder-about li::before {
+  content: none;
+}
+
+.smarter-app-builder-about p:last-child {
+  margin: 1rem 0 0;
+}
+
+/* the folder, the command and Smarter, and what goes between them. */
+.smarter-app-builder-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+  justify-content: space-between;
+  margin: 1.25rem 0;
+}
+
+.smarter-app-builder-route span {
+  flex: 1 1 9rem;
+  padding: 12px;
+  text-align: center;
+  background-color: #0f1010;
+  border: 1px solid #3a5f86;
+  border-radius: 8px;
+}
+
+.smarter-app-builder-route span i {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 22px;
+}
+
+.smarter-app-builder-route i {
+  align-self: center;
+  color: #4daafc;
+}
+
+.smarter-app-builder-route b {
+  display: block;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.smarter-app-builder-route small {
+  color: var(--smarter-app-builder-muted);
+}
+
+.smarter-app-builder-problems dt {
+  margin-top: 1rem;
+  color: #ffffff;
+}
+
+.smarter-app-builder-problems dd {
+  margin: 0.25rem 0 0;
+}
+
+/* what git printed, and the files that a commit saves. */
+.smarter-app-builder-output,
+.smarter-app-builder-changes {
+  max-height: 240px;
+  margin: 0 0 1rem;
+  padding: 8px 12px;
+  overflow: auto;
+  font-size: 12px;
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 6px;
+}
+
+.smarter-app-builder-output {
+  white-space: pre-wrap;
+}
+
+.smarter-app-builder-changes {
+  list-style: none;
+}
+
+/* the model that answers, beside the chat's title: a button that says how to change it. */
+.smarter-app-builder-model {
+  padding: 1px 8px;
+  color: #c5c6c7;
+  font-size: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.smarter-app-builder-model:hover,
+.smarter-app-builder-model:focus-visible {
+  color: #ffffff;
+  background-color: #313233;
+  border-color: #4b4c4d;
+}
+
+.smarter-app-builder-model i {
+  color: inherit;
+  font-size: 0.9em;
+}
+
+.smarter-app-builder-shell code {
+  white-space: pre-wrap;
+}
+
+/* its dialog, which is in the document's body, outside the page's own colors. */
+.smarter-app-builder-model-dialog {
+  --smarter-app-builder-line: #2a2b2c;
+
+  color: var(--bs-body-color);
+}
+
+.smarter-app-builder-model-dialog .smarter-app-builder-output,
+.smarter-app-builder-model-dialog .smarter-app-builder-shell {
+  background-color: #0f1010;
+}
+
+.smarter-app-builder-model-dialog .smarter-app-builder-output,
+.smarter-app-builder-model-dialog .smarter-app-builder-shell code {
+  padding: 8px 12px;
+  color: #d7e9ff;
+  font-size: 13px;
+  background-color: #0f1010;
+  box-shadow: none;
+}

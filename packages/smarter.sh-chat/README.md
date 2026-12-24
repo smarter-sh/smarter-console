@@ -388,24 +388,27 @@ prefer setting it there, so that it applies everywhere the LLMClient is embedded
 
 Only `apiUrl` is required.
 
-| Prop                      | Type             | Default         | Description                                                                                                                                                          |
-| ------------------------- | ---------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apiUrl`                  | `string`         | (required)      | The LLMClient's api url. The chat appends `config/` to it for its configuration.                                                                                     |
-| `getUserToken`            | `function`       | `null`          | Returns your signed-in user's token, or `null`. See [Signed-in Users](https://docs.smarter.sh/smarter-framework/smarter-chat/embedding.html#signed-in-users).        |
-| `profileConsent`          | `boolean`        | `false`         | Whether the person agreed to let the LLMClient learn what they like. See [Profiles](https://docs.smarter.sh/smarter-framework/smarter-chat/embedding.html#profiles). |
-| `apiKey`                  | `string \| null` | `null`          | A Smarter api key, sent as `Authorization: Token <apiKey>`, for LLMClients that require authentication.                                                              |
-| `streamProgress`          | `boolean`        | `true`          | Display a running prompt's progress, which the prompt api streams as Server-Sent Events.                                                                             |
-| `debugMode`               | `boolean`        | `false`         | Log to the browser console.                                                                                                                                          |
-| `cookieDomain`            | `string`         | `""`            | The domain whose cookies the chat reads. Empty means the page's own domain.                                                                                          |
-| `sessionCookieName`       | `string`         | `"session_key"` | The cookie in which the chat saves its session's key, for the page's path.                                                                                           |
-| `sessionCookieExpiration` | `number`         | one day         | The session cookie's lifetime, in milliseconds.                                                                                                                      |
-| `csrfCookieName`          | `string`         | `"csrftoken"`   | The name of Django's CSRF cookie, whose value is sent as the `X-CSRFToken` header.                                                                                   |
-| `csrftoken`               | `string \| null` | `null`          | The CSRF token, when the page cannot read the CSRF cookie.                                                                                                           |
-| `debugCookieName`         | `string`         | `"debug"`       | The cookie in which the chat saves the LLMClient's debug mode.                                                                                                       |
-| `debugCookieExpiration`   | `number`         | one day         | The debug cookie's lifetime, in milliseconds.                                                                                                                        |
-| `smarterRequestId`        | `string`         | `""`            | A unique id of the page request, sent as the `X-Smarter-RequestId` header, for tracing.                                                                              |
-| `language`                | `string \| null` | `null`          | The language of the chat's own text: `en`, `es`, `fr` or `pt-br`, or a regional variant, e.g. `es-MX`. By default, the page's `<html lang>`, or else the browser's.  |
-| `toggleMetadata`          | `boolean`        | `false`         | Show the Sandbox / Production mode switch, and start in sandbox mode, in which the thread also shows Smarter's system, tool and meta data messages.                  |
+| Prop                      | Type                    | Default         | Description                                                                                                                                                          |
+| ------------------------- | ----------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiUrl`                  | `string`                | (required)      | The LLMClient's api url. The chat appends `config/` to it for its configuration.                                                                                     |
+| `getUserToken`            | `function`              | `null`          | Returns your signed-in user's token, or `null`. See [Signed-in Users](https://docs.smarter.sh/smarter-framework/smarter-chat/embedding.html#signed-in-users).        |
+| `profileConsent`          | `boolean`               | `false`         | Whether the person agreed to let the LLMClient learn what they like. See [Profiles](https://docs.smarter.sh/smarter-framework/smarter-chat/embedding.html#profiles). |
+| `apiKey`                  | `string \| null`        | `null`          | A Smarter api key, sent as `Authorization: Token <apiKey>`, for LLMClients that require authentication.                                                              |
+| `streamProgress`          | `boolean`               | `true`          | Display a running prompt's progress, which the prompt api streams as Server-Sent Events.                                                                             |
+| `banter`                  | `boolean`               | `true`          | While a slow prompt runs, reply with a bubble of silly banter until the answer arrives. Turn it off for a serious setting.                                           |
+| `layout`                  | `"bubbles" \| "thread"` | `"bubbles"`     | How the conversation looks: chat bubbles, or one column with each message's time and each tool call's input and output.                                              |
+| `headerInfo`              | `ReactNode`             | none            | What the page shows beside the chat's name, e.g. the model that answers.                                                                                             |
+| `debugMode`               | `boolean`               | `false`         | Log to the browser console.                                                                                                                                          |
+| `cookieDomain`            | `string`                | `""`            | The domain whose cookies the chat reads. Empty means the page's own domain.                                                                                          |
+| `sessionCookieName`       | `string`                | `"session_key"` | The cookie in which the chat saves its session's key, for the page's path.                                                                                           |
+| `sessionCookieExpiration` | `number`                | one day         | The session cookie's lifetime, in milliseconds.                                                                                                                      |
+| `csrfCookieName`          | `string`                | `"csrftoken"`   | The name of Django's CSRF cookie, whose value is sent as the `X-CSRFToken` header.                                                                                   |
+| `csrftoken`               | `string \| null`        | `null`          | The CSRF token, when the page cannot read the CSRF cookie.                                                                                                           |
+| `debugCookieName`         | `string`                | `"debug"`       | The cookie in which the chat saves the LLMClient's debug mode.                                                                                                       |
+| `debugCookieExpiration`   | `number`                | one day         | The debug cookie's lifetime, in milliseconds.                                                                                                                        |
+| `smarterRequestId`        | `string`                | `""`            | A unique id of the page request, sent as the `X-Smarter-RequestId` header, for tracing.                                                                              |
+| `language`                | `string \| null`        | `null`          | The language of the chat's own text: `en`, `es`, `fr` or `pt-br`, or a regional variant, e.g. `es-MX`. By default, the page's `<html lang>`, or else the browser's.  |
+| `toggleMetadata`          | `boolean`               | `false`         | Show the Sandbox / Production mode switch, and start in sandbox mode, in which the thread also shows Smarter's system, tool and meta data messages.                  |
 
 The props control where and how the chat runs on your page. Its content and look come from the manifest, so there is
 no prop for the welcome message, the colors or the model.
@@ -459,14 +462,16 @@ export default function Chat() {
 These props let a page follow the chat, and add to it. The Smarter web console's prompt engineering workbench, which
 imports this package, puts its developer Console beside the chat with them.
 
-| Prop            | Type                           | Description                                                                                                       |
-| --------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `verbose`       | `boolean`                      | Fetch the configuration's diagnostic parts too, e.g. the session's tool calls, and again after each prompt.       |
-| `onConfig`      | `(config: ChatConfig) => void` | Called with the configuration each time it loads.                                                                 |
-| `onNewChat`     | `() => void`                   | Called when the user starts a new chat.                                                                           |
-| `onModeChange`  | `(sandbox: boolean) => void`   | Called with whether the chat is in sandbox mode, when it starts and when the user switches.                       |
-| `reloadKey`     | `number \| string`             | Reload the configuration when it changes, e.g. after the page changed the LLMClient's manifest.                   |
-| `headerActions` | `ReactNode`                    | Buttons that the page adds to the chat's header, after its own. `HeaderButton` looks like the chat's own buttons. |
+| Prop            | Type                           | Description                                                                                                                                                             |
+| --------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verbose`       | `boolean`                      | Fetch the configuration's diagnostic parts too, e.g. the session's tool calls, and again after each prompt.                                                             |
+| `onConfig`      | `(config: ChatConfig) => void` | Called with the configuration each time it loads.                                                                                                                       |
+| `onNewChat`     | `() => void`                   | Called when the user starts a new chat.                                                                                                                                 |
+| `onModeChange`  | `(sandbox: boolean) => void`   | Called with whether the chat is in sandbox mode, when it starts and when the user switches.                                                                             |
+| `reloadKey`     | `number \| string`             | Reload the configuration when it changes, e.g. after the page changed the LLMClient's manifest.                                                                         |
+| `headerActions` | `ReactNode`                    | Buttons that the page adds to the chat's header, after its own. `HeaderButton` looks like the chat's own buttons.                                                       |
+| `sessionKey`    | `string`                       | Show this chat session and stay in it, for a page that keeps its own list of conversations. The chat then uses no session cookie, and has no "Start a new chat" button. |
+| `messageNotice` | `ReactNode`                    | What the page shows above the message box, e.g. a hint about attaching files.                                                                                           |
 
 ```tsx
 import { HeaderButton, SmarterChat, type ChatConfig } from "@smarter.sh/ui-chat";
@@ -499,6 +504,7 @@ Type declarations are included. Besides the components, the package exports:
 | `normalizeConfig`, `CHAT_CONTRACT_V2_CAPABILITY`                  | Converts an older platform's configuration to the current version. |
 | `ApiMessage`, `ChatMessage`                                       | A message as the api sends it, and as the chat thread holds it.    |
 | `PromptProgressEvent`                                             | A step of a running prompt, as the prompt api streams it.          |
+| `convertMarkdownToHTML`                                           | A message's markdown as sanitized html, as the chat displays it.   |
 | `MessageDirectionEnum`, `SenderRoleEnum`, `ValidMessageRolesEnum` | Message directions and roles.                                      |
 | `version`                                                         | The package's version.                                             |
 

@@ -27,6 +27,17 @@ describe("ToolConfirmation", () => {
     expect(onDecision).toHaveBeenLastCalledWith({ toolCallId: "call_Xb3k9", decision: "deny" });
   });
 
+  it("lets the user agree for good, only to a call that allows it", async () => {
+    const onDecision = vi.fn();
+    const user = userEvent.setup();
+    const { rerender } = render(<ToolConfirmation confirmation={toolConfirmation} onDecision={onDecision} />);
+    expect(screen.queryByRole("button", { name: "Always allow" })).not.toBeInTheDocument();
+    rerender(<ToolConfirmation confirmation={{ ...toolConfirmation, canAlwaysAllow: true }} onDecision={onDecision} />);
+    expect(screen.getByText("Allow github to do this: create_issue?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Always allow" }));
+    expect(onDecision).toHaveBeenCalledWith({ toolCallId: "call_Xb3k9", decision: "allow", always: true });
+  });
+
   it("shows no arguments for a call without any, and a string as it is", () => {
     // the contract's arguments are any JSON value, which the generated type narrows to an object.
     const asArguments = (value: unknown) => value as ToolConfirmationType["arguments"];

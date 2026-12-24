@@ -51,6 +51,7 @@ import SortableHeader from "./SortableHeader";
 import TabbedListView from "./TabbedListView";
 import { getCookieForUrl, setCookieForUrl } from "./TabbedListView";
 import { PaginationControls } from "./TabbedListView/PaginationControls";
+import { SearchBox } from "./TabbedListView/SearchBox";
 import { WorkbenchHelp } from "./WorkbenchHelp";
 
 export {
@@ -98,6 +99,7 @@ export {
   ResourceToolbar,
   ResourceTree,
   ROOT_ID,
+  SearchBox,
   Skeleton,
   SkeletonChart,
   SkeletonCode,

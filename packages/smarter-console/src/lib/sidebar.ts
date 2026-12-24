@@ -8,6 +8,7 @@ import { gettext, interpolate } from "@smarter/common";
 import type { ConsoleBranding, ConsoleSidebar } from "@/contract.gen";
 import {
   ACCOUNT_PATH,
+  APP_BUILDER_PATH,
   APPROVALS_PATH,
   CLI_ACTIVITY_PATH,
   DASHBOARD_PATH,
@@ -31,6 +32,7 @@ export const CONSOLE_PAGE_PATHS = [
   USERS_PATH,
   EXTENSIONS_PATH,
   APPROVALS_PATH,
+  APP_BUILDER_PATH,
   DROPZONE_PATH,
   PASSTHROUGH_PATH,
   TERMINAL_PATH,
@@ -65,15 +67,17 @@ export type SidebarItem = SidebarPageItem | SidebarExternalItem;
 
 /** A section of a group: a heading over its items. */
 export interface SidebarSection {
+  /** Empty for the only section of a group, whose own heading is enough. */
   heading: string;
   items: SidebarItem[];
 }
 
 /**
- * The three groups, as the backend's Django apps are grouped (smarter.apps.frontoffice, .backoffice and .core):
- * what the platform's visitors use, the machinery behind it, and the account, governance and docs under everything.
+ * The groups. The first three are the groups of the backend's Django apps (smarter.apps.frontoffice, .backoffice and
+ * .core): what the platform's visitors use, the machinery behind it, and the account and governance under everything.
+ * The documentation is the last.
  */
-export type SidebarGroupId = "frontOffice" | "backOffice" | "core";
+export type SidebarGroupId = "frontOffice" | "backOffice" | "core" | "documentation";
 
 /** A group of sections, which the user may collapse. */
 export interface SidebarGroup {
@@ -82,9 +86,18 @@ export interface SidebarGroup {
   sections: SidebarSection[];
 }
 
-/** The item above the groups, which is never collapsed. A function, so that its label is translated. */
-export function sidebarHome(): SidebarPageItem {
-  return { key: "dashboard", label: gettext("Dashboard"), icon: "ki-category" };
+/**
+ * The Dashboard and its commands, above the groups. They are always visible: no group holds them, so nothing
+ * collapses them. A function, so that the labels are translated.
+ */
+export function sidebarHome(): SidebarPageItem[] {
+  return [
+    { key: "dashboard", label: gettext("Dashboard"), icon: "ki-category" },
+    { key: "appBuilder", label: gettext("App Builder"), icon: "ki-rocket" },
+    { key: "promptPassthrough", label: gettext("Prompt Passthrough"), icon: "ki-code" },
+    { key: "manifestDropZone", label: gettext("Apply Manifest"), icon: "ki-gear" },
+    { key: "terminal", label: gettext("Terminal"), icon: "ki-screen" },
+  ];
 }
 
 /**
@@ -127,14 +140,6 @@ export function sidebarGroups(branding: ConsoleBranding, version: string): Sideb
       id: "backOffice",
       heading: gettext("Back Office"),
       sections: [
-        {
-          heading: gettext("Workbench"),
-          items: [
-            { key: "promptPassthrough", label: gettext("Prompt Passthrough"), icon: "ki-code" },
-            { key: "manifestDropZone", label: gettext("Apply Manifest"), icon: "ki-gear" },
-            { key: "terminal", label: gettext("Terminal"), icon: "ki-screen" },
-          ],
-        },
         {
           heading: gettext("Models"),
           items: [
@@ -186,8 +191,15 @@ export function sidebarGroups(branding: ConsoleBranding, version: string): Sideb
             { key: "admin", label: gettext("Django Admin"), icon: "ki-setting-2" },
           ],
         },
+      ],
+    },
+    {
+      id: "documentation",
+      heading: gettext("Documentation"),
+      // one section, which needs no heading of its own under the group's.
+      sections: [
         {
-          heading: gettext("Documentation"),
+          heading: "",
           items: [
             { href: branding.projectDocsUrl, label: gettext("Read the Docs"), icon: "ki-book-open" },
             { href: branding.projectWebsiteUrl, label: gettext("Project Web Site"), icon: "ki-abstract-14" },
@@ -204,6 +216,18 @@ export function sidebarGroups(branding: ConsoleBranding, version: string): Sideb
       ],
     },
   ];
+}
+
+/**
+ * The items that a filter's text finds: those whose label holds it, case ignored.
+ *
+ * @param items - The items.
+ * @param query - The filter's text; blank keeps every item.
+ * @returns The items that it finds.
+ */
+export function filterSidebarItems<T extends SidebarItem>(items: T[], query: string): T[] {
+  const text = query.trim().toLocaleLowerCase();
+  return items.filter((item) => item.label.toLocaleLowerCase().includes(text));
 }
 
 /**
@@ -227,7 +251,7 @@ export function filterSidebarGroups(groups: SidebarGroup[], query: string): Side
     }
     const sections = group.sections
       .map((section) =>
-        holds(section.heading) ? section : { ...section, items: section.items.filter((item) => holds(item.label)) },
+        holds(section.heading) ? section : { ...section, items: filterSidebarItems(section.items, query) },
       )
       .filter((section) => section.items.length > 0);
     if (sections.length > 0) found.push({ ...group, sections });
@@ -238,7 +262,7 @@ export function filterSidebarGroups(groups: SidebarGroup[], query: string): Side
 /** Where the browser keeps the groups that the user collapsed, as a JSON list of SidebarGroupId. */
 export const SIDEBAR_COLLAPSED_KEY = "smarter-console-sidebar-collapsed";
 
-const GROUP_IDS: SidebarGroupId[] = ["frontOffice", "backOffice", "core"];
+const GROUP_IDS: SidebarGroupId[] = ["frontOffice", "backOffice", "core", "documentation"];
 
 /** The groups that the user collapsed; none at first, or when storage is blocked or holds something else. */
 export function collapsedSidebarGroups(): SidebarGroupId[] {

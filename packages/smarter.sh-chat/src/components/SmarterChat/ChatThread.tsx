@@ -8,7 +8,7 @@ import { Fragment } from "react";
 import type { PromptProgressEvent } from "@/lib/api";
 import { SenderRoleEnum } from "@/lib/enums";
 import { gettext } from "@/lib/i18n";
-import { messageFactory, noteClassName } from "@/lib/messages";
+import { attachmentsOf, feedbackId, messageFactory, noteClassName } from "@/lib/messages";
 import type {
   ChatConfig,
   ChatMessage,
@@ -19,6 +19,7 @@ import type {
 } from "@/types";
 import ContentChoice from "@/components/ContentChoice";
 import MessageFeedback from "@/components/MessageFeedback";
+import { SentAttachments } from "@/components/SmarterChat/AttachmentChips";
 import { BanterSparkleIcon } from "@/components/SmarterChat/icons";
 import type { Feedback } from "@/components/SmarterChat/useFeedback";
 import type { PromptState } from "@/components/SmarterChat/usePrompt";
@@ -41,7 +42,7 @@ function progressMessage(event: PromptProgressEvent) {
   return messageFactory(event.message, SenderRoleEnum.SMARTER).message;
 }
 
-interface ChatThreadProps {
+export interface ChatThreadProps {
   config: ChatConfig | null;
   configError: string | null;
   thread: Thread;
@@ -86,9 +87,8 @@ function ChatThread({
   /** The like and dislike of one of the LLM's messages, if the LLMClient takes feedback, and the message has an id. */
   function messageFeedback(message: ChatMessage) {
     const settings = llmclient?.feedback;
-    const messageId = message.originalMessage?.smarter_message_id;
-    if (!settings?.buttons && !settings?.swipe) return null;
-    if (!messageId || message.sender !== SenderRoleEnum.ASSISTANT || message.metadata) return null;
+    const messageId = feedbackId(message, settings);
+    if (!settings || !messageId) return null;
     return (
       <Message.Footer>
         <MessageFeedback
@@ -98,6 +98,17 @@ function ChatThread({
           disabled={feedback.savingVote === messageId}
           failed={feedback.failedVote === messageId}
         />
+      </Message.Footer>
+    );
+  }
+
+  /** The files that the person sent with a message. */
+  function messageAttachments(message: ChatMessage) {
+    const files = attachmentsOf(message);
+    if (files.length === 0) return null;
+    return (
+      <Message.Footer>
+        <SentAttachments files={files} />
       </Message.Footer>
     );
   }
@@ -166,6 +177,7 @@ function ChatThread({
             >
               {messageAvatar(message)}
               {messageFeedback(message)}
+              {messageAttachments(message)}
             </Message>
           ) : null}
           {messageChoice(message)}

@@ -1,0 +1,24 @@
+/*
+A project fills the visible window below the frame's header, as wide as the window is, like a code editor. The chat's input
+is then on screen, as the workbench's is (see WorkbenchPage.css). The theme's app-content pads the page 30px from lg up,
+of which this page keeps 12px. Below lg, the chat and the documents are stacked, and the page scrolls.
+*/
+
+.app-container:has(> .smarter-app-builder-page) {
+  max-width: none;
+}
+
+.smarter-app-builder-page {
+  --smarter-app-builder-page-padding: 12px;
+  height: calc(100vh - var(--bs-app-header-height, 70px) - 2 * var(--smarter-app-builder-page-padding));
+  height: calc(100dvh - var(--bs-app-header-height, 70px) - 2 * var(--smarter-app-builder-page-padding));
+  min-height: 320px;
+  margin: calc(var(--smarter-app-builder-page-padding) - 30px);
+}
+
+@media (max-width: 991.98px) {
+  .smarter-app-builder-page {
+    height: auto;
+    margin: 0;
+  }
+}
