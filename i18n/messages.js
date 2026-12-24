@@ -2110,7 +2110,11 @@ gettext("Updates available");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
 gettext("Sidebar");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
+gettext("Find a page");
+// Translators: used in packages/smarter-console/src/components/Sidebar.tsx
 gettext("Main");
+// Translators: used in packages/smarter-console/src/components/Sidebar.tsx
+gettext("No page has that name.");
 // Translators: used in packages/smarter-console/src/components/Sidebar.tsx
 gettext("Hide the sidebar");
 // Translators: used in packages/smarter-console/src/components/SignInForm.tsx
@@ -2404,10 +2408,24 @@ gettext("Which LLMHosts are running, and what do their nodes cost?");
 gettext("gpu node server uptime self-hosted compute cost");
 // Translators: used in packages/smarter-console/src/lib/reports.ts
 gettext("Failed to list the resources: %(status)s");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-llmclient-list/src/components/ListView/Component.tsx
-gettext("Workbench");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-dashboard/src/components/Dashboard/Component.tsx
 gettext("Dashboard");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Front Office");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx
+gettext("Harnesses");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-llmclient-deployment/src/components/NextSteps.tsx
+gettext("LLM Clients");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-orchestrator-list/src/App.tsx
+gettext("Orchestrators");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-interview-list/src/App.tsx
+gettext("Interviews");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Publishing");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Back Office");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-llmclient-list/src/components/ListView/Component.tsx
+gettext("Workbench");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Prompt Passthrough");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
@@ -2420,14 +2438,6 @@ gettext("Models");
 gettext("LLM Hosts");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-llmhost-compute-list/src/App.tsx
 gettext("LLM Host Compute");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-orchestrator-list/src/components/DetailView/Component.tsx
-gettext("Harnesses");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-llmclient-deployment/src/components/NextSteps.tsx
-gettext("LLM Clients");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-interview-list/src/App.tsx
-gettext("Interviews");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-orchestrator-list/src/App.tsx
-gettext("Orchestrators");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-dashboard/src/components/MyResources/Component.tsx, packages/smarter-extension-console/src/components/ExtensionPage.tsx, packages/smarter-llmclient-list/src/components/DetailView/Component.tsx, packages/smarter-llmclient-list/src/components/ListView/Component.tsx, packages/smarter-mcpclient-list/src/components/DetailView/Component.tsx, packages/smarter.sh-widgets/src/components/McpServer/Component.tsx
 gettext("Tools");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-tool-call-approvals/src/App.tsx
@@ -2435,7 +2445,15 @@ gettext("Approvals");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("RAG");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Core");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("Governance");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-extension-console/src/components/ExtensionPage.tsx
+gettext("Settings");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-infrastructure-resource-list/src/App.tsx
+gettext("Infrastructure Resources");
+// Translators: used in packages/smarter-console/src/lib/sidebar.ts
+gettext("Django Admin");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/DocsLayout.tsx, packages/smarter-provider-list/src/components/DetailView/Component.tsx, packages/smarter.sh-widgets/src/components/Cli/Component.tsx, packages/smarter.sh-widgets/src/components/McpServer/Component.tsx, packages/smarter.sh-widgets/src/components/Sdk/Component.tsx, packages/smarter.sh-widgets/src/components/VSCodeExtension/Component.tsx
 gettext("Documentation");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-console/src/routes/DocsLayout.tsx
@@ -2450,12 +2468,6 @@ gettext("OpenAPI Contract");
 gettext("Json Schemas");
 // Translators: used in packages/smarter-console/src/lib/sidebar.ts
 gettext("GitHub Change Log %(version)s");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-extension-console/src/components/ExtensionPage.tsx
-gettext("Settings");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts, packages/smarter-infrastructure-resource-list/src/App.tsx
-gettext("Infrastructure Resources");
-// Translators: used in packages/smarter-console/src/lib/sidebar.ts
-gettext("Django Admin");
 // Translators: used in packages/smarter-console/src/routes/AccountPage.tsx
 gettext("An account is a group of people who work together, such as a company, a department, a class or a team. It owns its users' resources, and can share them with other accounts. The page opens your own account. Find another one here, or add a new one. Staff can change the accounts under their own, but not their own.");
 // Translators: used in packages/smarter-console/src/routes/ActivatePage.tsx

@@ -8,3 +8,53 @@ load, would set the overlay below the drawer.
 .app-sidebar.drawer {
   z-index: 110;
 }
+
+/*
+A group's heading is a button that collapses it. It keeps the theme's heading color, which the theme sets on
+.menu-heading in the dark sidebar, and its chevron takes the same color. The group's own heading reads a step above its
+sections' headings.
+*/
+
+.smarter-sidebar-group-toggle {
+  color: var(--bs-app-sidebar-dark-menu-heading-color, var(--bs-gray-500));
+  cursor: pointer;
+}
+
+.smarter-sidebar-group-toggle .menu-heading {
+  letter-spacing: 0.06em;
+}
+
+.smarter-sidebar-group-toggle:hover .menu-heading,
+.smarter-sidebar-group-toggle:hover i,
+.smarter-sidebar-group-toggle:focus-visible .menu-heading,
+.smarter-sidebar-group-toggle:focus-visible i {
+  color: var(--bs-white);
+}
+
+.smarter-sidebar-group-toggle:disabled {
+  cursor: default;
+}
+
+.smarter-sidebar-group-toggle i {
+  color: inherit;
+}
+
+/* The filter, on the sidebar's dark background: a field a little lighter than the sidebar, with light text. */
+
+.smarter-sidebar-filter .form-control {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--bs-app-sidebar-dark-separator-color, rgba(255, 255, 255, 0.12));
+  color: var(--bs-white);
+}
+
+.smarter-sidebar-filter .form-control::placeholder {
+  color: var(--bs-app-sidebar-dark-menu-heading-color, var(--bs-gray-500));
+}
+
+.smarter-sidebar-filter .form-control:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.smarter-sidebar-filter i {
+  color: var(--bs-app-sidebar-dark-menu-heading-color, var(--bs-gray-500));
+}

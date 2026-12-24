@@ -1,5 +1,5 @@
 /** The signed-in frame: the sidebar's links, its active item and badge, the drawer, and the theme's layout. */
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +11,16 @@ import { server } from "@test/server";
 
 import App from "@/App";
 import type { ConsoleSession } from "@/contract.gen";
-import { activeSidebarItem, CHANGELOG_URL, consolePath } from "@/lib/sidebar";
+import {
+  activeSidebarItem,
+  CHANGELOG_URL,
+  collapsedSidebarGroups,
+  consolePath,
+  filterSidebarGroups,
+  SIDEBAR_COLLAPSED_KEY,
+  sidebarGroups,
+  storeCollapsedSidebarGroups,
+} from "@/lib/sidebar";
 import {
   APP_BODY_CLASS,
   APP_LAYOUT_ATTRIBUTES,
@@ -145,6 +154,132 @@ describe("the sidebar", () => {
       </MemoryRouter>,
     );
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("the sidebar's groups", () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it("puts the sections in Front Office, Back Office and Core, under the Dashboard", async () => {
+    mountAt("/");
+    const nav = await findSidebar();
+    expect(
+      within(within(nav).getByRole("group", { name: "Front Office" })).getByRole("link", { name: "LLM Clients" }),
+    ).toBeInTheDocument();
+    expect(within(nav).getByRole("group", { name: "Back Office" })).toHaveTextContent("Prompt Passthrough");
+    expect(within(nav).getByRole("group", { name: "Core" })).toHaveTextContent("Guardrails");
+    // the Dashboard is in no group, so that it is never collapsed.
+    for (const name of ["Front Office", "Back Office", "Core"]) {
+      expect(within(nav).getByRole("group", { name })).not.toHaveTextContent("Dashboard");
+    }
+  });
+
+  it("collapses a group, and remembers it", async () => {
+    const user = userEvent.setup();
+    mountAt("/");
+    const nav = await findSidebar();
+    const toggle = within(nav).getByRole("button", { name: "Back Office" });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(nav).queryByRole("link", { name: "Providers" })).not.toBeInTheDocument();
+    expect(collapsedSidebarGroups()).toEqual(["backOffice"]);
+    await user.click(toggle);
+    expect(within(nav).getByRole("link", { name: "Providers" })).toBeInTheDocument();
+    expect(collapsedSidebarGroups()).toEqual([]);
+  });
+
+  it("opens the group of the page, whatever the user collapsed", async () => {
+    storeCollapsedSidebarGroups(["core", "frontOffice"]);
+    const router = mountAt("/secret/");
+    const nav = await findSidebar();
+    expect(within(nav).getByRole("link", { name: "Secrets" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).queryByRole("link", { name: "API Keys" })).not.toBeInTheDocument();
+    // arriving at a page of a collapsed group opens it.
+    await act(() => router.navigate("/authtoken"));
+    expect(within(nav).getByRole("link", { name: "API Keys" })).toBeInTheDocument();
+  });
+
+  it("finds a page by its name, and by its section's name", async () => {
+    const user = userEvent.setup();
+    mountAt("/");
+    const nav = await findSidebar();
+    const filter = screen.getByRole("searchbox", { name: "Find a page" });
+    await user.type(filter, "secret");
+    expect(within(nav).getAllByRole("link")).toHaveLength(1);
+    expect(within(nav).getByRole("link", { name: "Secrets" })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: "Core" })).toBeDisabled();
+    await user.clear(filter);
+    await user.type(filter, "rag");
+    expect(within(nav).getByRole("link", { name: "Vectorsearches" })).toBeInTheDocument();
+    await user.type(filter, "zzz");
+    expect(within(nav).getByText("No page has that name.")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(filter).toHaveValue("");
+    expect(within(nav).getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+  });
+
+  it("opens the first page that the filter finds on Enter", async () => {
+    const user = userEvent.setup();
+    const router = mountAt("/");
+    await findSidebar();
+    const filter = screen.getByRole("searchbox", { name: "Find a page" });
+    await user.type(filter, "guardrail{Enter}");
+    // the list's route loads its package first.
+    await waitFor(() => expect(router.state.location.pathname).toBe("/guardrail"));
+    expect(filter).toHaveValue("");
+    // Enter without a filter does nothing.
+    await user.type(filter, "{Enter}");
+    expect(router.state.location.pathname).toBe("/guardrail");
+  });
+
+  it("opens a backend page, or an external one, on Enter", async () => {
+    const user = userEvent.setup();
+    const assign = vi.fn();
+    const open = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    vi.stubGlobal("open", open);
+    const session = { ...userSession, badges: null, sidebar: { ...userSidebar, admin: "/admin/" } };
+    render(
+      <MemoryRouter>
+        <Sidebar session={session} open={false} drawer={false} onClose={() => {}} />
+      </MemoryRouter>,
+    );
+    const filter = screen.getByRole("searchbox", { name: "Find a page" });
+    await user.type(filter, "django{Enter}");
+    expect(assign).toHaveBeenCalledWith("/admin/");
+    await user.type(filter, "change log{Enter}");
+    expect(open).toHaveBeenCalledWith(CHANGELOG_URL, "_blank", "noreferrer");
+  });
+
+  it("filters the groups by their items' labels and their sections' and groups' headings", () => {
+    const groups = sidebarGroups(userSession.branding, userSession.version);
+    expect(filterSidebarGroups(groups, "  ")).toBe(groups);
+    const core = filterSidebarGroups(groups, "CORE");
+    expect(core.map((group) => group.id)).toEqual(["core"]);
+    expect(core[0].sections).toEqual(groups[2].sections);
+    const hosts = filterSidebarGroups(groups, "llm host");
+    expect(
+      hosts.flatMap((group) => group.sections.flatMap((section) => section.items.map((item) => item.label))),
+    ).toEqual(["LLM Hosts", "LLM Host Compute"]);
+  });
+
+  it("reads no collapsed groups from storage that holds something else", () => {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "not json");
+    expect(collapsedSidebarGroups()).toEqual([]);
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, '{"core": true}');
+    expect(collapsedSidebarGroups()).toEqual([]);
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, '["core", "no-such-group"]');
+    expect(collapsedSidebarGroups()).toEqual(["core"]);
+  });
+
+  it("keeps working while storage is blocked", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(() => storeCollapsedSidebarGroups(["core"])).not.toThrow();
+    vi.restoreAllMocks();
   });
 });
 
