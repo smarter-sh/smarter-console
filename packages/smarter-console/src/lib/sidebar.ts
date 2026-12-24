@@ -1,5 +1,5 @@
 /**
- * The sidebar's sections and items. The backend sends each item's url in the session's sidebar, or null when
+ * The sidebar's groups, sections and items. The backend sends each item's url in the session's sidebar, or null when
  * the platform or the user doesn't have it (smarter.apps.backoffice.console.session.views.sidebar); the console decides
  * the order, the labels and the icons.
  */
@@ -63,106 +63,206 @@ export interface SidebarExternalItem extends SidebarItemBase {
 
 export type SidebarItem = SidebarPageItem | SidebarExternalItem;
 
+/** A section of a group: a heading over its items. */
 export interface SidebarSection {
   heading: string;
   items: SidebarItem[];
 }
 
 /**
- * The sections, in order. A function, rather than a constant, so that the labels are translated when the
+ * The three groups, as the backend's Django apps are grouped (smarter.apps.frontoffice, .backoffice and .core):
+ * what the platform's visitors use, the machinery behind it, and the account, governance and docs under everything.
+ */
+export type SidebarGroupId = "frontOffice" | "backOffice" | "core";
+
+/** A group of sections, which the user may collapse. */
+export interface SidebarGroup {
+  id: SidebarGroupId;
+  heading: string;
+  sections: SidebarSection[];
+}
+
+/** The item above the groups, which is never collapsed. A function, so that its label is translated. */
+export function sidebarHome(): SidebarPageItem {
+  return { key: "dashboard", label: gettext("Dashboard"), icon: "ki-category" };
+}
+
+/**
+ * The groups, in order. A function, rather than a constant, so that the labels are translated when the
  * sidebar renders.
  *
  * @param branding - The platform's branding, for the documentation's links.
  * @param version - The platform's version, which the change log's label names.
  */
-export function sidebarSections(branding: ConsoleBranding, version: string): SidebarSection[] {
+export function sidebarGroups(branding: ConsoleBranding, version: string): SidebarGroup[] {
   return [
     {
-      heading: gettext("Workbench"),
-      items: [
-        { key: "dashboard", label: gettext("Dashboard"), icon: "ki-category" },
-        { key: "promptPassthrough", label: gettext("Prompt Passthrough"), icon: "ki-code" },
-        { key: "manifestDropZone", label: gettext("Apply Manifest"), icon: "ki-gear" },
-        { key: "terminal", label: gettext("Terminal"), icon: "ki-screen" },
-        { key: "reports", label: gettext("Reports"), icon: "ki-chart-simple" },
-      ],
-    },
-    {
-      heading: gettext("Models"),
-      items: [
-        { key: "providers", label: gettext("Providers"), icon: "ki-shop" },
-        { key: "proxies", label: gettext("Proxies"), icon: "ki-data" },
-        { key: "llmhost", label: gettext("LLM Hosts"), icon: "ki-message-programming" },
-        { key: "llmhostcompute", label: gettext("LLM Host Compute"), icon: "ki-technology-2" },
-      ],
-    },
-    {
-      heading: gettext("Harnesses"),
-      items: [
+      id: "frontOffice",
+      heading: gettext("Front Office"),
+      sections: [
         {
-          key: "workbench",
-          label: gettext("LLM Clients"),
-          icon: "ki-message-programming",
-          onboarding: "sidebar-llmclients",
+          heading: gettext("Harnesses"),
+          items: [
+            {
+              key: "workbench",
+              label: gettext("LLM Clients"),
+              icon: "ki-message-programming",
+              onboarding: "sidebar-llmclients",
+            },
+            { key: "orchestrators", label: gettext("Orchestrators"), icon: "ki-route" },
+            { key: "interviews", label: gettext("Interviews"), icon: "ki-questionnaire-tablet" },
+            { key: "catalogs", label: gettext("Catalogs"), icon: "ki-basket" },
+          ],
         },
-        { key: "interviews", label: gettext("Interviews"), icon: "ki-questionnaire-tablet" },
-        { key: "catalogs", label: gettext("Catalogs"), icon: "ki-basket" },
-        { key: "orchestrators", label: gettext("Orchestrators"), icon: "ki-message-programming" },
-        { key: "apiKeys", label: gettext("API Keys"), icon: "ki-key" },
-        { key: "customDomains", label: gettext("Custom Domains"), icon: "ki-arrow-circle-right" },
-      ],
-    },
-    {
-      heading: gettext("Tools"),
-      items: [
-        { key: "extensions", label: gettext("Extensions"), icon: "ki-element-plus" },
-        { key: "plugins", label: gettext("LLM Tools"), icon: "ki-cube-2" },
-        { key: "mcpclients", label: gettext("MCP Clients"), icon: "ki-message-programming" },
-        { key: "connections", label: gettext("Connections"), icon: "ki-password-check" },
-        { key: "approvals", label: gettext("Approvals"), icon: "ki-shield-tick" },
-      ],
-    },
-    {
-      heading: gettext("RAG"),
-      items: [
-        { key: "vectorsearches", label: gettext("Vectorsearches"), icon: "ki-data" },
-        { key: "vectorstores", label: gettext("Vectorstores"), icon: "ki-data" },
-      ],
-    },
-    {
-      heading: gettext("Governance"),
-      items: [
-        { key: "budgets", label: gettext("Budgets"), icon: "ki-dollar" },
-        { key: "cliActivity", label: gettext("CLI Activity"), icon: "ki-graph-up" },
-        { key: "guardrails", label: gettext("Guardrails"), icon: "ki-check" },
-        { key: "secrets", label: gettext("Secrets"), icon: "ki-lock" },
-      ],
-    },
-    {
-      heading: gettext("Documentation"),
-      items: [
-        { href: branding.projectDocsUrl, label: gettext("Read the Docs"), icon: "ki-book-open" },
-        { href: branding.projectWebsiteUrl, label: gettext("Project Web Site"), icon: "ki-abstract-14" },
-        { key: "exampleManifests", label: gettext("Example Manifests"), icon: "ki-document" },
-        { key: "openapi", label: gettext("OpenAPI Contract"), icon: "ki-document" },
-        { key: "jsonSchemas", label: gettext("Json Schemas"), icon: "ki-document" },
         {
-          href: CHANGELOG_URL,
-          label: interpolate(gettext("GitHub Change Log %(version)s"), { version }),
-          icon: "ki-github",
+          heading: gettext("Publishing"),
+          items: [
+            { key: "apiKeys", label: gettext("API Keys"), icon: "ki-key" },
+            { key: "customDomains", label: gettext("Custom Domains"), icon: "ki-arrow-circle-right" },
+          ],
         },
       ],
     },
     {
-      heading: gettext("Settings"),
-      items: [
-        { key: "infrastructureResources", label: gettext("Infrastructure Resources"), icon: "ki-cloud" },
-        { key: "account", label: gettext("Account"), icon: "ki-bank" },
-        { key: "users", label: gettext("Users"), icon: "ki-user-tick" },
-        { key: "admin", label: gettext("Django Admin"), icon: "ki-setting-2" },
+      id: "backOffice",
+      heading: gettext("Back Office"),
+      sections: [
+        {
+          heading: gettext("Workbench"),
+          items: [
+            { key: "promptPassthrough", label: gettext("Prompt Passthrough"), icon: "ki-code" },
+            { key: "manifestDropZone", label: gettext("Apply Manifest"), icon: "ki-gear" },
+            { key: "terminal", label: gettext("Terminal"), icon: "ki-screen" },
+          ],
+        },
+        {
+          heading: gettext("Models"),
+          items: [
+            { key: "providers", label: gettext("Providers"), icon: "ki-shop" },
+            { key: "proxies", label: gettext("Proxies"), icon: "ki-data" },
+            { key: "llmhost", label: gettext("LLM Hosts"), icon: "ki-message-programming" },
+            { key: "llmhostcompute", label: gettext("LLM Host Compute"), icon: "ki-technology-2" },
+          ],
+        },
+        {
+          heading: gettext("Tools"),
+          items: [
+            { key: "extensions", label: gettext("Extensions"), icon: "ki-element-plus" },
+            { key: "plugins", label: gettext("LLM Tools"), icon: "ki-cube-2" },
+            { key: "mcpclients", label: gettext("MCP Clients"), icon: "ki-message-programming" },
+            { key: "connections", label: gettext("Connections"), icon: "ki-password-check" },
+            { key: "approvals", label: gettext("Approvals"), icon: "ki-shield-tick" },
+          ],
+        },
+        {
+          heading: gettext("RAG"),
+          items: [
+            { key: "vectorsearches", label: gettext("Vectorsearches"), icon: "ki-data" },
+            { key: "vectorstores", label: gettext("Vectorstores"), icon: "ki-data" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "core",
+      heading: gettext("Core"),
+      sections: [
+        {
+          heading: gettext("Governance"),
+          items: [
+            { key: "budgets", label: gettext("Budgets"), icon: "ki-dollar" },
+            { key: "guardrails", label: gettext("Guardrails"), icon: "ki-check" },
+            { key: "secrets", label: gettext("Secrets"), icon: "ki-lock" },
+            { key: "reports", label: gettext("Reports"), icon: "ki-chart-simple" },
+            { key: "cliActivity", label: gettext("CLI Activity"), icon: "ki-graph-up" },
+          ],
+        },
+        {
+          heading: gettext("Settings"),
+          items: [
+            { key: "account", label: gettext("Account"), icon: "ki-bank" },
+            { key: "users", label: gettext("Users"), icon: "ki-user-tick" },
+            { key: "infrastructureResources", label: gettext("Infrastructure Resources"), icon: "ki-cloud" },
+            { key: "admin", label: gettext("Django Admin"), icon: "ki-setting-2" },
+          ],
+        },
+        {
+          heading: gettext("Documentation"),
+          items: [
+            { href: branding.projectDocsUrl, label: gettext("Read the Docs"), icon: "ki-book-open" },
+            { href: branding.projectWebsiteUrl, label: gettext("Project Web Site"), icon: "ki-abstract-14" },
+            { key: "exampleManifests", label: gettext("Example Manifests"), icon: "ki-document" },
+            { key: "openapi", label: gettext("OpenAPI Contract"), icon: "ki-document" },
+            { key: "jsonSchemas", label: gettext("Json Schemas"), icon: "ki-document" },
+            {
+              href: CHANGELOG_URL,
+              label: interpolate(gettext("GitHub Change Log %(version)s"), { version }),
+              icon: "ki-github",
+            },
+          ],
+        },
       ],
     },
   ];
+}
+
+/**
+ * The groups that a filter's text finds: the items whose label holds it, case ignored. A section or a group whose
+ * heading holds it keeps all its items, so that "rag" finds both vector pages. Sections and groups left without
+ * items are left out.
+ *
+ * @param groups - The groups, from sidebarGroups.
+ * @param query - The filter's text; blank keeps every group as it is.
+ * @returns The groups that it finds.
+ */
+export function filterSidebarGroups(groups: SidebarGroup[], query: string): SidebarGroup[] {
+  const text = query.trim().toLocaleLowerCase();
+  if (!text) return groups;
+  const holds = (label: string) => label.toLocaleLowerCase().includes(text);
+  const found: SidebarGroup[] = [];
+  for (const group of groups) {
+    if (holds(group.heading)) {
+      found.push(group);
+      continue;
+    }
+    const sections = group.sections
+      .map((section) =>
+        holds(section.heading) ? section : { ...section, items: section.items.filter((item) => holds(item.label)) },
+      )
+      .filter((section) => section.items.length > 0);
+    if (sections.length > 0) found.push({ ...group, sections });
+  }
+  return found;
+}
+
+/** Where the browser keeps the groups that the user collapsed, as a JSON list of SidebarGroupId. */
+export const SIDEBAR_COLLAPSED_KEY = "smarter-console-sidebar-collapsed";
+
+const GROUP_IDS: SidebarGroupId[] = ["frontOffice", "backOffice", "core"];
+
+/** The groups that the user collapsed; none at first, or when storage is blocked or holds something else. */
+export function collapsedSidebarGroups(): SidebarGroupId[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) ?? "[]");
+    if (!Array.isArray(stored)) return [];
+    return GROUP_IDS.filter((id) => stored.includes(id));
+  } catch {
+    // storage may be blocked, or hold something that isn't JSON.
+    return [];
+  }
+}
+
+/**
+ * Keep the groups that the user collapsed, for their next visit.
+ *
+ * @param groups - The collapsed groups.
+ */
+export function storeCollapsedSidebarGroups(groups: SidebarGroupId[]): void {
+  try {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, JSON.stringify(groups));
+  } catch {
+    // storage may be blocked: the groups stay collapsed until the page is reloaded.
+  }
 }
 
 /**
