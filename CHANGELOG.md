@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.14.1](https://github.com/smarter-sh/smarter-console/compare/v1.14.0...v1.14.1) (2026-12-24)
+
+### Bug Fixes
+
+* **console:** group the sidebar in front office, back office and core ([2d54c6c](https://github.com/smarter-sh/smarter-console/commit/2d54c6c58bbd06353a5152f98b3890a623a75e49))
+
 ## [1.14.0](https://github.com/smarter-sh/smarter-console/compare/v1.13.1...v1.14.0) (2026-12-23)
 
 ### Features
