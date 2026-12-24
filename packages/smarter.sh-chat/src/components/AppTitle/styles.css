@@ -12,3 +12,10 @@
 .smarter-chat-title-sandbox {
   color: brown;
 }
+
+/* what the page shows beside the name. */
+.smarter-chat-title-info {
+  margin-left: 0.5em;
+  font-size: 0.85em;
+  font-weight: 400;
+}

@@ -301,6 +301,13 @@ describe("chatInit", () => {
     ]);
   });
 
+  it("marks the messages that introduce a new session, and none of a restored one", () => {
+    const welcome = chatInit("Welcome!", "You are helpful.", ["Hi?"], []);
+    expect(welcome.map((message) => !!message.isWelcome)).toEqual([false, true, true]);
+    const restored = chatInit("Welcome!", "You are helpful.", ["Hi?"], chatHistory);
+    expect(restored.some((message) => message.isWelcome)).toBe(false);
+  });
+
   it("has no example prompts message without example prompts", () => {
     expect(chatIntro("Welcome!", "You are helpful.", [])).toHaveLength(2);
     expect(examplePrompts(null)).toBe("");

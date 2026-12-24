@@ -28,17 +28,20 @@ const HINTS = new Set<string>(Object.values(OnboardingHints));
  * @returns The state, or null without one: no hint then shows by itself.
  */
 export function onboardingContext(session: ConsoleSession): OnboardingContext | null {
-  if (!session.onboarding) return null;
+  const { onboarding } = session;
+  if (!onboarding) return null;
   const seen: OnboardingHint[] = [];
-  for (const hint of session.onboarding.seen) {
+  for (const hint of onboarding.seen) {
     if (HINTS.has(hint)) seen.push(hint as OnboardingHint);
   }
   return {
-    enabled: session.onboarding.enabled,
+    enabled: onboarding.enabled,
     apiUrl: welcomeUrls.onboardingSeen,
     seen,
     csrfCookieName: session.cookies.csrfCookieName,
     cookieDomain: session.cookies.cookieDomain || window.location.hostname,
+    // the session was read once, so it is told, or the hint would show again on the next page.
+    onSeen: (hint) => void onboarding.seen.push(hint),
   };
 }
 

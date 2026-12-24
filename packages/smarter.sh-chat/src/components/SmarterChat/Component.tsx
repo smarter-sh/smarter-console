@@ -39,6 +39,9 @@
  * multiple choice question. It is displayed in the thread, and the person's answer is their next message. A message that
  * they type instead skips the question. See components/ContentChoice.
  *
+ * With layout="thread", the conversation is a thread rather than chat bubbles, which lists the assistant's steps. See
+ * ChatTranscript.tsx.
+ *
  * With toggleMetadata, the header has a Sandbox / Production mode switch.
  *
  * - Sandbox mode: the thread also displays Smarter's system, tool and meta data messages, and the
@@ -69,9 +72,10 @@
  * - useChatSession.ts: starting, restoring and leaving a session.
  * - usePrompt.ts: sending prompts, and their progress.
  * - useApprovalWait.ts: a tool call that waits for one of the LLMClient's approvers, until the worker answers it.
+ * - useAttachments.ts and AttachmentChips.tsx: the files that the person attaches to a message.
  * - useProviderRequest.ts: the download of the latest prompt's request to the LLM provider.
  * - useChatElement.ts: what the chat does to its own element, e.g. the clicks on the messages' buttons.
- * - ChatHeader.tsx and ChatThread.tsx: what is displayed.
+ * - ChatHeader.tsx, ChatThread.tsx and ChatTranscript.tsx: what is displayed.
  */
 import "@chatscope/chat-ui-kit-styles/dist/default/styles.min.css";
 import {
@@ -82,7 +86,7 @@ import {
   MessageList,
   TypingIndicator,
 } from "@chatscope/chat-ui-kit-react";
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent } from "react";
 
 import { activateLanguage, gettext, interpolate } from "@/lib/i18n";
 import { escapeHtml, sanitizeInput } from "@/lib/messages";
@@ -92,6 +96,8 @@ import type { SmarterChatProps } from "@/types";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ChatHeader from "@/components/SmarterChat/ChatHeader";
 import ChatThread from "@/components/SmarterChat/ChatThread";
+import ChatTranscript from "@/components/SmarterChat/ChatTranscript";
+import { filesOf, useAttachments } from "@/components/SmarterChat/useAttachments";
 import { useChatElement } from "@/components/SmarterChat/useChatElement";
 import { useChatSession } from "@/components/SmarterChat/useChatSession";
 import { useConfiguration } from "@/components/SmarterChat/useConfiguration";
@@ -104,14 +110,19 @@ import { useApprovalWait } from "@/components/SmarterChat/useApprovalWait";
 import { useProviderRequest } from "@/components/SmarterChat/useProviderRequest";
 import { useThread } from "@/components/SmarterChat/useThread";
 import "@/components/SmarterChat/styles.css";
+import "@/components/SmarterChat/transcript.css";
 
 function SmarterChat(props: SmarterChatProps) {
   const {
     toggleMetadata = false,
+    layout = "bubbles",
+    headerInfo = null,
     streamProgress = true,
+    banter = true,
     language = null,
     verbose = false,
     headerActions = null,
+    messageNotice = null,
     onNewChat,
   } = props;
   // before anything below translates a message. See lib/i18n.tsx.
@@ -121,7 +132,7 @@ function SmarterChat(props: SmarterChatProps) {
   const feedback = useFeedback(configuration);
   const forgetMe = useForgetMe(configuration, thread.addError);
   const { configError, startChat, startNewChat } = useChatSession({ configuration, thread, feedback, onNewChat });
-  const prompt = usePrompt({ configuration, thread, startChat, streamProgress, verbose });
+  const prompt = usePrompt({ configuration, thread, startChat, streamProgress, hasBanter: banter, verbose });
   const { waitsForApprover } = useApprovalWait(configuration, thread);
   const { hasProviderRequest, downloadProviderRequest } = useProviderRequest(configuration, thread);
   const { chatAppRef, brokenImages } = useChatElement(activeLanguage, thread);
@@ -137,16 +148,34 @@ function SmarterChat(props: SmarterChatProps) {
     },
     thread.addError,
   );
+  const attachments = useAttachments(configuration, chatAppRef);
   const { config } = configuration;
   const { isTyping } = thread;
 
   // MessageInput passes its html, text content and inner text. The text has no html.
   const handleSend = (innerHtml: string, textContent: string, innerText: string) => {
     const text = innerText ?? textContent ?? sanitizeInput(innerHtml);
-    if (!text.trim()) return;
+    // a file that is still being read is sent once it is ready.
+    if (!text.trim() || attachments.isBusy) return;
     setDraft("");
     setDraftHasText(false);
-    void prompt.sendMessage(text);
+    void prompt.sendMessage(text, attachments.take());
+  };
+
+  const sendFiles = () => {
+    // Translators: what the person's message says when they send files without writing anything.
+    void prompt.sendMessage(gettext("Please look at what I attached."), attachments.take());
+  };
+
+  const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
+    const files = attachments.available ? filesOf(event.clipboardData) : [];
+    if (files.length === 0) {
+      // text copied from a chat bubble, e.g. an example prompt, pastes without the bubble's styles.
+      pastePlainText(event);
+      return;
+    }
+    event.preventDefault();
+    attachments.add(files);
   };
 
   const handleChange = (innerHtml: string, textContent: string) => {
@@ -155,14 +184,22 @@ function SmarterChat(props: SmarterChatProps) {
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
+    const [file] = files;
     if (!file) return;
+    if (attachments.available) {
+      attachments.add(files);
+      event.target.value = "";
+      return;
+    }
+    // an LLMClient without spec.config.media.attachments gets a text file's text as the message.
     file.text().then((text) => void prompt.sendMessage(text));
     event.target.value = "";
   };
 
   const llmclient = config?.llmclient;
   const isReady = !!config;
+  const canSendFiles = isReady && !waitsForApprover && !draftHasText && attachments.hasReady && !attachments.isBusy;
   const styles = llmclient?.styles;
   const rootStyle = useMemo(() => styleVariables(styles), [styles]);
   useGoogleFont(styles?.google_font);
@@ -180,11 +217,18 @@ function SmarterChat(props: SmarterChatProps) {
       interpolate(gettext("%(assistant)s: %(step)s"), { assistant, step: currentStep })
     : interpolate(gettext("%(assistant)s is typing"), { assistant });
 
+  const isThread = layout === "thread";
+  const Conversation = isThread ? ChatTranscript : ChatThread;
+
   return (
-    <div id="smarter_chat_component_container" className="SmarterChat" style={rootStyle}>
+    <div
+      id="smarter_chat_component_container"
+      className={isThread ? "SmarterChat SmarterChatThread" : "SmarterChat"}
+      style={rootStyle}
+    >
       <div className="smarter-chat-container">
         <div role="region" aria-label={gettext("Chat")} className="smarter-chat-app">
-          <div className="chat-app" ref={chatAppRef}>
+          <div className={`chat-app ${attachments.isDropping ? "smarter-chat-dropping" : ""}`} ref={chatAppRef}>
             <ErrorBoundary>
               <MainContainer style={{ width: "100%", height: "100%" }}>
                 <ChatContainer className="smarter-chat-container-inner">
@@ -195,10 +239,11 @@ function SmarterChat(props: SmarterChatProps) {
                     logoUrl={logoUrl}
                     toggleMetadata={toggleMetadata}
                     showMetadata={thread.showMetadata}
+                    headerInfo={headerInfo}
                     onMode={thread.setMode}
                     canDownload={isReady && !isTyping && hasProviderRequest}
                     onDownload={downloadProviderRequest}
-                    onNewChat={startNewChat}
+                    onNewChat={props.sessionKey ? null : startNewChat}
                     headerActions={headerActions}
                     interview={thread.interview}
                     forgetMe={forgetMe}
@@ -206,9 +251,9 @@ function SmarterChat(props: SmarterChatProps) {
                   <MessageList
                     className="smarter-chat-message-list"
                     scrollBehavior="auto"
-                    typingIndicator={isTyping ? <TypingIndicator content={typingText} /> : null}
+                    typingIndicator={isTyping && !isThread ? <TypingIndicator content={typingText} /> : null}
                   >
-                    <ChatThread
+                    <Conversation
                       config={config}
                       configError={configError}
                       thread={thread}
@@ -229,22 +274,28 @@ function SmarterChat(props: SmarterChatProps) {
                       onDecision={(decision) => void prompt.answerConfirmation(decision)}
                     />
                   </MessageList>
-                  <MessageBox as={MessageInput} microphone={microphone} disabled={!isReady || waitsForApprover}>
+                  <MessageBox
+                    as={MessageInput}
+                    microphone={microphone}
+                    attachments={attachments}
+                    onSendFiles={canSendFiles ? sendFiles : null}
+                    notice={messageNotice}
+                    disabled={!isReady || waitsForApprover}
+                  >
                     <MessageInput
                       placeholder={llmclient?.app_placeholder ?? ""}
                       value={draft}
                       onChange={handleChange}
                       onSend={handleSend}
-                      sendDisabled={!draftHasText}
+                      sendDisabled={attachments.isBusy || (!draftHasText && !canSendFiles)}
                       onAttachClick={() => fileInputRef.current?.click()}
                       // attachments are on unless the LLMClient turns them off: a platform that doesn't send the
                       // field has them on by default too.
-                      attachButton={llmclient?.app_file_attachment !== false}
+                      attachButton={attachments.available || llmclient?.app_file_attachment !== false}
                       // a tool call that waits for an approver takes no new message until it is decided or cancelled.
                       disabled={!isReady || waitsForApprover}
                       fancyScroll={false}
-                      // text copied from a chat bubble, e.g. an example prompt, pastes without the bubble's styles.
-                      onPaste={pastePlainText}
+                      onPaste={handlePaste}
                     />
                   </MessageBox>
                 </ChatContainer>
@@ -252,7 +303,9 @@ function SmarterChat(props: SmarterChatProps) {
             </ErrorBoundary>
             <input
               type="file"
-              accept=".py,.txt,.md,.json,.yaml,.yml,.csv"
+              // the platform reads nearly every kind of file, and says so of one that it can't.
+              accept={attachments.available ? undefined : ".py,.txt,.md,.json,.yaml,.yml,.csv"}
+              multiple={attachments.available}
               aria-label={gettext("Attach a file")}
               ref={fileInputRef}
               style={{ display: "none" }}

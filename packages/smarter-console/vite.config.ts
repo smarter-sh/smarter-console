@@ -98,7 +98,13 @@ export function fontPreloads(): Plugin {
 }
 
 export default defineConfig(({ command }: ConfigEnv) => ({
-  plugins: [react(), nonBlockingStylesheets(), fontPreloads()],
+  // a rebuild of Smarter Chat's library reloads what uses it. Fast Refresh would leave parts of its former copy in an open
+  // page, where the chat's header and messages then disappear, because the chat UI kit finds them by identity.
+  plugins: [
+    react({ exclude: [/\/node_modules\//, /\/smarter\.sh-chat\/dist\//] }),
+    nonBlockingStylesheets(),
+    fontPreloads(),
+  ],
   base: command === "serve" ? "/" : `/static/react/${packageName}/`,
   resolve: {
     alias: {

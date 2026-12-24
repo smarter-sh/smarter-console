@@ -36,6 +36,7 @@ export function useOnboarding(context?: OnboardingContext | null): Onboarding {
     (hint: OnboardingHint, outcome: OnboardingOutcome) => {
       if (!state || seen.has(hint)) return;
       setSeen((previous) => new Set(previous).add(hint));
+      state.onSeen?.(hint);
       recordOnboarding(state, hint, outcome).catch((error: Error) => {
         console.error("[@smarter/onboarding] Failed to record the hint", hint, error);
       });

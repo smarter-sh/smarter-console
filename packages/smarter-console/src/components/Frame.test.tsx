@@ -162,18 +162,39 @@ describe("the sidebar's groups", () => {
     localStorage.clear();
   });
 
-  it("puts the sections in Front Office, Back Office and Core, under the Dashboard", async () => {
+  it("puts the sections in Front Office, Back Office, Core and Documentation, in that order", async () => {
     mountAt("/");
     const nav = await findSidebar();
     expect(
       within(within(nav).getByRole("group", { name: "Front Office" })).getByRole("link", { name: "LLM Clients" }),
     ).toBeInTheDocument();
-    expect(within(nav).getByRole("group", { name: "Back Office" })).toHaveTextContent("Prompt Passthrough");
+    expect(within(nav).getByRole("group", { name: "Back Office" })).toHaveTextContent("Providers");
     expect(within(nav).getByRole("group", { name: "Core" })).toHaveTextContent("Guardrails");
-    // the Dashboard is in no group, so that it is never collapsed.
-    for (const name of ["Front Office", "Back Office", "Core"]) {
-      expect(within(nav).getByRole("group", { name })).not.toHaveTextContent("Dashboard");
-    }
+    expect(within(nav).getByRole("group", { name: "Core" })).not.toHaveTextContent("Read the Docs");
+    expect(within(nav).getByRole("group", { name: "Documentation" })).toHaveTextContent("Read the Docs");
+    const headings = within(nav)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(headings).toEqual(["Front Office", "Back Office", "Core", "Documentation"]);
+  });
+
+  it("shows the Dashboard and its commands first, App Builder at the top, whatever is collapsed", async () => {
+    storeCollapsedSidebarGroups(["frontOffice", "backOffice", "core", "documentation"]);
+    mountAt("/", { ...userSession, sidebar: { ...userSidebar, terminal: "/dashboard/terminal/" } });
+    const nav = await findSidebar();
+    const labels = within(nav)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(labels).toEqual(["Dashboard", "App Builder", "Prompt Passthrough", "Apply Manifest", "Terminal"]);
+  });
+
+  it("finds the Dashboard's commands by their names", async () => {
+    const user = userEvent.setup();
+    mountAt("/");
+    const nav = await findSidebar();
+    await user.type(screen.getByRole("searchbox", { name: "Find a page" }), "passthrough");
+    expect(within(nav).getAllByRole("link")).toHaveLength(1);
+    expect(within(nav).getByRole("link", { name: "Prompt Passthrough" })).toBeInTheDocument();
   });
 
   it("collapses a group, and remembers it", async () => {

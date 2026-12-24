@@ -2,7 +2,8 @@
  * A tool call that the prompt paused for: the tool, its server and the arguments that the LLM chose.
  *
  * - A call that waits for the user (an MCPClient's requireConfirmation and confirmDestructive) has Allow and Deny
- *   buttons. A new message instead of an answer declines the call.
+ *   buttons. A new message instead of an answer declines the call. One that the user may agree to for good, e.g. a command
+ *   that App Builder runs on their computer, has an Always allow button too.
  * - A call that waits for one of the LLMClient's approvers says so, and when the request expires, with a Cancel
  *   button, whose answer is a deny that cancels the request. The chat accepts no new message meanwhile.
  *
@@ -85,12 +86,14 @@ function ToolConfirmation({ confirmation, onDecision, disabled = false }: ToolCo
   }
   const { toolCallId, server, tool } = confirmation;
   const text = argumentsText(confirmation.arguments);
+  // a call that may be allowed for good is the assistant's own, e.g. App Builder's, rather than an MCP server's.
+  const question = confirmation.canAlwaysAllow
+    ? gettext("Allow %(server)s to do this: %(tool)s?")
+    : gettext("Allow %(tool)s of the %(server)s MCP server to run?");
   const decide = (decision: ToolDecision["decision"]) => onDecision({ toolCallId, decision });
   return (
     <div className="smarter-chat-confirmation" role="group" aria-label={gettext("Tool call confirmation")}>
-      <p className="smarter-chat-confirmation-question">
-        {interpolate(gettext("Allow %(tool)s of the %(server)s MCP server to run?"), { tool, server })}
-      </p>
+      <p className="smarter-chat-confirmation-question">{interpolate(question, { tool, server })}</p>
       <ArgumentsBlock text={text} />
       <div className="smarter-chat-confirmation-actions">
         <button
@@ -101,6 +104,16 @@ function ToolConfirmation({ confirmation, onDecision, disabled = false }: ToolCo
         >
           {gettext("Allow")}
         </button>
+        {confirmation.canAlwaysAllow && (
+          <button
+            type="button"
+            className="smarter-chat-confirmation-always"
+            onClick={() => onDecision({ toolCallId, decision: "allow", always: true })}
+            disabled={disabled}
+          >
+            {gettext("Always allow")}
+          </button>
+        )}
         <button
           type="button"
           className="smarter-chat-confirmation-deny"

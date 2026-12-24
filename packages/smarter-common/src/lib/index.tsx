@@ -3,6 +3,7 @@ import { COPIED_MILLISECONDS, useCopyToClipboard } from "./clipboard";
 import { getCookie, setCookie } from "./cookie";
 import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, jsonAnswer, patchDjangoUrl, sendDjangoForm } from "./django";
 import { useDropdown } from "./dropdown";
+import { keepFocusInside } from "./focusTrap";
 import { formatDateTime, formatFromNow } from "./formatDateTime";
 import { currentLanguage, gettext, interpolate, interpolateNodes, ngettext, npgettext, pgettext } from "./i18n";
 import { Modal } from "./modalDialogue";
@@ -20,6 +21,7 @@ export {
   patchDjangoUrl,
   formatDateTime,
   formatFromNow,
+  keepFocusInside,
   Modal,
   useCopyToClipboard,
   useDropdown,
@@ -35,6 +37,8 @@ export {
 } from "./query";
 export { currentLanguage, gettext, interpolate, interpolateNodes, ngettext, npgettext, pgettext };
 export { FILTER_DELAY_MS, useDebounced } from "./debounced";
+export { SPLITTER_KEYBOARD_STEP, useSplitter, useStoredState } from "./splitter";
+export type { SplitterOptions } from "./splitter";
 export type { CopyToClipboard } from "./clipboard";
 export type { DjangoCatalog } from "./i18n";
 export * from "./Types";

@@ -89,6 +89,119 @@ export interface PromptChatApiAnthropicRequest {
   [k: string]: unknown;
 }
 /**
+ * A file that the person attached to a message, as Smarter Chat shows it.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAttachment".
+ */
+export interface PromptChatApiAttachment {
+  /**
+   * Why the file can't be read, in words for the person.
+   */
+  error?: string | null;
+  /**
+   * An image's height, in pixels.
+   */
+  height?: number | null;
+  /**
+   * Whether the LLM sees the file as an image, or reads its text. Null until it is ready.
+   */
+  kind?: ("image" | "document") | null;
+  /**
+   * The file's name, e.g. budget.xlsx.
+   */
+  name?: string | null;
+  /**
+   * The file's number in the conversation, once it is sent, counting from 1.
+   */
+  number?: number | null;
+  /**
+   * The file's size, in bytes.
+   */
+  size?: number | null;
+  /**
+   * Whether Smarter has prepared the file for the LLM.
+   */
+  status?: "processing" | "ready" | "failed";
+  /**
+   * The file's token, by which the chat names it.
+   */
+  token: string;
+  /**
+   * The link that shows the image, or downloads the document.
+   */
+  url?: string | null;
+  /**
+   * An image's width, in pixels.
+   */
+  width?: number | null;
+  [k: string]: unknown;
+}
+/**
+ * The attachment api's request body, once a file is uploaded: which files are ready, or which one to delete.
+ *
+ * The upload itself is a form (``multipart/form-data``), whose ``file`` is the file.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAttachmentRequest".
+ */
+export interface PromptChatApiAttachmentRequest {
+  /**
+   * The chat session's key, unless the session_key query parameter has it.
+   */
+  session_key?: string | null;
+  /**
+   * The tokens of the files that the chat asks about.
+   *
+   * @maxItems 50
+   */
+  smarter_attachments?: string[];
+  /**
+   * The token of a file to delete, which the person removed before they sent it.
+   */
+  smarter_remove_attachment?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * The attachment api's response: the uploaded file, or the files that the chat asked about.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiAttachmentResponse".
+ */
+export interface PromptChatApiAttachmentResponse {
+  /**
+   * The api version, e.g. "smarter.sh/v1".
+   */
+  api: string;
+  data: PromptChatApiSmarterAttachments;
+  metadata?: PromptChatApiJournalMetadata;
+  [k: string]: unknown;
+}
+/**
+ * The attachment api's data.
+ *
+ * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
+ * via the `definition` "PromptChatApiSmarterAttachments".
+ */
+export interface PromptChatApiSmarterAttachments {
+  smarter_attachments: PromptChatApiAttachment[];
+  [k: string]: unknown;
+}
+/**
+ * The journal's command and thing.
+ */
+export interface PromptChatApiJournalMetadata {
+  /**
+   * The journal's command, e.g. prompt.
+   */
+  command?: string | null;
+  /**
+   * The journal's thing, e.g. LLMClient.
+   */
+  thing?: string | null;
+  [k: string]: unknown;
+}
+/**
  * A message's audio part.
  *
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
@@ -188,6 +301,10 @@ export interface PromptChatApiCartLine {
  */
 export interface PromptChatApiChatbotV1 {
   app_assistant?: string | null;
+  /**
+   * Whether the person can attach files, which the attachment api prepares for the LLM: the LLMClient's spec.config.media.attachments.
+   */
+  app_attachments?: boolean | null;
   app_example_prompts?: string[] | null;
   app_file_attachment?: boolean | null;
   app_info_url?: string | null;
@@ -342,9 +459,17 @@ export interface PromptChatApiMessage {
    */
   role: string;
   /**
+   * The files that the person attached to the message. The content is then only what they wrote.
+   */
+  smarter_attachments?: PromptChatApiAttachment[] | null;
+  /**
    * The id that Smarter gave the LLM's message, which the feedback api takes. Other messages have none.
    */
   smarter_message_id?: string | null;
+  /**
+   * When the message was added to the conversation, in ISO 8601, which Smarter Chat displays. Messages that were saved before Smarter kept it have none.
+   */
+  smarter_sent_at?: string | null;
   /**
    * What wrote a smarter note, which Smarter Chat displays in a style of its own: interview, for the notes of the LLMClient's Interview. The platform's own notes have none.
    */
@@ -675,6 +800,10 @@ export interface PromptChatApiToolConfirmation {
     [k: string]: unknown;
   };
   /**
+   * Whether the user may allow the call for good, with the decision's always, e.g. a command that App Builder runs on their computer.
+   */
+  canAlwaysAllow?: boolean;
+  /**
    * When a request for an approver expires, which denies it. Null while it waits for the user.
    */
   expiresAt?: string | null;
@@ -943,6 +1072,10 @@ export interface PromptChatApiPromptRequest {
   messages: PromptChatApiMessage[];
   session_key?: string | null;
   /**
+   * The tokens of the files that the last of the messages is sent with, once the attachment api says that they are ready.
+   */
+  smarter_attachments?: string[] | null;
+  /**
    * The answer to the question that the session's last prompt ended with. The last of the messages says the same in the person's words, e.g. the title of the option that they picked. A prompt without an answer skips the question.
    */
   smarter_content_choice_answer?: PromptChatApiContentChoiceAnswer | null;
@@ -958,6 +1091,10 @@ export interface PromptChatApiPromptRequest {
  * via the `definition` "PromptChatApiToolDecision".
  */
 export interface PromptChatApiToolDecision {
+  /**
+   * With allow, whether the user agrees to this call for good. Only for a confirmation whose canAlwaysAllow is true.
+   */
+  always?: boolean;
   /**
    * allow runs the call. deny tells the LLM that the user declined it.
    */
@@ -1094,6 +1231,10 @@ export interface PromptChatApiPromptToolCall {
  */
 export interface PromptChatApiLLMClient {
   app_assistant?: string | null;
+  /**
+   * Whether the person can attach files, which the attachment api prepares for the LLM: the LLMClient's spec.config.media.attachments.
+   */
+  app_attachments?: boolean | null;
   app_example_prompts?: string[] | null;
   app_file_attachment?: boolean | null;
   app_info_url?: string | null;
@@ -1264,13 +1405,13 @@ export interface PromptChatApiConfigResponse {
    */
   api: string;
   data: PromptChatApiConfig;
-  metadata?: PromptChatApiJournalMetadata;
+  metadata?: PromptChatApiJournalMetadata1;
   [k: string]: unknown;
 }
 /**
  * The journal's command and thing.
  */
-export interface PromptChatApiJournalMetadata {
+export interface PromptChatApiJournalMetadata1 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1294,7 +1435,7 @@ export interface PromptChatApiConfigResponseV1 {
    */
   api: string;
   data: PromptChatApiConfigV1;
-  metadata?: PromptChatApiJournalMetadata1;
+  metadata?: PromptChatApiJournalMetadata2;
   [k: string]: unknown;
 }
 /**
@@ -1515,7 +1656,7 @@ export interface PromptChatApiPluginMeta1 {
 /**
  * The journal's command and thing.
  */
-export interface PromptChatApiJournalMetadata1 {
+export interface PromptChatApiJournalMetadata2 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1556,7 +1697,7 @@ export interface PromptChatApiErrorBody {
 export interface PromptChatApiErrorResponse {
   api?: string | null;
   error: PromptChatApiErrorBody;
-  metadata?: PromptChatApiJournalMetadata2 | null;
+  metadata?: PromptChatApiJournalMetadata3 | null;
   [k: string]: unknown;
 }
 /**
@@ -1565,7 +1706,7 @@ export interface PromptChatApiErrorResponse {
  * This interface was referenced by `SmarterChatAPIContract`'s JSON-Schema
  * via the `definition` "PromptChatApiJournalMetadata".
  */
-export interface PromptChatApiJournalMetadata2 {
+export interface PromptChatApiJournalMetadata3 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1658,7 +1799,7 @@ export interface PromptChatApiFeedbackResponse {
    */
   api: string;
   data: PromptChatApiSmarterFeedback | PromptChatApiSmarterContentChoice | PromptChatApiSmarterForgotten;
-  metadata?: PromptChatApiJournalMetadata3;
+  metadata?: PromptChatApiJournalMetadata4;
   [k: string]: unknown;
 }
 /**
@@ -1677,7 +1818,7 @@ export interface PromptChatApiSmarterForgotten {
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata3 {
+export interface PromptChatApiJournalMetadata4 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1823,7 +1964,7 @@ export interface PromptChatApiPromptResponse {
   api: string;
   data: PromptChatApiPromptResult;
   error?: PromptChatApiErrorBody | null;
-  metadata?: PromptChatApiJournalMetadata4;
+  metadata?: PromptChatApiJournalMetadata5;
   [k: string]: unknown;
 }
 /**
@@ -1924,7 +2065,7 @@ export interface PromptChatApiProviderRequest {
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata4 {
+export interface PromptChatApiJournalMetadata5 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -1948,13 +2089,13 @@ export interface PromptChatApiPromptResponseV1 {
    */
   api: string;
   data: PromptChatApiLambdaResponseV1;
-  metadata?: PromptChatApiJournalMetadata5;
+  metadata?: PromptChatApiJournalMetadata6;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata5 {
+export interface PromptChatApiJournalMetadata6 {
   /**
    * The journal's command, e.g. prompt.
    */
@@ -2031,13 +2172,13 @@ export interface PromptChatApiTranscriptionResponse {
    */
   api: string;
   data: PromptChatApiSmarterTranscript;
-  metadata?: PromptChatApiJournalMetadata6;
+  metadata?: PromptChatApiJournalMetadata7;
   [k: string]: unknown;
 }
 /**
  * The journal's record of a request, which every journaled response carries.
  */
-export interface PromptChatApiJournalMetadata6 {
+export interface PromptChatApiJournalMetadata7 {
   /**
    * The journal's command, e.g. prompt.
    */

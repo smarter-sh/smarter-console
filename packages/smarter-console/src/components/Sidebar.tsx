@@ -1,6 +1,7 @@
 /**
- * The console's sidebar: the logo, a filter that finds a page by its name, the Dashboard, then the groups of
- * lib/sidebar (Front Office, Back Office and Core), with the links that the session's sidebar has. The user may
+ * The console's sidebar: the logo, a filter that finds a page by its name, the Dashboard and its commands (App
+ * Builder first), which are always visible, then the groups of lib/sidebar (Front Office, Back Office, Core and Documentation),
+ * with the links that the session's sidebar has. The user may
  * collapse a group, and the browser remembers it; the group of the page opens whenever the user arrives at one of
  * its pages, and a filter opens every group that it finds something in. It is the theme's own sidebar (Keen's
  * app-sidebar and menu classes), so the theme's variables style it, e.g. --bs-app-sidebar-width and
@@ -20,6 +21,7 @@ import {
   collapsedSidebarGroups,
   consolePath,
   filterSidebarGroups,
+  filterSidebarItems,
   isConsolePage,
   sidebarGroups,
   sidebarHome,
@@ -158,6 +160,13 @@ export function Sidebar({ session, open, drawer, onClose }: SidebarProps) {
 
   // the items that the filter finds, in order, for Enter, which opens the first.
   const found: { item: SidebarItem; url: string }[] = [];
+  const home = [];
+  for (const item of filterSidebarItems(sidebarHome(), query)) {
+    const link = renderItem(item);
+    if (!link) continue;
+    home.push(link);
+    found.push({ item, url: itemUrl(item, links) as string });
+  }
   const rendered = [];
   for (const group of filterSidebarGroups(groups, query)) {
     const sections = [];
@@ -172,11 +181,13 @@ export function Sidebar({ session, open, drawer, onClose }: SidebarProps) {
       if (items.length === 0) continue;
       sections.push(
         <div key={section.heading}>
-          <div className="menu-item pt-3">
-            <div className="menu-content pb-1">
-              <span className="menu-heading text-uppercase fs-8">{section.heading}</span>
+          {section.heading && (
+            <div className="menu-item pt-3">
+              <div className="menu-content pb-1">
+                <span className="menu-heading text-uppercase fs-8">{section.heading}</span>
+              </div>
             </div>
-          </div>
+          )}
           {items}
         </div>,
       );
@@ -265,9 +276,9 @@ export function Sidebar({ session, open, drawer, onClose }: SidebarProps) {
         <div className="app-sidebar-menu overflow-hidden flex-grow-1">
           <nav className="app-sidebar-wrapper hover-scroll-overlay-y h-100 py-5" aria-label={gettext("Main")}>
             <div className="menu menu-column menu-rounded menu-sub-indention px-3 fw-semibold fs-6">
-              {!filtering && renderItem(sidebarHome())}
+              {home}
               {rendered}
-              {filtering && rendered.length === 0 && (
+              {filtering && found.length === 0 && (
                 <div className="menu-item">
                   <div className="menu-content text-gray-500 fs-7">{gettext("No page has that name.")}</div>
                 </div>

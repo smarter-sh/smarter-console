@@ -11,6 +11,7 @@ export { MessageDirectionEnum, SenderRoleEnum, ValidMessageRolesEnum } from "./l
 export { projectVersion as version } from "./const";
 export { CHAT_CONTRACT_V2_CAPABILITY, normalizeConfig } from "./lib/api";
 export type { PromptProgressEvent } from "./lib/api";
+export { convertMarkdownToHTML } from "./lib/messages";
 export type {
   ApiMessage,
   ChatConfig,

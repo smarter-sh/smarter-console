@@ -22,6 +22,7 @@ import {
   ACCOUNT_PATH,
   ADD_ACCOUNTS_PATH,
   ADD_USERS_PATH,
+  APP_BUILDER_PATH,
   APPROVALS_PATH,
   CLI_ACTIVITY_PATH,
   DASHBOARD_PATH,
@@ -159,6 +160,15 @@ const consoleRoutes: RouteObject[] = [
       {
         path: APPROVALS_PATH,
         lazy: async () => ({ Component: (await import("@/routes/ApprovalsPage")).ApprovalsPage }),
+      },
+      // App Builder: the user's projects, and one project's page, with Smarter Chat, in a chunk of their own.
+      {
+        path: APP_BUILDER_PATH,
+        lazy: async () => ({ Component: (await import("@/routes/AppBuilderPages")).AppBuilderPage }),
+      },
+      {
+        path: `${APP_BUILDER_PATH}/:id`,
+        lazy: async () => ({ Component: (await import("@/routes/AppBuilderPages")).AppBuilderProjectPage }),
       },
       ...LIST_PAGES.map(listRoute),
       ...MANIFEST_PAGES.map(manifestRoute),

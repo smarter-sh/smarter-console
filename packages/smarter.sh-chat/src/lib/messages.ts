@@ -9,7 +9,7 @@
 import DOMPurify from "dompurify";
 import { Marked, type Tokens } from "marked";
 
-import type { ApiMessage, ChatMessage } from "../types";
+import type { Attachment, ApiMessage, ChatMessage } from "../types";
 import { codeBlockHtml, codeLanguage } from "./code";
 import { dataHtml, isManifest, manifestHtml, prettyJson } from "./data";
 import { MessageDirectionEnum, SenderRoleEnum, ValidMessageRolesEnum, type MessageDirection } from "./enums";
@@ -285,12 +285,16 @@ export function messageFactory(
 ): ChatMessage {
   const hasText = typeof content === "string" && content !== "";
   const toolCalls = !hasText && originalMessage?.tool_calls?.length ? originalMessage.tool_calls : null;
+  // a message that the person has just typed has no original from the api yet.
+  const typedNow = sender === SenderRoleEnum.USER && !originalMessage;
+  const sentAt = typedNow ? new Date().toISOString() : (originalMessage?.smarter_sent_at ?? undefined);
   return {
     message: hasText ? messageHtml(content, sender) : toolCalls ? toolCallsHtml(toolCalls) : "",
     content: content ?? null,
     direction,
     sender,
     sentTime: new Date().toLocaleString(),
+    ...(sentAt ? { sentAt } : {}),
     display: hasText || !!toolCalls,
     originalMessage,
     ...(toolCalls ? { metadata: true } : {}),
@@ -311,6 +315,31 @@ export function noteClassName(originalMessage?: ApiMessage): string {
   const source = originalMessage?.smarter_source;
   if (source && NOTE_SOURCES.has(source)) return `smarter-message smarter-message-${source}`;
   return "smarter-message";
+}
+
+/** The id by which a person's like or dislike names a message, or null for one that takes none. */
+export function feedbackId(
+  message: ChatMessage,
+  settings: { buttons?: boolean; swipe?: boolean } | null | undefined,
+): string | null {
+  if (!settings?.buttons && !settings?.swipe) return null;
+  if (message.sender !== SenderRoleEnum.ASSISTANT || message.metadata) return null;
+  return message.originalMessage?.smarter_message_id ?? null;
+}
+
+/** The files that the person attached to a message, sent just now or restored from the session. */
+export function attachmentsOf({ attachments, originalMessage }: ChatMessage): Attachment[] {
+  return attachments ?? originalMessage?.smarter_attachments ?? [];
+}
+
+const KILOBYTE = 1024;
+
+/** An image's size in pixels, or a document's in bytes, e.g. 640×480, or 12 KB. */
+export function sizeText({ width, height, size }: Pick<Attachment, "width" | "height" | "size">): string {
+  if (width && height) return `${width}×${height}`;
+  if (!size) return "";
+  if (size < KILOBYTE * KILOBYTE) return `${Math.ceil(size / KILOBYTE)} KB`;
+  return `${(size / KILOBYTE / KILOBYTE).toFixed(1)} MB`;
 }
 
 /** Whether a message is metadata, displayed only in sandbox mode: the backend's, or an assistant's tool calls. */
@@ -337,13 +366,13 @@ export function examplePrompts(prompts: string[] | null | undefined): string {
 
 /** The thread of a new chat session: the system role, the welcome message, and example prompts. */
 export function chatIntro(welcomeMessage: string, systemRole: string, prompts: string[] | null | undefined) {
-  const messages = [
+  const messages: ChatMessage[] = [
     messageFactory(systemRole, SenderRoleEnum.SYSTEM),
-    messageFactory(welcomeMessage, SenderRoleEnum.ASSISTANT),
+    { ...messageFactory(welcomeMessage, SenderRoleEnum.ASSISTANT), isWelcome: true },
   ];
   const examples = examplePrompts(prompts);
   if (examples) {
-    messages.push(messageFactory(examples, SenderRoleEnum.ASSISTANT));
+    messages.push({ ...messageFactory(examples, SenderRoleEnum.ASSISTANT), isWelcome: true });
   }
   return messages;
 }

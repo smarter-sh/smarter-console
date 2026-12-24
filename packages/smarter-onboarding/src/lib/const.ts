@@ -7,6 +7,7 @@ export const OnboardingHints = {
   SIDEBAR_LLMCLIENTS: "sidebar_llmclients",
   LLMCLIENT_WEATHER: "llmclient_weather",
   WORKBENCH_TOUR: "workbench_tour",
+  APP_BUILDER_TOUR: "app_builder_tour",
 } as const;
 
 export type OnboardingHint = (typeof OnboardingHints)[keyof typeof OnboardingHints];

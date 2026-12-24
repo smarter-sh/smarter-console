@@ -56,6 +56,10 @@ export const EXTENSIONS_API_URL = "/api/web/llmtool/extensions/";
 export const APPROVALS_PATH = "/llm-tools/approvals";
 export const APPROVALS_API_URL = "/api/web/llmtool/approvals/";
 
+/** App Builder: the user's projects, and a project's page beneath it. See smarter.apps.frontoffice.appbuilder. */
+export const APP_BUILDER_PATH = "/app-builder";
+export const APP_BUILDER_API_URL = "/api/web/appbuilder/projects/";
+
 /** The query parameter that carries the route to return to after signing in. */
 export const NEXT_PARAMETER = "next";
 

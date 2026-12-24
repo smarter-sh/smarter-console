@@ -16,7 +16,7 @@
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { gettext, interpolate } from "@smarter/common";
+import { gettext, interpolate, keepFocusInside } from "@smarter/common";
 
 import { OnboardingOutcomes } from "../../lib/const";
 import { padBox } from "../../lib/position";
@@ -49,7 +49,6 @@ export interface TourProps {
 }
 
 const RING_PADDING = 8;
-const FOCUSABLE = "button:not([disabled]), a[href]";
 
 interface AvailableStep {
   step: TourStep;
@@ -108,18 +107,8 @@ function Tour({ steps, onFinish }: TourProps) {
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       goTo(index - 1);
-    } else if (event.key === "Tab") {
-      const focusable = Array.from(noteRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const end = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        end.focus();
-      } else if (!event.shiftKey && document.activeElement === end) {
-        event.preventDefault();
-        first.focus();
-      }
+    } else {
+      keepFocusInside(event, noteRef.current);
     }
   };
 

@@ -62,6 +62,7 @@ export const userSidebar: ConsoleSidebar = {
   extensions: "/extensions/",
   plugins: "/llm-tools/",
   approvals: "/llm-tools/approvals/",
+  appBuilder: "/app-builder/",
   mcpclients: "/mcpclient/",
   connections: "/connection/",
   vectorsearches: "/vectorsearch/",

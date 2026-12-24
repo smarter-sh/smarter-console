@@ -50,6 +50,7 @@
     "@smarter/secret-list": "^0.2.0",
     "@smarter/terminal-emulator": "^0.3.0",
     "@smarter/tool-call-approvals": "^0.1.0",
+    "@smarter/app-builder": "^0.1.0",
     "@smarter/vectorsearch-list": "^0.2.0",
     "@smarter/vectorstore-list": "^0.2.0",
     "@smarter/welcome": "^0.1.0",

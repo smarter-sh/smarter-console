@@ -1,0 +1,446 @@
+/*
+The conversation as a thread, for layout="thread". See ChatTranscript.tsx. Its colors are the page's: Bootstrap's variables,
+which follow the page's light or dark mode, or a light theme on a page without them.
+*/
+
+.SmarterChatThread {
+  --smarter-thread-bg: var(--bs-body-bg, #ffffff);
+  --smarter-thread-color: var(--bs-body-color, #1f2328);
+  --smarter-thread-muted: color-mix(in srgb, var(--smarter-thread-color) 65%, var(--smarter-thread-bg));
+  --smarter-thread-border: color-mix(in srgb, var(--smarter-thread-color) 22%, var(--smarter-thread-bg));
+  --smarter-thread-box: color-mix(in srgb, var(--smarter-thread-color) 5%, var(--smarter-thread-bg));
+  --smarter-thread-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  border: 0;
+  color: var(--smarter-thread-color);
+  background-color: var(--smarter-thread-bg);
+}
+
+/* on a dark page, a box is darker than the page. */
+[data-bs-theme="dark"] .SmarterChatThread {
+  --smarter-thread-box: color-mix(in srgb, #000000 28%, var(--smarter-thread-bg));
+}
+
+.SmarterChatThread .smarter-chat-app {
+  padding: 0;
+}
+
+.SmarterChatThread .cs-main-container {
+  border: 0;
+}
+
+.SmarterChatThread .cs-main-container,
+.SmarterChatThread .smarter-chat-message-box,
+.SmarterChatThread .cs-main-container .smarter-chat-container-inner,
+.SmarterChatThread .cs-main-container .smarter-chat-message-list,
+.SmarterChatThread .cs-main-container .cs-conversation-header,
+.SmarterChatThread .cs-chat-container .cs-message-input {
+  font-family: inherit;
+  color: var(--smarter-thread-color);
+  background: var(--smarter-thread-bg) !important;
+}
+
+.SmarterChatThread .cs-main-container .cs-conversation-header {
+  padding: 0.6rem 1rem;
+  text-align: start;
+  border-bottom: 1px solid var(--smarter-thread-border);
+}
+
+.SmarterChatThread .cs-conversation-header__content .cs-conversation-header__user-name {
+  color: inherit;
+}
+
+/* ------------------------- entries ------------------------- */
+
+/* a short conversation sits at the bottom, just above the message box, and scrolls up as it grows. */
+.smarter-chat-transcript {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* every entry leaves room for its dot at the left. */
+.smarter-chat-entry {
+  position: relative;
+  padding: 0 0 1.4rem 1.9rem;
+  overflow-wrap: anywhere;
+}
+
+.smarter-chat-entry p:last-child {
+  margin-bottom: 0;
+}
+
+/* the line from an entry's dot to that of the next entry. The last of them, before a message of the person's, has none. */
+.smarter-chat-dotted:has(+ .smarter-chat-dotted)::before {
+  content: "";
+  position: absolute;
+  top: calc(0.45em + 0.75rem);
+  bottom: calc(0.2rem - 0.45em);
+  left: 0.55rem;
+  border-left: 1px solid var(--smarter-thread-border);
+}
+
+.smarter-chat-dot {
+  position: absolute;
+  z-index: 1;
+  top: 0.5em;
+  left: 0.3rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--smarter-thread-muted);
+}
+
+.smarter-chat-dot-done {
+  background-color: #73c991;
+}
+
+.smarter-chat-dot-failed {
+  background-color: #e5534b;
+}
+
+.smarter-chat-dot-running {
+  background-color: #d97706;
+  animation: smarter-chat-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.smarter-chat-thought {
+  color: var(--smarter-thread-muted);
+}
+
+/* ------------------------- what the person wrote ------------------------- */
+
+.smarter-chat-time {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--smarter-thread-muted);
+  font-size: 0.8rem;
+  text-align: end;
+}
+
+/* the assistant's text has its time above it, in the space below the entry before it, so that the dots' line isn't broken. */
+.smarter-chat-entry > .smarter-chat-time {
+  position: absolute;
+  top: -1.3rem;
+  right: 0;
+  margin: 0;
+}
+
+.smarter-chat-entry-user {
+  position: relative;
+  margin: 0.2rem 0 1.4rem;
+  padding: 0.55rem 0.75rem;
+  background-color: var(--smarter-thread-box);
+  border: 1px solid var(--smarter-thread-border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.smarter-chat-entry-user .cs-message__html-content {
+  max-height: 24rem;
+  white-space: pre-wrap;
+  overflow-y: auto;
+}
+
+/* a long message shows three lines, which fade out. */
+.smarter-chat-entry-clipped .cs-message__html-content {
+  max-height: 4.65em;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+
+.smarter-chat-entry-user button {
+  padding: 0;
+  color: var(--smarter-thread-muted);
+  font-size: 0.8rem;
+  background: none;
+  border: 0;
+}
+
+.smarter-chat-entry-user button:hover {
+  color: var(--smarter-thread-color);
+}
+
+/* ------------------------- while a prompt runs ------------------------- */
+
+.smarter-chat-working {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0 1rem 0.15rem;
+  font-weight: 500;
+}
+
+.smarter-chat-working-dots {
+  display: inline-flex;
+  gap: 0.15rem;
+  width: 1rem;
+}
+
+.smarter-chat-working-dots i {
+  width: 0.25rem;
+  height: 0.25rem;
+  background-color: currentColor;
+  border-radius: 50%;
+  animation: smarter-chat-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.smarter-chat-working-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.smarter-chat-working-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes smarter-chat-dot-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smarter-chat-dot-running,
+  .smarter-chat-working-dots i {
+    animation: none;
+  }
+}
+
+/* ------------------------- steps ------------------------- */
+
+.smarter-chat-step-heading {
+  display: block;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+}
+
+.smarter-chat-step-heading strong {
+  margin-right: 0.4rem;
+  font-weight: 600;
+}
+
+.smarter-chat-step-detail {
+  color: var(--smarter-thread-muted);
+}
+
+.smarter-chat-step-box {
+  margin-top: 0.4rem;
+  background-color: var(--smarter-thread-box);
+  border: 1px solid var(--smarter-thread-border);
+  border-radius: 6px;
+}
+
+.smarter-chat-step-text {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.smarter-chat-step-text + .smarter-chat-step-text {
+  border-top: 1px solid var(--smarter-thread-border);
+}
+
+.smarter-chat-step-label {
+  flex: 0 0 2rem;
+  color: var(--smarter-thread-muted);
+  font-family: var(--smarter-thread-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.smarter-chat-step-text pre {
+  flex: 1 1 0;
+  min-width: 0;
+  max-height: 16rem;
+  margin: 0;
+  overflow: auto;
+  color: inherit;
+  font-family: var(--smarter-thread-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* what came out has a lighter band behind it. */
+.smarter-chat-step-text + .smarter-chat-step-text pre {
+  background-color: color-mix(in srgb, var(--smarter-thread-color) 7%, transparent);
+}
+
+/* a step that isn't open shows the first lines, and fades out below them. */
+.smarter-chat-step-box-clipped .smarter-chat-step-text pre {
+  max-height: 4.6em;
+  overflow: hidden;
+  white-space: pre;
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+
+/* ------------------------- the messages' html ------------------------- */
+
+.SmarterChatThread div.cs-message__html-content :not(pre) > code {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.SmarterChatThread div.cs-message__html-content :is(th, td, hr, blockquote) {
+  border-color: var(--smarter-thread-border);
+}
+
+/* a link's blue, light enough on a dark page. */
+[data-bs-theme="dark"] .SmarterChatThread .cs-message__html-content a {
+  color: #4daafc;
+}
+
+/* ------------------------- the message box -------------------------
+
+One box, in rows: the attached files, if there are any, then the text, with the microphone at its end, and below a line, the button that
+attaches a file, and at the other end the one that sends. */
+
+.SmarterChatThread .cs-chat-container .smarter-chat-message-box {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: stretch;
+  margin: 0 1rem 1rem;
+  border: 1px solid var(--smarter-thread-border);
+  border-radius: 10px;
+}
+
+.SmarterChatThread .cs-chat-container .smarter-chat-message-box:focus-within {
+  border-color: var(--smarter-thread-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--smarter-thread-color) 12%, transparent);
+}
+
+/* the text and the buttons are the grid's own items. */
+.SmarterChatThread .cs-chat-container .cs-message-input {
+  display: contents;
+}
+
+.SmarterChatThread .cs-chat-container .cs-message-input .cs-message-input__content-editor-wrapper {
+  grid-area: 2 / 1 / 3 / 3;
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
+.SmarterChatThread .cs-message-input__content-editor-container {
+  max-height: 12em;
+}
+
+.SmarterChatThread .cs-message-input__content-editor-wrapper,
+.SmarterChatThread .cs-message-input__content-editor-container,
+.SmarterChatThread .cs-message-input__content-editor {
+  color: inherit;
+  font-family: inherit;
+  background-color: transparent;
+}
+
+.SmarterChatThread .cs-message-input__content-editor[data-placeholder]:empty:before {
+  color: var(--smarter-thread-muted);
+}
+
+.SmarterChatThread .smarter-chat-message-box::after {
+  content: "";
+  grid-area: 3 / 1 / 4 / 4;
+  border-top: 1px solid var(--smarter-thread-border);
+}
+
+.SmarterChatThread .cs-message-input__tools {
+  z-index: 1;
+  grid-area: 3 / 3 / 4 / 4;
+  padding: 0.45rem;
+}
+
+.SmarterChatThread .cs-message-input__tools:has(.cs-button--attachment) {
+  grid-area: 3 / 1 / 4 / 2;
+}
+
+.SmarterChatThread .smarter-chat-message-box .cs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0;
+  padding: 0;
+  color: var(--smarter-thread-color);
+  border-radius: 6px;
+}
+
+.SmarterChatThread .smarter-chat-message-box .cs-button:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--smarter-thread-color) 12%, transparent);
+}
+
+.SmarterChatThread .smarter-chat-message-box .cs-button:focus-visible {
+  outline: 2px solid var(--smarter-thread-muted);
+}
+
+.SmarterChatThread .smarter-chat-message-box .smarter-chat-microphone {
+  grid-area: 2 / 3 / 3 / 4;
+  align-self: start;
+  margin: 0.45rem;
+  color: var(--smarter-thread-muted);
+}
+
+.SmarterChatThread .smarter-chat-message-box .smarter-chat-microphone[aria-pressed="true"] {
+  color: #f85149;
+}
+
+/* a plus and an arrow, in place of the chat UI kit's paper clip and paper plane. */
+.SmarterChatThread :is(.cs-button--attachment, .cs-button--send) svg {
+  display: none;
+}
+
+.SmarterChatThread .cs-button--attachment::before,
+.SmarterChatThread .cs-button--send::before {
+  width: 1rem;
+  height: 1rem;
+  content: "";
+  background-color: currentColor;
+  mask: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M8 1.5v13M1.5 8h13'/%3E%3C/svg%3E");
+}
+
+.SmarterChatThread .cs-button--send::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14V2.5M3 7.3l5-5 5 5'/%3E%3C/svg%3E");
+}
+
+.SmarterChatThread .smarter-chat-message-box .cs-button--send,
+.SmarterChatThread .smarter-chat-message-box .cs-button--send:hover:not(:disabled) {
+  color: var(--smarter-thread-bg);
+  background-color: color-mix(in srgb, var(--smarter-thread-color) 90%, var(--smarter-thread-bg));
+}
+
+.SmarterChatThread .smarter-chat-message-box .cs-button--send:disabled {
+  opacity: 0.4;
+}
+
+.SmarterChatThread .smarter-chat-message-area {
+  flex: none;
+}
+
+.SmarterChatThread .smarter-chat-chips-draft {
+  grid-area: 1 / 1 / 2 / 4;
+  padding: 0.6rem 0.75rem 0;
+}
+
+/* the files of a message are above its text, as in the message box. */
+.smarter-chat-entry-user .smarter-chat-chips {
+  margin-bottom: 0.4rem;
+}
+
+.smarter-chat-entry-user .smarter-chat-chip {
+  color: inherit;
+}
+
+.SmarterChatThread .smarter-chat-chip-failed,
+.SmarterChatThread .smarter-chat-chip-failed .smarter-chat-chip-detail {
+  color: #f85149;
+  border-color: #f85149;
+}
