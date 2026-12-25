@@ -19,7 +19,7 @@ export type {
   ResourceMetadata,
   ResourceMetadataSectionProps,
 } from "./DetailFields";
-export { CodeBlock, highlightJson, plainLines } from "./code";
+export { CodeBlock, highlightJson, highlightSql, plainLines } from "./code";
 export type { CodeBlockProps, CodeLine } from "./code";
 export { highlightYaml } from "./yaml";
 export { fetchResourceDetail } from "./api";

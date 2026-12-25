@@ -31,6 +31,7 @@
 # - the Reports page's LLMHosts report                          -> packages/smarter-llmhost-list
 # - the Approvals page, of tool calls that wait for an approver -> packages/smarter-tool-call-approvals
 # - App Builder's projects                                      -> packages/smarter-app-builder
+# - a Database's login and SQL scripts                         -> packages/smarter-storage-list
 #
 # Run it after the backend's contracts change (make contracts), then run the tests.
 #
@@ -65,6 +66,7 @@ CONTRACTS=(
   "smarter/smarter/apps/backoffice/llmhost/api/web/reports/llmhost-reports.schema.json smarter-llmhost-list llmhost-reports.schema.json"
   "smarter/smarter/apps/backoffice/llmtool/approvals/tool-call-approvals.schema.json smarter-tool-call-approvals tool-call-approvals.schema.json"
   "smarter/smarter/apps/frontoffice/appbuilder/api/web/app-builder.schema.json smarter-app-builder app-builder.schema.json"
+  "smarter/smarter/apps/backoffice/storage/app-storage.schema.json smarter-storage-list app-storage.schema.json"
 )
 
 if [ ! -d "$SMARTER/smarter/smarter/apps" ]; then

@@ -46,6 +46,18 @@ export const MANIFEST_PAGES: ManifestPage[] = [
     listPath: "/proxy",
     visible: (session) => session.flags.proxy,
   },
+  {
+    path: "/storage/databases/:id",
+    prefix: "database",
+    listPath: "/storage",
+    visible: (session) => session.flags.storage,
+  },
+  {
+    path: "/storage/file-stores/:id",
+    prefix: "filestore",
+    listPath: "/storage/file-stores",
+    visible: (session) => session.flags.storage,
+  },
   { path: "/secret/secrets/:id", prefix: "secret", listPath: "/secret" },
   { path: "/vectorsearch/vectorsearchs/:id", prefix: "vectorsearch", listPath: "/vectorsearch" },
   {

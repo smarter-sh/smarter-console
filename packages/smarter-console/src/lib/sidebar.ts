@@ -166,6 +166,13 @@ export function sidebarGroups(branding: ConsoleBranding, version: string): Sideb
             { key: "vectorstores", label: gettext("Vectorstores"), icon: "ki-data" },
           ],
         },
+        {
+          heading: gettext("App Storage"),
+          items: [
+            { key: "databases", label: gettext("Databases"), icon: "ki-data" },
+            { key: "fileStores", label: gettext("File Stores"), icon: "ki-folder" },
+          ],
+        },
       ],
     },
     {

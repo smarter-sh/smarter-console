@@ -81,6 +81,13 @@ describe("highlightSql", () => {
     expect(line).toContain(span("code-literal", "true"));
     expect(line).toContain(span("code-literal", "FALSE"));
   });
+
+  it("highlights the statements that define tables", () => {
+    const [line] = html(highlightSql("CREATE TABLE visits (id INT PRIMARY KEY)"));
+    for (const keyword of ["CREATE", "TABLE", "PRIMARY", "KEY"]) {
+      expect(line).toContain(span("code-keyword", keyword));
+    }
+  });
 });
 
 describe("plainLines and CodeBlock", () => {

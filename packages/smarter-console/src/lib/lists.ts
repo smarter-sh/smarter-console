@@ -105,6 +105,18 @@ export const LIST_PAGES: ListPage[] = [
     visible: (session) => session.flags.vectorstore,
   },
   {
+    path: "/storage",
+    apiUrl: "/api/web/storage/databases/listview/",
+    load: async () => (await import("@smarter/storage-list")).DatabaseList,
+    visible: (session) => session.flags.storage,
+  },
+  {
+    path: "/storage/file-stores",
+    apiUrl: "/api/web/storage/file-stores/listview/",
+    load: async () => (await import("@smarter/storage-list")).FileStoreList,
+    visible: (session) => session.flags.storage,
+  },
+  {
     path: "/budget",
     apiUrl: "/api/web/account/budget/listview/",
     load: async () => (await import("@smarter/budget-list")).BudgetList,
