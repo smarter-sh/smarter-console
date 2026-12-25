@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.16.0](https://github.com/smarter-sh/smarter-console/compare/v1.15.0...v1.16.0) (2026-12-25)
+
+### Features
+
+* **storage:** add the Databases and File Stores pages ([07773ca](https://github.com/smarter-sh/smarter-console/commit/07773cad4255313de0d9733d0d31a1d346fadf00))
+
 ## [1.15.0](https://github.com/smarter-sh/smarter-console/compare/v1.14.1...v1.15.0) (2026-12-25)
 
 ### Features
