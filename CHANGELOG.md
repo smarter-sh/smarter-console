@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.15.0](https://github.com/smarter-sh/smarter-console/compare/v1.14.1...v1.15.0) (2026-12-25)
+
+### Features
+
+* **app-builder:** add the App Builder page, and attachments to the chat ([3f79fe5](https://github.com/smarter-sh/smarter-console/commit/3f79fe59b5912a6ebf27a1fa761c299dc3593d79))
+
 ## [1.14.1](https://github.com/smarter-sh/smarter-console/compare/v1.14.0...v1.14.1) (2026-12-24)
 
 ### Bug Fixes
