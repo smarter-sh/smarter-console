@@ -7,6 +7,9 @@ import { fetchDjangoUrl, jsonAnswer, type SessionContext } from "@smarter/common
 
 import type {
   AppApplyResult,
+  AppArchitecture,
+  AppDeboard,
+  AppDeboardDownload,
   AppFileContent,
   AppGitRequest,
   AppGitResult,
@@ -14,7 +17,9 @@ import type {
   AppProjectDetail,
   AppProjectItem,
   AppProjectPage,
+  AppRemovalResult,
   AppSecretItem,
+  AppTeamRun,
 } from "../contract.gen";
 
 /** The api's url, under which create/ and each project's <id>/ are. */
@@ -28,6 +33,9 @@ export const MAXIMUM_NAME_LENGTH = 100;
 
 /** How often an open project is read again, so that what App Builder writes appears while it works. */
 export const PROJECT_REFRESH_MILLISECONDS = 3000;
+
+/** How often an open architecture is read again: a deployment takes minutes. */
+export const ARCHITECTURE_REFRESH_MILLISECONDS = 15000;
 
 /** The url of a project, or of an action on it, e.g. "rename/". */
 export function projectUrl(projectId: string, action = ""): string {
@@ -79,6 +87,15 @@ export function fetchFile(
   return post(sessionContext, projectUrl(projectId, "file/"), { path }, signal);
 }
 
+/** What the app is built from, and runs on, with what the platform has of it now. */
+export function fetchArchitecture(
+  sessionContext: SessionContext,
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<AppArchitecture> {
+  return post(sessionContext, projectUrl(projectId, "architecture/"), {}, signal);
+}
+
 /** Saves the value of a Secret that the app needs. */
 export function saveSecret(
   sessionContext: SessionContext,
@@ -105,6 +122,35 @@ export function runGit(
   request: AppGitRequest,
 ): Promise<AppGitResult> {
   return post(sessionContext, projectUrl(projectId, "git/"), request);
+}
+
+/** How far the download is that takes the app out of Smarter. */
+export function fetchDeboard(
+  sessionContext: SessionContext,
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<AppDeboard> {
+  return post(sessionContext, projectUrl(projectId, "deboard/"), {}, signal);
+}
+
+/** Has a worker make that download, unless one is making it already. */
+export function prepareDeboard(sessionContext: SessionContext, projectId: string): Promise<AppDeboard> {
+  return post(sessionContext, projectUrl(projectId, "deboard/prepare/"), {});
+}
+
+/** The download's link, after which the user may remove the app. */
+export function deboardLink(sessionContext: SessionContext, projectId: string): Promise<AppDeboardDownload> {
+  return post(sessionContext, projectUrl(projectId, "deboard/download/"), {});
+}
+
+/** Deletes everything that the app made on the platform, and says what became of each part. */
+export function removeApp(sessionContext: SessionContext, projectId: string): Promise<AppRemovalResult> {
+  return post(sessionContext, projectUrl(projectId, "deboard/remove/"), {});
+}
+
+/** Stops App Builder's team. What it has written stays. */
+export function cancelTeam(sessionContext: SessionContext, projectId: string): Promise<AppTeamRun> {
+  return post(sessionContext, projectUrl(projectId, "team/cancel/"), {});
 }
 
 /** Deletes a project's conversation for good, and keeps the app. */

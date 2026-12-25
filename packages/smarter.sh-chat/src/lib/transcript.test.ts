@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { SenderRoleEnum } from "@/lib/enums";
-import { inputText, runningSteps, sentAtText, stepDetail, transcriptOf, type Step } from "@/lib/transcript";
+import {
+  durationText,
+  inputText,
+  runningEntries,
+  sentAtText,
+  stepDetail,
+  transcriptOf,
+  type Step,
+} from "@/lib/transcript";
 import type { ApiMessage, ChatMessage } from "@/types";
 
 function message(
@@ -57,6 +65,18 @@ describe("transcriptOf", () => {
     expect(steps[0].output).toBe("# Plan");
     expect(steps[1].input).toBe("");
   });
+
+  it("shows who went to work in the background, and doesn't count their time as the LLM's thinking", () => {
+    const at = (time: string, each: ChatMessage): ChatMessage => ({ ...each, sentAt: `2026-12-25T10:${time}Z` });
+    const note = { content: "App Builder Writer is writing <b>it</b>.", smarter_source: "team" };
+    const entries = transcriptOf([
+      at("00:00", message(SenderRoleEnum.ASSISTANT, "<p>Started</p>")),
+      at("00:05", message("smarter", "html", note)),
+      at("06:00", message(SenderRoleEnum.ASSISTANT, "<p>Done</p>")),
+    ]);
+    expect(entries.map(({ type }) => type)).toEqual(["text", "note", "text"]);
+    expect(entries[1]).toMatchObject({ text: note.content, sentAt: "2026-12-25T10:00:05Z" });
+  });
 });
 
 describe("a step's detail", () => {
@@ -86,14 +106,14 @@ describe("a thought", () => {
       transcriptOf(messages).flatMap((entry) => (entry.type === "thought" ? [entry.seconds] : []));
     const asked = at(SenderRoleEnum.USER, "2026-12-24T17:30:00Z");
     expect(seconds(asked, at(SenderRoleEnum.ASSISTANT, "2026-12-24T17:30:04Z"))).toEqual([4]);
-    expect(seconds(asked, at(SenderRoleEnum.ASSISTANT, "2026-12-24T17:30:00Z"))).toEqual([]);
+    expect(seconds(asked, at(SenderRoleEnum.ASSISTANT, "2026-12-24T17:30:00Z"))).toEqual([0]);
     expect(seconds(asked, at(SenderRoleEnum.ASSISTANT, "2026-12-25T17:30:00Z"))).toEqual([]);
     expect(seconds(asked, at(SenderRoleEnum.ASSISTANT))).toEqual([]);
     expect(seconds(at(SenderRoleEnum.ASSISTANT, "2026-12-24T17:30:00Z"))).toEqual([]);
   });
 });
 
-describe("runningSteps", () => {
+describe("runningEntries", () => {
   it("runs a step until its tool responds", () => {
     const events = [
       { type: "tool_requested", message: "", tool: "apply", arguments: '{"summary":"All"}' },
@@ -102,8 +122,8 @@ describe("runningSteps", () => {
       { type: "tool_responded", message: "", tool: "apply", result: "Applied." },
       { type: "tool_responded", message: "", tool: "check", result: '{"status":"failed"}' },
       { type: "tool_responded", message: "", tool: "other" },
-    ] as unknown as Parameters<typeof runningSteps>[0];
-    const steps = runningSteps(events);
+    ] as unknown as Parameters<typeof runningEntries>[0];
+    const steps = runningEntries(events).filter((entry): entry is Step => entry.type === "step");
     expect(steps.map(({ title, detail, state }) => [title, detail, state])).toEqual([
       ["Apply", "All", "done"],
       ["Searching", "", "running"],
@@ -122,5 +142,49 @@ describe("sentAtText", () => {
     expect(sentAtText("2026-12-01T17:30:00Z", now)).toMatch(/2026/);
     expect(sentAtText(undefined)).toBe("");
     expect(sentAtText("soon")).toBe("");
+  });
+});
+
+describe("the LLM's thinking", () => {
+  const at = (time: string, each: ChatMessage): ChatMessage => ({ ...each, sentAt: `2026-12-25T10:${time}Z` });
+  const thoughts = (entries: ReturnType<typeof transcriptOf>) =>
+    entries.flatMap((entry) => (entry.type === "thought" ? [entry.seconds] : []));
+
+  it("is counted from the last result, whatever notes came with the LLM's message", () => {
+    const calls = { tool_calls: [call("1", "work", "{}")] } as Partial<ApiMessage>;
+    const entries = transcriptOf([
+      message(SenderRoleEnum.USER, "Build it"),
+      at("00:00", message("smarter", "the prompt starts")),
+      at("00:06", message("smarter", "charges")),
+      at("00:06", message(SenderRoleEnum.ASSISTANT, "", calls, true)),
+      at("00:07", message(SenderRoleEnum.TOOL, "", { tool_call_id: "1", content: "ok" })),
+      at("00:07", message(SenderRoleEnum.ASSISTANT, "<p>Done</p>")),
+    ]);
+    expect(thoughts(entries)).toEqual([6, 0]);
+  });
+
+  it("shows while the prompt runs, once for the tools of one answer", () => {
+    const events = [
+      { type: "llm_request", message: "", receivedAt: 1000 },
+      { type: "tool_requested", message: "", tool: "read", receivedAt: 5000 },
+      { type: "tool_requested", message: "", tool: "write", receivedAt: 5000 },
+      { type: "llm_request", message: "", receivedAt: 6000 },
+      { type: "tool_requested", message: "", tool: "check", receivedAt: 7100 },
+    ];
+    expect(runningEntries(events).map((entry) => (entry.type === "thought" ? entry.seconds : entry.title))).toEqual([
+      4,
+      "Read",
+      "Write",
+      1,
+      "Check",
+    ]);
+  });
+
+  it.each([
+    [0, "0s"],
+    [42, "42s"],
+    [185, "3m 5s"],
+  ])("shows %i seconds as %s", (seconds, text) => {
+    expect(durationText(seconds)).toBe(text);
   });
 });

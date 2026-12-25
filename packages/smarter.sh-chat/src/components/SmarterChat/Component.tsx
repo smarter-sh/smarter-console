@@ -72,6 +72,7 @@
  * - useChatSession.ts: starting, restoring and leaving a session.
  * - usePrompt.ts: sending prompts, and their progress.
  * - useApprovalWait.ts: a tool call that waits for one of the LLMClient's approvers, until the worker answers it.
+ * - useHistoryKey.ts: messages that the platform wrote in the session by itself.
  * - useAttachments.ts and AttachmentChips.tsx: the files that the person attaches to a message.
  * - useProviderRequest.ts: the download of the latest prompt's request to the LLM provider.
  * - useChatElement.ts: what the chat does to its own element, e.g. the clicks on the messages' buttons.
@@ -104,6 +105,7 @@ import { useConfiguration } from "@/components/SmarterChat/useConfiguration";
 import { useFeedback } from "@/components/SmarterChat/useFeedback";
 import { useForgetMe } from "@/components/SmarterChat/useForgetMe";
 import MessageBox from "@/components/SmarterChat/MessageBox";
+import { useHistoryKey } from "@/components/SmarterChat/useHistoryKey";
 import { useMicrophone } from "@/components/SmarterChat/useMicrophone";
 import { usePrompt } from "@/components/SmarterChat/usePrompt";
 import { useApprovalWait } from "@/components/SmarterChat/useApprovalWait";
@@ -134,6 +136,7 @@ function SmarterChat(props: SmarterChatProps) {
   const { configError, startChat, startNewChat } = useChatSession({ configuration, thread, feedback, onNewChat });
   const prompt = usePrompt({ configuration, thread, startChat, streamProgress, hasBanter: banter, verbose });
   const { waitsForApprover } = useApprovalWait(configuration, thread);
+  useHistoryKey(configuration, thread, props.historyKey);
   const { hasProviderRequest, downloadProviderRequest } = useProviderRequest(configuration, thread);
   const { chatAppRef, brokenImages } = useChatElement(activeLanguage, thread);
   const fileInputRef = useRef<HTMLInputElement>(null);

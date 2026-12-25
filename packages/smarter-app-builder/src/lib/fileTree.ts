@@ -59,6 +59,7 @@ export function fileIcon(name: string): string {
   if (name.endsWith(".md")) return "bi-markdown-fill";
   if (/\.ya?ml$/.test(name)) return "bi-filetype-yml";
   if (name.endsWith(".json")) return "bi-filetype-json";
+  if (name.endsWith(".svg")) return "bi-diagram-3-fill";
   if (name.endsWith(".py")) return "bi-filetype-py";
   if (name.startsWith(".")) return "bi-gear-fill";
   return "bi-file-text";

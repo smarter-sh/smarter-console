@@ -5,12 +5,16 @@
 import type { SessionContext } from "@smarter/common";
 
 import type {
+  AppArchitecture,
+  AppArchitectureNode,
   AppApplyResult,
+  AppDeboard,
   AppFolder,
   AppGitResult,
   AppProjectDetail,
   AppProjectItem,
   AppProjectRow,
+  AppTeamRun,
 } from "../contract.gen";
 import { PROJECTS_API_URL } from "../lib/api";
 
@@ -91,12 +95,73 @@ export const connectedFolder: AppFolder = {
 /** What the api answers when git ran. */
 export const gitResult: AppGitResult = { succeeded: true, message: "", output: "[main 1f2e3d4] Add the assistant" };
 
+/** The app's download, before anybody has asked for it. */
+export const noDeboard: AppDeboard = {
+  status: "none",
+  step: "",
+  problem: "",
+  madeAt: null,
+  hasLink: false,
+  isDownloaded: false,
+  fileName: "",
+  sizeBytes: 0,
+  differences: [],
+  databases: [],
+  fileStores: [],
+  leftOut: [],
+};
+
+/** The app's download, once a worker has made it. */
+export const readyDeboard: AppDeboard = {
+  ...noDeboard,
+  status: "ready",
+  madeAt: "2026-12-24T10:00:00Z",
+  hasLink: true,
+  fileName: "vaccine-assistant-2026-12-24.zip",
+  sizeBytes: 3_355_443,
+  differences: [
+    {
+      state: "changed",
+      path: "src/frontoffice/guardrails/dosage.yaml",
+      kind: "Guardrail",
+      name: "clinic_dosage",
+      fields: ["spec.config.pattern"],
+    },
+  ],
+  databases: ["Database clinic"],
+  fileStores: ["FileStore clinic_letters"],
+};
+
+/** App Builder's team, in the middle of its work. */
+export const team: AppTeamRun = {
+  id: 7,
+  status: "running",
+  steps: [
+    { key: "1", title: "Write the clinic's price list", member: "writer", status: "succeeded", seconds: 95 },
+    { key: "2", title: "Write the guardrail on doses", member: "writer", status: "running", seconds: null },
+    {
+      key: "3",
+      title: "Find out how the booking system signs requests",
+      member: "researcher",
+      status: "running",
+      seconds: null,
+    },
+    { key: "4", title: "Check everything against the design", member: "reviewer", status: "planned", seconds: null },
+  ],
+  question: "",
+  error: "",
+  startedAt: "2026-12-24T18:25:00Z",
+  completedAt: null,
+};
+
 /** The app's page, after a few answers. */
 export const detail: AppProjectDetail = {
   project,
   chat: {
     apiUrl: CHAT_API_URL,
     sessionKey: "e019a5c1cb2c1cb87992d2d03bccaf44c9d98406b46de5516a4fa03650038ac8",
+    historyKey: 0,
+    isReporting: false,
     llm: {
       provider: "openai",
       providerOwner: "admin",
@@ -107,6 +172,7 @@ export const detail: AppProjectDetail = {
       contactUrl: "https://example.com/contact",
     },
   },
+  architecturePath: "docs/ARCHITECTURE.svg",
   designPath: "docs/Design.md",
   design:
     "# Vaccine Assistant\n\n## What it is for\n\nIt answers **routine** questions after hours.\n\n" +
@@ -118,6 +184,7 @@ export const detail: AppProjectDetail = {
   ],
   files: [
     { path: "CLAUDE.md", state: null },
+    { path: "docs/ARCHITECTURE.svg", state: null },
     { path: "docs/Design.md", state: null },
     { path: "skills/smarter-app-design/SKILL.md", state: null },
     { path: "src/backoffice/secrets/clinic.yaml", state: "applied" },
@@ -141,7 +208,82 @@ export const detail: AppProjectDetail = {
   ],
   explainsGit: false,
   folder: noFolder,
+  team: null,
 };
+
+const nothing: AppArchitectureNode = {
+  kind: "App",
+  icon: "element-11",
+  name: project.name,
+  owner: null,
+  recordLocator: null,
+  url: null,
+  detailUrl: null,
+  readable: true,
+  status: null,
+  usedBytes: null,
+  limitBytes: null,
+  children: [],
+};
+
+/** What the app is built from: an assistant that is being deployed, and a Database. */
+export const architecture: AppArchitecture = {
+  tree: {
+    ...nothing,
+    children: [
+      {
+        ...nothing,
+        kind: "LLMClient",
+        icon: "artificial-intelligence",
+        name: "clinic_assistant",
+        owner: "Ada Moreno (ada)",
+        recordLocator: "llmclient-rMTAwMDAwNDgx",
+        url: "/workbench/llm-clients/rMTAwMDAwNDgx/manifest/",
+        status: "applied",
+        children: [
+          { ...nothing, kind: "Guardrail", icon: "shield-tick", name: "clinic_dosage", status: "modified" },
+          { ...nothing, kind: "Secret", icon: "lock-2", name: "clinic_api_key", status: "missing" },
+          { ...nothing, kind: "DNS record", icon: "route", name: "clinic.example.com", status: "ready" },
+          {
+            ...nothing,
+            kind: "TLS certificate",
+            icon: "security-check",
+            name: "clinic.example.com",
+            status: "pending",
+          },
+          {
+            ...nothing,
+            kind: "Kubernetes ingress",
+            icon: "entrance-left",
+            name: "clinic.example.com",
+            status: "ready",
+          },
+        ],
+      },
+      {
+        ...nothing,
+        kind: "Database",
+        icon: "disk",
+        name: "clinic_visits",
+        status: "applied",
+        children: [
+          {
+            ...nothing,
+            kind: "MariaDB database",
+            icon: "data",
+            name: "app_clinic_visits",
+            status: "ready",
+            usedBytes: 1572864,
+            limitBytes: 104857600,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/** The architecture of an app without manifests. */
+export const emptyArchitecture: AppArchitecture = { tree: nothing };
 
 /** The page of an app that was just created. */
 export const newDetail: AppProjectDetail = {

@@ -201,6 +201,11 @@ describe("escapeQuotedLabels", () => {
     expect(escapeQuotedLabels('A["a >= b > 0"] -->|"x > 1"| B')).toBe('A["a #gt;= b #gt; 0"] -->|"x #gt; 1"| B');
   });
 
+  it("keeps the line breaks of quoted labels", () => {
+    const source = 'A["Price list<br/>(Plugin)"] --> B["one<br>two<BR />three"]';
+    expect(escapeQuotedLabels(source)).toBe(source);
+  });
+
   it("leaves arrows, and labels without quotes, as they are", () => {
     expect(escapeQuotedLabels("A[x > 1] --> B\nAlice->>Bob: y > 2")).toBe("A[x > 1] --> B\nAlice->>Bob: y > 2");
   });

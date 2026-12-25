@@ -8,10 +8,11 @@ import { useState } from "react";
 import type { AppFolder, AppProjectDetail } from "../contract.gen";
 import { manifestsToApply } from "../lib/apps";
 import { ApplyDialog } from "./ApplyDialog";
+import { DeboardDialog } from "./DeboardDialog";
 import { DeleteDialog, ForgetDialog, RenameDialog } from "./dialogs";
 import { GitDialog, type GitCommand } from "./GitDialog";
 
-type DialogCommand = GitCommand | "rename" | "forget" | "delete" | "apply";
+type DialogCommand = GitCommand | "rename" | "forget" | "delete" | "deboard" | "apply";
 type Command = "tour" | "folder" | DialogCommand;
 
 interface CommandButton {
@@ -75,6 +76,12 @@ function commandGroups(folder: AppFolder): CommandButton[][] {
         icon: "bi-eraser",
       },
       {
+        key: "deboard",
+        label: gettext("Deboard"),
+        title: gettext("Take this app and its data out of Smarter"),
+        icon: "bi-box-arrow-right",
+      },
+      {
         key: "delete",
         label: gettext("Delete"),
         title: gettext("Delete this app and everything in it"),
@@ -98,6 +105,10 @@ export function CommandBar({ sessionContext, detail, onClose, onTour, onFolder }
   const onCancel = () => setDialog(null);
   const dialogProps = { sessionContext, project, onCancel };
   const waiting = manifestsToApply(detail).length;
+  const onConnect = () => {
+    setDialog(null);
+    onFolder();
+  };
   const run = (command: Command) => {
     if (command === "tour") onTour();
     else if (command === "folder") onFolder();
@@ -142,11 +153,11 @@ export function CommandBar({ sessionContext, detail, onClose, onTour, onFolder }
           detail={detail}
           command={dialog}
           onClose={onCancel}
-          onConnect={() => {
-            setDialog(null);
-            onFolder();
-          }}
+          onConnect={onConnect}
         />
+      )}
+      {dialog === "deboard" && (
+        <DeboardDialog sessionContext={sessionContext} detail={detail} onClose={onCancel} onConnect={onConnect} />
       )}
     </header>
   );

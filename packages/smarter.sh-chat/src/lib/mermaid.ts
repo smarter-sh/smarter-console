@@ -86,10 +86,14 @@ export { sanitizeSvg };
 /**
  * A diagram's source, with the ">" of its quoted labels written as mermaid's "#gt;". With svg text
  * labels, mermaid drops ">" from quoted flowchart labels, e.g. "a >= b > 0" is drawn as "a = b 0".
- * Other diagrams display "#gt;" as ">" too.
+ * Other diagrams display "#gt;" as ">" too. A line break, <br/>, keeps its own.
  */
 export function escapeQuotedLabels(source: string): string {
-  return source.replace(/"[^"\n]*"/g, (label) => label.replace(/>/g, "#gt;"));
+  // either a whole <br>, <br/> or <br />, or a ">" anywhere else.
+  const lineBreakOrGreaterThan = /<br\s*\/?>|>/gi;
+  return source.replace(/"[^"\n]*"/g, (label) =>
+    label.replace(lineBreakOrGreaterThan, (found) => (found === ">" ? "#gt;" : found)),
+  );
 }
 
 /** A diagram's sanitized svg, or null if its syntax is invalid. Throws if mermaid can't be loaded. */

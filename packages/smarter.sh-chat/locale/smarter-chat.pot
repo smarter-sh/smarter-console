@@ -374,7 +374,7 @@ msgid "OUT"
 msgstr ""
 
 #: src/components/SmarterChat/ChatTranscript.tsx
-msgid "Thought for %(seconds)ss"
+msgid "Thought for %(time)s"
 msgstr ""
 
 #: src/components/SmarterChat/ChatTranscript.tsx
@@ -738,4 +738,14 @@ msgstr ""
 
 #: src/lib/messages.ts
 msgid "Some example prompts to get you started:"
+msgstr ""
+
+#. Translators: a number of seconds. Very short.
+#: src/lib/transcript.ts
+msgid "%(seconds)ss"
+msgstr ""
+
+#. Translators: minutes and seconds. Very short.
+#: src/lib/transcript.ts
+msgid "%(minutes)sm %(seconds)ss"
 msgstr ""

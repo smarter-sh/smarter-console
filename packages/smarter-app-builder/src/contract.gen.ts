@@ -4,6 +4,14 @@
  */
 
 /**
+ * What became of a plan's step.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "PlanStepStatus".
+ */
+export type PlanStepStatus = "planned" | "running" | "succeeded" | "failed" | "cancelled";
+
+/**
  * The requests and responses of the web console's App Builder page. Generated from smarter.apps.frontoffice.appbuilder.api.web.contract; do not edit.
  */
 export interface SmarterAppBuilderApiContract {
@@ -57,6 +65,126 @@ export interface AppApplyResult {
   results: AppApplyItem[];
 }
 /**
+ * What an app is built from, and what it runs on.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppArchitecture".
+ */
+export interface AppArchitecture {
+  tree: AppArchitectureNode;
+}
+/**
+ * The app, and beneath it its resources.
+ */
+export interface AppArchitectureNode {
+  /**
+   * What it uses.
+   */
+  children: AppArchitectureNode1[];
+  /**
+   * The api of its detail, or null.
+   */
+  detailUrl: string | null;
+  /**
+   * The kind's icon, a Keen Icons name without its ki- prefix.
+   */
+  icon: string;
+  /**
+   * The SAM kind, or App, Extension, or what Smarter makes, e.g. DNS record.
+   */
+  kind: string;
+  /**
+   * How much it may hold, or null.
+   */
+  limitBytes: number | null;
+  /**
+   * Its name, or null if it has none, or the person may not read it.
+   */
+  name: string | null;
+  /**
+   * Who owns it, or null.
+   */
+  owner: string | null;
+  /**
+   * Whether the person may read it.
+   */
+  readable: boolean;
+  /**
+   * Its record locator, or null before it is applied.
+   */
+  recordLocator: string | null;
+  /**
+   * What the platform has of it, or null for a resource that isn't the app's own.
+   */
+  status:
+    ("planned" | "modified" | "applied" | "leftover" | "missing" | "pending" | "ready" | "failed" | "deleted") | null;
+  /**
+   * Its page in the web console, or null.
+   */
+  url: string | null;
+  /**
+   * How much the storage held when last measured, or null.
+   */
+  usedBytes: number | null;
+}
+/**
+ * A resource of the app, or something that Smarter makes for one, with what it uses.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppArchitectureNode".
+ */
+export interface AppArchitectureNode1 {
+  /**
+   * What it uses.
+   */
+  children: AppArchitectureNode1[];
+  /**
+   * The api of its detail, or null.
+   */
+  detailUrl: string | null;
+  /**
+   * The kind's icon, a Keen Icons name without its ki- prefix.
+   */
+  icon: string;
+  /**
+   * The SAM kind, or App, Extension, or what Smarter makes, e.g. DNS record.
+   */
+  kind: string;
+  /**
+   * How much it may hold, or null.
+   */
+  limitBytes: number | null;
+  /**
+   * Its name, or null if it has none, or the person may not read it.
+   */
+  name: string | null;
+  /**
+   * Who owns it, or null.
+   */
+  owner: string | null;
+  /**
+   * Whether the person may read it.
+   */
+  readable: boolean;
+  /**
+   * Its record locator, or null before it is applied.
+   */
+  recordLocator: string | null;
+  /**
+   * What the platform has of it, or null for a resource that isn't the app's own.
+   */
+  status:
+    ("planned" | "modified" | "applied" | "leftover" | "missing" | "pending" | "ready" | "failed" | "deleted") | null;
+  /**
+   * Its page in the web console, or null.
+   */
+  url: string | null;
+  /**
+   * How much the storage held when last measured, or null.
+   */
+  usedBytes: number | null;
+}
+/**
  * What the page's Smarter Chat needs to continue the project's conversation.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
@@ -67,6 +195,14 @@ export interface AppChat {
    * The path of the chat api of App Builder's LLMClient.
    */
   apiUrl: string;
+  /**
+   * Changes when App Builder wrote in the conversation by itself, e.g. to report what its team did, or one of its team went to work. The page then reads the conversation again.
+   */
+  historyKey: number;
+  /**
+   * Whether App Builder writes in the conversation by itself now.
+   */
+  isReporting: boolean;
   llm: AppLlm;
   /**
    * The key of the project's own chat session.
@@ -105,6 +241,81 @@ export interface AppLlm {
    * The username of the Provider's owner, or empty if the person has no active Provider of this name.
    */
   providerOwner: string;
+}
+/**
+ * How far the file is with which a person takes their app out of Smarter.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppDeboard".
+ */
+export interface AppDeboard {
+  /**
+   * The Databases whose data is in the file, e.g. Database clinic.
+   */
+  databases: string[];
+  /**
+   * What the repository and the platform disagree on.
+   */
+  differences: AppDifference[];
+  fileName: string;
+  /**
+   * The FileStores whose files are in the file.
+   */
+  fileStores: string[];
+  /**
+   * Whether the file can be downloaded: its link works for an hour.
+   */
+  hasLink: boolean;
+  /**
+   * Whether the person downloaded it, so that they may remove the app.
+   */
+  isDownloaded: boolean;
+  /**
+   * The Databases and FileStores that hold no data.
+   */
+  leftOut: string[];
+  /**
+   * When the copy was begun. What was saved since isn't in the file.
+   */
+  madeAt: string | null;
+  /**
+   * Why it failed, if the person can put it right, or empty.
+   */
+  problem: string;
+  sizeBytes: number;
+  status: "none" | "waiting" | "running" | "ready" | "failed";
+  /**
+   * What the worker is doing, or empty.
+   */
+  step: "" | "comparing" | "databases" | "files" | "saving";
+}
+/**
+ * A manifest that differs from its resource.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppDifference".
+ */
+export interface AppDifference {
+  /**
+   * The manifest's fields that the platform has another value of, never the values.
+   */
+  fields: string[];
+  kind: string;
+  name: string;
+  /**
+   * The manifest's path in the app's repository.
+   */
+  path: string;
+  state: "new" | "modified" | "deleted" | "missing" | "changed" | "unknown";
+}
+/**
+ * The link that downloads the file.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppDeboardDownload".
+ */
+export interface AppDeboardDownload {
+  url: string;
 }
 /**
  * One of the app's files, with its text.
@@ -274,6 +485,10 @@ export interface AppProjectDeleted {
  * via the `definition` "AppProjectDetail".
  */
 export interface AppProjectDetail {
+  /**
+   * The path of the picture that the page shows as the live architecture.
+   */
+  architecturePath: string;
   chat: AppChat;
   /**
    * The design document, as markdown, or empty until App Builder writes it.
@@ -305,6 +520,10 @@ export interface AppProjectDetail {
    * The Secrets that the app needs, oldest first.
    */
   secrets: AppSecretItem[];
+  /**
+   * The team's last run, or null if there was none.
+   */
+  team: AppTeamRun | null;
 }
 /**
  * A project, as the page lists it.
@@ -367,6 +586,55 @@ export interface AppSecretItem {
   name: string;
 }
 /**
+ * The last run of App Builder's team, which builds the app in the background.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppTeamRun".
+ */
+export interface AppTeamRun {
+  completedAt: string | null;
+  /**
+   * Why it failed, or empty.
+   */
+  error: string;
+  id: number;
+  /**
+   * What it asks the person, while its status is waiting, or empty.
+   */
+  question: string;
+  startedAt: string | null;
+  status: "pending" | "running" | "waiting" | "succeeded" | "failed" | "cancelled" | "max_iterations_exceeded";
+  /**
+   * Its plan, which is empty until the planner has written it.
+   */
+  steps: AppTeamStep[];
+}
+/**
+ * One step of the team's plan.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppTeamStep".
+ */
+export interface AppTeamStep {
+  /**
+   * The step's own name in the plan.
+   */
+  key: string;
+  /**
+   * Who does it, e.g. writer.
+   */
+  member: string;
+  /**
+   * How long it took, or null until it has finished.
+   */
+  seconds: number | null;
+  status: PlanStepStatus;
+  /**
+   * What it does, in a few words.
+   */
+  title: string;
+}
+/**
  * The body of a request to create or rename a project.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
@@ -424,6 +692,31 @@ export interface AppProjectRow {
    * When the person last worked on it: the conversation's last message, or a later change.
    */
   workedOnAt: string;
+}
+/**
+ * What became of removing an app from the platform.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppRemovalResult".
+ */
+export interface AppRemovalResult {
+  results: AppRemovedItem[];
+}
+/**
+ * What became of deleting one resource.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppRemovedItem".
+ */
+export interface AppRemovedItem {
+  kind: string;
+  /**
+   * Why it was kept, or empty.
+   */
+  message: string;
+  name: string;
+  path: string;
+  status: "deleted" | "kept";
 }
 /**
  * The body of a request to save a Secret's value.

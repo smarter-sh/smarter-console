@@ -108,7 +108,7 @@ export function usePrompt({ configuration, thread, startChat, streamProgress, ha
     const onProgress = streamProgress
       ? (event: PromptProgressEvent) => {
           debug("prompt progress", event);
-          setProgress((previous) => [...previous, event]);
+          setProgress((previous) => [...previous, { ...event, receivedAt: Date.now() }]);
         }
       : undefined;
     try {

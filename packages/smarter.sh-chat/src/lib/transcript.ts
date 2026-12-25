@@ -1,11 +1,13 @@
 /**
  * The conversation as a thread of entries, for layout="thread": what the person wrote, what the assistant wrote, and each
- * of the assistant's steps, a tool call together with its result. Smarter's notes and the system prompt are left out.
+ * of the assistant's steps, a tool call together with its result. A note says which LLMClient went to work in the background.
+ * Smarter's other notes and the system prompt are left out.
  */
 import type { ApiMessage, ChatMessage } from "@/types";
 import type { PromptProgressEvent } from "@/lib/api";
 import { prettyJson } from "@/lib/data";
 import { SenderRoleEnum } from "@/lib/enums";
+import { gettext, interpolate } from "@/lib/i18n";
 import { convertMarkdownToHTML } from "@/lib/messages";
 
 type ToolCall = NonNullable<ApiMessage["tool_calls"]>[number];
@@ -44,7 +46,24 @@ export interface Thought {
   seconds: number;
 }
 
-export type Entry = Step | Text | Thought;
+/** What an LLMClient went to work on in the background, e.g. one of App Builder's team. */
+export interface Note {
+  type: "note";
+  key: string;
+  /** Plain text, never html. */
+  text: string;
+  sentAt?: string;
+}
+
+export type Entry = Step | Text | Thought | Note;
+
+/** The smarter_source of the notes that everyone sees, not only in sandbox mode. */
+const TEAM_SOURCE = "team";
+
+/** Whether a message is such a note. */
+function isTeamNote(message: ChatMessage | undefined): boolean {
+  return message?.sender === SenderRoleEnum.SMARTER && message.originalMessage?.smarter_source === TEAM_SOURCE;
+}
 
 /** The longest wait that is the LLM's thinking, in seconds. A longer one is a conversation that went on later. */
 const MAXIMUM_THOUGHT_SECONDS = 3600;
@@ -91,11 +110,44 @@ export function inputText(args: string): string {
   return entries.map(([name, value]) => `${name}: ${String(value)}`).join("\n");
 }
 
-/** How many seconds the LLM thought before a message of its own, or 0 when that isn't known. */
-function thoughtSeconds(message: ChatMessage, previous: ChatMessage | undefined): number {
-  if (message.sender !== SenderRoleEnum.ASSISTANT || !message.sentAt || !previous?.sentAt) return 0;
-  const seconds = Math.round((Date.parse(message.sentAt) - Date.parse(previous.sentAt)) / 1000);
-  return seconds > 0 && seconds <= MAXIMUM_THOUGHT_SECONDS ? seconds : 0;
+/** The seconds from one time to another, both in milliseconds, or null if that is too long to be the LLM's thinking. */
+function secondsBetween(start: number, end: number): number | null {
+  const seconds = Math.round((end - start) / 1000);
+  return seconds >= 0 && seconds <= MAXIMUM_THOUGHT_SECONDS ? seconds : null;
+}
+
+/**
+ * How long the LLM thought before each message of its own, by the message's index: the time since the message before it,
+ * e.g. a tool's result. Smarter's notes in between don't count, because some are written as the LLM's message arrives. After a
+ * message that has no time, or after others worked in the background, the prompt's first note says when it started.
+ */
+function thoughtsOf(messages: ChatMessage[]): Map<number, number> {
+  const thoughts = new Map<number, number>();
+  let since: string | undefined;
+  messages.forEach((message, index) => {
+    const { sender, sentAt } = message;
+    if (sender === SenderRoleEnum.SMARTER) {
+      since = isTeamNote(message) ? undefined : (since ?? sentAt);
+      return;
+    }
+    if (sender === SenderRoleEnum.ASSISTANT && sentAt && since) {
+      const seconds = secondsBetween(Date.parse(since), Date.parse(sentAt));
+      if (seconds !== null) thoughts.set(index, seconds);
+    }
+    since = sentAt;
+  });
+  return thoughts;
+}
+
+/** A length of time, e.g. 42s or 3m 5s. */
+export function durationText(seconds: number): string {
+  // Translators: a number of seconds. Very short.
+  if (seconds < 60) return interpolate(gettext("%(seconds)ss"), { seconds });
+  // Translators: minutes and seconds. Very short.
+  return interpolate(gettext("%(minutes)sm %(seconds)ss"), {
+    minutes: Math.floor(seconds / 60),
+    seconds: seconds % 60,
+  });
 }
 
 /** A tool's name as people read it: smarter_app_list_apps is "List apps", and mcp16_get_file is "Get file". */
@@ -141,28 +193,47 @@ export function transcriptOf(messages: ChatMessage[]): Entry[] {
       results.set(originalMessage.tool_call_id, originalMessage);
     }
   }
+  const thoughts = thoughtsOf(messages);
   const senders: string[] = [SenderRoleEnum.USER, SenderRoleEnum.ASSISTANT, SenderRoleEnum.SMARTER_ERROR];
   const entries: Entry[] = [];
   messages.forEach((message, index) => {
+    if (isTeamNote(message) && message.originalMessage) {
+      const text = resultText(message.originalMessage);
+      entries.push({ type: "note", key: `note-${index}`, text, sentAt: message.sentAt });
+      return;
+    }
     if (!senders.includes(message.sender)) return;
     const calls = message.originalMessage?.tool_calls ?? [];
     // the html of a message that only calls tools is those calls, which are steps here.
     const html = message.metadata ? "" : message.message;
-    const seconds = thoughtSeconds(message, messages[index - 1]);
-    if (seconds) entries.push({ type: "thought", key: `thought-${index}`, seconds });
+    const seconds = thoughts.get(index);
+    if (seconds !== undefined) entries.push({ type: "thought", key: `thought-${index}`, seconds });
     entries.push({ type: "text", key: `${index}`, message, html });
     calls.forEach((call) => entries.push(stepOf(call, results.get(call.id), `${index}-${call.id}`)));
   });
   return entries;
 }
 
-/** The steps of the running prompt so far, from its progress. */
-export function runningSteps(progress: PromptProgressEvent[]): Step[] {
-  const steps: Step[] = [];
+/** A step of the running prompt, and when the page learned of it, in milliseconds. */
+export type TimedProgressEvent = PromptProgressEvent & { receivedAt?: number };
+
+/** The entries of the running prompt so far, from its progress: how long the LLM thought, and its steps. */
+export function runningEntries(progress: TimedProgressEvent[]): (Step | Thought)[] {
+  const entries: (Step | Thought)[] = [];
+  // when the LLM was asked, until it answers.
+  let askedAt: number | undefined;
   progress.forEach((event, index) => {
-    if (event.type === "tool_requested") {
+    if (event.type === "llm_request") {
+      askedAt = event.receivedAt;
+    } else if (event.type === "tool_requested") {
+      if (askedAt !== undefined && event.receivedAt !== undefined) {
+        const seconds = secondsBetween(askedAt, event.receivedAt);
+        if (seconds !== null) entries.push({ type: "thought", key: `running-thought-${index}`, seconds });
+      }
+      // the other tools of the same answer follow without another thought.
+      askedAt = undefined;
       const args = typeof event.arguments === "string" ? event.arguments : "";
-      steps.push({
+      entries.push({
         type: "step",
         key: `running-${index}`,
         title: event.tool ? toolTitle(String(event.tool)) : event.message,
@@ -172,14 +243,17 @@ export function runningSteps(progress: PromptProgressEvent[]): Step[] {
         output: "",
       });
     } else if (event.type === "tool_responded") {
-      const step = steps.find((each) => each.state === "running" && each.title === toolTitle(String(event.tool)));
+      const title = toolTitle(String(event.tool));
+      const isAnswered = (each: Step | Thought): each is Step =>
+        each.type === "step" && each.state === "running" && each.title === title;
+      const step = entries.find(isAnswered);
       if (!step) return;
       const output = typeof event.result === "string" ? event.result : "";
       step.state = isFailure(output) ? "failed" : "done";
       step.output = readable(output);
     }
   });
-  return steps;
+  return entries;
 }
 
 /** When a message was sent: the time, and the date too unless it was today. Empty if that isn't known. */

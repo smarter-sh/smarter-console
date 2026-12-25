@@ -144,6 +144,66 @@ export function kindInfo(kind: string): KindInfo {
         role: gettext("Limits what it may spend"),
         docsUrl: `${RESOURCES}/smarter-budget.html`,
       };
+    case "Interview":
+      return {
+        tone: "primary",
+        role: gettext("Asks people questions, step by step"),
+        docsUrl: `${RESOURCES}/smarter-interview.html`,
+      };
+    case "Catalog":
+      return {
+        tone: "warning",
+        role: gettext("What people can order, with its prices"),
+        docsUrl: `${RESOURCES}/smarter-catalog.html`,
+      };
+    case "Database":
+      return {
+        tone: "warning",
+        role: gettext("The app's own tables"),
+        docsUrl: `${RESOURCES}/smarter-database.html`,
+      };
+    case "MariaDB database":
+      return {
+        tone: "secondary",
+        role: gettext("Holds the tables' rows"),
+        docsUrl: `${RESOURCES}/smarter-database.html`,
+      };
+    case "FileStore":
+      return {
+        tone: "warning",
+        role: gettext("The app's own files"),
+        docsUrl: `${RESOURCES}/smarter-file-store.html`,
+      };
+    case "S3 folder":
+      return {
+        tone: "secondary",
+        role: gettext("Holds the files"),
+        docsUrl: `${RESOURCES}/smarter-file-store.html`,
+      };
+    case "DNS record":
+      return {
+        tone: "secondary",
+        role: gettext("Leads its address to the platform"),
+        docsUrl: `${RESOURCES}/smarter-llmclient.html`,
+      };
+    case "TLS certificate":
+      return {
+        tone: "secondary",
+        role: gettext("Encrypts what is sent to its address"),
+        docsUrl: `${RESOURCES}/smarter-llmclient.html`,
+      };
+    case "Kubernetes ingress":
+      return {
+        tone: "secondary",
+        role: gettext("Passes the requests for its address on to it"),
+        docsUrl: `${RESOURCES}/smarter-llmclient.html`,
+      };
+    case "App":
+      return {
+        tone: "primary",
+        role: gettext("Everything that the app is built from"),
+        docsUrl: `${DOCS}/smarter-framework/smarter-app-builder.html`,
+      };
     default:
       return {
         tone: "secondary",

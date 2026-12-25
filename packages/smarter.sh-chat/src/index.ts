@@ -11,7 +11,10 @@ export { MessageDirectionEnum, SenderRoleEnum, ValidMessageRolesEnum } from "./l
 export { projectVersion as version } from "./const";
 export { CHAT_CONTRACT_V2_CAPABILITY, normalizeConfig } from "./lib/api";
 export type { PromptProgressEvent } from "./lib/api";
+export { handleContentClick } from "./lib/contentClicks";
+export { renderMermaidDiagrams } from "./lib/mermaid";
 export { convertMarkdownToHTML } from "./lib/messages";
+export { durationText } from "./lib/transcript";
 export type {
   ApiMessage,
   ChatConfig,

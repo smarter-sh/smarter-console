@@ -13,7 +13,16 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020";
 import { describe, expect, it } from "vitest";
 
-import { connectedFolder, detail, gitResult, newDetail, newProjectRow, projectRow } from "@/mocks/fixtures";
+import {
+  connectedFolder,
+  detail,
+  gitResult,
+  newDetail,
+  newProjectRow,
+  noDeboard,
+  projectRow,
+  readyDeboard,
+} from "@/mocks/fixtures";
 
 const root = path.resolve(import.meta.dirname, "..");
 const schema = JSON.parse(fs.readFileSync(path.join(root, "contract", "app-builder.schema.json"), "utf-8"));
@@ -44,6 +53,8 @@ describe("the test fixtures match the contract", () => {
     expect(errors("AppProjectDetail", newDetail)).toEqual([]);
     expect(errors("AppProjectDetail", { ...detail, folder: connectedFolder })).toEqual([]);
     expect(errors("AppGitResult", gitResult)).toEqual([]);
+    expect(errors("AppDeboard", noDeboard)).toEqual([]);
+    expect(errors("AppDeboard", readyDeboard)).toEqual([]);
   });
 
   it("rejects what the backend never sends", () => {
