@@ -9,6 +9,9 @@
  * The project is read again every few seconds, so that the files, the design document, the requirements, the decisions and the
  * app's name change on the page while App Builder works.
  *
+ * App Builder's team works in the background on a large job. Its plan is above the message box, and when App Builder reports
+ * what it did, the chat reads the conversation again.
+ *
  * The tour, for a new user, explains App Builder and then the page. It opens by itself once, and with the Tour command.
  *
  * Props:
@@ -39,6 +42,7 @@ import { ChatHint } from "./components/ChatHint";
 import { CommandBar } from "./components/CommandBar";
 import { ModelButton } from "./components/ModelButton";
 import { StatusBar } from "./components/StatusBar";
+import { TeamPanel } from "./components/TeamPanel";
 import { AppBuilderTour, type TourStage } from "./components/tour/AppBuilderTour";
 import { Workspace } from "./components/Workspace";
 import { appOfLink } from "./lib/apps";
@@ -124,7 +128,18 @@ function Project({ sessionContext, projectId, onClose, onOpen, onboarding = null
             layout="thread"
             headerInfo={<ModelButton llm={chat.llm} />}
             banter={false}
-            messageNotice={query.data.explainsGit ? <ChatHint /> : null}
+            historyKey={chat.historyKey}
+            messageNotice={
+              <>
+                <TeamPanel
+                  sessionContext={sessionContext}
+                  projectId={projectId}
+                  team={query.data.team}
+                  isReporting={chat.isReporting}
+                />
+                {query.data.explainsGit && <ChatHint />}
+              </>
+            }
             csrfCookieName={sessionContext.csrfCookieName}
             cookieDomain={sessionContext.cookieDomain}
             debugMode={sessionContext.debugMode}

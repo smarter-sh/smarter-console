@@ -35,3 +35,6 @@ export const TREE_WIDTH_STORAGE_KEY = "smarter-app-builder.tree-width";
 
 /** The key under which the browser remembers that the person closed the hint about the microphone and the files. */
 export const CHAT_HINT_CLOSED_STORAGE_KEY = "smarter-app-builder.chat-hint-closed";
+
+/** Which run of App Builder's team the person has closed the plan of, by its id. */
+export const TEAM_CLOSED_STORAGE_KEY = "smarter-app-builder-team-closed";

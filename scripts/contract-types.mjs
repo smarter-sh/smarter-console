@@ -25,7 +25,8 @@ function withoutFieldTitles(node, isDefinition = false) {
   if (!node || typeof node !== "object") return node;
   const result = {};
   for (const [key, value] of Object.entries(node)) {
-    if (key === "title" && !isDefinition) continue;
+    // a field that is itself named "title" is an object, and is kept.
+    if (key === "title" && !isDefinition && typeof value === "string") continue;
     if (key === "$defs") {
       result[key] = Object.fromEntries(
         Object.entries(value).map(([name, def]) => [name, withoutFieldTitles(def, true)]),

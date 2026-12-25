@@ -4,10 +4,9 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { copyCodeBlock, toggleCodeBlock } from "@/lib/code";
+import { handleContentClick } from "@/lib/contentClicks";
 import { gettext } from "@/lib/i18n";
-import { downloadMedia, toggleSvgCode } from "@/lib/media";
-import { renderMermaidDiagrams, toggleMermaidDiagram } from "@/lib/mermaid";
+import { renderMermaidDiagrams } from "@/lib/mermaid";
 import { replaceBrokenImage, sizeUnsizedImage } from "@/lib/messages";
 import type { Thread } from "@/components/SmarterChat/useThread";
 
@@ -27,18 +26,10 @@ export function useChatElement(activeLanguage: string, { messages, choices, show
   }, [activeLanguage]);
 
   useEffect(() => {
-    // messages are html strings, so their code blocks' copy and expand buttons, their diagrams' and svg
-    // images' code buttons, and their media's download buttons, are handled here. See lib/code.ts,
-    // lib/mermaid.ts and lib/media.ts.
+    // messages are html strings, so their buttons' clicks are handled here.
     const chatApp = chatAppRef.current;
-    const handleClick = (event: MouseEvent) =>
-      copyCodeBlock(event.target) ||
-      toggleCodeBlock(event.target) ||
-      toggleMermaidDiagram(event.target) ||
-      toggleSvgCode(event.target) ||
-      downloadMedia(event.target);
-    chatApp?.addEventListener("click", handleClick);
-    return () => chatApp?.removeEventListener("click", handleClick);
+    chatApp?.addEventListener("click", handleContentClick);
+    return () => chatApp?.removeEventListener("click", handleContentClick);
   }, []);
 
   useEffect(() => {

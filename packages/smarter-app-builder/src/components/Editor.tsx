@@ -8,6 +8,7 @@ import { useId } from "react";
 
 import type { AppProjectDetail } from "../contract.gen";
 import { fileIcon, fileName } from "../lib/fileTree";
+import { ArchitectureView } from "./ArchitectureView";
 import { FileView } from "./FileView";
 import { FolderGuide } from "./FolderGuide";
 import { GitGuide } from "./GitGuide";
@@ -45,8 +46,9 @@ function tabIcon(path: string): string {
 
 /** What the editor shows while no file is open. */
 function Welcome({ detail, onSelect, onView }: Pick<EditorProps, "detail" | "onSelect" | "onView">) {
-  const { files, designPath, secrets } = detail;
+  const { files, designPath, architecturePath, secrets } = detail;
   const hasDesign = files.some(({ path }) => path === designPath);
+  const hasArchitecture = files.some(({ path }) => path === architecturePath);
   return (
     <div className="smarter-app-builder-welcome">
       <i className="bi bi-infinity" aria-hidden="true" />
@@ -55,6 +57,13 @@ function Welcome({ detail, onSelect, onView }: Pick<EditorProps, "detail" | "onS
           <li>
             <button type="button" onClick={() => onSelect(designPath)}>
               <i className="bi bi-markdown-fill" aria-hidden="true" /> {gettext("Open the design")}
+            </button>
+          </li>
+        )}
+        {hasArchitecture && (
+          <li>
+            <button type="button" onClick={() => onSelect(architecturePath)}>
+              <i className="bi bi-diagram-3-fill" aria-hidden="true" /> {gettext("Open the architecture")}
             </button>
           </li>
         )}
@@ -126,7 +135,10 @@ export function Editor({ sessionContext, detail, openFiles, selected, onSelect, 
           >
             {selected === GIT_GUIDE_TAB && <GitGuide appName={project.name} />}
             {selected === FOLDER_GUIDE_TAB && <FolderGuide sessionContext={sessionContext} folder={detail.folder} />}
-            {!isGuide(selected) && (
+            {selected === detail.architecturePath && (
+              <ArchitectureView sessionContext={sessionContext} projectId={project.id} updatedAt={project.updatedAt} />
+            )}
+            {!isGuide(selected) && selected !== detail.architecturePath && (
               <FileView
                 key={selected}
                 sessionContext={sessionContext}

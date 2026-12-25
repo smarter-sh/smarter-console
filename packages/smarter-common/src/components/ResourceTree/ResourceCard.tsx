@@ -9,6 +9,7 @@
 import { gettext, interpolate } from "../../lib/i18n";
 
 import { kindInfo } from "./kinds";
+import { statusInfo, usageText } from "./status";
 import type { ResourceTreeNode } from "./types";
 
 export interface ResourceCardProps {
@@ -22,6 +23,8 @@ export interface ResourceCardProps {
 export default function ResourceCard({ node, isRoot = false, onOpen }: ResourceCardProps) {
   const info = kindInfo(node.kind);
   const locked = !node.readable;
+  const status = node.status ? statusInfo(node.status) : null;
+  const usage = usageText(node);
   const showsDetail = !locked && !!onOpen && !!node.detailUrl;
   const opens = showsDetail || (!locked && !!node.url);
   const name = node.name ?? node.recordLocator ?? node.kind;
@@ -56,6 +59,11 @@ export default function ResourceCard({ node, isRoot = false, onOpen }: ResourceC
               {interpolate(gettext("About %(kind)s, in the documentation"), { kind: node.kind })}
             </span>
           </a>
+          {status && (
+            <span className={`badge badge-light-${status.tone} ms-auto`} title={status.title}>
+              {status.label}
+            </span>
+          )}
         </div>
         {locked ? (
           <>
@@ -89,7 +97,7 @@ export default function ResourceCard({ node, isRoot = false, onOpen }: ResourceC
               <div className="architecture-card-name">{name}</div>
             )}
             <div className="architecture-card-meta" title={info.role}>
-              <span className="text-truncate">{info.role}</span>
+              <span className="text-truncate">{usage || info.role}</span>
             </div>
             {node.owner && (
               <div className="architecture-card-meta">

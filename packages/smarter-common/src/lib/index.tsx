@@ -4,6 +4,7 @@ import { getCookie, setCookie } from "./cookie";
 import fetchDjangoUrl, { deleteDjangoUrl, getDjangoUrl, jsonAnswer, patchDjangoUrl, sendDjangoForm } from "./django";
 import { useDropdown } from "./dropdown";
 import { keepFocusInside } from "./focusTrap";
+import { formatBytes } from "./formatBytes";
 import { formatDateTime, formatFromNow } from "./formatDateTime";
 import { currentLanguage, gettext, interpolate, interpolateNodes, ngettext, npgettext, pgettext } from "./i18n";
 import { Modal } from "./modalDialogue";
@@ -19,6 +20,7 @@ export {
   sendDjangoForm,
   deleteDjangoUrl,
   patchDjangoUrl,
+  formatBytes,
   formatDateTime,
   formatFromNow,
   keepFocusInside,

@@ -241,6 +241,12 @@ export interface SmarterChatProps {
   verbose?: boolean;
   /** Reload the configuration when this changes, e.g. after the page changed the LLMClient's manifest. */
   reloadKey?: number | string;
+  /**
+   * Read the session's history again, and display it, when this changes: the page learned that the platform wrote in the
+   * session by itself, e.g. an assistant that reports what its background work did. The chat waits until no prompt of
+   * its own runs, and leaves what the person is typing as it is.
+   */
+  historyKey?: number | string;
   /** Buttons that the page adds to the chat's header, after its own. See HeaderButton. */
   headerActions?: ReactNode;
   /** What the page says above the message box, e.g. a hint for a new user. */

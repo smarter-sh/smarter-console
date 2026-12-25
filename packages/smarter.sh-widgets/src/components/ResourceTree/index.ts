@@ -20,6 +20,14 @@ import {
 } from "@smarter/common";
 
 /**
+ * What the platform has of a resource: nothing yet (planned), an earlier version of its manifest (modified), what the
+ * manifest says (applied), one whose manifest is gone (leftover), or none, though something names it (missing). What
+ * Smarter makes for a resource, e.g. a DNS record, is pending, ready, failed or deleted.
+ */
+export type ResourceStatus =
+  "planned" | "modified" | "applied" | "leftover" | "missing" | "pending" | "ready" | "failed" | "deleted";
+
+/**
  * A resource in an LLMClient's tree: the resource, and, recursively, every resource that it uses. It is the shape of
  * the backend's smarter.lib.manifest.models.SAMDependencyTreeNode.
  */
@@ -43,6 +51,11 @@ export interface ResourceTreeNode {
   detailUrl?: string | null;
   /** Whether the user may read it. A resource that they may not read shows its kind and record locator only. */
   readable: boolean;
+  /** What the platform has of it, for a tree of what an app declares, or null, or absent. */
+  status?: ResourceStatus | null;
+  /** How much storage holds, and may hold, in bytes, or null, or absent, for anything else. */
+  usedBytes?: number | null;
+  limitBytes?: number | null;
   /** The resources that it uses. */
   children: ResourceTreeNode[];
 }

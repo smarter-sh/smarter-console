@@ -12,6 +12,7 @@ import {
   project,
   projectRow,
   sessionContext,
+  team,
   WELCOME,
 } from "@/mocks/fixtures";
 import { actionErrorHandlers, DETAIL_URL, errorHandlers, handlers } from "@/mocks/handlers";
@@ -349,6 +350,7 @@ describe("AppBuilderProject", () => {
     expect(names).toEqual([
       project.name,
       "docs",
+      "ARCHITECTURE.svg",
       "Design.md",
       "skills",
       "src",
@@ -405,6 +407,17 @@ describe("AppBuilderProject", () => {
     server.use(...actionErrorHandlers);
     await user.type(input, "hunter2{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("It could not be saved: App Builder is not available.");
+  });
+
+  it("takes the app out of Smarter, or connects a folder first", async () => {
+    server.use(...handlers());
+    const { user } = await openProject();
+    await user.click(screen.getByRole("button", { name: "Deboard" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Take this app out of Smarter" }));
+    expect(await dialog.findByRole("button", { name: "Prepare the download" })).toBeInTheDocument();
+    await user.click(dialog.getByRole("button", { name: "Connect a folder" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Your folder" })).toBeInTheDocument();
   });
 
   it("forgets the conversation after a warning, and starts a new one", async () => {
@@ -727,5 +740,18 @@ describe("AppBuilderProject", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("The app failed to load: App Builder is not available.");
     await userEvent.click(screen.getByRole("button", { name: "All apps" }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
+describe("App Builder's team", () => {
+  it("shows its plan beside the conversation", async () => {
+    server.use(
+      http.post(DETAIL_URL, () => HttpResponse.json({ ...detail, team })),
+      ...handlers([projectRow]),
+    );
+    await openProject();
+    const plan = within(screen.getByRole("complementary", { name: "App Builder's team" }));
+    expect(plan.getByText("Write the guardrail on doses")).toBeInTheDocument();
+    expect(plan.getByRole("button", { name: "Stop the team" })).toBeEnabled();
   });
 });

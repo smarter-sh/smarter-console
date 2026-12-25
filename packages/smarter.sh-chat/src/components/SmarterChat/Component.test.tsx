@@ -1305,6 +1305,26 @@ describe("SmarterChat", () => {
     expect(screen.getByText(WELCOME)).toBeInTheDocument();
   });
 
+  it("shows what the platform wrote in the session by itself, when the page says so", async () => {
+    server.use(...chatHandlers);
+    const { rerender } = render(<SmarterChat {...props} historyKey={0} />);
+    await screen.findByText("Stackademy v1.0.0");
+
+    // a failed read keeps the thread, and says why in the browser's console.
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    server.use(http.post(CONFIG_URL, () => HttpResponse.error()));
+    rerender(<SmarterChat {...props} historyKey={1} />);
+    await waitFor(() => expect(logged).toHaveBeenCalled());
+    logged.mockRestore();
+    expect(screen.getByText(WELCOME)).toBeInTheDocument();
+
+    const report = { role: "assistant", content: "The team has written three files." };
+    const history = { ...config.history, chat_history: [...(config.history?.chat_history ?? []), report] };
+    server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: { ...config, history }, api: "smarter.sh/v1" })));
+    rerender(<SmarterChat {...props} historyKey={2} />);
+    expect(await screen.findByText("The team has written three files.")).toBeInTheDocument();
+  });
+
   it("logs a failed reload, and keeps the chat", async () => {
     server.use(...chatHandlers);
     const { rerender } = render(<SmarterChat {...props} reloadKey={0} />);
@@ -1520,6 +1540,17 @@ describe("SmarterChat as a thread", () => {
     const step = screen.getAllByRole("button", { expanded: false })[0];
     await userEvent.click(step);
     expect(step).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("says who went to work in the background, as plain text", async () => {
+    const content = "App Builder Researcher is reading <b>the documentation</b>.";
+    const chat_history = [
+      { role: "smarter", content, smarter_source: "team", smarter_sent_at: "2026-12-25T10:00:00Z" },
+    ];
+    const history = { ...configWithHistory.history, chat_history };
+    server.use(http.post(CONFIG_URL, () => HttpResponse.json({ data: { ...configWithHistory, history } })));
+    render(<SmarterChat {...props} layout="thread" />);
+    expect(await screen.findByText(content)).toBeInTheDocument();
   });
 });
 

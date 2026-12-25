@@ -14,7 +14,16 @@ import ToolConfirmation from "@/components/ToolConfirmation";
 import { SenderRoleEnum } from "@/lib/enums";
 import { gettext, interpolate } from "@/lib/i18n";
 import { attachmentsOf, feedbackId } from "@/lib/messages";
-import { errorHtml, runningSteps, sentAtText, transcriptOf, type Step, type StepState } from "@/lib/transcript";
+import {
+  durationText,
+  errorHtml,
+  runningEntries,
+  sentAtText,
+  transcriptOf,
+  type Note,
+  type Step,
+  type StepState,
+} from "@/lib/transcript";
 import type { ChatMessage } from "@/types";
 
 /** What a step's dot says, for screen readers. */
@@ -76,7 +85,23 @@ function ThoughtEntry({ seconds }: { seconds: number }) {
   return (
     <div className="smarter-chat-entry smarter-chat-dotted smarter-chat-thought">
       <span className="smarter-chat-dot" aria-hidden="true" />
-      {interpolate(gettext("Thought for %(seconds)ss"), { seconds })}
+      {interpolate(gettext("Thought for %(time)s"), { time: durationText(seconds) })}
+    </div>
+  );
+}
+
+/** Who went to work in the background, and on what. */
+function NoteEntry({ note: { text, sentAt } }: { note: Note }) {
+  const time = sentAtText(sentAt);
+  return (
+    <div className="smarter-chat-entry smarter-chat-dotted smarter-chat-note">
+      {time && (
+        <time className="smarter-chat-time" dateTime={sentAt}>
+          {time}
+        </time>
+      )}
+      <span className="smarter-chat-dot" aria-hidden="true" />
+      {text}
     </div>
   );
 }
@@ -241,12 +266,14 @@ function ChatTranscript({
       {configError && <ErrorEntry html={errorHtml(configError)} />}
       {transcriptOf(messages).map((entry) => {
         if (entry.type === "step") return <StepEntry key={entry.key} step={entry} />;
+        if (entry.type === "note") return <NoteEntry key={entry.key} note={entry} />;
         if (entry.type === "thought") return <ThoughtEntry key={entry.key} seconds={entry.seconds} />;
         return <Fragment key={entry.key}>{textEntry(entry.message, entry.html)}</Fragment>;
       })}
-      {runningSteps(progress).map((step) => (
-        <StepEntry key={step.key} step={step} />
-      ))}
+      {runningEntries(progress).map((entry) => {
+        if (entry.type === "thought") return <ThoughtEntry key={entry.key} seconds={entry.seconds} />;
+        return <StepEntry key={entry.key} step={entry} />;
+      })}
       {confirmation && !isTyping && (
         <div className="smarter-chat-entry">
           <ToolConfirmation confirmation={confirmation} onDecision={onDecision} disabled={!isReady} />

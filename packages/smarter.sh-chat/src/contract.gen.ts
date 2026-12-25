@@ -471,7 +471,7 @@ export interface PromptChatApiMessage {
    */
   smarter_sent_at?: string | null;
   /**
-   * What wrote a smarter note, which Smarter Chat displays in a style of its own: interview, for the notes of the LLMClient's Interview. The platform's own notes have none.
+   * What wrote a smarter note, which Smarter Chat displays in a style of its own: interview, for the notes of the LLMClient's Interview, or team, for those that say which LLMClient of a run that the conversation started went to work. The platform's own notes have none.
    */
   smarter_source?: string | null;
   /**

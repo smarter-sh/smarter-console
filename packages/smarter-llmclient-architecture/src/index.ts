@@ -7,4 +7,6 @@
  */
 export { default as LLMClientArchitecture } from "./App";
 export type { ArchitectureProps } from "./App";
+export { default as ArchitectureCanvas } from "./components/ArchitectureCanvas";
+export type { ArchitectureCanvasProps } from "./components/ArchitectureCanvas";
 export type { LLMClientArchitecture as LLMClientArchitectureData, SAMDependencyTreeNode } from "./lib/types";

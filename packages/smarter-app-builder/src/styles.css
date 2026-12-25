@@ -203,6 +203,14 @@ panels are stacked, the chat first, and the page scrolls.
   color: var(--smarter-app-builder-deleted);
 }
 
+/* one of the steps of taking an app out of Smarter. */
+.smarter-app-builder-step {
+  margin-bottom: 1rem;
+  padding: 12px 16px;
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 6px;
+}
+
 /* ------------------------- the windows ------------------------- */
 
 .smarter-app-builder-panes {
@@ -613,6 +621,24 @@ panels are stacked, the chat first, and the page scrolls.
 .smarter-app-builder-markdown :is(th, td) {
   padding: 6px 10px;
   border: 1px solid #3a3b3c;
+}
+
+/* the first column of a table, e.g. of an assistant's settings, keeps its words whole. */
+.smarter-app-builder-markdown th {
+  overflow-wrap: normal;
+}
+
+/* ------------------------- the architecture ------------------------- */
+
+.smarter-app-builder-architecture {
+  margin: 4px 0;
+  border-color: var(--smarter-app-builder-line);
+}
+
+/* the names of an app's resources all start with the app's, so a card shows the whole name. */
+.smarter-app-builder-architecture .architecture-card-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* ------------------------- the status bar ------------------------- */
@@ -1033,4 +1059,98 @@ panels are stacked, the chat first, and the page scrolls.
   font-size: 13px;
   background-color: #0f1010;
   box-shadow: none;
+}
+
+/* App Builder's team, above the message box: its plan, whose dots have the colors of the chat's steps. */
+.smarter-app-builder-team {
+  max-height: 260px;
+  margin: 0 12px 8px;
+  padding: 10px 12px;
+  overflow-y: auto;
+  color: #d5d6d7;
+  font-size: 13px;
+  background-color: #202122;
+  border: 1px solid var(--smarter-app-builder-line);
+  border-radius: 8px;
+}
+
+.smarter-app-builder-team-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.smarter-app-builder-team-stop {
+  flex: none;
+  padding: 3px 10px;
+  color: #ffffff;
+  background-color: #3a3b3c;
+  border: 1px solid #5a5b5c;
+  border-radius: 6px;
+}
+
+.smarter-app-builder-team-stop:hover:not(:disabled),
+.smarter-app-builder-team-stop:focus-visible {
+  background-color: #4a4b4c;
+}
+
+.smarter-app-builder-team-stop:disabled {
+  opacity: 0.6;
+}
+
+.smarter-app-builder-team ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smarter-app-builder-team li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 0;
+}
+
+.smarter-app-builder-team li small {
+  margin-left: auto;
+  color: #a0a1a2;
+  white-space: nowrap;
+}
+
+.smarter-app-builder-team-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background-color: #6b6c6d;
+  border-radius: 50%;
+}
+
+.smarter-app-builder-team li[data-status="succeeded"] .smarter-app-builder-team-dot {
+  background-color: #4caf50;
+}
+
+.smarter-app-builder-team li[data-status="failed"] .smarter-app-builder-team-dot {
+  background-color: #e5534b;
+}
+
+.smarter-app-builder-team li[data-status="running"] .smarter-app-builder-team-dot {
+  background-color: #e0a63c;
+  animation: smarter-app-builder-team-pulse 1.4s ease-in-out infinite;
+}
+
+.smarter-app-builder-team li[data-status="cancelled"] {
+  text-decoration: line-through;
+}
+
+@keyframes smarter-app-builder-team-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smarter-app-builder-team li[data-status="running"] .smarter-app-builder-team-dot {
+    animation: none;
+  }
 }

@@ -27,6 +27,16 @@ describe("kindInfo", () => {
       "Vectorstore",
       "Vectorsearch",
       "Budget",
+      "Interview",
+      "Catalog",
+      "Database",
+      "MariaDB database",
+      "FileStore",
+      "S3 folder",
+      "DNS record",
+      "TLS certificate",
+      "Kubernetes ingress",
+      "App",
     ];
     for (const kind of kinds) {
       const info = kindInfo(kind);

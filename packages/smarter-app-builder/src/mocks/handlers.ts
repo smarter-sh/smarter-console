@@ -9,13 +9,16 @@ import { PROJECTS_API_URL } from "../lib/api";
 
 import {
   applyResult,
+  architecture,
   CHAT_API_URL,
   chatConfig,
   detail,
   fileContents,
   gitResult,
   newProject,
+  noDeboard,
   projectRow,
+  readyDeboard,
 } from "./fixtures";
 
 /** The url of a project's page, whatever the project. */
@@ -39,6 +42,7 @@ export function handlers(projects: AppProjectRow[] = [projectRow], page: AppProj
       if (content === undefined) return HttpResponse.json({ error: "This file doesn't exist." }, { status: 404 });
       return HttpResponse.json({ path, content });
     }),
+    http.post(`${DETAIL_URL}architecture/`, () => HttpResponse.json(architecture)),
     http.post(`${DETAIL_URL}secrets/save/`, async ({ request }) => {
       const { name } = (await request.json()) as { name: string };
       return HttpResponse.json({ name, description: "", isSaved: true });
@@ -48,6 +52,21 @@ export function handlers(projects: AppProjectRow[] = [projectRow], page: AppProj
       return HttpResponse.json(applyResult(manifests, page));
     }),
     http.post(`${DETAIL_URL}git/`, () => HttpResponse.json(gitResult)),
+    http.post(`${DETAIL_URL}deboard/`, () => HttpResponse.json(noDeboard)),
+    http.post(`${DETAIL_URL}deboard/prepare/`, () => HttpResponse.json(readyDeboard, { status: 202 })),
+    http.post(`${DETAIL_URL}deboard/download/`, () =>
+      HttpResponse.json({ url: "https://storage.example.com/app.zip" }),
+    ),
+    http.post(`${DETAIL_URL}deboard/remove/`, () => {
+      const results = page.manifests.map(({ path, kind, name }) => ({
+        path,
+        kind,
+        name,
+        status: "deleted",
+        message: "",
+      }));
+      return HttpResponse.json({ results });
+    }),
     http.post(`${DETAIL_URL}forget/`, () => HttpResponse.json(page.project)),
     http.post(`${DETAIL_URL}delete/`, ({ params }) => HttpResponse.json({ id: String(params.id) })),
   ];
@@ -67,6 +86,7 @@ export const actionErrorHandlers = [
   http.post(`${DETAIL_URL}rename/`, refusal),
   http.post(`${DETAIL_URL}apply/`, refusal),
   http.post(`${DETAIL_URL}git/`, refusal),
+  http.post(`${DETAIL_URL}deboard/`, refusal),
   http.post(`${DETAIL_URL}forget/`, refusal),
   http.post(`${DETAIL_URL}secrets/save/`, refusal),
   http.post(`${DETAIL_URL}delete/`, refusal),

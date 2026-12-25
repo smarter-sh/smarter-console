@@ -9,7 +9,7 @@ export function windowSteps(): TourStep[] {
       icon: "ki-message-text-2",
       title: gettext("The conversation"),
       text: gettext(
-        "This is where the work happens. App Builder's answers have a dot, which is green for a step that it completed. The newest message is at the bottom.",
+        "This is where the work happens. App Builder's answers have a dot, which is green for a step that it completed. The newest message is at the bottom. On a large job, App Builder's team works in the background, and its plan is shown above your message.",
       ),
     },
     {
@@ -49,7 +49,7 @@ export function windowSteps(): TourStep[] {
       icon: "ki-setting-3",
       title: gettext("The commands"),
       text: gettext(
-        "Apply puts your app on the platform, once you have read what it will do. The others keep versions of your app in git, rename or delete it, and forget this conversation. Tour brings this introduction back at any time.",
+        "Apply puts your app on the platform, once you have read what it will do. The others keep versions of your app in git, rename or delete it, and forget this conversation. Deboard hands you your app with all of its data, whenever you want to take it elsewhere. Tour brings this introduction back at any time.",
       ),
     },
   ];

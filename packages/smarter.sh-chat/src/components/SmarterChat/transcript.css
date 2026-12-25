@@ -108,7 +108,8 @@ which follow the page's light or dark mode, or a light theme on a page without t
   animation: smarter-chat-dot-pulse 1.2s ease-in-out infinite;
 }
 
-.smarter-chat-thought {
+.smarter-chat-thought,
+.smarter-chat-note {
   color: var(--smarter-thread-muted);
 }
 
