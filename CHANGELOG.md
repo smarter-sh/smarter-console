@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.17.0](https://github.com/smarter-sh/smarter-console/compare/v1.16.0...v1.17.0) (2026-12-25)
+
+### Features
+
+* **app-builder:** add its team, Deboard and architecture views ([d31dda6](https://github.com/smarter-sh/smarter-console/commit/d31dda6416ea5c6d1a2dcf3d63261a94a6a61d4d))
+
 ## [1.16.0](https://github.com/smarter-sh/smarter-console/compare/v1.15.0...v1.16.0) (2026-12-25)
 
 ### Features
