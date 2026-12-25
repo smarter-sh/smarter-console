@@ -3,6 +3,7 @@ import {
   CodeBlock,
   gettext,
   highlightJson,
+  highlightSql,
   highlightYaml,
   interpolate,
   plainLines,
@@ -21,6 +22,7 @@ function FileText({ path, content }: { path: string; content: string }) {
   const lines = useMemo(() => {
     if (/\.ya?ml$/.test(path)) return highlightYaml(content);
     if (path.endsWith(".json")) return highlightJson(content);
+    if (path.endsWith(".sql")) return highlightSql(content);
     return plainLines(content);
   }, [path, content]);
   if (path.endsWith(".md")) return <MarkdownPage text={content} />;

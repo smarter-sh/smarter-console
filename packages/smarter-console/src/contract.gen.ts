@@ -441,6 +441,10 @@ export interface ConsoleFlags {
    */
   serverLogs: boolean;
   /**
+   * Whether the Databases and FileStores pages exist.
+   */
+  storage: boolean;
+  /**
    * Whether the Terminal page exists for this user, a superuser.
    */
   terminal: boolean;
@@ -608,6 +612,10 @@ export interface ConsoleSidebar {
    */
   dashboard: string;
   /**
+   * The Databases list, while storage is enabled.
+   */
+  databases: string | null;
+  /**
    * The example manifests.
    */
   exampleManifests: string;
@@ -615,6 +623,10 @@ export interface ConsoleSidebar {
    * The Extensions console, while LLMTools are enabled.
    */
   extensions: string | null;
+  /**
+   * The FileStores list, while storage is enabled.
+   */
+  fileStores: string | null;
   /**
    * The Guardrails list, while guardrails are enabled.
    */

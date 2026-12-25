@@ -48,6 +48,7 @@
     "@smarter/provider-list": "^0.2.0",
     "@smarter/proxy-list": "^0.2.0",
     "@smarter/secret-list": "^0.2.0",
+    "@smarter/storage-list": "^0.1.0",
     "@smarter/terminal-emulator": "^0.3.0",
     "@smarter/tool-call-approvals": "^0.1.0",
     "@smarter/app-builder": "^0.1.0",
