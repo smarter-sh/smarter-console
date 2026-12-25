@@ -1,5 +1,7 @@
 /* A question that the LLM asks, with options to pick from. */
 .smarter-chat-choice {
+  /* backgrounds and borders are tints of the text's color, so that options are readable in a light and a dark theme. */
+  --smarter-chat-choice-tint: color-mix(in srgb, currentcolor 5%, transparent);
   display: flex;
   flex-direction: column;
   gap: 0.6em;
@@ -47,7 +49,7 @@ section.smarter-chat-choice-message .cs-message__custom-content {
 }
 
 .smarter-chat-choice button:hover:not(:disabled) {
-  background: rgb(0 0 0 / 8%);
+  background: color-mix(in srgb, currentcolor 8%, transparent);
 }
 
 .smarter-chat-choice button:disabled {
@@ -85,9 +87,9 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   flex-direction: column;
   gap: 0.5em;
   padding: 0.75em;
-  border: 2px solid rgb(0 0 0 / 15%);
+  border: 2px solid color-mix(in srgb, currentcolor 15%, transparent);
   border-radius: var(--smarter-chat-border-radius, 0.5em);
-  background: rgb(255 255 255 / 60%);
+  background: var(--smarter-chat-choice-tint);
 }
 
 .smarter-chat-pair-title {
@@ -106,7 +108,7 @@ section.smarter-chat-choice-message .cs-message__custom-content {
 }
 
 .smarter-chat-choice-mark {
-  color: #146c43;
+  color: color-mix(in srgb, #198754 65%, currentcolor);
   font-size: 0.85em;
   font-weight: 600;
 }
@@ -137,9 +139,9 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   gap: 0.5em;
   min-height: 36px;
   padding: 0.3em 0.6em;
-  border: 1px solid rgb(0 0 0 / 15%);
+  border: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
   border-radius: var(--smarter-chat-border-radius, 0.5em);
-  background: rgb(255 255 255 / 60%);
+  background: var(--smarter-chat-choice-tint);
   cursor: pointer;
 }
 
@@ -159,7 +161,7 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   flex: 1;
   min-width: 10em;
   padding: 0.3em 0.5em;
-  border: 1px solid rgb(0 0 0 / 30%);
+  border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
   border-radius: 4px;
   font: inherit;
 }
@@ -187,9 +189,9 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   gap: 0.4em;
   min-height: 36px;
   padding: 0.3em 0.7em;
-  border: 1px solid rgb(0 0 0 / 15%);
+  border: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
   border-radius: var(--smarter-chat-border-radius, 0.5em);
-  background: rgb(255 255 255 / 60%);
+  background: var(--smarter-chat-choice-tint);
   cursor: pointer;
 }
 
@@ -211,7 +213,7 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   box-sizing: border-box;
   width: 100%;
   padding: 0.3em 0.5em;
-  border: 1px solid rgb(0 0 0 / 30%);
+  border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
   border-radius: 4px;
   font: inherit;
   resize: vertical;
@@ -235,7 +237,7 @@ section.smarter-chat-choice-message .cs-message__custom-content {
 
 .smarter-chat-rating button.smarter-chat-choice-picked {
   font-weight: 700;
-  background: rgb(0 0 0 / 12%);
+  background: color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 /* an order: a list of items, each with its price and a stepper of its quantity, then the total. */
@@ -250,7 +252,7 @@ section.smarter-chat-choice-message .cs-message__custom-content {
   align-items: center;
   gap: 0.6em;
   padding: 0.35em 0.5em;
-  border: 1px solid rgb(0 0 0 / 15%);
+  border: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
   border-radius: 6px;
   margin-bottom: 0.4em;
 }
