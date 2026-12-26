@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { AppApplyItem, AppManifestItem, AppProjectDetail } from "../contract.gen";
 import { applyManifests, PROJECTS_QUERY_KEY } from "../lib/api";
 import { manifestsToApply } from "../lib/apps";
+import { useLive } from "../lib/live";
 
 export interface ApplyDialogProps {
   sessionContext: SessionContext;
@@ -54,18 +55,34 @@ function Results({ results }: { results: AppApplyItem[] }) {
   );
 }
 
-/** What the person is asked to agree to. */
-function Question({ manifests, missingSecrets }: { manifests: AppManifestItem[]; missingSecrets: number }) {
+interface QuestionProps {
+  manifests: AppManifestItem[];
+  missingSecrets: number;
+  /** When the person agreed, in milliseconds, or null until then. */
+  startedAt: number | null;
+}
+
+/** What the person is asked to agree to, and, once they have, what became of each part so far. */
+function Question({ manifests, missingSecrets, startedAt }: QuestionProps) {
+  const { applied } = useLive();
+  const label = ({ id, state }: AppManifestItem) => {
+    const outcome = applied.get(id);
+    if (startedAt !== null && outcome && outcome.at >= startedAt) {
+      const status = outcome.isApplied ? "applied" : "failed";
+      return <em className={`smarter-app-builder-apply-${status}`}>{resultLabel(status)}</em>;
+    }
+    return <em>{state === "new" ? gettext("New") : gettext("Changed")}</em>;
+  };
   return (
     <>
       <p>{gettext("Smarter creates or updates these on the platform, in your account:")}</p>
       <ul className="smarter-app-builder-apply">
-        {manifests.map(({ path, kind, name, state }) => (
-          <li key={path}>
+        {manifests.map((manifest) => (
+          <li key={manifest.path}>
             <span>
-              <strong>{name}</strong> {kind}
+              <strong>{manifest.name}</strong> {manifest.kind}
             </span>
-            <em>{state === "new" ? gettext("New") : gettext("Changed")}</em>
+            {label(manifest)}
           </li>
         ))}
       </ul>
@@ -128,7 +145,11 @@ export function ApplyDialog({ sessionContext, detail, onClose }: ApplyDialogProp
   const missingSecrets = detail.secrets.filter(({ isSaved }) => !isSaved).length;
   return (
     <Modal show title={title} onOk={apply} onCancel={onClose}>
-      <Question manifests={manifests} missingSecrets={missingSecrets} />
+      <Question
+        manifests={manifests}
+        missingSecrets={missingSecrets}
+        startedAt={applying.isPending ? applying.submittedAt : null}
+      />
       {applying.isPending && (
         <p className="mt-3 mb-0" role="status">
           <span className="spinner-border spinner-border-sm" aria-hidden="true" /> {gettext("Applying…")}

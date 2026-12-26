@@ -12,6 +12,12 @@ export interface FileNode {
   children: FileNode[];
 }
 
+/** Whether a file, or any file of a folder, is one of these. */
+export function holdsFile(node: FileNode, ids: ReadonlySet<number>): boolean {
+  if (node.file) return ids.has(node.file.id);
+  return ids.size > 0 && node.children.some((child) => holdsFile(child, ids));
+}
+
 /** Folders before files, and then by name, whatever its case. */
 function compareNodes(a: FileNode, b: FileNode): number {
   if (!a.file !== !b.file) return a.file ? 1 : -1;

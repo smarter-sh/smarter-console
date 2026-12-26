@@ -6,7 +6,8 @@ import { gettext } from "@smarter/common";
 import { useMemo, useState } from "react";
 
 import type { AppFileItem } from "../contract.gen";
-import { changeOf, fileIcon, fileTree, type Change, type FileNode } from "../lib/fileTree";
+import { useLive } from "../lib/live";
+import { changeOf, fileIcon, fileTree, holdsFile, type Change, type FileNode } from "../lib/fileTree";
 
 /** The folders that are open at first: those of the app itself, rather than of its tools. */
 const OPEN_FOLDERS = ["docs", "src"];
@@ -33,6 +34,9 @@ function Folder({ node, ...branch }: Omit<BranchProps, "nodes"> & { node: FileNo
   const { name, path, children } = node;
   const isOpen = branch.openFolders.has(path);
   const change = changeOf(node);
+  const { changedFiles } = useLive();
+  // a closed folder lights up for the files that it hides.
+  const hasJustChanged = !isOpen && holdsFile(node, changedFiles);
   return (
     <li>
       <button
@@ -40,6 +44,7 @@ function Folder({ node, ...branch }: Omit<BranchProps, "nodes"> & { node: FileNo
         aria-expanded={isOpen}
         title={path}
         data-change={change || undefined}
+        data-just-changed={hasJustChanged || undefined}
         onClick={() => branch.onFolder(path)}
       >
         <i className={`bi ${isOpen ? "bi-chevron-down" : "bi-chevron-right"}`} aria-hidden="true" />
@@ -57,6 +62,8 @@ function File({ node, selected, onFile }: { node: FileNode } & Pick<BranchProps,
   const { name, path } = node;
   const change = changeOf(node);
   const mark = markOf(change);
+  const { changedFiles } = useLive();
+  const hasJustChanged = holdsFile(node, changedFiles);
   return (
     <li>
       <button
@@ -64,6 +71,7 @@ function File({ node, selected, onFile }: { node: FileNode } & Pick<BranchProps,
         aria-current={path === selected ? "true" : undefined}
         title={mark ? `${path}: ${mark.label}` : path}
         data-change={change || undefined}
+        data-just-changed={hasJustChanged || undefined}
         disabled={change === "deleted"}
         onClick={() => onFile(path)}
       >

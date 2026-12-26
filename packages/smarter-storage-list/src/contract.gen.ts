@@ -7,9 +7,9 @@ export interface SmarterAppStorage {
   [k: string]: unknown;
 }
 /**
- * The person's own login to their database, for a client such as MySQL Workbench or DBeaver.
+ * The owner's login credentials for a database, for use with a client such as MySQL Workbench or DBeaver.
  *
- * Only the Database's owner gets it. It is never given to an LLM, and never logged.
+ * They are returned only to the Database's owner. They are never provided to an LLM, and never logged.
  *
  * This interface was referenced by `SmarterAppStorage`'s JSON-Schema
  * via the `definition` "DatabaseLogin".
@@ -22,7 +22,9 @@ export interface DatabaseLogin {
   username: string;
 }
 /**
- * The body of an approval: the statements that the person read.
+ * The request body that approves a script.
+ *
+ * It contains the SQL that the owner reviewed, so that the approval can be rejected if the script has changed since.
  *
  * This interface was referenced by `SmarterAppStorage`'s JSON-Schema
  * via the `definition` "DatabaseScriptApproval".
@@ -31,7 +33,7 @@ export interface DatabaseScriptApproval {
   sql: string;
 }
 /**
- * One of a Database's numbered SQL scripts, which its owner reads before they approve it.
+ * A numbered SQL script of a Database, which the owner reviews before approving it.
  *
  * This interface was referenced by `SmarterAppStorage`'s JSON-Schema
  * via the `definition` "DatabaseScriptRow".
@@ -53,7 +55,7 @@ export interface DatabaseScriptRow {
   status: "proposed" | "approved" | "running" | "done" | "failed";
 }
 /**
- * A Database's scripts, in the order in which they run.
+ * The SQL scripts of a Database, in execution order.
  *
  * This interface was referenced by `SmarterAppStorage`'s JSON-Schema
  * via the `definition` "DatabaseScripts".

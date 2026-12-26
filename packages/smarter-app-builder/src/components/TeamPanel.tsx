@@ -7,9 +7,10 @@ import { durationText } from "@smarter.sh/ui-chat";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import type { AppTeamRun, AppTeamStep } from "../contract.gen";
+import type { AppEvent, AppTeamRun, AppTeamStep } from "../contract.gen";
 import { cancelTeam, PROJECTS_QUERY_KEY } from "../lib/api";
 import { TEAM_CLOSED_STORAGE_KEY } from "../lib/const";
+import { useLive, type Live } from "../lib/live";
 
 interface TeamPanelProps {
   sessionContext: SessionContext;
@@ -47,6 +48,22 @@ function stepState(status: AppTeamStep["status"]): string {
   return states[status];
 }
 
+/** What one of the team does now, in a sentence, or empty if they have finished their step. */
+function activityText(team: AppTeamRun, live: Live["activity"]): string {
+  const isWorking = team.steps.some(({ member, status }) => status === "running" && member === live?.member);
+  if (!live?.activity || !live.member || !isWorking) return "";
+  // Translators: %(member)s is who does it, e.g. Writer.
+  const texts: Record<NonNullable<AppEvent["activity"]>, string> = {
+    reading: gettext("%(member)s is reading the app's files"),
+    researching: gettext("%(member)s is looking something up"),
+    writing: gettext("%(member)s is writing a part of the app"),
+    designing: gettext("%(member)s is updating the design"),
+    checking: gettext("%(member)s is checking the app's databases"),
+    working: gettext("%(member)s is using a tool"),
+  };
+  return interpolate(texts[live.activity], { member: memberName(live.member) });
+}
+
 /** How far the team is, in a sentence. */
 function summary(team: AppTeamRun): string {
   const done = team.steps.filter(({ status }) => status === "succeeded").length;
@@ -64,6 +81,7 @@ function summary(team: AppTeamRun): string {
 
 export function TeamPanel({ sessionContext, projectId, team, isReporting }: TeamPanelProps) {
   const queryClient = useSmarterQueryClient();
+  const live = useLive();
   const [closedId, setClosedId] = useState(() => localStorage.getItem(TEAM_CLOSED_STORAGE_KEY));
   const stopping = useMutation(
     {
@@ -75,6 +93,7 @@ export function TeamPanel({ sessionContext, projectId, team, isReporting }: Team
   );
   if (!team || closedId === String(team.id)) return null;
   const atWork = isAtWork(team);
+  const activity = atWork ? activityText(team, live.activity) : "";
   const close = () => {
     localStorage.setItem(TEAM_CLOSED_STORAGE_KEY, String(team.id));
     setClosedId(String(team.id));
@@ -116,6 +135,7 @@ export function TeamPanel({ sessionContext, projectId, team, isReporting }: Team
           ))}
         </ol>
       )}
+      {activity && <p className="smarter-app-builder-team-activity">{activity}</p>}
       {isReporting && <p className="mb-0">{gettext("App Builder is writing to you about it…")}</p>}
     </aside>
   );

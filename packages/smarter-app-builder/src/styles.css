@@ -1118,8 +1118,14 @@ panels are stacked, the chat first, and the page scrolls.
   white-space: nowrap;
 }
 
+.smarter-app-builder-team-activity {
+  margin: 6px 0 0 16px;
+  color: #a0a1a2;
+}
+
 .smarter-app-builder-team-dot {
   flex: none;
+  transition: background-color 0.4s ease;
   width: 8px;
   height: 8px;
   background-color: #6b6c6d;
@@ -1143,6 +1149,17 @@ panels are stacked, the chat first, and the page scrolls.
   text-decoration: line-through;
 }
 
+/* a file that App Builder has just written. Its letter says what changed, so the light is only an accent. */
+.smarter-app-builder-tree button[data-just-changed] {
+  animation: smarter-app-builder-just-changed 1.6s ease-out;
+}
+
+@keyframes smarter-app-builder-just-changed {
+  from {
+    background-color: rgb(76 175 80 / 45%);
+  }
+}
+
 @keyframes smarter-app-builder-team-pulse {
   50% {
     opacity: 0.35;
@@ -1150,7 +1167,12 @@ panels are stacked, the chat first, and the page scrolls.
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .smarter-app-builder-team li[data-status="running"] .smarter-app-builder-team-dot {
+  .smarter-app-builder-team li[data-status="running"] .smarter-app-builder-team-dot,
+  .smarter-app-builder-tree button[data-just-changed] {
     animation: none;
+  }
+
+  .smarter-app-builder-team-dot {
+    transition: none;
   }
 }

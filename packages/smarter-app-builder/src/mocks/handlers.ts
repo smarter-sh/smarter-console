@@ -36,6 +36,8 @@ export function handlers(projects: AppProjectRow[] = [projectRow], page: AppProj
       const { name } = (await request.json()) as { name: string };
       return HttpResponse.json({ ...page.project, name });
     }),
+    // no stream: the page reads the project every few seconds instead.
+    http.get(`${DETAIL_URL}events/`, () => new HttpResponse(null, { status: 204 })),
     http.post(`${DETAIL_URL}file/`, async ({ request }) => {
       const { path } = (await request.json()) as { path: string };
       const content = fileContents[path];
