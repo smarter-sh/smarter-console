@@ -23,6 +23,7 @@ export function useConfiguration({
   apiUrl,
   apiKey = null,
   getUserToken = null,
+  fetch: pageFetch = null,
   profileConsent = false,
   csrfCookieName = "csrftoken",
   csrftoken = null,
@@ -53,6 +54,12 @@ export function useConfiguration({
     userTokenGetter.current = getUserToken;
   }, [getUserToken]);
   const hasUsers = !!getUserToken;
+  // likewise, the page's latest fetch.
+  const latestFetch = useRef(pageFetch);
+  useLayoutEffect(() => {
+    latestFetch.current = pageFetch;
+  }, [pageFetch]);
+  const hasFetch = !!pageFetch;
 
   // the path of the page that the chat opened on. In a single-page app, a configuration that arrives after the user
   // has left for another page must still save its cookie for the chat's page, not for the one in the address bar.
@@ -107,8 +114,9 @@ export function useConfiguration({
       apiKey,
       getUserToken: hasUsers ? (options) => userTokenGetter.current?.(options) ?? null : null,
       visitorId,
+      fetch: hasFetch ? (input, init) => (latestFetch.current ?? globalThis.fetch)(input, init) : null,
     }),
-    [smarterRequestId, apiKey, hasUsers, visitorId],
+    [smarterRequestId, apiKey, hasUsers, visitorId, hasFetch],
   );
   const debug = useCallback(
     (...args: unknown[]) => {

@@ -154,6 +154,8 @@ export interface ClientContext {
   getUserToken?: UserTokenGetter | null;
   /** The visitor's random id, sent as X-Smarter-Visitor, if the page says that they agreed to a profile. */
   visitorId?: string | null;
+  /** Sends the requests in place of the browser's fetch(). */
+  fetch?: typeof globalThis.fetch | null;
 }
 
 export interface SmarterChatProps {
@@ -168,6 +170,12 @@ export interface SmarterChatProps {
    * once. Otherwise it does when it next sends a message.
    */
   getUserToken?: UserTokenGetter | null;
+  /**
+   * Sends every request of the chat to the platform, in place of the browser's fetch(), whose parameters and result it
+   * has. It is for a page that can't send them itself, e.g. a webview of VS Code, whose extension does and adds the api
+   * key, so that the page never holds it. The response's body may be a stream.
+   */
+  fetch?: typeof globalThis.fetch | null;
   /**
    * Whether the person agreed to let the LLMClient learn what they like, from their likes and dislikes, for an
    * LLMClient whose manifest has spec.config.profile. Ask them first, in whatever way suits your site, and pass their

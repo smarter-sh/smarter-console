@@ -314,6 +314,23 @@ describe("fetchPrompt", () => {
     expect(url).toContain(`session_key=${SESSION_KEY}`);
   });
 
+  it("sends the request with the page's own fetch, whose response may be a stream", async () => {
+    const sent = vi.spyOn(globalThis, "fetch");
+    const headers = { "Content-Type": "text/event-stream" };
+    const pageFetch = vi.fn(async () => new Response(promptEventStream(), { headers }));
+    const steps: PromptProgressEvent[] = [];
+    const pageContext = { ...context, fetch: pageFetch };
+    const result = await fetchPrompt(config, [], cookies, pageContext, (step) => steps.push(step));
+    expect(result.messages).toEqual(responseMessages);
+    expect(steps).toHaveLength(progressEvents.length);
+    expect(pageFetch).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(PROMPT_URL),
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(sent).not.toHaveBeenCalled();
+    sent.mockRestore();
+  });
+
   it("returns the tool call that a prompt paused for, and sends the user's answer", async () => {
     let body: unknown;
     server.use(
