@@ -602,12 +602,12 @@ gettext("Some of your app could not be applied.");
 gettext("Try it in the workbench");
 // Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-app-builder/src/components/GitDialog.tsx
 gettext("Tell App Builder in the chat, and it will help you to put this right.");
-// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
-gettext("Smarter creates or updates these on the platform, in your account:");
 // Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-dashboard/src/components/BlogPosts/Component.tsx
 gettext("New");
 // Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx, packages/smarter-common/src/components/ResourceTree/status.ts
 gettext("Changed");
+// Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
+gettext("Smarter creates or updates these on the platform, in your account:");
 // Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
 ngettext("Your app needs %(count)s password or key that you haven't entered yet. Enter it first, under Passwords and keys.", "Your app needs %(count)s passwords or keys that you haven't entered yet. Enter them first, under Passwords and keys.", 1);
 // Translators: used in packages/smarter-app-builder/src/components/ApplyDialog.tsx
@@ -1103,6 +1103,18 @@ gettext("In progress");
 gettext("Done");
 // Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx, packages/smarter-orchestrator-list/src/components/RunsSection/Component.tsx
 gettext("Cancelled");
+// Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
+gettext("%(member)s is reading the app's files");
+// Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
+gettext("%(member)s is looking something up");
+// Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
+gettext("%(member)s is writing a part of the app");
+// Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
+gettext("%(member)s is updating the design");
+// Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
+gettext("%(member)s is checking the app's databases");
+// Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
+gettext("%(member)s is using a tool");
 // Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
 gettext("The team needs an answer from you");
 // Translators: used in packages/smarter-app-builder/src/components/TeamPanel.tsx
