@@ -866,6 +866,23 @@ describe("SmarterChat", () => {
     expect(await screen.findByText("hello from bob")).toBeInTheDocument();
   });
 
+  it("sends every request with the page's own fetch", async () => {
+    const sent = vi.spyOn(globalThis, "fetch");
+    const urls: string[] = [];
+    const pageFetch: typeof fetch = async (input) => {
+      urls.push(String(input));
+      return urls.length === 1 ? HttpResponse.json({ data: config }) : HttpResponse.json(promptResponse());
+    };
+    const user = userEvent.setup();
+    render(<SmarterChat {...props} fetch={pageFetch} />);
+    await screen.findByText(WELCOME);
+    await send(user, "hello");
+    await waitFor(() => expect(urls).toHaveLength(2));
+    expect(urls[0]).toContain(CONFIG_URL);
+    expect(sent).not.toHaveBeenCalled();
+    sent.mockRestore();
+  });
+
   it("asks the visitor to sign in when the LLMClient requires it", async () => {
     server.use(http.post(CONFIG_URL, () => unauthorizedResponse()));
     render(<SmarterChat {...props} getUserToken={() => null} />);

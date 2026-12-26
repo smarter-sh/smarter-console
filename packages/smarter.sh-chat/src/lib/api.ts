@@ -166,7 +166,9 @@ async function fetchAsUser(
     const user = tokenUser(token);
     if (expectedUser !== undefined && user !== expectedUser) throw new UserChangedError();
     const headers = token ? { ...init.headers, [USER_TOKEN_HEADER]: token } : init.headers;
-    return { response: await fetch(url, { ...init, headers }), user };
+    // the browser's fetch() is looked up for each request, because a page may replace it.
+    const sendRequest = context.fetch ?? fetch;
+    return { response: await sendRequest(url, { ...init, headers }), user };
   };
   const first = await send(false);
   if (!context.getUserToken || !(await isUserTokenRefused(first.response))) return first;
