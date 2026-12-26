@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.17.2](https://github.com/smarter-sh/smarter-console/compare/v1.17.1...v1.17.2) (2026-12-26)
+
+### Bug Fixes
+
+* **chat:** let a page send the chat's requests with its own fetch ([44383ae](https://github.com/smarter-sh/smarter-console/commit/44383ae79f835d9c3d272b9c596d763b429ad832))
+
 ## [1.17.1](https://github.com/smarter-sh/smarter-console/compare/v1.17.0...v1.17.1) (2026-12-26)
 
 ### Bug Fixes
