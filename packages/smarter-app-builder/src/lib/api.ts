@@ -34,6 +34,9 @@ export const MAXIMUM_NAME_LENGTH = 100;
 /** How often an open project is read again, so that what App Builder writes appears while it works. */
 export const PROJECT_REFRESH_MILLISECONDS = 3000;
 
+/** The same while the backend streams what happens (lib/live.ts), for what no event announces, e.g. a lost folder. */
+export const LIVE_REFRESH_MILLISECONDS = 30000;
+
 /** How often an open architecture is read again: a deployment takes minutes. */
 export const ARCHITECTURE_REFRESH_MILLISECONDS = 15000;
 

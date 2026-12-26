@@ -4,7 +4,7 @@
  */
 
 /**
- * What became of a plan's step.
+ * The status of a step in a plan.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "PlanStepStatus".
@@ -18,7 +18,7 @@ export interface SmarterAppBuilderApiContract {
   [k: string]: unknown;
 }
 /**
- * What became of applying one manifest.
+ * The outcome of applying a single manifest.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppApplyItem".
@@ -38,7 +38,7 @@ export interface AppApplyItem {
   url: string;
 }
 /**
- * The body of a request to apply some of the app's manifests.
+ * The request body for applying a selection of the app's manifests.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppApplyRequest".
@@ -53,7 +53,7 @@ export interface AppApplyRequest {
   manifests: [string, ...string[]];
 }
 /**
- * The answer to a request to apply manifests.
+ * The response to a request to apply manifests.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppApplyResult".
@@ -65,7 +65,7 @@ export interface AppApplyResult {
   results: AppApplyItem[];
 }
 /**
- * What an app is built from, and what it runs on.
+ * The architecture of an app: its resources, and the infrastructure that they run on.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppArchitecture".
@@ -128,7 +128,7 @@ export interface AppArchitectureNode {
   usedBytes: number | null;
 }
 /**
- * A resource of the app, or something that Smarter makes for one, with what it uses.
+ * A resource of the app, or an item of infrastructure that Smarter creates for one, with its dependencies.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppArchitectureNode".
@@ -185,7 +185,7 @@ export interface AppArchitectureNode1 {
   usedBytes: number | null;
 }
 /**
- * What the page's Smarter Chat needs to continue the project's conversation.
+ * The configuration that Smarter Chat requires to resume the project's conversation.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppChat".
@@ -210,7 +210,7 @@ export interface AppChat {
   sessionKey: string;
 }
 /**
- * Which LLM answers in App Builder's chat, and who may choose another: it is the same one for everybody.
+ * The LLM that powers App Builder's chat, which is configured once for the whole platform.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppLlm".
@@ -243,7 +243,7 @@ export interface AppLlm {
   providerOwner: string;
 }
 /**
- * How far the file is with which a person takes their app out of Smarter.
+ * The status of the archive with which a user exports an app from Smarter.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppDeboard".
@@ -290,7 +290,7 @@ export interface AppDeboard {
   step: "" | "comparing" | "databases" | "files" | "saving";
 }
 /**
- * A manifest that differs from its resource.
+ * A difference between a manifest and its resource.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppDifference".
@@ -309,7 +309,7 @@ export interface AppDifference {
   state: "new" | "modified" | "deleted" | "missing" | "changed" | "unknown";
 }
 /**
- * The link that downloads the file.
+ * The link for downloading the archive.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppDeboardDownload".
@@ -318,7 +318,49 @@ export interface AppDeboardDownload {
   url: string;
 }
 /**
- * One of the app's files, with its text.
+ * A notification that part of an App Builder project has changed.
+ *
+ * An event identifies what to reload through the API, which remains the authoritative source. It contains only
+ * identifiers and statuses, and never private content such as names, paths, messages or error text.
+ *
+ * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
+ * via the `definition` "AppEvent".
+ */
+export interface AppEvent {
+  /**
+   * What they do with it, or null.
+   */
+  activity: ("reading" | "researching" | "writing" | "designing" | "checking" | "working") | null;
+  /**
+   * The id of the file or the manifest, for one that changed by itself, or null.
+   */
+  fileId: number | null;
+  /**
+   * The part of the app that changed.
+   */
+  kind:
+    | "app"
+    | "files"
+    | "manifest"
+    | "records"
+    | "secrets"
+    | "folder"
+    | "team"
+    | "activity"
+    | "chat"
+    | "deboard"
+    | "architecture";
+  /**
+   * Who of the team uses a tool, e.g. writer, or null.
+   */
+  member: string | null;
+  /**
+   * What happened to it.
+   */
+  status: "changed" | "started" | "succeeded" | "failed";
+}
+/**
+ * A file in the app's repository, including its contents.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppFileContent".
@@ -328,12 +370,16 @@ export interface AppFileContent {
   path: string;
 }
 /**
- * A file of the app's repository, as the page's file tree lists it.
+ * A file in the app's repository, as it appears in the page's file tree.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppFileItem".
  */
 export interface AppFileItem {
+  /**
+   * Its id, which an AppEvent names.
+   */
+  id: number;
   /**
    * Its path in the app's repository, e.g. docs/Design.md.
    */
@@ -344,7 +390,7 @@ export interface AppFileItem {
   state: ("new" | "modified" | "applied" | "deleted") | null;
 }
 /**
- * The body of a request to read one of the app's files.
+ * The request body for reading one of the app's files.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppFileRequest".
@@ -353,7 +399,7 @@ export interface AppFileRequest {
   path: string;
 }
 /**
- * The person's folder, on their own computer.
+ * The state of the folder on the user's computer that is connected to the project.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppFolder".
@@ -398,7 +444,7 @@ export interface AppFolder {
   name: string;
 }
 /**
- * A file of the folder that differs from the last commit.
+ * A file in the connected folder that has uncommitted changes.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppGitChange".
@@ -411,7 +457,7 @@ export interface AppGitChange {
   path: string;
 }
 /**
- * The body of a request to run git in the person's folder.
+ * The request body for running a git command in the connected folder.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppGitRequest".
@@ -424,7 +470,7 @@ export interface AppGitRequest {
   message: string;
 }
 /**
- * What became of it.
+ * The outcome of a git command.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppGitResult".
@@ -441,7 +487,7 @@ export interface AppGitResult {
   succeeded: boolean;
 }
 /**
- * A manifest of the app, compared with the platform.
+ * A manifest of the app, with its status relative to the resource on the platform.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppManifestItem".
@@ -455,6 +501,10 @@ export interface AppManifestItem {
    * Why the last attempt to apply it failed, or empty.
    */
   error: string;
+  /**
+   * Its file's id, which an AppEvent names.
+   */
+  id: number;
   kind: string;
   /**
    * The resource's name.
@@ -470,7 +520,7 @@ export interface AppManifestItem {
   state: "new" | "modified" | "applied" | "deleted";
 }
 /**
- * The answer to a request to delete a project.
+ * The response to a request to delete a project.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppProjectDeleted".
@@ -479,7 +529,7 @@ export interface AppProjectDeleted {
   id: string;
 }
 /**
- * A project, with its conversation and everything that App Builder wrote.
+ * A project in full, with its conversation, its files and everything that App Builder has recorded.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppProjectDetail".
@@ -526,7 +576,7 @@ export interface AppProjectDetail {
   team: AppTeamRun | null;
 }
 /**
- * A project, as the page lists it.
+ * A project, as it appears in the App Builder page.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppProjectItem".
@@ -552,7 +602,7 @@ export interface AppProjectItem {
   workedOnAt: string;
 }
 /**
- * An active requirement of the app, decision about it, or note of App Builder's.
+ * An active requirement, decision or note recorded in the project.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppRecordItem".
@@ -567,9 +617,9 @@ export interface AppRecordItem {
   text: string;
 }
 /**
- * A Secret that the app needs.
+ * A Secret that the app requires.
  *
- * Its value is never sent to the page.
+ * The value of the Secret is never included.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppSecretItem".
@@ -586,7 +636,7 @@ export interface AppSecretItem {
   name: string;
 }
 /**
- * The last run of App Builder's team, which builds the app in the background.
+ * The most recent run of App Builder's team, which works in the background.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppTeamRun".
@@ -610,7 +660,7 @@ export interface AppTeamRun {
   steps: AppTeamStep[];
 }
 /**
- * One step of the team's plan.
+ * A step in the team's plan.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppTeamStep".
@@ -635,7 +685,7 @@ export interface AppTeamStep {
   title: string;
 }
 /**
- * The body of a request to create or rename a project.
+ * The request body for creating or renaming a project.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppProjectNameRequest".
@@ -647,7 +697,7 @@ export interface AppProjectNameRequest {
   name: string;
 }
 /**
- * The signed-in user's projects, the one that they worked on last first.
+ * The authenticated user's projects, ordered by most recent activity.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppProjectPage".
@@ -656,7 +706,7 @@ export interface AppProjectPage {
   objects: AppProjectRow[];
 }
 /**
- * A project, as a row of the list of the user's apps.
+ * A project, as a row in the list of the user's apps.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppProjectRow".
@@ -694,7 +744,7 @@ export interface AppProjectRow {
   workedOnAt: string;
 }
 /**
- * What became of removing an app from the platform.
+ * The outcome of removing an app's resources from the platform.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppRemovalResult".
@@ -703,7 +753,7 @@ export interface AppRemovalResult {
   results: AppRemovedItem[];
 }
 /**
- * What became of deleting one resource.
+ * The outcome of deleting a resource.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppRemovedItem".
@@ -719,7 +769,7 @@ export interface AppRemovedItem {
   status: "deleted" | "kept";
 }
 /**
- * The body of a request to save a Secret's value.
+ * The request body for saving the value of a Secret.
  *
  * This interface was referenced by `SmarterAppBuilderApiContract`'s JSON-Schema
  * via the `definition` "AppSecretRequest".

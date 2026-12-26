@@ -6,8 +6,9 @@
  * App Builder, is Smarter Chat in the project's own session. The person drags the gaps between the windows to resize them.
  * It is dark, as VS Code is, whatever the console's mode. It fills its container. The console renders it at /app-builder/:id.
  *
- * The project is read again every few seconds, so that the files, the design document, the requirements, the decisions and the
- * app's name change on the page while App Builder works.
+ * The backend streams what happens to the project (lib/live.ts), and the page then reads it again, so that the files, the
+ * design document, the requirements, the decisions and the app's name change on the page while App Builder works. Without a
+ * stream, it reads the project every few seconds.
  *
  * App Builder's team works in the background on a large job. Its plan is above the message box, and when App Builder reports
  * what it did, the chat reads the conversation again.
@@ -47,7 +48,8 @@ import { AppBuilderTour, type TourStage } from "./components/tour/AppBuilderTour
 import { Workspace } from "./components/Workspace";
 import { appOfLink } from "./lib/apps";
 import { DOCUMENTS_WIDTH_STORAGE_KEY } from "./lib/const";
-import { fetchProject, PROJECT_REFRESH_MILLISECONDS, PROJECTS_QUERY_KEY } from "./lib/api";
+import { fetchProject, LIVE_REFRESH_MILLISECONDS, PROJECT_REFRESH_MILLISECONDS, PROJECTS_QUERY_KEY } from "./lib/api";
+import { LiveContext, useProjectEvents } from "./lib/live";
 import "./styles.css";
 
 export interface AppBuilderProjectProps {
@@ -60,6 +62,7 @@ export interface AppBuilderProjectProps {
 
 function Project({ sessionContext, projectId, onClose, onOpen, onboarding = null }: AppBuilderProjectProps) {
   const queryClient = useSmarterQueryClient();
+  const live = useProjectEvents(projectId, queryClient);
   const panesRef = useRef<HTMLDivElement>(null);
   const onboardingState = useOnboarding(onboarding);
   const [folderRequests, setFolderRequests] = useState(0);
@@ -85,7 +88,10 @@ function Project({ sessionContext, projectId, onClose, onOpen, onboarding = null
       queryFn: ({ signal }) => fetchProject(sessionContext, projectId, signal),
       staleTime: 0,
       // a project that never loaded isn't asked for again and again: e.g. it doesn't exist.
-      refetchInterval: ({ state }) => (state.data ? PROJECT_REFRESH_MILLISECONDS : false),
+      refetchInterval: ({ state }) => {
+        if (!state.data) return false;
+        return live.isLive ? LIVE_REFRESH_MILLISECONDS : PROJECT_REFRESH_MILLISECONDS;
+      },
     },
     queryClient,
   );
@@ -104,52 +110,54 @@ function Project({ sessionContext, projectId, onClose, onOpen, onboarding = null
   }
   const { project, chat } = query.data;
   return (
-    <section className="smarter-app-builder" data-bs-theme="dark" aria-label={project.name}>
-      <CommandBar
-        sessionContext={sessionContext}
-        detail={query.data}
-        onClose={onClose}
-        onTour={() => setTour("introduction")}
-        onFolder={() => setFolderRequests((previous) => previous + 1)}
-      />
-      <div
-        className="smarter-app-builder-panes"
-        ref={panesRef}
-        style={{ "--smarter-app-builder-documents": `${width}%` } as CSSProperties}
-      >
-        <Workspace sessionContext={sessionContext} detail={query.data} folderRequests={folderRequests} />
-        <div className="smarter-app-builder-separator" {...separatorProps} />
-        {/* the links in the chat are what the person clicks, or presses Enter on. */}
-        <div className="smarter-app-builder-chat smarter-app-builder-panel" onClickCapture={followAppLink}>
-          <SmarterChat
-            key={chat.sessionKey}
-            apiUrl={chat.apiUrl}
-            sessionKey={chat.sessionKey}
-            layout="thread"
-            headerInfo={<ModelButton llm={chat.llm} />}
-            banter={false}
-            historyKey={chat.historyKey}
-            messageNotice={
-              <>
-                <TeamPanel
-                  sessionContext={sessionContext}
-                  projectId={projectId}
-                  team={query.data.team}
-                  isReporting={chat.isReporting}
-                />
-                {query.data.explainsGit && <ChatHint />}
-              </>
-            }
-            csrfCookieName={sessionContext.csrfCookieName}
-            cookieDomain={sessionContext.cookieDomain}
-            debugMode={sessionContext.debugMode}
-            smarterRequestId={sessionContext.smarterRequestId}
-          />
+    <LiveContext value={live}>
+      <section className="smarter-app-builder" data-bs-theme="dark" aria-label={project.name}>
+        <CommandBar
+          sessionContext={sessionContext}
+          detail={query.data}
+          onClose={onClose}
+          onTour={() => setTour("introduction")}
+          onFolder={() => setFolderRequests((previous) => previous + 1)}
+        />
+        <div
+          className="smarter-app-builder-panes"
+          ref={panesRef}
+          style={{ "--smarter-app-builder-documents": `${width}%` } as CSSProperties}
+        >
+          <Workspace sessionContext={sessionContext} detail={query.data} folderRequests={folderRequests} />
+          <div className="smarter-app-builder-separator" {...separatorProps} />
+          {/* the links in the chat are what the person clicks, or presses Enter on. */}
+          <div className="smarter-app-builder-chat smarter-app-builder-panel" onClickCapture={followAppLink}>
+            <SmarterChat
+              key={chat.sessionKey}
+              apiUrl={chat.apiUrl}
+              sessionKey={chat.sessionKey}
+              layout="thread"
+              headerInfo={<ModelButton llm={chat.llm} />}
+              banter={false}
+              historyKey={chat.historyKey}
+              messageNotice={
+                <>
+                  <TeamPanel
+                    sessionContext={sessionContext}
+                    projectId={projectId}
+                    team={query.data.team}
+                    isReporting={chat.isReporting}
+                  />
+                  {query.data.explainsGit && <ChatHint />}
+                </>
+              }
+              csrfCookieName={sessionContext.csrfCookieName}
+              cookieDomain={sessionContext.cookieDomain}
+              debugMode={sessionContext.debugMode}
+              smarterRequestId={sessionContext.smarterRequestId}
+            />
+          </div>
         </div>
-      </div>
-      <StatusBar detail={query.data} />
-      <AppBuilderTour onboarding={onboardingState} stage={tour} onStage={setTour} hasWindows />
-    </section>
+        <StatusBar detail={query.data} />
+        <AppBuilderTour onboarding={onboardingState} stage={tour} onStage={setTour} hasWindows />
+      </section>
+    </LiveContext>
   );
 }
 
