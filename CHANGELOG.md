@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.17.1](https://github.com/smarter-sh/smarter-console/compare/v1.17.0...v1.17.1) (2026-12-26)
+
+### Bug Fixes
+
+* **app-builder:** update the page live from the project's events ([3d2fa42](https://github.com/smarter-sh/smarter-console/commit/3d2fa42df1f4df9e70e62e370a7f1f8a8b3904db)), closes [smarter-sh/smarter#1340](https://github.com/smarter-sh/smarter/issues/1340)
+* **chat:** make a question's options readable in the dark theme ([48546d3](https://github.com/smarter-sh/smarter-console/commit/48546d3873d691183aa3068ade49e90f3026a67d)), closes [smarter-sh/smarter#1339](https://github.com/smarter-sh/smarter/issues/1339)
+* **i18n:** regenerate the messages file for the live-events texts ([951fef5](https://github.com/smarter-sh/smarter-console/commit/951fef5d6022d2a083392010b3032a8e4c205489))
+
 ## [1.17.0](https://github.com/smarter-sh/smarter-console/compare/v1.16.0...v1.17.0) (2026-12-25)
 
 ### Features
