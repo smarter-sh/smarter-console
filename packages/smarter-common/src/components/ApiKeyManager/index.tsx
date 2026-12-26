@@ -21,4 +21,4 @@ export {
 };
 export type { ApiKeyManagerProps } from "./Component";
 export type { ApiKeyFilter } from "./api";
-export type { CreateApiKeyButtonProps } from "./CreateKey";
+export type { CreateApiKeyButtonProps, NewKey } from "./CreateKey";

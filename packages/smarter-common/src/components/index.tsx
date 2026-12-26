@@ -4,6 +4,7 @@ import ApiKeyManager, {
   CreateApiKeyButton,
   formatCost,
   formatCount,
+  NewKeyDialog,
   UsageSparkline,
 } from "./ApiKeyManager";
 import { CopyButton } from "./CopyButton";
@@ -62,6 +63,7 @@ export {
   ApiKeyManager,
   asYaml,
   CreateApiKeyButton,
+  NewKeyDialog,
   AnnotationsRow,
   annotationRequirement,
   branchIds,
@@ -131,7 +133,7 @@ export type {
   ResourceMetadata,
   ResourceMetadataSectionProps,
 } from "./ResourceDetail";
-export type { ApiKeyFilter, ApiKeyManagerProps, CreateApiKeyButtonProps } from "./ApiKeyManager";
+export type { ApiKeyFilter, ApiKeyManagerProps, CreateApiKeyButtonProps, NewKey } from "./ApiKeyManager";
 export type { CopyButtonProps } from "./CopyButton";
 export type {
   BudgetChecksDiagramProps,

@@ -16,10 +16,10 @@ export function listHandlers(owned: AuthToken[] = ownedObjects, shared: AuthToke
   ];
 }
 
-/** The clone, rename and delete apis, which succeed. */
+/** The clone, rename and delete apis, which succeed. A clone's response has its token, which no other response has. */
 export const actionHandlers = [
   http.post(`${BASE}clone/:id/:newName/`, ({ params }) =>
-    HttpResponse.json(makeObject(99, { name: String(params.newName) })),
+    HttpResponse.json({ ...makeObject(99, { name: String(params.newName) }), token: "example-token" }),
   ),
   http.post(`${BASE}rename/:id/:newName/`, ({ params }) =>
     HttpResponse.json(makeObject(1, { name: String(params.newName) })),
