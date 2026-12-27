@@ -9,7 +9,8 @@
  * Every resource list's toolbar is this component, with the list's own messages: each is a whole sentence about
  * the list's kind, e.g. "Clone guardrail %(name)s to a new resource owned by you.", so that it translates well (see
  * ToolbarMessages). A list adds links of its own before Edit, e.g. the LLMClient's workbench, with links, and may
- * say more about what a deletion destroys, with messages.deleteWarning.
+ * say more about what a deletion destroys, with messages.deleteWarning. A list whose clones have something to show
+ * only once, e.g. an API key's secret token, reports a clone with a dialog of its own, with renderCloned.
  *
  * The action is a TanStack Query mutation (see ../../lib/query): one at a time, whose buttons are disabled while it
  * runs. Only one dialog is open at a time. The dialogs are defined outside of ResourceToolbar, so that React does
@@ -126,6 +127,11 @@ interface ResourceToolbarProps<T extends ToolbarResource> {
   onRequery: () => void;
   /** The list's own links, before Edit, e.g. the LLMClient's workbench. */
   links?: ReactNode;
+  /**
+   * The dialog that reports a clone, in place of the success dialog, e.g. with an API key's secret token. close closes
+   * it, and queries the list again. The success dialog is shown if it returns null.
+   */
+  renderCloned?: (clone: T, close: () => void) => ReactNode;
 }
 
 export default function ResourceToolbar<T extends ToolbarResource>({
@@ -134,6 +140,7 @@ export default function ResourceToolbar<T extends ToolbarResource>({
   messages,
   onRequery,
   links,
+  renderCloned,
 }: ResourceToolbarProps<T>) {
   // which dialog is open, and about which resource: a clone's dialog is about the clone.
   const [dialog, setDialog] = useState<{ type: Dialog; resource: T | null }>({ type: null, resource: null });
@@ -157,7 +164,8 @@ export default function ResourceToolbar<T extends ToolbarResource>({
         return data as Partial<T>;
       },
       onSuccess: (data, { verb }) => {
-        console.debug(loggerPrefix, `ResourceToolbar: ${verb} succeeded:`, data);
+        // never the response itself: a cloned API key's has its secret token.
+        console.debug(loggerPrefix, `ResourceToolbar: ${verb} succeeded:`, data?.id);
         // clone and rename answer with the resulting resource; delete answers with a message.
         setDialog((current) => ({ type: "confirmation", resource: data && data.id ? (data as T) : current.resource }));
       },
@@ -177,6 +185,14 @@ export default function ResourceToolbar<T extends ToolbarResource>({
   const target = dialog.resource;
   const name = <strong>{target?.name}</strong>;
   const busy = action.isPending;
+  const closeAndRequery = () => {
+    close();
+    // forgets the response, which may have a secret, e.g. a cloned API key's token.
+    action.reset();
+    onRequery();
+  };
+  const isCloned = dialog.type === "confirmation" && action.variables?.verb === "clone";
+  const clonedDialog = isCloned && target ? renderCloned?.(target, closeAndRequery) : null;
   return (
     <>
       <div className="toolbar btn-group pe-2" role="group" aria-label={gettext("Actions")}>
@@ -260,13 +276,11 @@ export default function ResourceToolbar<T extends ToolbarResource>({
             )}
           </p>
         </Modal>
+        {clonedDialog}
         <Modal
-          show={dialog.type === "confirmation"}
+          show={dialog.type === "confirmation" && !clonedDialog}
           title={gettext("✅ Success")}
-          onClose={() => {
-            close();
-            onRequery();
-          }}
+          onClose={closeAndRequery}
         >
           <p>
             {action.variables ? outcome(action.variables.verb).succeeded : ""} {name}.

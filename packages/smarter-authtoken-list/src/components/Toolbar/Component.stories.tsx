@@ -27,6 +27,17 @@ export const CannotDelete: Story = {
   args: { authtoken: makeObject(3, { name: "in_use_example", canDelete: false }) },
 };
 
+/** Cloning: the clone's secret token is shown this once. */
+export const Clone: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /^Clone:/ }));
+    await userEvent.type(await canvas.findByPlaceholderText("Enter new authtoken name"), "copy");
+    await userEvent.click(canvas.getByRole("button", { name: "OK" }));
+    await expect(await canvas.findByRole("dialog", { name: "Your new key: copy" })).toBeInTheDocument();
+  },
+};
+
 /** Deleting: confirm, then the list is queried again. */
 export const Delete: Story = {
   play: async ({ args, canvasElement }) => {

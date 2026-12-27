@@ -8,6 +8,7 @@
  * Exports:
  *   - TabKey: Type for tab keys ("owned" | "shared").
  *   - AuthToken: Type for authtoken objects.
+ *   - ClonedAuthToken: Type for the response that clones one, with its secret token.
  *   - SessionContext: Type for session and authentication context.
  *
  * Usage:
@@ -43,6 +44,9 @@ export type AuthToken = {
   canDelete: boolean; // false if other resources depend on it, or you may not delete it
   ready: boolean;
 };
+
+/** A new clone. Only this response has its secret token: an older platform's has none. */
+export type ClonedAuthToken = AuthToken & { token?: string };
 
 // ----------------------------------------------------------------------------
 // Component Props Interfaces

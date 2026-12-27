@@ -3,7 +3,8 @@
  *
  * The toolbar of a authtoken, in each row of the ListView and in its DetailView: @smarter/common's ResourceToolbar,
  * with this list's messages. Edit opens the authtoken's manifest page, and Clone, Rename and Delete use the list api's
- * actions, with a dialog that asks, and one that reports the result.
+ * actions, with a dialog that asks, and one that reports the result. A clone is a new key, with a secret token of its
+ * own, which its dialog shows this once: Smarter keeps only its digest.
  *
  * Props:
  * - sessionContext (SessionContext): Contains authentication and API information for backend operations.
@@ -14,9 +15,9 @@
  * <Toolbar sessionContext={sessionContext} authtoken={authtoken} onRequery={onRequery} />
  */
 import type { SessionContext, ToolbarMessages } from "@smarter/common";
-import { gettext, ResourceToolbar } from "@smarter/common";
+import { gettext, NewKeyDialog, ResourceToolbar } from "@smarter/common";
 
-import type { AuthToken } from "../../lib/Types";
+import type { AuthToken, ClonedAuthToken } from "../../lib/Types";
 
 /** The toolbar's messages about authtokens: whole sentences, so that they translate well. */
 const messages = (): ToolbarMessages => ({
@@ -51,6 +52,18 @@ interface ToolbarProps {
   onRequery: () => void;
 }
 
+/** The clone's dialog, with its secret token. Null, for the success dialog, if the platform didn't send the token. */
+const clonedDialog = (clone: ClonedAuthToken, close: () => void) => {
+  if (!clone.token) return null;
+  return <NewKeyDialog created={{ apiKey: { name: clone.name }, token: clone.token }} onClose={close} />;
+};
+
 export const Toolbar = ({ sessionContext, authtoken, onRequery }: ToolbarProps) => (
-  <ResourceToolbar sessionContext={sessionContext} resource={authtoken} messages={messages()} onRequery={onRequery} />
+  <ResourceToolbar
+    sessionContext={sessionContext}
+    resource={authtoken}
+    messages={messages()}
+    onRequery={onRequery}
+    renderCloned={clonedDialog}
+  />
 );

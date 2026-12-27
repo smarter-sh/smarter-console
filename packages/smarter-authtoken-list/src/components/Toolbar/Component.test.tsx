@@ -65,6 +65,35 @@ describe("Toolbar", () => {
     expect(renamedTo).toBe("renamed_example");
   });
 
+  it("clones, and shows the clone's secret token once, without logging it", async () => {
+    const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
+    server.use(...actionHandlers);
+    const { onRequery, user } = renderToolbar();
+
+    await user.click(screen.getByRole("button", { name: /^Clone:/ }));
+    await user.type(screen.getByPlaceholderText("Enter new authtoken name"), "copy");
+    await user.click(screen.getByRole("button", { name: "OK" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Your new key: copy" });
+    expect(dialog).toHaveTextContent("example-token");
+    expect(screen.getByRole("button", { name: "Copy the key" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: /Success/ })).not.toBeInTheDocument();
+    expect(JSON.stringify(debug.mock.calls)).not.toContain("example-token");
+
+    await user.click(screen.getAllByRole("button", { name: "Close" })[0]);
+    expect(screen.queryByText("example-token")).not.toBeInTheDocument();
+    expect(onRequery).toHaveBeenCalledOnce();
+  });
+
+  it("reports success when an older platform doesn't send the clone's token", async () => {
+    server.use(http.post(`${BASE}clone/:id/:newName/`, () => HttpResponse.json(makeObject(99, { name: "copy" }))));
+    const { user } = renderToolbar();
+    await user.click(screen.getByRole("button", { name: /^Clone:/ }));
+    await user.type(screen.getByPlaceholderText("Enter new authtoken name"), "copy");
+    await user.click(screen.getByRole("button", { name: "OK" }));
+    expect(await screen.findByRole("dialog", { name: /Success/ })).toHaveTextContent("Successfully cloned authtoken");
+  });
+
   it("shows the server's error message when an action fails", async () => {
     server.use(
       http.post(`${BASE}clone/:id/:newName/`, () =>

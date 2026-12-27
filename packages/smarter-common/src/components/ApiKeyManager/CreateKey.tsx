@@ -275,13 +275,19 @@ function CreateKeyDialog({
   );
 }
 
-/** A new key's secret token, shown once. */
+/** What NewKeyDialog shows of a new key: an issued key's ApiKeyCreated has it, and so does a clone's name and token. */
+export interface NewKey {
+  apiKey: Pick<ApiKeyCreated["apiKey"], "name">;
+  token: string;
+}
+
+/** A new key's secret token, shown once: that of a key that was issued, or cloned. */
 export function NewKeyDialog({
   created,
   quickStart,
   onClose,
 }: {
-  created: ApiKeyCreated;
+  created: NewKey;
   quickStart?: (token: string) => string;
   onClose: () => void;
 }) {
