@@ -11,6 +11,10 @@ name: Tests
 # commit of docs, skills or release configuration alone, or semantic-release's
 # own chore(release) commit, skips them. The workflow still runs, and succeeds,
 # so release.yml, which starts when it completes, still releases.
+#
+# The same code is tested once. A push to alpha, its pull request and the merge
+# to main usually have identical files, so a run whose files have passed the
+# tests in an earlier run skips them, and succeeds. A run by hand always tests.
 #------------------------------------------------------------------------------
 on:
   pull_request:
@@ -36,12 +40,17 @@ jobs:
   # storybook, scripts, the root npm and tool configuration, or this workflow.
   # Markdown doesn't count: pre-commit formats it. A run by hand, a new branch,
   # or a push whose previous commit can't be found tests everything.
+  #
+  # Then, whether an earlier run has tested exactly these files.
   #----------------------------------------------------------------------------
   changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # reads the earlier runs of this workflow
     outputs:
-      testable: ${{ steps.diff.outputs.testable }}
+      testable: ${{ steps.diff.outputs.testable == 'true' && steps.tested.outputs.tested != 'true' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -82,6 +91,36 @@ jobs:
           fi
           echo "testable=$testable" >> "$GITHUB_OUTPUT"
           echo "Testable code changed: $testable"
+
+      # A commit's tree id identifies the content of all its files, so two commits with the same tree id are the same
+      # code, whatever their history and messages. An earlier run counts only if its report job succeeded: a run that
+      # skipped the tests also succeeds, but proves nothing. If GitHub's api fails, the tests run.
+      - name: Tested already
+        id: tested
+        if: steps.diff.outputs.testable == 'true' && github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tested=false
+          # For a pull request, HEAD is its merge with main, which is the code that this run would test.
+          tree=$(git rev-parse 'HEAD^{tree}')
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs=$(gh api "$api/workflows/test.yml/runs?status=success&per_page=50" \
+            --jq ".workflow_runs[] | select(.head_commit.tree_id == \"$tree\") | .id" || true)
+          for run in $runs; do
+            passed=$(gh api "$api/runs/$run/jobs?per_page=50" \
+              --jq '[.jobs[] | select(.conclusion == "success") | .name] | contains(["checks", "report"])' || true)
+            if [ "$passed" = "true" ]; then
+              tested=true
+              message="The same code passed the tests in https://github.com/$GITHUB_REPOSITORY/actions/runs/$run, so they are skipped."
+              echo "$message"
+              echo "$message" >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+          echo "Tested already: $tested"
 
   #----------------------------------------------------------------------------
   # Formatting, lint, types and the published ui-widgets package, alongside the

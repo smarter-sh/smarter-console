@@ -95,6 +95,7 @@ export function kindInfo(kind: string): KindInfo {
         role: gettext("An encrypted credential"),
         docsUrl: `${RESOURCES}/smarter-secret.html`,
       };
+    case "AuthToken":
     case "SmarterAuthToken":
       return {
         tone: "warning",
