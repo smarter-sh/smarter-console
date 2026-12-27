@@ -209,6 +209,7 @@ make e2e                           # here
 - CI (`.github/workflows/test.yml`) runs on every pull request to `main`, and every push to `main`, `alpha` and
   `beta`, when testable code changed: formatting, lint, types and the ui-widgets package in one job, and the tests in
   four shards, whose results and coverage one job merges and sends to Codecov.
+  Code that has already passed is not tested again, e.g. when a tested pull request is merged.
 
 ## Contributing
 
