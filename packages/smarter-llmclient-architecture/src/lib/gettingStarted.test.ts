@@ -42,6 +42,9 @@ describe("hasApiKey", () => {
     expect(hasApiKey(stackademyTree)).toBe(true);
     expect(hasApiKey(lockedTree)).toBe(false);
     expect(hasApiKey(leafTree)).toBe(false);
+    for (const kind of ["AuthToken", "SmarterAuthToken"]) {
+      expect(hasApiKey({ ...leafTree, children: [{ ...leafTree, kind }] })).toBe(true);
+    }
   });
 
   it("doesn't count an api key that only another resource uses", () => {

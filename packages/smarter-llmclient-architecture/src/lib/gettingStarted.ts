@@ -10,6 +10,9 @@ import type { SAMDependencyTreeNode } from "./types";
 /** The kinds that give an LLMClient tools: its plugins, Extensions and MCPClients. */
 export const TOOL_KINDS = [...PLUGIN_KINDS, "Extension", "MCPClient"];
 
+/** The kinds of an api key: AuthToken, and its deprecated name, which an older platform still sends. */
+const API_KEY_KINDS = ["AuthToken", "SmarterAuthToken"];
+
 /** Whether the LLMClient itself uses a resource of one of the kinds, readable or not. */
 const usesKind = (tree: SAMDependencyTreeNode, kinds: readonly string[]) =>
   tree.children.some((child) => kinds.includes(child.kind));
@@ -20,8 +23,8 @@ export const hasGuardrail = (tree: SAMDependencyTreeNode) => usesKind(tree, ["Gu
 /** Whether the LLMClient has tools: a plugin, an Extension or an MCPClient. */
 export const hasTools = (tree: SAMDependencyTreeNode) => usesKind(tree, TOOL_KINDS);
 
-/** Whether the LLMClient has an api key, a SmarterAuthToken, which its url then requires. */
-export const hasApiKey = (tree: SAMDependencyTreeNode) => usesKind(tree, ["SmarterAuthToken"]);
+/** Whether the LLMClient has an api key, an AuthToken, which its url then requires. */
+export const hasApiKey = (tree: SAMDependencyTreeNode) => usesKind(tree, API_KEY_KINDS);
 
 /**
  * A manifest excerpt: the lines that the user adds, and above them, the lines of the manifest that they go

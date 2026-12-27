@@ -8,6 +8,11 @@ describe("kindInfo", () => {
     expect(kindInfo("SqlPlugin").docsUrl).toBe(`${DOCS}/smarter-resources/smarter-llmtool.html`);
   });
 
+  it("presents an api key alike under its kind's current and deprecated names", () => {
+    expect(kindInfo("AuthToken")).toEqual(kindInfo("SmarterAuthToken"));
+    expect(kindInfo("AuthToken").docsUrl).toBe(`${DOCS}/smarter-resources/smarter-authtoken.html`);
+  });
+
   it("links each kind to its documentation", () => {
     const kinds = [
       "LLMClient",
@@ -18,6 +23,7 @@ describe("kindInfo", () => {
       "ApiConnection",
       "SqlConnection",
       "Secret",
+      "AuthToken",
       "SmarterAuthToken",
       "CustomDomain",
       "LLMHost",
