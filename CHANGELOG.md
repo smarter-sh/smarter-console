@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.17.4](https://github.com/smarter-sh/smarter-console/compare/v1.17.3...v1.17.4) (2026-12-27)
+
+### Bug Fixes
+
+* **architecture:** recognize the kind AuthToken as an API key ([dd0ab48](https://github.com/smarter-sh/smarter-console/commit/dd0ab48b175163db450928b673f03dc206fce86d))
+
 ## [1.17.3](https://github.com/smarter-sh/smarter-console/compare/v1.17.2...v1.17.3) (2026-12-27)
 
 ### Bug Fixes
