@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.17.3](https://github.com/smarter-sh/smarter-console/compare/v1.17.2...v1.17.3) (2026-12-27)
+
+### Bug Fixes
+
+* **authtoken-list:** show a cloned API key's secret token once ([04f28d2](https://github.com/smarter-sh/smarter-console/commit/04f28d260ae59b290f71346693b92ebbb0a25be2))
+
 ## [1.17.2](https://github.com/smarter-sh/smarter-console/compare/v1.17.1...v1.17.2) (2026-12-26)
 
 ### Bug Fixes
