@@ -3913,7 +3913,7 @@ gettext("The Smarter Project has around 750,000 lines of code, across two dozen 
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
 gettext("Browse the repositories");
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
-gettext("The main Smarter repository alone has about 365,000 lines of code.");
+gettext("The main Smarter repository alone has about 700,000 lines of code.");
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
 gettext("Browse the repository");
 // Translators: used in packages/smarter-didyouknow/src/lib/facts.ts
