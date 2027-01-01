@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [1.17.5](https://github.com/smarter-sh/smarter-console/compare/v1.17.4...v1.17.5) (2027-01-01)
+
+### Bug Fixes
+
+* **contracts:** sync with smarter v1.15.1 ([b88d491](https://github.com/smarter-sh/smarter-console/commit/b88d49165eba0d1db673c252fb5d8874820ff5bc))
+
 ## [1.17.4](https://github.com/smarter-sh/smarter-console/compare/v1.17.3...v1.17.4) (2026-12-27)
 
 ### Bug Fixes
