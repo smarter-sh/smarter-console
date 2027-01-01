@@ -63,9 +63,35 @@ export interface ExtensionListPage {
   pagination: ListViewPagination;
 }
 /**
- * The description of one page of a list api's resources, as :func:`paginate_listview` returns it.
+ * Describes one page of a list: where the page is in the whole list, and how the list was narrowed and sorted.
  *
- * Its JSON is camelCase, e.g. ``pageSize``.
+ * A client shows a long list one page at a time. This object, which accompanies the page in the response, is what the
+ * client needs to draw the page numbers, the search box and the column headers, and to request the next page. It is
+ * the ``pagination`` of the Smarter Journal's REST API, and of the lists of the web console.
+ *
+ * Every value is what the server actually applied. If a request names a filter or a column that the list doesn't have,
+ * the server ignores it, and the field here is empty.
+ *
+ * **Fields**
+ *
+ * - ``page``, ``pageSize`` and ``numPages``: the number of this page, from 1, how many resources a page holds, and how
+ *   many pages there are.
+ * - ``count``: how many resources match, on all the pages together.
+ * - ``search``: the text that was searched for.
+ * - ``ordering`` and ``sortFields``: the column that sorts the list, with a minus sign for descending order, and the
+ *   columns that can sort it.
+ * - ``filter`` and ``filters``: the named filter that was applied, and the filters that the list offers.
+ * - ``tags`` and ``annotations``: the tags and annotation requirements that every listed resource meets.
+ * - ``annotationError``: why the annotation selector is invalid. In that case it wasn't applied, and the list isn't
+ *   narrowed by it.
+ *
+ * For example, the second page of a list of 61 resources, sorted by name in descending order::
+ *
+ *     {
+ *         "page": 2, "pageSize": 25, "numPages": 3, "count": 61,
+ *         "search": "", "ordering": "-name", "sortFields": ["createdAt", "name"],
+ *         "filter": "", "filters": [], "tags": [], "annotations": [], "annotationError": ""
+ *     }
  *
  * This interface was referenced by `SmarterLLMToolListExtensionsApiContract`'s JSON-Schema
  * via the `definition` "ListViewPagination".
